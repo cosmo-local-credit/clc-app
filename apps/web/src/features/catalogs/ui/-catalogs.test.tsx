@@ -612,7 +612,7 @@ describe("catalog curation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
     expect(await screen.findByRole("heading", { name: "Local makers" })).toBeTruthy();
   });
-  it("keeps the loaded catalog mounted during a delayed refresh, failure, and retry", async () => {
+  it("keeps the loaded catalog mounted through a transient failure but honors a later 404", async () => {
     const { queryClient } = mount(<CatalogDetailPage id="7" />);
     const title = await screen.findByRole("heading", { name: "Local makers" });
     const queryKey = catalogKeys.detail("7");
@@ -638,6 +638,12 @@ describe("catalog curation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
     await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
     expect(screen.getByRole("heading", { name: "Local makers" })).toBe(title);
+
+    mocks.api.detail.mockRejectedValueOnce(new BackendApiError(404, "Not found"));
+    await act(() => queryClient.invalidateQueries({ queryKey }));
+
+    expect(await screen.findByRole("heading", { name: "Catalog not found." })).toBeTruthy();
+    expect(title.isConnected).toBe(false);
   });
   it("changes ownership data when the active session changes", async () => {
     const other = `0x${"c".repeat(40)}`;

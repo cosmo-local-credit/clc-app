@@ -149,6 +149,17 @@ describe("CatalogDesk edit inspector", () => {
     expect(document.querySelector(`img[src="${cover}"]`)?.getAttribute("loading")).toBeNull();
   });
 
+  it("recovers from a failed initial catalog read when retried", async () => {
+    detail.mockRejectedValueOnce(new BackendApiError(503, "Offline"));
+    mountAt("/catalogs/7");
+
+    await screen.findByRole("heading", { name: "Couldn't load catalogs." });
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    expect(await screen.findByRole("heading", { name: "Kilifi Traders" })).toBeTruthy();
+    expect(detail).toHaveBeenCalledTimes(2);
+  });
+
   it("retains the title and member rows on a failed refresh but honors a later 404", async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     members.mockImplementation((_id, kind) =>
