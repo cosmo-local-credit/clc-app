@@ -176,6 +176,12 @@ function renderWithQueryClient(ui: React.ReactElement) {
   return render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
 }
 
+function renderSwapWithPair() {
+  return renderWithQueryClient(
+    <PoolSwapPage poolAddress={POOL_ADDRESS} receiveTokenAddress={TTX_ADDRESS} />,
+  );
+}
+
 function mockPoolRequests({
   usdcBalance = "12340000",
   usdcSymbol = "USDC",
@@ -941,7 +947,7 @@ describe("pool voucher UI", () => {
 
   it("uses pool vouchers, wallet logos, and selected voucher balances in both swap fields", async () => {
     mockPoolRequests();
-    renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
+    renderSwapWithPair();
 
     const receiveField = await screen.findByRole("group", { name: "You receive" });
     const sendField = screen.getByRole("group", { name: "You send" });
@@ -991,7 +997,7 @@ describe("pool voucher UI", () => {
 
   it("keeps a six-character voucher symbol whole in selectors of one shared width", async () => {
     mockPoolRequests({ usdcSymbol: "WLLS22", ttxSymbol: "WLLR22" });
-    renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
+    renderSwapWithPair();
 
     const sendField = await screen.findByRole("group", { name: "You send" });
     const receiveField = screen.getByRole("group", { name: "You receive" });
@@ -1010,7 +1016,7 @@ describe("pool voucher UI", () => {
 
   it("updates You receive from the real exact-input quote when You send changes", async () => {
     mockPoolRequests();
-    renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
+    renderSwapWithPair();
 
     const fromInput = (await screen.findByRole("textbox", {
       name: "You send",
@@ -1032,7 +1038,7 @@ describe("pool voucher UI", () => {
 
   it("quotes only the settled send amount while the user types", async () => {
     mockPoolRequests();
-    renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
+    renderSwapWithPair();
 
     const fromInput = (await screen.findByRole("textbox", {
       name: "You send",
@@ -1056,7 +1062,7 @@ describe("pool voucher UI", () => {
 
   it("groups a settled amount without requoting the same raw value", async () => {
     mockPoolRequests({ usdcBalance: "10000000000" });
-    renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
+    renderSwapWithPair();
 
     const fromInput = (await screen.findByRole("textbox", {
       name: "You send",
@@ -1078,7 +1084,7 @@ describe("pool voucher UI", () => {
 
   it("starts in exact-output mode and updates You send when You receive changes", async () => {
     mockPoolRequests();
-    renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
+    renderSwapWithPair();
 
     const toInput = (await screen.findByRole("textbox", {
       name: "You receive",
@@ -1111,7 +1117,7 @@ describe("pool voucher UI", () => {
   it("blocks a quoted swap when the pool has no output-token liquidity", async () => {
     poolLiquidityBalance.value = 0n;
     mockPoolRequests();
-    renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
+    renderSwapWithPair();
 
     const fromInput = (await screen.findByRole("textbox", {
       name: "You send",
@@ -1125,7 +1131,7 @@ describe("pool voucher UI", () => {
   it("shows the pool's available output liquidity when it cannot fill the quote", async () => {
     poolLiquidityBalance.value = 1_000_000n;
     mockPoolRequests();
-    renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
+    renderSwapWithPair();
 
     const fromInput = (await screen.findByRole("textbox", {
       name: "You send",
@@ -1138,7 +1144,7 @@ describe("pool voucher UI", () => {
 
   it("prevents swapping more than the selected send balance and Max requotes it", async () => {
     mockPoolRequests();
-    renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
+    renderSwapWithPair();
 
     const fromInput = (await screen.findByRole("textbox", {
       name: "You send",
@@ -1163,7 +1169,7 @@ describe("pool voucher UI", () => {
     poolTreasuryState.balances[TTX_ADDRESS.toLowerCase()] = 55_000_000n;
     poolLiquidityBalance.value = 55_000_000n;
     mockPoolRequests({ usdcBalance: "995000000" });
-    renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
+    renderSwapWithPair();
 
     const max = await screen.findByRole("button", { name: /max 55\.00 USDC$/i });
     expect(screen.queryByRole("button", { name: /max 995\.00 USDC$/i })).toBeNull();
@@ -1187,14 +1193,14 @@ describe("pool voucher UI", () => {
     poolTreasuryState.fees[TTX_ADDRESS.toLowerCase()] = 45_000_000n;
     poolLiquidityBalance.value = 100_000_000n;
     mockPoolRequests({ usdcBalance: "995000000" });
-    renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
+    renderSwapWithPair();
 
     expect(await screen.findByRole("button", { name: /max 55\.00 USDC$/i })).toBeTruthy();
   });
 
   it("opens an in-place confirmation sheet instead of a review page", async () => {
     mockPoolRequests();
-    renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
+    renderSwapWithPair();
 
     const fromInput = (await screen.findByRole("textbox", {
       name: "You send",
@@ -1217,7 +1223,7 @@ describe("pool voucher UI", () => {
 
   it("signs the atomic pool batch and goes directly to the tracked receipt", async () => {
     mockPoolRequests();
-    renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
+    renderSwapWithPair();
 
     const fromInput = (await screen.findByRole("textbox", {
       name: "You send",
@@ -1263,7 +1269,7 @@ describe("pool voucher UI", () => {
     poolNetFee.ppm = 20_000n;
     poolOwnFee.ppm = 15_000n;
     mockPoolRequests();
-    renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
+    renderSwapWithPair();
 
     fireEvent.change(await screen.findByRole("textbox", { name: "You send" }), {
       target: { value: "1" },
@@ -1284,7 +1290,7 @@ describe("pool voucher UI", () => {
 
   it("relays the full raw voucher balance when Max is selected", async () => {
     mockPoolRequests({ usdcBalance: "12345678" });
-    renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
+    renderSwapWithPair();
 
     fireEvent.click(await screen.findByRole("button", { name: /max 12\.34 USDC/i }));
     await waitFor(() => {
@@ -1302,7 +1308,7 @@ describe("pool voucher UI", () => {
 
   it("relays the required send amount for an exact-output swap", async () => {
     mockPoolRequests();
-    renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
+    renderSwapWithPair();
 
     const toInput = (await screen.findByRole("textbox", {
       name: "You receive",
@@ -1335,7 +1341,7 @@ describe("pool voucher UI", () => {
 
   it("rechecks pool liquidity before signing the batch", async () => {
     mockPoolRequests();
-    renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
+    renderSwapWithPair();
 
     const fromInput = (await screen.findByRole("textbox", {
       name: "You send",
@@ -1356,7 +1362,7 @@ describe("pool voucher UI", () => {
   it("keeps relay failures visible in the confirmation sheet", async () => {
     swapTransferState.error = new Error("Relay failed");
     mockPoolRequests();
-    renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
+    renderSwapWithPair();
 
     const fromInput = (await screen.findByRole("textbox", {
       name: "You send",
@@ -1373,7 +1379,7 @@ describe("pool voucher UI", () => {
   it("shows quote failures and prevents swapping an unquoted amount", async () => {
     publicClientCall.mockRejectedValue(new Error("RPC unavailable"));
     mockPoolRequests();
-    renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
+    renderSwapWithPair();
 
     fireEvent.change(await screen.findByRole("textbox", { name: "You send" }), {
       target: { value: "1" },
@@ -1432,7 +1438,9 @@ describe("pool voucher UI", () => {
     const fromField = await screen.findByRole("group", { name: "You send" });
     expect(await within(fromField).findByText("TTX")).toBeTruthy();
     expect(
-      within(screen.getByRole("group", { name: "You receive" })).getByText("USDC"),
+      within(screen.getByRole("group", { name: "You receive" })).getByRole("button", {
+        name: "Choose a voucher",
+      }),
     ).toBeTruthy();
   });
 
@@ -1479,7 +1487,7 @@ describe("pool voucher UI", () => {
     // holder's balance.
     poolTokenLimit.overrides = { [USDC_ADDRESS.toLowerCase()]: 34_000_000n };
     mockPoolRequests();
-    renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
+    renderSwapWithPair();
 
     const fromInput = (await screen.findByRole("textbox", {
       name: "You send",
@@ -1502,8 +1510,16 @@ describe("pool voucher UI", () => {
     renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
 
     const toField = await screen.findByRole("group", { name: "You receive" });
-    await within(toField).findByText("TTX");
-    fireEvent.click(within(toField).getByRole("button", { name: "TTX" }));
+    await within(screen.getByRole("group", { name: "You send" })).findByText("USDC");
+    const fromAmount = screen.getByRole("textbox", { name: "You send" });
+    fireEvent.change(fromAmount, { target: { value: "1" } });
+    // Wait out the quote debounce so the absence of a pair read is meaningful.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 275));
+    });
+    expect(publicClientCall).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Swap" })).toHaveProperty("disabled", true);
+    fireEvent.click(within(toField).getByRole("button", { name: "Choose a voucher" }));
     expect(screen.getByRole("heading", { name: "You receive" })).toBeTruthy();
 
     const rows = await screen.findAllByRole("button", { name: /USDC|TTX|RAMBO/ });
@@ -1513,6 +1529,10 @@ describe("pool voucher UI", () => {
     // — their own balance is irrelevant on this side.
     expect(rows.every((row) => row.textContent?.includes("30.00"))).toBe(true);
     expect(rows.some((row) => row.textContent?.includes("RAMBO"))).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: /TTX/ }));
+    await waitFor(() =>
+      expect(screen.getByRole("textbox", { name: "You receive" })).toHaveProperty("value", "2.00"),
+    );
   });
 
   it("offers a voucher the pool's registry admits even though the catalog never listed it", async () => {
@@ -1528,8 +1548,7 @@ describe("pool voucher UI", () => {
     renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
 
     const toField = await screen.findByRole("group", { name: "You receive" });
-    await within(toField).findByText("TTX");
-    fireEvent.click(within(toField).getByRole("button", { name: "TTX" }));
+    fireEvent.click(within(toField).getByRole("button", { name: "Choose a voucher" }));
 
     const plank = await screen.findByRole("button", { name: /PLANK/ });
     expect(plank.textContent).toContain("Plank Token");
@@ -1570,7 +1589,7 @@ describe("pool voucher UI", () => {
     poolNetFee.ppm = 20_400n;
     poolOwnFee.ppm = 20_000n;
     mockPoolRequests();
-    renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
+    renderSwapWithPair();
 
     fireEvent.change(await screen.findByRole("textbox", { name: "You send" }), {
       target: { value: "25" },
@@ -1592,7 +1611,7 @@ describe("pool voucher UI", () => {
     // No pool fee: the protocol's 2% is of the 1% floor, 0.02% of the gross.
     poolNetFee.ppm = 200n;
     mockPoolRequests();
-    renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
+    renderSwapWithPair();
 
     fireEvent.change(await screen.findByRole("textbox", { name: "You send" }), {
       target: { value: "1" },
@@ -1613,7 +1632,7 @@ describe("pool voucher UI", () => {
     poolNetFee.ppm = 10_000n;
     poolOwnFee.ppm = 20_000n;
     mockPoolRequests();
-    renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
+    renderSwapWithPair();
 
     fireEvent.change(await screen.findByRole("textbox", { name: "You send" }), {
       target: { value: "1" },
@@ -1631,7 +1650,7 @@ describe("pool voucher UI", () => {
     poolNetFee.ppm = 20_400n;
     poolOwnFee.ppm = 20_000n;
     mockPoolRequests({ usdcBalance: "30000000" });
-    renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
+    renderSwapWithPair();
 
     fireEvent.change(await screen.findByRole("textbox", { name: "You send" }), {
       target: { value: "25" },
@@ -1656,7 +1675,7 @@ describe("pool voucher UI", () => {
   it("states the most you can receive once every fee is out", async () => {
     poolNetFee.ppm = 20_000n;
     mockPoolRequests();
-    renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
+    renderSwapWithPair();
 
     // Max send is the 12.34 USDC held (24.68 TTX gross, under the pool's 30.00),
     // and the contract's own net figure for that is 2% lower.
@@ -1669,7 +1688,7 @@ describe("pool voucher UI", () => {
   it("fills the most you can receive when its Max is tapped, spending the pinned maximum", async () => {
     poolNetFee.ppm = 20_000n;
     mockPoolRequests();
-    renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
+    renderSwapWithPair();
 
     fireEvent.click(await screen.findByRole("button", { name: /max 24\.18 TTX/i }));
 
@@ -1693,7 +1712,7 @@ describe("pool voucher UI", () => {
     poolOwnFee.ppm = 20_000n;
     poolExactOutputRounding.raw = 500_000n;
     mockPoolRequests({ usdcBalance: "20000000" });
-    renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
+    renderSwapWithPair();
 
     fireEvent.change(await screen.findByRole("textbox", { name: "You receive" }), {
       target: { value: "24.5" },
@@ -1718,7 +1737,7 @@ describe("pool voucher UI", () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
       <QueryClientProvider client={queryClient}>
-        <PoolSwapPage poolAddress={POOL_ADDRESS} />
+        <PoolSwapPage poolAddress={POOL_ADDRESS} receiveTokenAddress={TTX_ADDRESS} />
       </QueryClientProvider>,
     );
 
@@ -1751,7 +1770,7 @@ describe("pool voucher UI", () => {
       [TTX_ADDRESS.toLowerCase()]: { symbol: "TTX", name: "Trade Token", decimals: 6 },
     };
     mockPoolRequests({ catalogFails: true });
-    renderWithQueryClient(<PoolSwapPage poolAddress={POOL_ADDRESS} />);
+    renderSwapWithPair();
 
     await within(await screen.findByRole("group", { name: "You send" })).findByText("USDC");
     expect(

@@ -72,7 +72,7 @@ export function PoolSwapPage({
           token={selectedTo?.token}
           amount={swap.toAmount}
           unitValue={swap.toUnitValue ?? undefined}
-          autoFocus
+          autoFocus={Boolean(receiveTokenAddress)}
           max={swap.maxReceiveAmount}
           actionsDisabled={!swap.maxSettled}
           onFocus={() => swap.focusField("to")}
@@ -481,16 +481,20 @@ function SwapField({
           className="flex min-h-9 items-center gap-1.5 border border-border bg-card px-2"
         >
           {token ? (
-            <TokenLogo token={token} size={24} />
+            <>
+              <TokenLogo token={token} size={24} />
+              <span
+                dir="ltr"
+                className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-start text-sm font-semibold"
+              >
+                {token.symbol}
+              </span>
+            </>
           ) : (
-            <span className="size-6 shrink-0 rounded-full bg-muted" />
+            <span className="min-w-0 flex-1 text-start text-xs font-semibold">
+              <Trans id="Choose a voucher">Choose a voucher</Trans>
+            </span>
           )}
-          <span
-            dir="ltr"
-            className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-start text-sm font-semibold"
-          >
-            {token?.symbol ?? "—"}
-          </span>
           <RiArrowDownSLine className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         </button>
         <WalletAmountInput

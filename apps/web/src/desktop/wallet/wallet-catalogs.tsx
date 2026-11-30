@@ -1,8 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
-import { RiBookOpenLine } from "react-icons/ri";
-
-import { ProgressiveImage } from "#/components/ui/progressive-image";
+import { CatalogPicture } from "#/components/ui/catalog-picture";
 import { DeskRow, DeskRowList, DeskSection, deskSectionLinkClass } from "#/desktop/ui/page";
 import {
   Empty,
@@ -62,25 +60,7 @@ export function WalletCatalogs({ usage }: { usage: ReturnType<typeof useResource
                 className="block hover:bg-muted/60"
               >
                 <DeskRow
-                  lead={
-                    <span className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden border border-border bg-card">
-                      {catalog.imageUrl ? (
-                        <ProgressiveImage
-                          src={catalog.imageUrl}
-                          alt=""
-                          width={36}
-                          height={36}
-                          loading="lazy"
-                          className="size-full"
-                        />
-                      ) : (
-                        <RiBookOpenLine
-                          className="size-4 text-muted-foreground"
-                          aria-hidden="true"
-                        />
-                      )}
-                    </span>
-                  }
+                  lead={<CatalogPicture url={catalog.imageUrl} size={36} loading="lazy" />}
                   title={<span dir="auto">{catalog.name}</span>}
                   subtitle={
                     catalog.locationName ? <span dir="auto">{catalog.locationName}</span> : null

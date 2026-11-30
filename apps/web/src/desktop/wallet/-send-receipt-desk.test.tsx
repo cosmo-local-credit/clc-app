@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-router";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { sendReceiptSearchSchema } from "#/features/wallet/send-receipt-search";
 
 const RECIPIENT = "0x2b4F29a8438cc9c644F6Cf1E9C287fF2fe84674e";
 const TOKEN = "0x1111111111111111111111111111111111111111";
@@ -38,17 +39,22 @@ import { SendReceiptDesk } from "./send-receipt-desk";
 
 const writeText = vi.fn();
 
-async function mount() {
+async function mount(returnPool?: string) {
   const root = createRootRoute({ component: Outlet });
   const nav = createRoute({ getParentRoute: () => root, id: "_nav", component: Outlet });
   const receipt = createRoute({
     getParentRoute: () => nav,
     path: "/wallet/send/receipt",
-    validateSearch: (search: Record<string, unknown>) => search,
+    validateSearch: sendReceiptSearchSchema,
     component: SendReceiptDesk,
   });
+  const pool = createRoute({
+    getParentRoute: () => nav,
+    path: "/pools/$poolAddress",
+    component: () => <h1>Originating pool</h1>,
+  });
   const router = createRouter({
-    routeTree: root.addChildren([nav.addChildren([receipt])]),
+    routeTree: root.addChildren([nav.addChildren([receipt, pool])]),
     history: createMemoryHistory({
       initialEntries: [
         `/wallet/send/receipt?${new URLSearchParams({
@@ -56,14 +62,16 @@ async function mount() {
           token: TOKEN,
           recipient: RECIPIENT,
           recipientLabel: LONG_NAME,
-          amount: "123456789.12",
+          amount: JSON.stringify("123456789.12"),
           symbol: "RIV",
+          ...(returnPool ? { returnPool } : {}),
         })}`,
       ],
     }),
   });
   render(<RouterProvider router={router} />);
   await screen.findByRole("heading", { level: 1 });
+  return router;
 }
 
 beforeEach(() => {
@@ -86,6 +94,15 @@ describe("Send receipt", () => {
     ]);
     expect(screen.queryByRole("table")).toBeNull();
     expect(screen.getByRole("button", { name: "Done" }).closest(".overflow-y-auto")).toBeNull();
+  });
+
+  it("returns a reloaded redemption receipt to the pool that started the swap", async () => {
+    const poolAddress = "0x2222222222222222222222222222222222222222";
+    const router = await mount(poolAddress);
+
+    fireEvent.click(screen.getByRole("button", { name: "Back to pool" }));
+    expect(await screen.findByRole("heading", { name: "Originating pool" })).toBeTruthy();
+    expect(router.state.location.pathname).toBe(`/pools/${poolAddress}`);
   });
 
   it("keeps the whole name and every digit of the amount, with no hover-only detail", async () => {

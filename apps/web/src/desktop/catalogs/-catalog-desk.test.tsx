@@ -1,3 +1,5 @@
+import { BackendApiError } from "@clc/api/client/errors";
+import { catalogKeys } from "@clc/api/features/catalogs/queries";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -69,7 +71,10 @@ const CATALOG = {
 };
 
 /** The real route has no `validateSearch`; neither does this one. */
-function mountAt(entry: string) {
+function mountAt(
+  entry: string,
+  queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+) {
   const root = createRootRoute({ component: Outlet });
   const catalog = createRoute({
     getParentRoute: () => root,
@@ -85,7 +90,6 @@ function mountAt(entry: string) {
     routeTree: root.addChildren([catalog, wallet]),
     history: createMemoryHistory({ initialEntries: [entry] }),
   });
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
@@ -143,6 +147,53 @@ describe("CatalogDesk edit inspector", () => {
     expect(image?.getAttribute("loading")).toBe("lazy");
     expect([image?.width, image?.height]).toEqual([34, 34]);
     expect(document.querySelector(`img[src="${cover}"]`)?.getAttribute("loading")).toBeNull();
+  });
+
+  it("recovers from a failed initial catalog read when retried", async () => {
+    detail.mockRejectedValueOnce(new BackendApiError(503, "Offline"));
+    mountAt("/catalogs/7");
+
+    await screen.findByRole("heading", { name: "Couldn't load catalogs." });
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    expect(await screen.findByRole("heading", { name: "Kilifi Traders" })).toBeTruthy();
+    expect(detail).toHaveBeenCalledTimes(2);
+  });
+
+  it("retains the title and member rows on a failed refresh but honors a later 404", async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    members.mockImplementation((_id, kind) =>
+      Promise.resolve({
+        items:
+          kind === "pool"
+            ? [{ id: "54", address: OWNER, name: "Kilifi Pool", imageUrl: null }]
+            : [],
+        nextCursor: null,
+      }),
+    );
+    mountAt("/catalogs/7", queryClient);
+    const row = await screen.findByRole("link", { name: "Kilifi Pool" });
+    const title = screen.getByRole("heading", { name: "Kilifi Traders" });
+
+    detail.mockRejectedValueOnce(new BackendApiError(503, "Offline"));
+    members.mockRejectedValueOnce(new BackendApiError(503, "Offline"));
+    await act(() =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: catalogKeys.detail("7") }),
+        queryClient.invalidateQueries({ queryKey: catalogKeys.members("7", "pool") }),
+      ]),
+    );
+
+    expect(await screen.findByText("Couldn't load catalogs.")).toBeTruthy();
+    expect(screen.getByText("Couldn't load catalog items.")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Kilifi Traders" })).toBe(title);
+    expect(screen.getByRole("link", { name: "Kilifi Pool" })).toBe(row);
+
+    detail.mockRejectedValueOnce(new BackendApiError(404, "Not found"));
+    const detailNotice = screen.getByText("Couldn't load catalogs.").parentElement as HTMLElement;
+    fireEvent.click(within(detailNotice).getByRole("button", { name: "Retry" }));
+    expect(await screen.findByRole("heading", { name: "Catalog not found." })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Kilifi Pool" })).toBeNull();
   });
 
   it("opens as ?edit, takes focus, and Back closes it", async () => {

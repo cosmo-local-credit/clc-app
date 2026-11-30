@@ -54,7 +54,8 @@ export function seededRecipientContext(
   recipient: { address: `0x${string}`; name: string | null } | null,
   seed: { recipient?: string; recipientLabel?: string; returnPool?: string },
 ): { recipientLabel: string | undefined; returnPool: string | undefined } {
-  const seeded = recipient !== null && recipient.address === seed.recipient;
+  const seeded =
+    recipient !== null && recipient.address.toLowerCase() === seed.recipient?.toLowerCase();
   return {
     recipientLabel: recipient?.name ?? (seeded ? seed.recipientLabel : undefined),
     returnPool: seeded ? seed.returnPool : undefined,

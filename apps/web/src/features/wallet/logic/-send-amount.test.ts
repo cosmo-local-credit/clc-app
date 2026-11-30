@@ -85,6 +85,15 @@ describe("seededRecipientContext", () => {
     );
   });
 
+  it("keeps the originating pool when the same issuer address is normalized", () => {
+    expect(
+      seededRecipientContext(
+        { address: OTHER, name: null },
+        { recipient: OTHER.toLowerCase(), returnPool: POOL },
+      ).returnPool,
+    ).toBe(POOL);
+  });
+
   it("drops both once someone else is paid", () => {
     expect(seededRecipientContext({ address: OTHER, name: null }, seed)).toEqual({
       recipientLabel: undefined,

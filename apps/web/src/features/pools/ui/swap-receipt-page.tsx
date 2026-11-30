@@ -128,7 +128,7 @@ export function SwapReceiptPage({
   const issuerAddress = receivedVoucher.data?.ownerAddress;
   const redeemReceived =
     sendReceived && issuerAddress && isAddress(issuerAddress)
-      ? { ...sendReceived, recipient: issuerAddress }
+      ? { ...sendReceived, recipient: issuerAddress, returnPool: poolAddress }
       : null;
 
   if (!details.trackingId) {

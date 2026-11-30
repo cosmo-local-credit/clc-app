@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   refetch: vi.fn(),
   saveReview: vi.fn(),
   tracking: { outcome: { kind: "pending" } } as unknown,
+  issuerAddress: undefined as string | undefined,
 }));
 
 vi.mock("#/features/reviews/hooks/use-voucher-reviews", () => ({
@@ -32,7 +33,15 @@ vi.mock("#/lib/api/reviews", () => ({ reviewsClient: { save: mocks.saveReview } 
 // The receipt around the prompt: its pool frame, tracking and reads.
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
-  Link: ({ children }: { children: ReactNode }) => <a href="/">{children}</a>,
+  Link: ({
+    children,
+    to,
+    search,
+  }: {
+    children: ReactNode;
+    to: string;
+    search?: Record<string, string>;
+  }) => <a href={search ? `${to}?${new URLSearchParams(search)}` : to}>{children}</a>,
 }));
 vi.mock("#/desktop/pools/pool-desk", () => ({
   PoolDeskFrame: ({ side }: { side: ReactNode }) => <div>{side}</div>,
@@ -41,7 +50,7 @@ vi.mock("#/features/auth/hooks/use-otx-tracking", () => ({
   useOtxTracking: () => mocks.tracking,
 }));
 vi.mock("#/features/home/hooks/use-market-voucher-detail", () => ({
-  useMarketVoucherDetail: () => ({ data: undefined }),
+  useMarketVoucherDetail: () => ({ data: { ownerAddress: mocks.issuerAddress } }),
 }));
 vi.mock("#/features/pools/hooks/use-pool-swap-settlement", () => ({
   usePoolSwapSettlement: () => ({ data: undefined, isFetching: false, isError: false }),
@@ -93,6 +102,7 @@ beforeEach(() => {
     flaggedReviewIds: [],
   };
   mocks.accessError = false;
+  mocks.issuerAddress = undefined;
   mocks.refetch.mockReset();
   mocks.saveReview.mockReset().mockResolvedValue({ saved: true });
 });
@@ -108,6 +118,23 @@ describe("the desktop swap receipt", () => {
     wrap(<SwapReceiptDesk poolAddress={POOL} details={details} />);
     expect(screen.getByRole("heading", { name: "How was your experience?" })).toBeTruthy();
     expect(mocks.target).toEqual({ kind: "pool", address: POOL });
+  });
+
+  it("passes the received voucher and originating pool to Redeem", () => {
+    const voucher = "0x2222222222222222222222222222222222222222";
+    mocks.issuerAddress = "0x3333333333333333333333333333333333333333";
+    mocks.tracking = confirmed;
+    wrap(<SwapReceiptDesk poolAddress={POOL} details={{ ...details, receiveToken: voucher }} />);
+
+    const link = screen.getByRole("link", { name: "Redeem" }) as HTMLAnchorElement;
+    const target = new URL(link.href);
+    expect(target.pathname).toBe("/wallet/send/amount");
+    expect(Object.fromEntries(target.searchParams)).toEqual({
+      token: voucher,
+      amount: "2.00",
+      recipient: mocks.issuerAddress,
+      returnPool: POOL,
+    });
   });
 });
 

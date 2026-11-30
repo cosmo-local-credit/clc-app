@@ -152,11 +152,42 @@ export function PoolSwapColumn({
       <>
         <div className="grid gap-1.5">
           <AmountBox
+            id="desk-swap-receive-amount"
+            label={receiveLabel}
+            amount={swap.toAmount}
+            highlighted
+            autoFocus={focused && Boolean(receiveTokenAddress)}
+            picker={pickerFor("to")}
+            onFocus={() => swap.focusField("to")}
+            onBlur={() => swap.blurField("to")}
+            onAmountChange={(amount) => swap.changeAmount("to", amount)}
+          />
+          <AmountHelp
+            unitValue={swap.toUnitValue ?? undefined}
+            max={swap.maxReceiveAmount}
+            symbol={selectedTo?.token.symbol}
+            maxDisabled={!swap.maxSettled}
+            onMax={swap.applyMax}
+          />
+        </div>
+        <div className="grid gap-1.5">
+          <AmountBox
             id="desk-swap-send-amount"
             label={sendLabel}
             amount={swap.fromAmount}
             invalid={swap.fromInvalid}
             picker={pickerFor("from")}
+            action={
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label={t`Reverse swap direction`}
+                disabled={!swap.canFlip}
+                onClick={swap.flip}
+              >
+                <RiArrowUpDownLine aria-hidden="true" />
+              </Button>
+            }
             onFocus={() => swap.focusField("from")}
             onBlur={() => swap.blurField("from")}
             onAmountChange={(amount) => swap.changeAmount("from", amount)}
@@ -175,37 +206,6 @@ export function PoolSwapColumn({
             unitValue={swap.fromUnitValue ?? undefined}
             max={swap.maxFromAmount}
             symbol={selectedFrom?.token.symbol}
-            maxDisabled={!swap.maxSettled}
-            onMax={swap.applyMax}
-          />
-        </div>
-        <div className="grid place-items-center">
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label={t`Reverse swap direction`}
-            disabled={!swap.canFlip}
-            onClick={swap.flip}
-          >
-            <RiArrowUpDownLine aria-hidden="true" />
-          </Button>
-        </div>
-        <div className="grid gap-1.5">
-          <AmountBox
-            id="desk-swap-receive-amount"
-            label={receiveLabel}
-            amount={swap.toAmount}
-            highlighted
-            autoFocus={focused}
-            picker={pickerFor("to")}
-            onFocus={() => swap.focusField("to")}
-            onBlur={() => swap.blurField("to")}
-            onAmountChange={(amount) => swap.changeAmount("to", amount)}
-          />
-          <AmountHelp
-            unitValue={swap.toUnitValue ?? undefined}
-            max={swap.maxReceiveAmount}
-            symbol={selectedTo?.token.symbol}
             maxDisabled={!swap.maxSettled}
             onMax={swap.applyMax}
           />
@@ -382,10 +382,7 @@ function SwapNotices({
   }
 }
 
-/**
- * The 64px amount box. `WalletAmountInput` keeps its surface, border and
- * amount type; the token picker sits inside its end edge.
- */
+/** A labelled row with the picker and shared amount input side by side. */
 function AmountBox({
   id,
   label,
@@ -394,6 +391,7 @@ function AmountBox({
   autoFocus = false,
   invalid = false,
   picker,
+  action,
   onFocus,
   onBlur,
   onAmountChange,
@@ -405,31 +403,33 @@ function AmountBox({
   autoFocus?: boolean;
   invalid?: boolean;
   picker: ReactNode;
+  action?: ReactNode;
   onFocus: () => void;
   onBlur: () => void;
   onAmountChange: (amount: string) => void;
 }) {
   return (
-    <div role="group" aria-label={label} className="relative">
-      <WalletAmountInput
-        id={id}
-        label={label}
-        highlighted={highlighted}
-        value={amount}
-        // Start-aligned like the mock; the phone keeps the input's end alignment.
-        style={{
-          height: "4rem",
-          paddingInlineEnd: "9rem",
-          paddingInlineStart: "0.875rem",
-          textAlign: "start",
-        }}
-        onValueChange={onAmountChange}
-        onFocus={onFocus}
-        onBlur={onBlur}
-        autoFocus={autoFocus}
-        aria-invalid={invalid}
-      />
-      <div className="absolute inset-y-0 end-3 flex items-center">{picker}</div>
+    <div role="group" aria-label={label} className="grid min-w-0 gap-1.5">
+      <div className="flex min-h-7 items-center justify-between gap-2">
+        <label htmlFor={id} className="font-medium text-sm">
+          {label}
+        </label>
+        {action}
+      </div>
+      <div className="grid grid-cols-[8.5rem_minmax(0,1fr)] items-stretch gap-2">
+        {picker}
+        <WalletAmountInput
+          id={id}
+          label={label}
+          highlighted={highlighted}
+          value={amount}
+          onValueChange={onAmountChange}
+          onFocus={onFocus}
+          onBlur={onBlur}
+          autoFocus={autoFocus}
+          aria-invalid={invalid}
+        />
+      </div>
     </div>
   );
 }
@@ -506,16 +506,28 @@ function TokenPicker({
     <PopoverRoot open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger
         render={
-          <Button variant="outline" aria-label={title} className="max-w-32 gap-2 px-2.5">
-            {token ? <TokenLogo token={token} size={20} /> : null}
-            <span dir="ltr" className="min-w-0 truncate text-sm font-semibold">
-              {token?.symbol ?? "—"}
-            </span>
+          <Button
+            variant="outline"
+            aria-label={title}
+            className="min-w-0 justify-between gap-2 px-2.5"
+          >
+            {token ? (
+              <>
+                <TokenLogo token={token} size={20} />
+                <span dir="ltr" className="min-w-0 truncate text-sm font-semibold">
+                  {token.symbol}
+                </span>
+              </>
+            ) : (
+              <span className="min-w-0 whitespace-normal text-start text-xs font-semibold">
+                <Trans id="Choose a voucher">Choose a voucher</Trans>
+              </span>
+            )}
             <RiArrowDownSLine aria-hidden="true" className="text-muted-foreground" />
           </Button>
         }
       />
-      <PopoverContent align="end" className="w-80 p-1">
+      <PopoverContent align="start" className="w-80 p-1">
         <PopoverTitle className="px-2 pt-1.5 pb-1 text-xs font-medium text-muted-foreground">
           {title}
         </PopoverTitle>
