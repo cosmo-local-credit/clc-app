@@ -1,10 +1,11 @@
-import { useState, type ComponentProps } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 
 import { cn } from "#/lib/utils";
 import { Skeleton } from "./skeleton";
 
 type ProgressiveImageProps = ComponentProps<"img"> & {
   skeletonClassName?: string;
+  loadingPlaceholder?: ReactNode;
 };
 
 /**
@@ -18,6 +19,7 @@ export function ProgressiveImage({
   onError,
   onLoad,
   skeletonClassName,
+  loadingPlaceholder,
   src,
   ...props
 }: ProgressiveImageProps) {
@@ -26,15 +28,17 @@ export function ProgressiveImage({
 
   return (
     <>
-      {loaded ? null : (
-        <Skeleton
-          aria-hidden="true"
-          className={cn(
-            "absolute inset-0 rounded-none motion-reduce:animate-none",
-            skeletonClassName,
-          )}
-        />
-      )}
+      {loaded
+        ? null
+        : (loadingPlaceholder ?? (
+            <Skeleton
+              aria-hidden="true"
+              className={cn(
+                "absolute inset-0 rounded-none motion-reduce:animate-none",
+                skeletonClassName,
+              )}
+            />
+          ))}
       <img
         {...props}
         src={src}

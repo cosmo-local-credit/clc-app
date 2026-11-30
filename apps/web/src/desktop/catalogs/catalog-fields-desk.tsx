@@ -1,23 +1,21 @@
 import { getFieldError } from "@clc/core/lib/forms";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { type ReactNode, useState } from "react";
-import { RiBookOpenLine } from "react-icons/ri";
 
 import { PublicLocationWarning } from "#/components/public-location-warning";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
+import { CatalogPicture } from "#/components/ui/catalog-picture";
 import { ConfirmDialog } from "#/components/ui/confirm-dialog";
 import { Field } from "#/components/ui/field";
 import { ImageUploadField } from "#/components/ui/image-upload-field";
 import { Input } from "#/components/ui/input";
 import { LocationPicker } from "#/components/ui/location-picker";
-import { ProgressiveImage } from "#/components/ui/progressive-image";
 import { TagCombobox } from "#/components/ui/tag-combobox";
 import { Textarea } from "#/components/ui/textarea";
 import type { useCatalogForm } from "#/features/catalogs/hooks/use-catalog-form";
 import { isStorageConfigured } from "#/lib/api/storage";
 import { translateValidationError } from "#/lib/validation-i18n";
-import { cn } from "#/lib/utils";
 
 type CatalogFormModel = ReturnType<typeof useCatalogForm>;
 
@@ -195,32 +193,6 @@ export function CatalogFieldsDesk({
   );
 }
 
-/** The catalog's square mark: its picture, or the book on the catalog colour. */
-export function CatalogMarkDesk({
-  url,
-  size = "md",
-}: {
-  url: string | null | undefined;
-  size?: "md" | "lg";
-}) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "flex shrink-0 items-center justify-center overflow-hidden",
-        size === "lg" ? "size-14" : "size-[34px]",
-        url ? "border border-border bg-card" : "bg-catalog text-white",
-      )}
-    >
-      {url ? (
-        <ProgressiveImage src={url} alt="" className="size-full object-cover" />
-      ) : (
-        <RiBookOpenLine className={size === "lg" ? "size-6" : "size-4"} />
-      )}
-    </span>
-  );
-}
-
 /** The Catalogs row the form produces, live. */
 export function CatalogPreviewDesk({ model }: { model: CatalogFormModel }) {
   const { t } = useLingui();
@@ -228,7 +200,7 @@ export function CatalogPreviewDesk({ model }: { model: CatalogFormModel }) {
     <model.form.Subscribe selector={(state) => state.values}>
       {(values) => (
         <div className="flex min-h-14 min-w-0 items-center gap-3 border border-border bg-card px-3.5 py-2.5">
-          <CatalogMarkDesk url={values.imageUrl || null} />
+          <CatalogPicture url={values.imageUrl || null} size={34} />
           <div className="min-w-0 flex-1">
             <div dir="auto" className="truncate text-sm font-semibold">
               {values.name.trim() || t`Catalog`}

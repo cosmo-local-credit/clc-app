@@ -1,20 +1,7 @@
 import type { Catalog } from "@clc/core/features/catalogs/logic";
 import { Link } from "@tanstack/react-router";
-import { RiBookOpenLine } from "react-icons/ri";
 import { Badge } from "#/components/ui/badge";
-import { ProgressiveImage } from "#/components/ui/progressive-image";
-
-export function CatalogPicture({ url }: { url: string | null }) {
-  return (
-    <span className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden border border-border bg-card">
-      {url ? (
-        <ProgressiveImage src={url} alt="" className="size-full object-cover" />
-      ) : (
-        <RiBookOpenLine className="size-6 text-muted-foreground" aria-hidden="true" />
-      )}
-    </span>
-  );
-}
+import { CatalogPicture } from "#/components/ui/catalog-picture";
 
 export function CatalogRow({
   catalog,

@@ -236,35 +236,6 @@ export function defaultPoolSwapFrom(
   return tokens.find((token) => token.canSwapIn && token.id !== excludeId);
 }
 
-/**
- * The To side's default: the pool's own voucher when it can pay it out, else
- * whatever it holds most of.
- *
- * The default voucher is what a pool is denominated in, so it is the swap a
- * holder is most often there to make. `defaultVoucherId` is a catalog id, which
- * only a catalogued voucher can match — exactly the rows this list is built
- * from.
- */
-export function defaultPoolSwapTo(
-  tokens: PoolSwapToken[],
-  pool: UserPool,
-  vouchers: PoolVoucher[],
-  excludeId?: string,
-): PoolSwapToken | undefined {
-  const available = tokens.filter((token) => token.canSwapOut && token.id !== excludeId);
-  const defaultAddress = pool.defaultVoucherId
-    ? vouchers.find((voucher) => voucher.id === pool.defaultVoucherId)?.tokenAddress.toLowerCase()
-    : undefined;
-  const preferred = defaultAddress
-    ? available.find((token) => token.id === defaultAddress)
-    : undefined;
-  if (preferred) return preferred;
-  return available.reduce<PoolSwapToken | undefined>((most, token) => {
-    if (!most) return token;
-    return BigInt(token.liquidityRaw) > BigInt(most.liquidityRaw) ? token : most;
-  }, undefined);
-}
-
 /** Held first, largest first within that, then alphabetically. */
 function compareForPicker(a: PoolSwapToken, b: PoolSwapToken): number {
   if (a.held !== b.held) return a.held ? -1 : 1;

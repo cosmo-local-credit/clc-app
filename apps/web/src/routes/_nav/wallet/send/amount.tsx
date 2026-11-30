@@ -20,9 +20,8 @@ const searchSchema = z.object({
   /** Amount to seed the field with, carried in from a shortcut such as post-swap send. */
   amount: z.string().optional().catch(undefined),
   /**
-   * Pool to return to once the send completes, set by that pool's Deposit
-   * shortcut. An address rather than a path so nothing can steer the receipt's
-   * exit at an arbitrary route.
+   * Pool to return to after a deposit or a redemption from its swap receipt.
+   * An address rather than a path so the exit stays on the Pool detail route.
    */
   returnPool: z.string().optional().catch(undefined),
 });

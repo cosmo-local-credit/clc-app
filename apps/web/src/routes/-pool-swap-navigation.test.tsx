@@ -199,7 +199,7 @@ describe("pool swap navigation", () => {
       trackingId: "swap-tracking-1",
       signatureType: "secp256k1",
     });
-    const router = createTestRouter();
+    const router = createTestRouter("?receive=0x2222222222222222222222222222222222222222");
     render(<RouterProvider router={router} />);
 
     // The amount field opens empty, so the swap has to be sized before the CTA
@@ -257,13 +257,18 @@ describe("pool swap navigation", () => {
     expect(within(screen.getByRole("group", { name: "You send" })).getByText("TTX")).toBeTruthy();
   });
 
-  it("opens on the pool's own defaults without a linked voucher", async () => {
-    render(<RouterProvider router={createTestRouter()} />);
+  it.each(["", "?receive=not-a-pool-voucher"])(
+    "only defaults the send side without a usable receive seed (%s)",
+    async (search) => {
+      render(<RouterProvider router={createTestRouter(search)} />);
 
-    const send = await screen.findByRole("group", { name: "You send" });
-    expect(within(send).getByText("RAMBO")).toBeTruthy();
-    expect(
-      within(screen.getByRole("group", { name: "You receive" })).getByText("TTX"),
-    ).toBeTruthy();
-  });
+      const send = await screen.findByRole("group", { name: "You send" });
+      expect(within(send).getByText("RAMBO")).toBeTruthy();
+      expect(
+        within(screen.getByRole("group", { name: "You receive" })).getByRole("button", {
+          name: "Choose a voucher",
+        }),
+      ).toBeTruthy();
+    },
+  );
 });

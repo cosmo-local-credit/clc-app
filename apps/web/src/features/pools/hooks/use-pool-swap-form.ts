@@ -34,7 +34,6 @@ import {
   type PoolSwapToken,
   buildPoolSwapTokens,
   defaultPoolSwapFrom,
-  defaultPoolSwapTo,
 } from "#/features/pools/logic/pool-swap-tokens";
 import { useCaliburDelegation } from "#/features/webauthn/hooks/use-calibur-delegation";
 
@@ -74,10 +73,9 @@ export function usePoolSwapForm({
   const vouchers = vouchersQuery.vouchers;
   const reads = usePoolSwapTokenReads(pool, vouchers, address);
 
+  const receiveSeed = receiveTokenAddress?.toLowerCase();
   const [fromTokenId, setFromTokenId] = useState<string | undefined>(undefined);
-  const [toTokenId, setToTokenId] = useState<string | undefined>(
-    receiveTokenAddress?.toLowerCase(),
-  );
+  const [toTokenId, setToTokenId] = useState(receiveSeed);
   const [fromAmount, setFromAmount] = useState("");
   const [fromMaxAmountRaw, setFromMaxAmountRaw] = useState<string | null>(null);
   const [toAmount, setToAmount] = useState("");
@@ -86,12 +84,12 @@ export function usePoolSwapForm({
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmError, setConfirmError] = useState<string | null>(null);
 
-  // A view that stays mounted while the URL names another voucher to receive
-  // (the desktop column beside a pool's voucher links) follows it.
+  // The desktop column can stay mounted when a shortcut adds, changes or
+  // removes the receive seed. A fresh unseeded swap leaves this side blank.
   useEffect(() => {
-    if (!receiveTokenAddress) return;
-    setToTokenId(receiveTokenAddress.toLowerCase());
-  }, [receiveTokenAddress]);
+    setToTokenId(receiveSeed);
+    setFromTokenId((id) => (id === receiveSeed ? undefined : id));
+  }, [receiveSeed]);
 
   const swapTokens = useMemo(
     () => (pool ? buildPoolSwapTokens({ pool, vouchers, reads: reads.data }) : []),
@@ -109,18 +107,10 @@ export function usePoolSwapForm({
   // is selected on the other side now: keyed off the live selection, choosing a
   // different receive voucher would hand the send side back to that default.
   const selectedFrom =
-    chosenFrom ??
-    (tokensPending
-      ? undefined
-      : defaultPoolSwapFrom(swapTokens, receiveTokenAddress?.toLowerCase()));
-  const chosenTo = swapTokens.find(
+    chosenFrom ?? (tokensPending ? undefined : defaultPoolSwapFrom(swapTokens, receiveSeed));
+  const selectedTo = swapTokens.find(
     (token) => token.id === toTokenId && token.id !== selectedFrom?.id,
   );
-  const selectedTo =
-    chosenTo ??
-    (tokensPending || !pool
-      ? undefined
-      : defaultPoolSwapTo(swapTokens, pool, vouchers, selectedFrom?.id));
 
   const maximum = usePoolSwapMaximum({
     poolAddress: pool?.address,
@@ -218,6 +208,8 @@ export function usePoolSwapForm({
   const isValidAmount =
     pool?.active !== false &&
     !!address &&
+    !!selectedFrom &&
+    !!selectedTo &&
     delegationStatus !== "checking" &&
     Number(sourceAmount) > 0 &&
     !!quote.data &&

@@ -1,17 +1,18 @@
 import type { Catalog, CatalogKind } from "@clc/core/features/catalogs/logic";
-import { BackendApiError } from "@clc/api/client/errors";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { RiAddLine, RiFileCopyLine, RiShareLine } from "react-icons/ri";
 
 import { AuthenticatedDetailsGate } from "#/components/auth/authenticated-details-gate";
+import { CatalogRefreshError } from "#/components/catalogs/catalog-refresh-error";
 import {
   ResourceMessageButton,
   ResourceOwnerContact,
 } from "#/components/messaging/resource-owner-contact";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
+import { CatalogPicture } from "#/components/ui/catalog-picture";
 import { ProgressiveImage } from "#/components/ui/progressive-image";
 import { Skeleton } from "#/components/ui/skeleton";
 import { MarketAvatar } from "#/desktop/market/market-bits";
@@ -23,7 +24,7 @@ import { type CatalogEditor, useCatalogEditor } from "#/features/catalogs/hooks/
 import { useCatalogForm } from "#/features/catalogs/hooks/use-catalog-form";
 import { useCatalogMembers } from "#/features/catalogs/hooks/use-catalog-members";
 import { useCatalogShare } from "#/features/catalogs/hooks/use-catalog-share";
-import { CatalogFieldsDesk, CatalogMarkDesk } from "./catalog-fields-desk";
+import { CatalogFieldsDesk } from "./catalog-fields-desk";
 import { CatalogMemberPickerDesk } from "./catalog-member-picker-desk";
 
 /**
@@ -34,7 +35,7 @@ import { CatalogMemberPickerDesk } from "./catalog-member-picker-desk";
  */
 export function CatalogDesk({ id, editor }: { id: string; editor?: CatalogEditor }) {
   const { t } = useLingui();
-  const { query, catalog, canEdit } = useCatalogDetail(id);
+  const { query, catalog, notFound, canEdit } = useCatalogDetail(id);
   const localEditor = useCatalogEditor();
   const { editing, open: openEditor, close: closeEditor } = editor ?? localEditor;
   useDeskTrailLabel(catalog?.name);
@@ -46,14 +47,10 @@ export function CatalogDesk({ id, editor }: { id: string; editor?: CatalogEditor
           <Skeleton className="h-14 w-96" />
           <Skeleton className="h-40" />
         </div>
-      ) : query.isError ? (
+      ) : query.isError && !catalog ? (
         <div className="grid justify-items-start gap-3">
           <DeskTitle>
-            {query.error instanceof BackendApiError && query.error.status === 404 ? (
-              <Trans>Catalog not found.</Trans>
-            ) : (
-              <Trans>Couldn't load catalogs.</Trans>
-            )}
+            {notFound ? <Trans>Catalog not found.</Trans> : <Trans>Couldn't load catalogs.</Trans>}
           </DeskTitle>
           <Button variant="outline" pending={query.isFetching} onClick={() => void query.refetch()}>
             <Trans>Retry</Trans>
@@ -62,7 +59,7 @@ export function CatalogDesk({ id, editor }: { id: string; editor?: CatalogEditor
       ) : catalog ? (
         <>
           <div className="flex min-w-0 items-center gap-3">
-            <CatalogMarkDesk url={catalog.imageUrl} size="lg" />
+            <CatalogPicture url={catalog.imageUrl} size={56} />
             <DeskTitleRow
               className="min-w-0 flex-1"
               title={
@@ -94,6 +91,9 @@ export function CatalogDesk({ id, editor }: { id: string; editor?: CatalogEditor
               }
             />
           </div>
+          {query.isError ? (
+            <CatalogRefreshError retrying={query.isFetching} onRetry={() => void query.refetch()} />
+          ) : null}
           {catalog.description || catalog.tags.length > 0 ? (
             <div className="grid gap-3">
               {catalog.description ? (
@@ -189,7 +189,8 @@ function CatalogMembersDesk({
             </div>
           ))}
         </DeskRowList>
-      ) : query.isError ? (
+      ) : null}
+      {query.isError ? (
         <div className="grid justify-items-start gap-2">
           <p role="alert" className="text-sm">
             <Trans>Couldn't load catalog items.</Trans>
@@ -198,11 +199,13 @@ function CatalogMembersDesk({
             <Trans>Retry</Trans>
           </Button>
         </div>
-      ) : empty ? (
+      ) : null}
+      {empty ? (
         <p className="text-sm text-muted-foreground">
           {kind === "pool" ? <Trans>No pools yet.</Trans> : <Trans>No vouchers yet.</Trans>}
         </p>
-      ) : (
+      ) : null}
+      {items.length > 0 || query.hasNextPage ? (
         <div className="grid gap-2">
           <DeskRowList>
             {items.map((item) => {
@@ -280,7 +283,7 @@ function CatalogMembersDesk({
             </Button>
           ) : null}
         </div>
-      )}
+      ) : null}
       {canEdit ? (
         <CatalogMemberPickerDesk
           catalogId={catalogId}

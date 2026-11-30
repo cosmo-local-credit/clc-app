@@ -490,6 +490,7 @@ describe("SwapReceiptPage", () => {
     expect(target.pathname).toBe("/wallet/send");
     expect(target.searchParams.get("token")).toBe(TTX_ADDRESS);
     expect(target.searchParams.get("amount")).toBe("2.00");
+    expect(target.searchParams.has("returnPool")).toBe(false);
   });
 
   it("offers to redeem the exact received amount to the current issuer above Send", () => {
@@ -512,6 +513,7 @@ describe("SwapReceiptPage", () => {
     expect(target.searchParams.get("token")).toBe(TTX_ADDRESS);
     expect(target.searchParams.get("recipient")).toBe(ISSUER_ADDRESS);
     expect(target.searchParams.get("amount")).toBe("2.00");
+    expect(target.searchParams.get("returnPool")).toBe(POOL_ADDRESS);
   });
 
   it("keeps Redeem disabled when the current issuer is not available", () => {

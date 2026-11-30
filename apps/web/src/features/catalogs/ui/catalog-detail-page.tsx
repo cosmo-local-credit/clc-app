@@ -1,13 +1,13 @@
-import { BackendApiError } from "@clc/api/client/errors";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useState } from "react";
-import { CatalogPicture } from "#/components/catalogs/catalog-row";
 import { AuthenticatedDetailsGate } from "#/components/auth/authenticated-details-gate";
+import { CatalogRefreshError } from "#/components/catalogs/catalog-refresh-error";
 import {
   ResourceMessageButton,
   ResourceOwnerContact,
 } from "#/components/messaging/resource-owner-contact";
 import { Button } from "#/components/ui/button";
+import { CatalogPicture } from "#/components/ui/catalog-picture";
 import {
   SheetBackdrop,
   SheetContent,
@@ -26,7 +26,7 @@ import { ListSkeleton } from "#/components/ui/list-skeleton";
 
 export function CatalogDetailPage({ id, editor }: { id: string; editor?: CatalogEditor }) {
   const { t } = useLingui();
-  const { query, catalog, canEdit } = useCatalogDetail(id);
+  const { query, catalog, notFound, canEdit } = useCatalogDetail(id);
   const [localEditing, setLocalEditing] = useState(false);
   const editing = editor?.editing ?? localEditing;
   const openEditor = editor?.open ?? (() => setLocalEditing(true));
@@ -36,14 +36,10 @@ export function CatalogDetailPage({ id, editor }: { id: string; editor?: Catalog
       <BackChevron label={t`Catalogs`} to="/market" search={{ scope: "catalogs" }} />
       {query.isPending ? (
         <ListSkeleton shape="cards" count={1} label={<Trans>Loading…</Trans>} />
-      ) : query.isError ? (
+      ) : query.isError && !catalog ? (
         <div className="space-y-3">
           <h1 className="font-heading text-[1.75rem] font-bold leading-tight">
-            {query.error instanceof BackendApiError && query.error.status === 404 ? (
-              <Trans>Catalog not found.</Trans>
-            ) : (
-              <Trans>Couldn't load catalogs.</Trans>
-            )}
+            {notFound ? <Trans>Catalog not found.</Trans> : <Trans>Couldn't load catalogs.</Trans>}
           </h1>
           <Button
             variant="outline"
@@ -75,6 +71,9 @@ export function CatalogDetailPage({ id, editor }: { id: string; editor?: Catalog
             </div>
             <CatalogShareButton id={catalog.id} name={catalog.name} className="-me-3 -mt-2" />
           </header>
+          {query.isError ? (
+            <CatalogRefreshError retrying={query.isFetching} onRetry={() => void query.refetch()} />
+          ) : null}
           {catalog.description ? (
             <p dir="auto" className="whitespace-pre-wrap text-sm leading-relaxed">
               {catalog.description}
