@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 /**
@@ -148,13 +148,13 @@ function openViewport(desktop: boolean) {
   document.documentElement.dataset.layout = desktop ? "desktop" : "mobile";
 }
 
-function renderSwap() {
+function renderSwap(receiveTokenAddress?: string) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={queryClient}>
       <LayoutSwitch
-        mobile={<PoolSwapPage poolAddress={POOL} />}
-        desktop={<PoolSwapColumn poolAddress={POOL} />}
+        mobile={<PoolSwapPage poolAddress={POOL} receiveTokenAddress={receiveTokenAddress} />}
+        desktop={<PoolSwapColumn poolAddress={POOL} receiveTokenAddress={receiveTokenAddress} />}
       />
     </QueryClientProvider>,
   );
@@ -196,11 +196,28 @@ afterEach(() => {
 });
 
 describe("Pool swap across a phone/desktop view switch", () => {
+  it("requires a receive voucher on the generic desktop swap", async () => {
+    openViewport(true);
+    renderSwap();
+
+    await enterReceiveAmount();
+    expect(swapButton()).toHaveProperty("disabled", true);
+    expect(screen.getByRole("button", { name: "You receive" }).textContent).toBe(
+      "Choose a voucher",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "You receive" }));
+    fireEvent.click(await screen.findByRole("button", { name: /TTX/ }));
+    await waitFor(() => expect(swapButton()).toHaveProperty("disabled", false));
+    expect(
+      within(screen.getByRole("button", { name: "You receive" })).getByText("TTX"),
+    ).toBeTruthy();
+  });
+
   it.each([false, true])(
     "keeps Swap busy in the other view until the relaying swap settles (starting desktop: %s)",
     async (desktop) => {
       openViewport(desktop);
-      renderSwap();
+      renderSwap(TTX);
 
       await enterReceiveAmount();
       await waitFor(() => expect(swapButton().hasAttribute("disabled")).toBe(false));

@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BackendApiError } from "@clc/api/client/errors";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { toDateTimeLocalValue } from "@clc/core/features/reports/logic";
 import type { Want } from "@clc/core/features/wants/logic";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { WantFormPage } from "./want-form-page";
@@ -433,7 +434,10 @@ describe("Want form", () => {
     });
     fireEvent.click(screen.getByRole("checkbox", { name: "Share my phone number" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "No ending date" }));
-    fireEvent.change(screen.getByLabelText("Ends"), { target: { value: "2026-11-30T12:00" } });
+    const tomorrow = new Date(Date.now() + 86_400_000).toISOString();
+    fireEvent.change(screen.getByLabelText("Ends"), {
+      target: { value: toDateTimeLocalValue(tomorrow) },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Create Want" }));
 
     await waitFor(() =>

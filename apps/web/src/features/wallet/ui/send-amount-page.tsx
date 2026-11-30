@@ -35,7 +35,7 @@ export function SendAmountPage({
   recipientLabel?: string;
   /** Prefilled amount from a shortcut into this screen, such as send-after-swap. */
   amount?: string;
-  /** Pool whose Deposit shortcut opened this screen; carried on to the receipt. */
+  /** Pool that opened this deposit or redemption, carried on to the receipt. */
   returnPool?: string;
 }) {
   const { t } = useLingui();

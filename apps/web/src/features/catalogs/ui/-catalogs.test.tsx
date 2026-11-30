@@ -1,5 +1,6 @@
+import { catalogKeys } from "@clc/api/features/catalogs/queries";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { BackendApiError } from "@clc/api/client/errors";
@@ -610,6 +611,33 @@ describe("catalog curation", () => {
     expect(await screen.findByRole("heading", { name: "Couldn't load catalogs." })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
     expect(await screen.findByRole("heading", { name: "Local makers" })).toBeTruthy();
+  });
+  it("keeps the loaded catalog mounted during a delayed refresh, failure, and retry", async () => {
+    const { queryClient } = mount(<CatalogDetailPage id="7" />);
+    const title = await screen.findByRole("heading", { name: "Local makers" });
+    const queryKey = catalogKeys.detail("7");
+    let failRefresh: (error: Error) => void = () => {};
+    mocks.api.detail.mockReturnValueOnce(
+      new Promise((_resolve, reject) => {
+        failRefresh = reject;
+      }),
+    );
+
+    act(() => {
+      void queryClient.invalidateQueries({ queryKey });
+    });
+    expect(queryClient.isFetching({ queryKey })).toBe(1);
+    expect(screen.getByRole("heading", { name: "Local makers" })).toBe(title);
+
+    await act(async () => failRefresh(new BackendApiError(503, "Offline")));
+    expect(await screen.findByRole("alert")).toHaveProperty(
+      "textContent",
+      "Couldn't load catalogs.",
+    );
+    expect(screen.getByRole("heading", { name: "Local makers" })).toBe(title);
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+    expect(screen.getByRole("heading", { name: "Local makers" })).toBe(title);
   });
   it("changes ownership data when the active session changes", async () => {
     const other = `0x${"c".repeat(40)}`;

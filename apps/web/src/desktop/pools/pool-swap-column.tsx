@@ -196,7 +196,7 @@ export function PoolSwapColumn({
             label={receiveLabel}
             amount={swap.toAmount}
             highlighted
-            autoFocus={focused}
+            autoFocus={focused && Boolean(receiveTokenAddress)}
             picker={pickerFor("to")}
             onFocus={() => swap.focusField("to")}
             onBlur={() => swap.blurField("to")}
@@ -507,10 +507,18 @@ function TokenPicker({
       <PopoverTrigger
         render={
           <Button variant="outline" aria-label={title} className="max-w-32 gap-2 px-2.5">
-            {token ? <TokenLogo token={token} size={20} /> : null}
-            <span dir="ltr" className="min-w-0 truncate text-sm font-semibold">
-              {token?.symbol ?? "—"}
-            </span>
+            {token ? (
+              <>
+                <TokenLogo token={token} size={20} />
+                <span dir="ltr" className="min-w-0 truncate text-sm font-semibold">
+                  {token.symbol}
+                </span>
+              </>
+            ) : (
+              <span className="min-w-0 whitespace-normal text-start text-xs font-semibold">
+                <Trans id="Choose a voucher">Choose a voucher</Trans>
+              </span>
+            )}
             <RiArrowDownSLine aria-hidden="true" className="text-muted-foreground" />
           </Button>
         }

@@ -306,11 +306,21 @@ describe("Wallet structure", () => {
 
 describe("Wallet catalogs", () => {
   it("lists the catalogs the account owns and offers Create while the allowance has room", async () => {
+    const photo = "https://storage.example/catalog.webp";
+    mocks.catalogs.mockResolvedValue({
+      catalogs: [{ ...CATALOG, imageUrl: photo }],
+      nextCursor: null,
+    });
     mount();
 
     const catalogs = section("My Catalogs");
     const row = await within(catalogs).findByRole("link", { name: /Local makers/ });
     expect(row.getAttribute("href")).toBe("/catalogs/7");
+    const thumbnail = row.querySelector("img") as HTMLImageElement;
+    expect(thumbnail.src).toBe(photo);
+    expect(thumbnail.getAttribute("loading")).toBe("lazy");
+    fireEvent.error(thumbnail);
+    expect(thumbnail.parentElement?.querySelector("svg")).toBeTruthy();
     expect(within(catalogs).getByText("1 of 3 used")).toBeTruthy();
     expect(within(catalogs).getByRole("link", { name: "Create" }).getAttribute("href")).toBe(
       "/catalogs/create",

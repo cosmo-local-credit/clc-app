@@ -5,7 +5,6 @@ import {
   type PoolSwapTokenReads,
   buildPoolSwapTokens,
   defaultPoolSwapFrom,
-  defaultPoolSwapTo,
   poolVouchersFromRegistry,
 } from "./pool-swap-tokens";
 
@@ -303,47 +302,6 @@ describe("defaultPoolSwapFrom", () => {
 
     expect(defaultPoolSwapFrom(tokens)?.token.symbol).toBe("KAW");
     expect(defaultPoolSwapFrom(tokens, KAW.toLowerCase())?.token.symbol).toBe("SAR");
-  });
-});
-
-describe("defaultPoolSwapTo", () => {
-  const vouchers = [
-    voucher({ id: "v1", tokenAddress: KAW, symbol: "KAW" }),
-    voucher({ id: "v2", tokenAddress: SAR, symbol: "SAR" }),
-    voucher({ id: "v3", tokenAddress: PLK, symbol: "PLK" }),
-  ];
-  const liquidity = new Map([
-    [KAW.toLowerCase(), reads({ poolBalanceRaw: "10000000" })],
-    [SAR.toLowerCase(), reads({ poolBalanceRaw: "90000000" })],
-    [PLK.toLowerCase(), reads({ poolBalanceRaw: "20000000" })],
-  ]);
-
-  it("prefers the voucher the pool is denominated in", () => {
-    const basePool = pool({ limiterAddress: null, defaultVoucherId: "v3" });
-    const tokens = buildPoolSwapTokens({ pool: basePool, vouchers, reads: liquidity });
-
-    expect(defaultPoolSwapTo(tokens, basePool, vouchers)?.token.symbol).toBe("PLK");
-  });
-
-  it("falls back to whatever the pool holds most of, excluding the input side", () => {
-    const basePool = pool({ limiterAddress: null });
-    const tokens = buildPoolSwapTokens({ pool: basePool, vouchers, reads: liquidity });
-
-    expect(defaultPoolSwapTo(tokens, basePool, vouchers)?.token.symbol).toBe("SAR");
-    expect(defaultPoolSwapTo(tokens, basePool, vouchers, SAR.toLowerCase())?.token.symbol).toBe(
-      "PLK",
-    );
-  });
-
-  it("skips the default voucher when the pool cannot pay it out", () => {
-    const basePool = pool({ limiterAddress: null, defaultVoucherId: "v1" });
-    const tokens = buildPoolSwapTokens({
-      pool: basePool,
-      vouchers,
-      reads: new Map([...liquidity, [KAW.toLowerCase(), reads({ poolBalanceRaw: "0" })]]),
-    });
-
-    expect(defaultPoolSwapTo(tokens, basePool, vouchers)?.token.symbol).toBe("SAR");
   });
 });
 
