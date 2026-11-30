@@ -148,13 +148,19 @@ function openViewport(desktop: boolean) {
   document.documentElement.dataset.layout = desktop ? "desktop" : "mobile";
 }
 
-function renderSwap(receiveTokenAddress?: string) {
+function renderSwap(receiveTokenAddress?: string, focused = false) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={queryClient}>
       <LayoutSwitch
         mobile={<PoolSwapPage poolAddress={POOL} receiveTokenAddress={receiveTokenAddress} />}
-        desktop={<PoolSwapColumn poolAddress={POOL} receiveTokenAddress={receiveTokenAddress} />}
+        desktop={
+          <PoolSwapColumn
+            poolAddress={POOL}
+            receiveTokenAddress={receiveTokenAddress}
+            focused={focused}
+          />
+        }
       />
     </QueryClientProvider>,
   );
@@ -196,21 +202,56 @@ afterEach(() => {
 });
 
 describe("Pool swap across a phone/desktop view switch", () => {
-  it("requires a receive voucher on the generic desktop swap", async () => {
+  it("puts the receive row first and requires a receive voucher on desktop", async () => {
     openViewport(true);
     renderSwap();
 
+    const receive = await screen.findByRole("group", { name: "You receive" });
+    const send = screen.getByRole("group", { name: "You send" });
+    const receiveAmount = within(receive).getByRole("textbox", { name: "You receive" });
+    const sendAmount = within(send).getByRole("textbox", { name: "You send" });
+    expect(screen.getAllByRole("textbox")).toEqual([receiveAmount, sendAmount]);
+    expect(within(receive).getByText("You receive", { selector: "label" })).toHaveProperty(
+      "htmlFor",
+      receiveAmount.id,
+    );
+    expect(within(send).getByText("You send", { selector: "label" })).toHaveProperty(
+      "htmlFor",
+      sendAmount.id,
+    );
+    expect(receiveAmount.classList.contains("border-primary")).toBe(true);
+    expect(sendAmount.classList.contains("border-primary")).toBe(false);
+    const reverse = within(send).getByRole("button", { name: "Reverse swap direction" });
+    expect(reverse).toHaveProperty("disabled", true);
+
     await enterReceiveAmount();
     expect(swapButton()).toHaveProperty("disabled", true);
-    expect(screen.getByRole("button", { name: "You receive" }).textContent).toBe(
-      "Choose a voucher",
-    );
-    fireEvent.click(screen.getByRole("button", { name: "You receive" }));
+    const picker = within(receive).getByRole("button", { name: "You receive" });
+    expect(picker.textContent).toBe("Choose a voucher");
+    fireEvent.click(picker);
     fireEvent.click(await screen.findByRole("button", { name: /TTX/ }));
     await waitFor(() => expect(swapButton()).toHaveProperty("disabled", false));
+    expect(within(picker).getByText("TTX")).toBeTruthy();
+    expect(reverse).toHaveProperty("disabled", false);
+
+    fireEvent.click(reverse);
+    expect(within(picker).getByText("RAMBO")).toBeTruthy();
     expect(
-      within(screen.getByRole("button", { name: "You receive" })).getByText("TTX"),
+      within(within(send).getByRole("button", { name: "You send" })).getByText("TTX"),
     ).toBeTruthy();
+  });
+
+  it("focuses the seeded desktop receive amount and formats it on blur", async () => {
+    openViewport(true);
+    renderSwap(TTX, true);
+
+    const receive = await screen.findByRole("textbox", { name: "You receive" });
+    expect(document.activeElement).toBe(receive);
+
+    await enterReceiveAmount();
+    expect(receive).toHaveProperty("value", "50");
+    act(() => receive.blur());
+    expect(receive).toHaveProperty("value", "50.00");
   });
 
   it.each([false, true])(
