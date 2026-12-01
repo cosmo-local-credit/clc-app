@@ -14,13 +14,15 @@ describe("mayActOnAccount", () => {
   it("lets an admin act on users only", () => {
     const admin = { role: "ADMIN", address: A } as const;
     expect(mayActOnAccount(admin, { role: "USER", address: B })).toBe(true);
+    expect(mayActOnAccount(admin, { role: "REGIONAL_ADMIN", address: B })).toBe(false);
     expect(mayActOnAccount(admin, { role: "ADMIN", address: B })).toBe(false);
     expect(mayActOnAccount(admin, { role: "SUPERADMIN", address: B })).toBe(false);
   });
 
-  it("lets a superadmin act on users and admins but never a superadmin", () => {
+  it("lets a superadmin act on users, admins and regional admins but never a superadmin", () => {
     const superadmin = { role: "SUPERADMIN", address: A } as const;
     expect(mayActOnAccount(superadmin, { role: "USER", address: B })).toBe(true);
+    expect(mayActOnAccount(superadmin, { role: "REGIONAL_ADMIN", address: B })).toBe(true);
     expect(mayActOnAccount(superadmin, { role: "ADMIN", address: B })).toBe(true);
     expect(mayActOnAccount(superadmin, { role: "SUPERADMIN", address: B })).toBe(false);
   });
@@ -34,8 +36,8 @@ describe("mayActOnAccount", () => {
     ).toBe(false);
   });
 
-  it("gives a plain user no control", () => {
-    expect(mayActOnAccount({ role: "USER", address: A }, { role: "USER", address: B })).toBe(false);
+  it.each(["USER", "REGIONAL_ADMIN"] as const)("gives %s no global control", (role) => {
+    expect(mayActOnAccount({ role, address: A }, { role: "USER", address: B })).toBe(false);
   });
 });
 

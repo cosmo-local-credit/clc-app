@@ -125,17 +125,18 @@ export function isRecoveryLifecycle(lifecycle: AccountLifecycle | undefined): bo
 }
 
 /**
- * Whether `caller` may Ban, Unban or retire `target`. An Admin acts on Users, a
- * Superadmin on Users and Admins, and nobody acts on a Superadmin or on
- * themselves. clc-core enforces this; the console uses it only to decide which
- * buttons to offer.
+ * Whether `caller` may take a global account moderation action against `target`.
+ * Admins act on Users and Superadmins also act on Admins and Regional Admins.
+ * clc-core enforces this, and the console uses it to decide which buttons to offer.
  */
 export function mayActOnAccount(
   caller: { role: UserRole; address: string },
   target: { role: UserRole; address: string },
 ): boolean {
   if (caller.address.toLowerCase() === target.address.toLowerCase()) return false;
-  if (caller.role === "SUPERADMIN") return target.role === "USER" || target.role === "ADMIN";
+  if (caller.role === "SUPERADMIN") {
+    return target.role === "USER" || target.role === "REGIONAL_ADMIN" || target.role === "ADMIN";
+  }
   if (caller.role === "ADMIN") return target.role === "USER";
   return false;
 }
