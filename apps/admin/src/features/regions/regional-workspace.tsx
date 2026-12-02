@@ -8,6 +8,7 @@ import { useAdminSignOut } from "#/features/auth/admin-session";
 import { clcApi } from "#/lib/api";
 import { BRAND_ICON_BASE } from "#/lib/brand";
 import { errorMessage } from "#/lib/data-state";
+import { ListingReviewQueue } from "./listing-review-queue";
 import { RegionMap } from "./region-map.lazy";
 
 /** Regional staff never mount the global sidebar, palette, or route outlet. */
@@ -78,6 +79,7 @@ export function RegionalWorkspace({ viewer }: { viewer: string }) {
               highlighted={selected ? [selected.id] : []}
               onSelect={setSelection}
             />
+            <ListingReviewQueue viewer={viewer} />
           </>
         )}
       </main>

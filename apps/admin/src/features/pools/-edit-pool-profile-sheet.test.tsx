@@ -1,3 +1,4 @@
+import { BackendApiError } from "@clc/api/client/errors";
 import type { UserPool } from "@clc/api/features/pools/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -9,13 +10,18 @@ const ADDRESS = "0xdD97a5282D11e55d7271d466C80963d6793B276f";
 
 const updatePoolProfile = vi.hoisted(() => vi.fn());
 const getTokenTags = vi.hoisted(() => vi.fn());
+const previewPoolListing = vi.hoisted(() => vi.fn());
+const poolListingReview = vi.hoisted(() => vi.fn());
+const session = vi.hoisted(() => vi.fn());
 
 vi.mock("#/lib/api", () => ({
   clcApi: {
     admin: { updatePoolProfile: (...args: unknown[]) => updatePoolProfile(...args) },
     deployments: { getTokenTags: (...args: unknown[]) => getTokenTags(...args) },
+    regions: { previewPoolListing, poolListingReview },
   },
 }));
+vi.mock("#/features/auth/admin-session", () => ({ useAdminSession: session }));
 
 vi.mock("#/components/ui/location-map.lazy", () => ({
   LocationMap: () => <div>Map</div>,
@@ -89,6 +95,9 @@ function renderSheet(overrides: Partial<UserPool> = {}) {
 }
 
 beforeEach(() => {
+  session.mockReset().mockReturnValue({ status: "loading" });
+  previewPoolListing.mockReset();
+  poolListingReview.mockReset();
   updatePoolProfile.mockReset();
   getTokenTags.mockReset();
   updatePoolProfile.mockResolvedValue(pool());
@@ -173,6 +182,87 @@ describe("EditPoolProfileSheet", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
+  });
+
+  it("keeps edits while the listing requirement is unavailable or changes during save", async () => {
+    session.mockReturnValue({ status: "authenticated", operator: { address: ADDRESS } });
+    previewPoolListing
+      .mockRejectedValueOnce(new BackendApiError(404, "Preview unavailable"))
+      .mockResolvedValueOnce({ policy: "automatic", policyVersion: "old-policy" })
+      .mockResolvedValue({ policy: "requiresApproval", policyVersion: "new-policy" });
+    updatePoolProfile.mockRejectedValueOnce(
+      new BackendApiError(409, "Review the new policy", "LISTING_POLICY_CHANGED"),
+    );
+    const close = renderSheet();
+    expect(await screen.findByText("Couldn’t check listing requirements.")).toBeTruthy();
+    const save = screen.getByRole("button", { name: "Save changes" });
+    expect(save).toHaveProperty("disabled", true);
+    const description = screen.getByLabelText("Description");
+    fireEvent.change(description, { target: { value: "Updated by the steward" } });
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    await waitFor(() => expect(save).toHaveProperty("disabled", false));
+    fireEvent.click(save);
+    expect(await screen.findByText(/The current listing stays visible during review/)).toBeTruthy();
+    expect(close).not.toHaveBeenCalled();
+    expect(description).toHaveProperty("value", "Updated by the steward");
+    fireEvent.click(save);
+    await waitFor(() => expect(close).toHaveBeenCalledOnce());
+    expect(updatePoolProfile.mock.calls).toEqual([
+      [ADDRESS, expect.objectContaining({ listingPolicyVersion: "old-policy" })],
+      [
+        ADDRESS,
+        expect.objectContaining({
+          listingPolicyVersion: "new-policy",
+          description: "Updated by the steward",
+        }),
+      ],
+    ]);
+  });
+  it("loads the private proposal and preserves reviewed fields not owned by the editor", async () => {
+    session.mockReturnValue({ status: "authenticated", operator: { address: ADDRESS } });
+    previewPoolListing.mockResolvedValue({
+      policy: "requiresApproval",
+      policyVersion: "checked",
+      editVersion: "31",
+    });
+    poolListingReview
+      .mockRejectedValueOnce(new BackendApiError(404, "Unavailable"))
+      .mockResolvedValue({
+        review: { id: "31" },
+        proposed: { ...pool(), name: "Proposed name", description: "Proposed details" },
+      });
+    updatePoolProfile.mockResolvedValue({ ...pool(), submittedEditVersion: "32" });
+    const close = renderSheet({ listingEditVersion: "31" });
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "Couldn’t load the proposed listing.",
+    );
+    expect(screen.queryByLabelText("Description")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByLabelText("Description")).toHaveProperty("value", "Proposed details");
+    const save = screen.getByRole("button", { name: "Save changes" });
+    await waitFor(() => expect(save).toHaveProperty("disabled", false));
+    fireEvent.click(save);
+    await waitFor(() => expect(close).toHaveBeenCalledOnce());
+    expect(updatePoolProfile).toHaveBeenCalledWith(
+      ADDRESS,
+      expect.objectContaining({
+        listingEditVersion: "31",
+        listingPolicyVersion: "checked",
+        displayName: "Proposed name",
+        description: "Proposed details",
+      }),
+    );
+  });
+
+  it("does not write when the private detail belongs to a newer draft", async () => {
+    session.mockReturnValue({ status: "authenticated", operator: { address: ADDRESS } });
+    poolListingReview.mockResolvedValue({ review: { id: "32" }, proposed: pool() });
+    renderSheet({ listingEditVersion: "31" });
+    expect(
+      await screen.findByText("The proposal changed. Close and reopen the editor."),
+    ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Save changes" })).toBeNull();
+    expect(updatePoolProfile).not.toHaveBeenCalled();
   });
 });
 

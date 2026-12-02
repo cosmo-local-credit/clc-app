@@ -18,6 +18,7 @@ export function PoolDeploymentReceiptPage({ trackingId }: { trackingId?: string 
     completedCount,
     contract,
     confirmed,
+    listingStatus,
     failed,
     failureMessage,
     txHash,
@@ -89,10 +90,15 @@ export function PoolDeploymentReceiptPage({ trackingId }: { trackingId?: string 
       <div className="flex flex-col items-center text-center">
         <SuccessCheck />
         <h1 className="mt-3.5 font-heading text-[1.75rem] font-bold leading-tight">
-          <Trans>{contract.symbol} is live</Trans>
+          <Trans>{contract.symbol} deployed</Trans>
         </h1>
         <div className="mt-3">
-          <StatusPill tone="success" label={t`Published`} />
+          <StatusPill
+            tone={listingStatus === "pending" ? "pending" : "success"}
+            label={
+              listingStatus === "pending" ? t`Pending listing approval` : t`Deployment confirmed`
+            }
+          />
         </div>
       </div>
 

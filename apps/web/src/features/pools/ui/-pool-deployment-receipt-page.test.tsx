@@ -211,8 +211,8 @@ describe("PoolDeploymentReceiptPage", () => {
 
     renderReceipt();
 
-    expect(screen.getByRole("heading", { name: "KGP1 is live" })).toBeTruthy();
-    expect(screen.getByText("Published")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "KGP1 deployed" })).toBeTruthy();
+    expect(screen.getByText("Deployment confirmed")).toBeTruthy();
     expect(screen.getByText("A growers pool.")).toBeTruthy();
     expect(screen.getByText("https://kilifi.example")).toBeTruthy();
     expect(screen.getByText("Contract address")).toBeTruthy();

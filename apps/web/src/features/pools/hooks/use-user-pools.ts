@@ -1,3 +1,4 @@
+import { isUnlisted } from "@clc/core/features/regions/logic";
 import { useNearbyCatalog, nearbyQueryPolicy } from "#/components/nearby-catalog";
 import {
   poolListInfiniteQueryOptions,
@@ -36,11 +37,22 @@ export function useUserPoolByAddress(poolAddress: string | undefined, viewer?: s
   const infoQuery = useQuery({
     ...poolInfoQueryOptions(poolsClient, poolAddress, viewer),
     retry: false,
+    refetchInterval: (query) =>
+      isUnlisted(query.state.data?.listingStatus) || query.state.data?.listingEditVersion
+        ? 30_000
+        : false,
+    refetchOnWindowFocus: "always",
   });
-  const baseQuery = publicQuery.isError && viewer ? ownerQuery : publicQuery;
+  // A scoped reviewer receives the protected Info record, but cannot use the
+  // owner-only fallback. Its error must not mask authorized Info data.
+  const baseQuery = infoQuery.isSuccess
+    ? infoQuery
+    : publicQuery.isError && viewer
+      ? ownerQuery
+      : publicQuery;
   return {
     ...baseQuery,
-    data: infoQuery.data ?? baseQuery.data,
+    data: baseQuery.isError ? undefined : baseQuery.data,
     privateInfo: viewer
       ? {
           isPending: infoQuery.isPending,

@@ -84,6 +84,38 @@ describe("pool queries", () => {
     );
   });
 
+  it("uses the protected reviewer read for a pending Pool and drops it on revocation", async () => {
+    const viewer = "0x2222222222222222222222222222222222222222";
+    let assigned = true;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) =>
+        Promise.resolve(
+          assigned && url.endsWith("/info")
+            ? response({ pool: { ...pool(1, POOL_ADDRESS), listingStatus: "pending" } })
+            : {
+                ok: false,
+                status: 404,
+                text: async () => JSON.stringify({ ok: false, description: "Pool not found" }),
+              },
+        ),
+      ),
+    );
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = renderHook(() => useUserPoolByAddress(POOL_ADDRESS, viewer), {
+      wrapper: createWrapper(client),
+    });
+    await waitFor(() => expect(result.current.data?.listingStatus).toBe("pending"));
+    expect(result.current.isError).toBe(false);
+    expect(client.getQueryData(poolKeys.detail(POOL_ADDRESS))).toBeUndefined();
+    assigned = false;
+    await act(async () => {
+      await client.invalidateQueries({ queryKey: poolKeys.info(POOL_ADDRESS, viewer) });
+    });
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.data).toBeUndefined();
+  });
+
   it("does not attempt owner recovery for a guest", async () => {
     const fetcher = vi.fn().mockResolvedValue({
       ok: false,

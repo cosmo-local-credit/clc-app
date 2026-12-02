@@ -106,6 +106,39 @@ describe("useUpdatePoolProfile", () => {
     expect(client.getQueryState(listKey)?.isInvalidated).toBe(true);
   });
 
+  it("updates only the private Pool cache and review queries when an edit is staged", async () => {
+    const client = new QueryClient();
+    const detail = poolKeys.detail(ADDRESS);
+    const info = poolKeys.info(ADDRESS, VIEWER);
+    client.setQueryData(detail, pool("Live Pool"));
+    api.updatePoolProfile.mockResolvedValue({ ...pool("Live Pool"), submittedEditVersion: "41" });
+    const { result } = renderHook(() => useUpdatePoolProfile(ADDRESS), {
+      wrapper: wrapper(client),
+    });
+    const saved = await result.current.mutateAsync({
+      description: "Proposed",
+      unitOfAccount: "KES",
+      email: "",
+      website: "",
+      phone: "",
+      terms: "",
+      locationName: "",
+      geoLat: null,
+      geoLng: null,
+      tags: [],
+      listingEditVersion: "40",
+    });
+    expect(saved.submittedEditVersion).toBe("41");
+    expect(api.getPoolInfo).not.toHaveBeenCalled();
+    expect(client.getQueryData(info)).toMatchObject({
+      name: "Live Pool",
+      listingEditVersion: "41",
+    });
+    expect(client.getQueryData(info)).not.toHaveProperty("submittedEditVersion");
+    expect(client.getQueryData(detail)).not.toHaveProperty("listingEditVersion");
+    expect(client.getQueryState(detail)?.isInvalidated).toBe(false);
+  });
+
   it("does not seed a private viewer cache when authentication is absent", async () => {
     auth.isAuthenticated = false;
     auth.session = undefined;

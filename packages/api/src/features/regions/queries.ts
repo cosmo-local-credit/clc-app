@@ -1,6 +1,7 @@
-import { queryOptions } from "@tanstack/react-query";
+import type { ListingReviewView } from "@clc/core/features/regions/logic";
+import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import { transientBackendReadQueryPolicy } from "../../client/errors";
-import type { RegionsClient } from "./client";
+import type { ListingPreviewTarget, RegionsClient } from "./client";
 
 export const regionKeys = {
   admin: (viewer: string) => ["clc", "admin", "regions", viewer.toLowerCase()] as const,
@@ -47,5 +48,62 @@ export function regionCountryQueryOptions(client: RegionsClient, viewer: string,
     enabled: Boolean(viewer) && Boolean(code),
     ...privateRead,
     staleTime: 5 * 60_000,
+  });
+}
+
+export const listingReviewKeys = {
+  all: ["clc", "listing-reviews"] as const,
+  viewer: (viewer: string) => [...listingReviewKeys.all, viewer.toLowerCase()] as const,
+};
+
+export function poolListingPreviewQueryOptions(
+  client: RegionsClient,
+  viewer: string,
+  lat: number | null,
+  lng: number | null,
+  target?: ListingPreviewTarget,
+) {
+  return queryOptions({
+    ...privateRead,
+    queryKey: [...listingReviewKeys.viewer(viewer), "pool-preview", lat, lng, target],
+    queryFn: ({ signal }) =>
+      target
+        ? client.previewPoolListing(lat, lng, signal, target)
+        : client.previewPoolListing(lat, lng, signal),
+    enabled: Boolean(viewer),
+    staleTime: 30_000,
+  });
+}
+
+export function listingReviewsQueryOptions(
+  client: RegionsClient,
+  viewer: string,
+  view: ListingReviewView,
+) {
+  return infiniteQueryOptions({
+    ...privateRead,
+    queryKey: [...listingReviewKeys.viewer(viewer), view],
+    queryFn: ({ pageParam, signal }) => client.listingReviews(view, pageParam, signal),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => lastPage.next ?? undefined,
+    enabled: Boolean(viewer),
+    refetchOnWindowFocus: "always",
+    refetchInterval: 30_000,
+    refetchIntervalInBackground: false,
+  });
+}
+
+export function poolListingReviewQueryOptions(
+  client: RegionsClient,
+  viewer: string,
+  address: string,
+) {
+  return queryOptions({
+    ...privateRead,
+    queryKey: [...listingReviewKeys.viewer(viewer), "pool-detail", address.toLowerCase()],
+    queryFn: ({ signal }) => client.poolListingReview(address, signal),
+    enabled: Boolean(viewer && address),
+    refetchOnWindowFocus: "always",
+    refetchInterval: 30_000,
   });
 }

@@ -1,5 +1,9 @@
 import {
   type RegionInput,
+  type ListingReviewView,
+  listingPreviewSchema,
+  listingReviewSchema,
+  poolListingSnapshotSchema,
   regionCountryBoundarySchema,
   regionCountrySchema,
   regionSchema,
@@ -13,7 +17,25 @@ const adminPath = "/api/v2/admin/regions";
 const regionsResult = z.object({ regions: z.array(regionSchema) });
 const regionResult = z.object({ region: regionSchema });
 const countriesResult = z.object({ countries: z.array(regionCountrySchema) });
+const listingPage = z.object({
+  reviews: z.array(listingReviewSchema),
+  next: z.string().nullable(),
+});
+const listingDetail = z.object({
+  pool: poolListingSnapshotSchema.partial().extend({ active: z.boolean().optional() }),
+  proposed: poolListingSnapshotSchema.nullable().optional(),
+  canDiscard: z.boolean().optional(),
+  review: listingReviewSchema,
+  canDecide: z.boolean(),
+  canResubmit: z.boolean(),
+  selfReview: z.boolean(),
+  preview: listingPreviewSchema.nullable(),
+});
+const listingActionResult = z.object({ address: z.string() });
+
 const countryResult = z.object({ country: regionCountryBoundarySchema });
+
+export type ListingPreviewTarget = { poolAddress: string } | { owner: string };
 
 export type RegionsClient = ReturnType<typeof createRegionsClient>;
 
@@ -43,7 +65,77 @@ export function createRegionsClient(http: HttpClient) {
   // clients accidentally redefine the country or exceed the write body limit.
   const regionBody = (input: RegionInput & { revision?: number }) =>
     JSON.stringify(input.countryCode ? { ...input, boundary: undefined } : input);
+  const reviewPath = (address: string) => `/api/v2/pools/${getAddress(address)}/listing-review`;
   return {
+    async previewPoolListing(
+      geoLat: number | null,
+      geoLng: number | null,
+      signal?: AbortSignal,
+      target?: ListingPreviewTarget,
+    ) {
+      return (
+        await request(
+          z.object({ preview: listingPreviewSchema }),
+          "/api/v2/regions/listing-preview",
+          {
+            method: "POST",
+            body: JSON.stringify({ geoLat, geoLng, ...target }),
+            signal,
+          },
+        )
+      ).preview;
+    },
+    async listingReviews(view: ListingReviewView, before?: string, signal?: AbortSignal) {
+      const params = new URLSearchParams({ view });
+      if (before) params.set("before", before);
+      return request(listingPage, `/api/v2/listing-reviews?${params}`, { method: "GET", signal });
+    },
+    async poolListingReview(address: string, signal?: AbortSignal) {
+      return request(listingDetail, reviewPath(address), { method: "GET", signal });
+    },
+    async decidePoolListing(
+      address: string,
+      decision: {
+        version: string;
+        status: "approved" | "denied";
+        reason?: string;
+        confirmSelfReview?: boolean;
+      },
+    ) {
+      return request(listingActionResult, `${reviewPath(address)}/decision`, {
+        method: "POST",
+        body: JSON.stringify(decision),
+      });
+    },
+    async resubmitPoolListing(address: string, version: string, policyVersion: string) {
+      return request(listingActionResult, `${reviewPath(address)}/resubmit`, {
+        method: "POST",
+        body: JSON.stringify({ version, policyVersion }),
+      });
+    },
+    async discardPoolListingEdit(address: string, version: string) {
+      return request(listingActionResult, `${reviewPath(address)}/discard`, {
+        method: "POST",
+        body: JSON.stringify({ version }),
+      });
+    },
+    async grantTrust(id: string, kind: "account" | "safe", address: string) {
+      return (
+        await request(regionResult, `${regionPath(id)}/trusted-accounts`, {
+          method: "POST",
+          body: JSON.stringify({ kind, address: getAddress(address.toLowerCase()) }),
+        })
+      ).region;
+    },
+    async revokeTrust(id: string, grant: string) {
+      return (
+        await request(
+          regionResult,
+          `${regionPath(id)}/trusted-accounts/${encodeURIComponent(grant)}`,
+          { method: "DELETE" },
+        )
+      ).region;
+    },
     async list(signal?: AbortSignal) {
       return (await request(regionsResult, adminPath, { method: "GET", signal })).regions;
     },

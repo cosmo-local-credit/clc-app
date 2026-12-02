@@ -14,6 +14,7 @@ import { useAdminSession } from "#/features/auth/admin-session";
 import { clcApi } from "#/lib/api";
 import { errorMessage } from "#/lib/data-state";
 import { RegionAssignments } from "./region-assignments";
+import { RegionTrustedAccounts } from "./region-trusted-accounts";
 import { RegionEditor } from "./region-editor";
 import { RegionMap } from "./region-map.lazy";
 
@@ -225,12 +226,31 @@ function ManageRegions({ viewer, superadmin }: { viewer: string; superadmin: boo
                 </Button>
               </div>
               <p className="text-sm">
-                Pool listings · {selected.poolApproval ? "Approval required" : "Automatic"}
+                Pool listings · {selected.poolApproval ? "Requires approval" : "Automatic"}
               </p>
+              <p className="text-sm">
+                Pool edits ·{" "}
+                {selected.listingEditPolicies?.pool === "requiresApproval"
+                  ? "Requires approval"
+                  : selected.listingEditPolicies?.pool === "automatic"
+                    ? "Automatic"
+                    : "Same as new listings"}
+              </p>
+              {selected.active &&
+              (selected.poolApproval ||
+                selected.listingEditPolicies?.pool === "requiresApproval") &&
+              !selected.assignedAdmins.length ? (
+                <p className="text-sm text-muted-foreground">Global admins will review</p>
+              ) : null}
               <RegionAssignments
-                key={selected.id}
+                key={`assignments:${selected.id}`}
                 region={selected}
                 superadmin={superadmin}
+                onSaved={updateRegionCache}
+              />
+              <RegionTrustedAccounts
+                key={`trust:${selected.id}`}
+                region={selected}
                 onSaved={updateRegionCache}
               />
             </section>

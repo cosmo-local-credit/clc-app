@@ -219,6 +219,7 @@ export function poolCreateSchemaForChain(chainId: number) {
 export type PoolCreateInput = z.infer<ReturnType<typeof poolCreateSchemaForChain>>;
 
 export type PoolDeployPayload = {
+  listingPolicyVersion?: string;
   name: string;
   symbol: string;
   decimals: string;

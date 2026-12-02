@@ -7,7 +7,9 @@ import { expect, it, vi } from "vite-plus/test";
 import { RegionalWorkspace } from "./regional-workspace";
 
 const { myRegions } = vi.hoisted(() => ({ myRegions: vi.fn() }));
-vi.mock("#/lib/api", () => ({ clcApi: { regions: { myRegions } } }));
+vi.mock("#/lib/api", () => ({
+  clcApi: { regions: { myRegions, listingReviews: async () => ({ reviews: [], next: null }) } },
+}));
 vi.mock("./region-map.lazy", () => ({
   RegionMap: ({ highlighted }: { highlighted: string[] }) => (
     <div>Selected regions: {highlighted.join(",")}</div>

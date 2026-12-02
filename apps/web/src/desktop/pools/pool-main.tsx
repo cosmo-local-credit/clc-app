@@ -1,3 +1,5 @@
+import { isUnlisted } from "@clc/core/features/regions/logic";
+import { PoolListingReview } from "#/components/regions/pool-listing-review";
 import type { ActivityKind } from "@clc/api/features/accounts/client";
 import type { PoolVoucher, UserPool } from "@clc/api/features/pools/client";
 import { formatVoucherAddress } from "@clc/core/features/catalog/logic";
@@ -146,10 +148,12 @@ export function PoolMain({
     model;
   const requested = usePoolDeskRequestedTab() ?? "offerings";
   const receive = usePoolDeskReceive();
+  const listingHidden = isUnlisted(pool.listingStatus);
   const retired = pool.active === false;
+  const unavailable = retired || listingHidden;
   // A retired pool keeps its history; a guest cannot read the feed, and the
   // phone's route turns one away from Activity, so the tab is not offered.
-  const visibleTabs: readonly PoolTab[] = retired
+  const visibleTabs: readonly PoolTab[] = unavailable
     ? POOL_TABS.filter(
         (tab) =>
           tab === "holdings" || (tab === "activity" && auth.isAuthenticated) || tab === "info",
@@ -161,7 +165,7 @@ export function PoolMain({
         );
   // A tab this viewer cannot see falls back to the first they can.
   const selectedTab = visibleTabs.includes(requested) ? requested : (visibleTabs[0] ?? requested);
-  const canAct = auth.isAuthenticated && !retired;
+  const canAct = auth.isAuthenticated && !unavailable;
   const managedVoucher =
     side?.kind === "voucher" ? side.voucher.tokenAddress.toLowerCase() : undefined;
 
@@ -182,7 +186,9 @@ export function PoolMain({
             title={<span dir="auto">{pool.name}</span>}
             meta={
               <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
-                <ReviewSummaryContent kind="pool" address={pool.address} />
+                {!listingHidden ? (
+                  <ReviewSummaryContent kind="pool" address={pool.address} />
+                ) : null}
                 {auth.isAuthenticated ? (
                   <>
                     {pool.locationName ? (
@@ -202,12 +208,14 @@ export function PoolMain({
           />
         </div>
         <div className="flex flex-wrap items-center gap-2 @min-[46rem]:ms-auto">
-          <ShareLinkButton
-            title={pool.name}
-            path={`/pools/${pool.address}`}
-            variant="outline"
-            size="icon"
-          />
+          {!listingHidden ? (
+            <ShareLinkButton
+              title={pool.name}
+              path={`/pools/${pool.address}`}
+              variant="outline"
+              size="icon"
+            />
+          ) : null}
           {canAct ? (
             <>
               <Button asChild variant="outline">
@@ -226,7 +234,9 @@ export function PoolMain({
               <AddToCatalogButton kind="pool" resourceId={pool.id} address={pool.address} />
             </>
           ) : null}
-          <ResourceMessageButton context={{ kind: "pool", resourceId: pool.address }} />
+          {!listingHidden ? (
+            <ResourceMessageButton context={{ kind: "pool", resourceId: pool.address }} />
+          ) : null}
           {model.canEditDetails ? (
             <PoolManageMenu
               pool={pool}
@@ -276,6 +286,9 @@ export function PoolMain({
         </div>
       ) : null}
 
+      {(listingHidden || pool.listingEditVersion) && auth.session?.address ? (
+        <PoolListingReview address={pool.address} viewer={auth.session.address} />
+      ) : null}
       <ManagerClosureNotice closure={pool.managerClosure} resource="pool" active={pool.active} />
 
       {auth.isAuthenticated ? (
@@ -321,10 +334,10 @@ export function PoolMain({
           tabId={`pool-tab-${selectedTab}`}
           className="grid min-w-0 gap-4 outline-none"
         >
-          {!retired && selectedTab === "offerings" ? (
+          {!unavailable && selectedTab === "offerings" ? (
             <PoolOfferingsGrid poolAddress={poolAddress} vouchers={vouchers} />
           ) : null}
-          {!retired && selectedTab === "wants" ? (
+          {!unavailable && selectedTab === "wants" ? (
             <PoolWantsTable poolAddress={poolAddress} />
           ) : null}
           {selectedTab === "holdings" ? (
@@ -338,7 +351,7 @@ export function PoolMain({
               onApprove={canManageOnChain ? onOpenApprove : undefined}
             />
           ) : null}
-          {!retired && selectedTab === "credit" ? (
+          {!unavailable && selectedTab === "credit" ? (
             <PoolCreditTable pool={pool} vouchers={vouchers} />
           ) : null}
           {selectedTab === "activity" ? (
@@ -356,8 +369,12 @@ export function PoolMain({
         </DeskTabPanel>
       </div>
 
-      <VoucherReviewsDesk key={pool.address} kind="pool" address={pool.address} layout="page" />
-      <PoolPostsDesk key={`posts:${pool.address}`} pool={pool} />
+      {!listingHidden ? (
+        <>
+          <VoucherReviewsDesk key={pool.address} kind="pool" address={pool.address} layout="page" />
+          <PoolPostsDesk key={`posts:${pool.address}`} pool={pool} />
+        </>
+      ) : null}
     </div>
   );
 }

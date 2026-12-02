@@ -28,6 +28,74 @@ export const regionCountryBoundarySchema = regionCountrySchema.extend({
   boundary: regionBoundarySchema,
 });
 
+export const listingKinds = ["catalog", "want", "voucher", "post", "pool"] as const;
+const listingKindSchema = z.enum(listingKinds);
+const listingPolicySchema = z.enum(["automatic", "requiresApproval"]);
+export const listingStatusSchema = z.enum(["pending", "approved", "denied"]);
+const listingEditPolicySchema = z.enum(["inherit", "automatic", "requiresApproval"]);
+const listingEditPoliciesSchema = z.partialRecord(listingKindSchema, listingEditPolicySchema);
+const trustedAccountSchema = z.object({
+  id: z.string().min(1),
+  kind: z.enum(["account", "safe"]),
+  address: z.string(),
+  username: z.string().nullable(),
+});
+
+export type ListingEditPolicy = z.infer<typeof listingEditPolicySchema>;
+export type ListingEditPolicies = z.infer<typeof listingEditPoliciesSchema>;
+export type TrustedRegionAccount = z.infer<typeof trustedAccountSchema>;
+
+const listingPoliciesSchema = z.partialRecord(listingKindSchema, listingPolicySchema);
+
+export type ListingPolicy = z.infer<typeof listingPolicySchema>;
+export type ListingStatus = z.infer<typeof listingStatusSchema>;
+export type ListingPolicies = z.infer<typeof listingPoliciesSchema>;
+
+export function isUnlisted(status: ListingStatus | undefined): boolean {
+  return status === "pending" || status === "denied";
+}
+
+export const listingPreviewSchema = z.object({
+  policy: listingPolicySchema,
+  policyVersion: z.string().min(1),
+  regionName: z.string().optional(),
+  editVersion: z.string().optional(),
+});
+
+export const listingReviewSchema = z.object({
+  id: z.string().min(1),
+  kind: listingKindSchema,
+  action: z.enum(["newListing", "edit"]).optional(),
+  chainId: z.number().int().positive(),
+  address: z.string().min(1),
+  name: z.string(),
+  status: listingStatusSchema,
+  regionName: z.string().nullable(),
+  submittedAt: z.string(),
+  decidedAt: z.string().nullable(),
+  denialReason: z.string().nullable(),
+  username: z.string().nullable(),
+  profileAddress: z.string().nullable(),
+});
+
+export const poolListingSnapshotSchema = z.object({
+  name: z.string().nullable(),
+  description: z.string().nullable(),
+  unitOfAccount: z.string().nullable(),
+  terms: z.string().nullable(),
+  locationName: z.string().nullable(),
+  geoLat: z.number().nullable(),
+  geoLng: z.number().nullable(),
+  imageUrl: z.string().nullable(),
+  bannerUrl: z.string().nullable(),
+  tags: z.array(z.string()).nullable(),
+});
+
+export type PoolListingSnapshot = z.infer<typeof poolListingSnapshotSchema>;
+
+export type ListingReview = z.infer<typeof listingReviewSchema>;
+export type ListingReviewView = "queue" | "outcomes";
+
 export const regionSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
@@ -36,6 +104,10 @@ export const regionSchema = z.object({
   revision: z.number().int().positive(),
   boundary: regionBoundarySchema,
   poolApproval: z.boolean(),
+  listingPolicies: listingPoliciesSchema.optional(),
+  listingEditPolicies: listingEditPoliciesSchema.optional(),
+  trustedAccounts: z.array(trustedAccountSchema).optional(),
+  reviewableKinds: z.array(listingKindSchema).optional(),
   assignedAdmins: z.array(z.object({ address: z.string(), username: z.string().nullable() })),
 });
 
@@ -43,5 +115,46 @@ export type RegionBoundary = z.infer<typeof regionBoundarySchema>;
 export type Region = z.infer<typeof regionSchema>;
 export type RegionInput = Pick<
   Region,
-  "name" | "countryCode" | "active" | "boundary" | "poolApproval"
+  | "name"
+  | "countryCode"
+  | "active"
+  | "boundary"
+  | "poolApproval"
+  | "listingPolicies"
+  | "listingEditPolicies"
 >;
+
+/** Only differences are shown to staff. A coordinate pair is one reviewed value. */
+export function poolListingChanges(
+  current: Partial<PoolListingSnapshot>,
+  proposed: PoolListingSnapshot,
+) {
+  const texts = [
+    "name",
+    "description",
+    "terms",
+    "unitOfAccount",
+    "locationName",
+    "imageUrl",
+    "bannerUrl",
+  ] as const;
+  const pin = (listing: Partial<PoolListingSnapshot>) =>
+    listing.geoLat == null || listing.geoLng == null ? "" : `${listing.geoLat}, ${listing.geoLng}`;
+  return [
+    ...texts.map((field) => ({
+      field,
+      before: current[field] ?? "",
+      after: proposed[field] ?? "",
+    })),
+    {
+      field: "pin" as const,
+      before: pin(current),
+      after: pin(proposed),
+    },
+    {
+      field: "tags" as const,
+      before: [...(current.tags ?? [])].sort().join(", "),
+      after: [...(proposed.tags ?? [])].sort().join(", "),
+    },
+  ].filter(({ before, after }) => before !== after);
+}

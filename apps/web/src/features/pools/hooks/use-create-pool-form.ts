@@ -37,6 +37,7 @@ import { toast } from "sonner";
 import { getAddress } from "viem";
 import { useConnection } from "wagmi";
 
+import { usePoolListingPreview } from "#/components/regions/pool-listing-preview";
 import { useAuthProfile } from "#/features/auth/hooks/use-profile";
 import { type PendingImageImport, useImageImport } from "#/features/images/use-image-import";
 import { deployPoolMutationKey, useDeployPool } from "#/features/pools/hooks/use-pool-deployment";
@@ -214,6 +215,7 @@ export function useCreatePoolForm({
   const [baseline] = useState<PoolFormValues>(() =>
     linked ? { ...DEFAULT_VALUES, pricing: defaultPricing } : pristine,
   );
+  const review = useRef<ReturnType<typeof usePoolListingPreview> | null>(null);
   const form = useForm({
     // A draft carried over a view swap is newer than a retry snapshot: it holds
     // what was typed since, so it goes on top.
@@ -248,18 +250,27 @@ export function useCreatePoolForm({
         form.setFieldValue("symbol", check.symbol);
         toast.info(t`Symbol was taken, using ${check.symbol} instead.`);
       }
+      const currentListing = review.current;
+      if (currentListing?.required && !currentListing.ready) return;
       const parsed = poolCreateSchema.parse({ ...value, symbol: check.symbol });
+      const listingPolicyVersion = currentListing?.query.data?.policyVersion;
       setDraft(parsed);
       try {
-        const result = await deployPool.mutateAsync(
-          toPoolDeployPayload(parsed, getAddress(address), chainId),
-        );
+        const result = await deployPool.mutateAsync({
+          ...toPoolDeployPayload(parsed, getAddress(address), chainId),
+          ...(listingPolicyVersion ? { listingPolicyVersion } : {}),
+        });
         viewDraft.clear();
         exitPoolCreateHistory({
           history: router.history,
           destination: `/pools/create/receipt?trackingId=${encodeURIComponent(result.trackingId)}`,
         });
       } catch (error) {
+        if (error instanceof BackendApiError && error.code === "LISTING_POLICY_CHANGED") {
+          toast.info(t`The listing requirement changed. Review it and try again.`);
+          void currentListing?.query.refetch();
+          return;
+        }
         if (error instanceof BackendApiError && error.code === "E11") {
           toast.error(t`Limit reached. Ask an administrator to increase your allowance.`);
           return;
@@ -400,6 +411,9 @@ export function useCreatePoolForm({
     void navigate({ to: "/pools/create/$step", params: { step: "pool" }, replace: true });
   }, [form, navigate, step]);
 
+  const listingPlace = useStore(form.store, (state) => state.values.location);
+  const listing = usePoolListingPreview(address ?? "", listingPlace, step === "review");
+  review.current = listing;
   const imageImport = useStore(form.store, (state) => state.values.imageImport);
   const [logoImportFailed, setLogoImportFailed] = useState(false);
   useImageImport({
@@ -544,6 +558,7 @@ export function useCreatePoolForm({
   return {
     form,
     validators,
+    listing,
     activeChainId,
     hasOracle,
     usage,

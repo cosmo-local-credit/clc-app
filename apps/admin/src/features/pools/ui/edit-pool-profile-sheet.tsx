@@ -1,5 +1,12 @@
+import {
+  poolListingPreviewQueryOptions,
+  poolListingReviewQueryOptions,
+} from "@clc/api/features/regions/queries";
+import { useAdminSession } from "#/features/auth/admin-session";
+import { useRef } from "react";
 import { tokenTagsQueryOptions } from "@clc/api/features/deployments/queries";
 import type { UserPool } from "@clc/api/features/pools/client";
+import { isUnlisted, type PoolListingSnapshot } from "@clc/core/features/regions/logic";
 import { poolDescriptionSchema } from "@clc/core/features/pools/logic";
 import { isUnitOfAccount, normalizeUnitOfAccount } from "@clc/core/lib/currencies";
 import {
@@ -8,7 +15,7 @@ import {
   optionalTermsSchema,
   optionalWebsiteSchema,
 } from "@clc/core/lib/contact";
-import { getFieldError, useForm } from "@clc/core/lib/forms";
+import { getFieldError, useForm, useStore } from "@clc/core/lib/forms";
 import { storedImageUrlSchema } from "@clc/core/lib/image-url";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -94,32 +101,89 @@ const profileSchema = z
  * Images are absent for a different reason: there is no upload contract yet, and
  * a control that cannot do anything is worse than its absence.
  */
-export function EditPoolProfileSheet({
+type PoolEditorProps = { pool: UserPool; open: boolean; onClose: () => void };
+
+export function EditPoolProfileSheet(props: PoolEditorProps) {
+  if (!props.open) return null;
+  return props.pool.listingEditVersion ? (
+    <EditProposedPool key={props.pool.listingEditVersion} {...props} />
+  ) : (
+    <EditPoolRecord {...props} />
+  );
+}
+
+function EditProposedPool(props: PoolEditorProps) {
+  const session = useAdminSession();
+  const viewer = session.status === "authenticated" ? session.operator.address : "";
+  const query = useQuery(poolListingReviewQueryOptions(clcApi.regions, viewer, props.pool.address));
+  if (
+    !query.isError &&
+    query.data?.review.id === props.pool.listingEditVersion &&
+    query.data?.proposed
+  ) {
+    return <EditPoolRecord {...props} proposed={query.data.proposed} />;
+  }
+  return (
+    <Sheet
+      open={props.open}
+      onOpenChange={(next) => {
+        if (!next) props.onClose();
+      }}
+    >
+      <SheetContent className="w-full bg-card shadow-none data-[side=right]:sm:max-w-[32rem]">
+        <SheetHeader>
+          <SheetTitle>Edit proposed Pool listing</SheetTitle>
+          <SheetDescription>{props.pool.name}</SheetDescription>
+        </SheetHeader>
+        {query.isError ? (
+          <div className="space-y-2 p-4 text-sm" role="alert">
+            <p>Couldn’t load the proposed listing.</p>
+            <Button variant="outline" onClick={() => void query.refetch()}>
+              Retry
+            </Button>
+          </div>
+        ) : (
+          <p role="status" className="p-4 text-sm text-muted-foreground">
+            {query.data
+              ? "The proposal changed. Close and reopen the editor."
+              : "Loading proposed listing…"}
+          </p>
+        )}
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function EditPoolRecord({
   pool,
   open,
   onClose,
-}: {
-  pool: UserPool;
-  open: boolean;
-  onClose: () => void;
-}) {
+  proposed,
+}: PoolEditorProps & { proposed?: PoolListingSnapshot }) {
   const tokenTags = useQuery(tokenTagsQueryOptions(clcApi.deployments));
   const update = useUpdatePoolProfile(pool.address);
 
+  const session = useAdminSession();
+  const viewer = session.status === "authenticated" ? session.operator.address : "";
+  const policy = useRef<{ ready: boolean; version?: string; refresh: () => void }>({
+    ready: true,
+    refresh: () => {},
+  });
+  const edit = proposed ?? pool;
   const form = useForm({
     defaultValues: {
-      description: pool.description,
-      unitOfAccount: pool.unitOfAccount ?? "",
+      description: edit.description ?? "",
+      unitOfAccount: edit.unitOfAccount ?? "",
       email: pool.email ?? "",
       website: pool.website ?? "",
       phone: pool.phone ?? "",
-      terms: pool.terms ?? "",
-      imageUrl: pool.imageUrl ?? "",
-      bannerUrl: pool.bannerUrl ?? "",
-      locationName: pool.locationName ?? "",
-      latitude: pool.geoLat === null ? "" : String(pool.geoLat),
-      longitude: pool.geoLng === null ? "" : String(pool.geoLng),
-      tags: pool.tags,
+      terms: edit.terms ?? "",
+      imageUrl: edit.imageUrl ?? "",
+      bannerUrl: edit.bannerUrl ?? "",
+      locationName: edit.locationName ?? "",
+      latitude: edit.geoLat === null ? "" : String(edit.geoLat),
+      longitude: edit.geoLng === null ? "" : String(edit.geoLng),
+      tags: edit.tags ?? [],
     },
     // Both, matching the publish form. On submit alone a rejected field blocks
     // the save with nothing on screen to say which one — the operator clicks
@@ -130,7 +194,14 @@ export function EditPoolProfileSheet({
         const clearContactFields = (["email", "website", "phone"] as const).filter(
           (field) => Boolean(pool[field]?.trim()) && value[field].trim() === "",
         );
-        await update.mutateAsync({
+        if (!policy.current.ready) return;
+        const listingPolicyVersion = policy.current.version;
+        const saved = await update.mutateAsync({
+          ...(pool.listingEditVersion ? { listingEditVersion: pool.listingEditVersion } : {}),
+          ...(proposed?.name && proposed.name !== pool.name
+            ? { displayName: proposed.name === pool.contractName ? "" : proposed.name }
+            : {}),
+          ...(listingPolicyVersion ? { listingPolicyVersion } : {}),
           description: value.description,
           unitOfAccount: value.unitOfAccount,
           email: value.email,
@@ -149,13 +220,46 @@ export function EditPoolProfileSheet({
           geoLng: value.longitude === "" ? null : Number(value.longitude),
           tags: value.tags,
         });
-        toast.success("Pool record updated.");
+        toast.success(
+          saved?.submittedEditVersion
+            ? "Changes submitted for listing review."
+            : "Pool record updated.",
+        );
         onClose();
       } catch (error) {
+        policy.current.refresh();
         toast.error(error instanceof Error ? error.message : "Could not save the changes.");
       }
     },
   });
+
+  const latitude = useStore(form.store, (state) => state.values.latitude);
+  const longitude = useStore(form.store, (state) => state.values.longitude);
+  const lat = latitude === "" ? null : Number(latitude);
+  const lng = longitude === "" ? null : Number(longitude);
+  const needsPolicy = Boolean(
+    open &&
+    viewer &&
+    ((lat === null && lng === null) ||
+      (lat !== null && lng !== null && Number.isFinite(lat) && Number.isFinite(lng))),
+  );
+  const preview = useQuery({
+    ...poolListingPreviewQueryOptions(clcApi.regions, viewer, lat, lng, {
+      poolAddress: pool.address,
+    }),
+    enabled: needsPolicy,
+  });
+  const staleDraft =
+    preview.data !== undefined && preview.data.editVersion !== pool.listingEditVersion;
+  policy.current = {
+    ready:
+      !needsPolicy ||
+      Boolean(preview.data && !preview.isFetching && !preview.isError && !staleDraft),
+    version: preview.data?.policyVersion,
+    refresh: () => {
+      if (needsPolicy) void preview.refetch();
+    },
+  };
 
   /**
    * Closing with unsaved edits asks first. A save in flight is left alone:
@@ -397,11 +501,39 @@ export function EditPoolProfileSheet({
             </div>
           </div>
 
+          {staleDraft ? (
+            <p role="status" className="p-4 text-sm">
+              The proposal changed. Close and reopen the editor to see the latest version.
+            </p>
+          ) : needsPolicy && !policy.current.ready ? (
+            <div
+              role={preview.isError ? "alert" : "status"}
+              className="space-y-2 border border-border bg-card p-4 text-sm"
+            >
+              <p>
+                {preview.isError
+                  ? "Couldn’t check listing requirements."
+                  : "Checking listing requirements…"}
+              </p>
+              {preview.isError ? (
+                <Button type="button" variant="outline" onClick={() => void preview.refetch()}>
+                  Retry
+                </Button>
+              ) : null}
+            </div>
+          ) : preview.data?.policy === "requiresApproval" ? (
+            <p role="status" className="border border-border bg-card p-4 text-sm">
+              Changes to this Pool’s public listing may need approval.
+              {pool.active !== false && !isUnlisted(pool.listingStatus)
+                ? " The current listing stays visible during review."
+                : ""}
+            </p>
+          ) : null}
           <div className="sticky bottom-0 flex justify-end gap-2 border-t border-border bg-card p-4">
             <Button type="button" variant="ghost" onClick={requestClose}>
               Cancel
             </Button>
-            <Button type="submit" disabled={update.isPending}>
+            <Button type="submit" disabled={update.isPending || !policy.current.ready}>
               {update.isPending ? "Saving…" : "Save changes"}
             </Button>
           </div>

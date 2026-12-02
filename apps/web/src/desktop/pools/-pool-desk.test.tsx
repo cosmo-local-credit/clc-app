@@ -62,6 +62,9 @@ vi.mock("#/desktop/pools/detail/pool-posts", () => ({
 vi.mock("#/desktop/pools/pool-swap-column", () => ({
   PoolSwapColumn: () => <section aria-label="Swap panel" />,
 }));
+vi.mock("#/components/regions/pool-listing-review", () => ({
+  PoolListingReview: () => <div>Private listing review</div>,
+}));
 vi.mock("#/desktop/pools/detail/pool-receive-popover", () => ({ PoolReceivePopover: () => null }));
 vi.mock("#/components/catalogs/add-to-catalog-button", () => ({ AddToCatalogButton: () => null }));
 vi.mock("#/components/safe/multisig-owner-notice", () => ({ MultisigOwnerNotice: () => null }));
@@ -336,6 +339,18 @@ describe("pool detail stacking", () => {
     mount(`/pools/${POOL}`);
     await screen.findByRole("heading", { level: 1, name: "Kilifi Traders" });
     expect(precedesTitle(screen.getByLabelText("Swap panel"))).toBe(false);
+  });
+
+  it("removes the swap column, public actions and reviews while the listing is pending", async () => {
+    (refs.model.current as { pool: { listingStatus?: string } }).pool.listingStatus = "pending";
+    mount(`/pools/${POOL}?tab=offerings`);
+    expect(await screen.findByText("Private listing review")).toBeTruthy();
+    expect(screen.getByText("holdings body")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Manage" })).toBeTruthy();
+    expect(screen.queryByLabelText("Swap panel")).toBeNull();
+    expect(screen.queryByRole("link", { name: "Deposit" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Reviews" })).toBeNull();
   });
 
   it("caps the stacked column at the form width", async () => {
