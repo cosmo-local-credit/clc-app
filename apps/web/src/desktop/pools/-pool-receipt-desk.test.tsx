@@ -1,0 +1,29 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { expect, it, vi } from "vite-plus/test";
+import { PoolReceiptDesk } from "./pool-receipt-desk";
+
+const address = "0x3333333333333333333333333333333333333333";
+const useReceipt = vi.hoisted(() => vi.fn());
+vi.mock("#/features/pools/hooks/use-pool-deployment-receipt", () => ({
+  usePoolDeploymentReceipt: useReceipt,
+}));
+
+it.each([
+  ["pending", "Pending listing approval"],
+  ["approved", "Deployment confirmed"],
+] as const)("shows a deployed Pool with %s listing status", (listingStatus, statusLabel) => {
+  const exit = vi.fn();
+  useReceipt.mockReturnValue({
+    contract: { address, name: "New pool", symbol: "NEW" },
+    confirmed: true,
+    listingStatus,
+    failed: false,
+    exit,
+  });
+  render(<PoolReceiptDesk trackingId="tracking-1" />);
+
+  expect(screen.getByRole("heading", { name: "NEW deployed" })).toBeTruthy();
+  expect(screen.getByText(statusLabel)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "View pool" }));
+  expect(exit).toHaveBeenCalledExactlyOnceWith(`/pools/${address}`);
+});

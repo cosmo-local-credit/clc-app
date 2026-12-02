@@ -7,15 +7,32 @@ import { PoolListingPreviewNotice, usePoolListingPreview } from "./pool-listing-
 const { previewPoolListing } = vi.hoisted(() => ({ previewPoolListing: vi.fn() }));
 vi.mock("#/lib/api/regions", () => ({ regionsClient: { previewPoolListing } }));
 
-function Harness({ lat, edit = false }: { lat?: number; edit?: boolean }) {
+const poolAddress = "0x1111111111111111111111111111111111111111";
+
+function Harness({
+  lat,
+  edit = false,
+  keepsListingLive = false,
+  staleDraft = false,
+}: {
+  lat?: number;
+  edit?: boolean;
+  keepsListingLive?: boolean;
+  staleDraft?: boolean;
+}) {
   const listing = usePoolListingPreview(
     "0xABC",
     lat === undefined ? undefined : { lat, lng: 89.6 },
     true,
+    edit ? { poolAddress } : undefined,
   );
   return (
     <>
-      <PoolListingPreviewNotice listing={listing} edit={edit} />
+      <PoolListingPreviewNotice
+        listing={{ ...listing, staleDraft }}
+        edit={edit}
+        keepsListingLive={keepsListingLive}
+      />
       <button type="button" disabled={!listing.ready}>
         Confirm
       </button>
@@ -69,4 +86,23 @@ it("keeps an edit from submitting on a failed preview and lets it retry", async 
   expect(
     await screen.findByText("Changes to this Pool’s public listing may need approval."),
   ).toBeTruthy();
+});
+
+it("checks edits that remove the pin and explains when the current listing stays visible", async () => {
+  previewPoolListing.mockResolvedValue({ policy: "requiresApproval", policyVersion: "1" });
+  const client = new QueryClient();
+  const view = (staleDraft: boolean) => (
+    <QueryClientProvider client={client}>
+      <Harness edit keepsListingLive staleDraft={staleDraft} />
+    </QueryClientProvider>
+  );
+  const mounted = render(view(false));
+  expect(await screen.findByText(/The current listing stays visible during review/)).toBeTruthy();
+  expect(previewPoolListing).toHaveBeenCalledExactlyOnceWith(null, null, expect.any(AbortSignal), {
+    poolAddress,
+  });
+
+  mounted.rerender(view(true));
+  expect(screen.getByText(/Close and reopen the editor to see the latest version/)).toBeTruthy();
+  expect(screen.queryByText(/The current listing stays visible/)).toBeNull();
 });

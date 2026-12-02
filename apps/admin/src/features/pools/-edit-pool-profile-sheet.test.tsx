@@ -1,7 +1,7 @@
 import { BackendApiError } from "@clc/api/client/errors";
 import type { UserPool } from "@clc/api/features/pools/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { EditPoolProfileSheet } from "./ui/edit-pool-profile-sheet";
@@ -257,11 +257,80 @@ describe("EditPoolProfileSheet", () => {
   it("does not write when the private detail belongs to a newer draft", async () => {
     session.mockReturnValue({ status: "authenticated", operator: { address: ADDRESS } });
     poolListingReview.mockResolvedValue({ review: { id: "32" }, proposed: pool() });
-    renderSheet({ listingEditVersion: "31" });
+    const close = renderSheet({ listingEditVersion: "31" });
     expect(
       await screen.findByText("The proposal changed. Close and reopen the editor."),
     ).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Save changes" })).toBeNull();
+    expect(updatePoolProfile).not.toHaveBeenCalled();
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    await waitFor(() => expect(close).toHaveBeenCalledOnce());
+  });
+
+  it("keeps explicitly cleared draft fields empty when resubmitting a private edit", async () => {
+    session.mockReturnValue({ status: "authenticated", operator: { address: ADDRESS } });
+    previewPoolListing.mockResolvedValue({
+      policy: "requiresApproval",
+      policyVersion: "checked",
+      editVersion: "31",
+    });
+    poolListingReview.mockResolvedValue({
+      review: { id: "31" },
+      proposed: {
+        ...pool(),
+        name: "Deployed name",
+        description: null,
+        unitOfAccount: null,
+        terms: null,
+        locationName: null,
+        geoLat: null,
+        geoLng: null,
+        tags: null,
+      },
+    });
+    const close = renderSheet({
+      listingEditVersion: "31",
+      contractName: "Deployed name",
+      quoterType: "relative",
+    });
+    expect(await screen.findByLabelText("Description")).toHaveProperty("value", "");
+    expect(screen.getByLabelText("Terms")).toHaveProperty("value", "");
+    const save = screen.getByRole("button", { name: "Save changes" });
+    await waitFor(() => expect(save).toHaveProperty("disabled", false));
+    fireEvent.click(save);
+
+    await waitFor(() => expect(close).toHaveBeenCalledOnce());
+    expect(updatePoolProfile).toHaveBeenCalledWith(
+      ADDRESS,
+      expect.objectContaining({
+        displayName: "",
+        description: "",
+        unitOfAccount: "",
+        terms: "",
+        locationName: "",
+        geoLat: null,
+        geoLng: null,
+        tags: [],
+        listingEditVersion: "31",
+        listingPolicyVersion: "checked",
+      }),
+    );
+  });
+
+  it("blocks submission when the policy check finds a newer edit than the one loaded", async () => {
+    session.mockReturnValue({ status: "authenticated", operator: { address: ADDRESS } });
+    poolListingReview.mockResolvedValue({
+      review: { id: "31" },
+      proposed: { ...pool(), description: "Old proposal" },
+    });
+    previewPoolListing.mockResolvedValue({ policy: "automatic", editVersion: "32" });
+    renderSheet({ listingEditVersion: "31" });
+
+    expect(await screen.findByText(/Close and reopen the editor to see the latest/)).toBeTruthy();
+    expect(screen.getByLabelText("Description")).toHaveProperty("value", "Old proposal");
+    const save = screen.getByRole<HTMLButtonElement>("button", { name: "Save changes" });
+    expect(save.disabled).toBe(true);
+    await act(async () => fireEvent.submit(save.form!));
     expect(updatePoolProfile).not.toHaveBeenCalled();
   });
 });

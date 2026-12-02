@@ -194,3 +194,45 @@ it("compares a proposed edit and approves the selected version", async () => {
     }),
   );
 });
+
+it("approves a text-only edit without requiring a map or a denial reason", async () => {
+  const edit = { ...review, action: "edit", regionName: null, username: null };
+  const published = { ...detail.pool, geoLat: null, geoLng: null };
+  api.listingReviews
+    .mockResolvedValueOnce({ reviews: [edit], next: null })
+    .mockResolvedValue({ reviews: [], next: null });
+  api.poolListingReview.mockResolvedValue({
+    ...detail,
+    review: edit,
+    pool: published,
+    proposed: { ...published, description: "Revised information" },
+  });
+  let finishDecision!: (decision: { address: string }) => void;
+  api.decidePoolListing.mockReturnValueOnce(
+    new Promise<{ address: string }>((resolve) => {
+      finishDecision = resolve;
+    }),
+  );
+  mount();
+  expect(await screen.findByText(/Global review · Listing creator/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Review listing" }));
+  expect(await screen.findByText("Revised information")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Compare map pins" })).toBeNull();
+
+  const choice = screen.getByRole("combobox", { name: "Decision" });
+  fireEvent.change(choice, { target: { value: "denied" } });
+  fireEvent.change(choice, { target: { value: "approved" } });
+  expect(screen.queryByRole("textbox", { name: "Reason for denial" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Confirm approval" }));
+  const saving = await screen.findByRole<HTMLButtonElement>("button", { name: "Saving…" });
+  expect(saving.disabled).toBe(true);
+  fireEvent.submit(saving.form!);
+  expect(api.decidePoolListing).toHaveBeenCalledExactlyOnceWith(address, {
+    version: "4",
+    status: "approved",
+    reason: undefined,
+    confirmSelfReview: false,
+  });
+  await act(async () => finishDecision({ address }));
+  expect(await screen.findByText("No listings need review.")).toBeTruthy();
+});

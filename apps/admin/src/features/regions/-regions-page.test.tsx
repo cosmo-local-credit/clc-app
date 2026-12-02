@@ -167,6 +167,29 @@ describe("Global Regions console", () => {
     );
   });
 
+  it("shows independent edit approval while preserving the older Pool listing setting", async () => {
+    mock.list.mockResolvedValue([
+      {
+        ...BHUTAN,
+        reviewableKinds: ["pool"],
+        poolApproval: true,
+        listingEditPolicies: { pool: "requiresApproval" },
+      },
+    ]);
+    mount();
+    await openRegion();
+    expect(screen.getByText("Pool edits · Requires approval")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Edit region" }));
+    expect(screen.getByRole("combobox", { name: "Pools new listings" })).toHaveProperty(
+      "value",
+      "requiresApproval",
+    );
+    expect(screen.getByRole("combobox", { name: "Pools edits" })).toHaveProperty(
+      "value",
+      "requiresApproval",
+    );
+  });
+
   it("looks up an active account and removes its trust only after confirmation", async () => {
     const grant = { id: "2", kind: "account", address: ADDRESS, username: "steward" };
     const trusted = { ...BHUTAN, revision: 2, trustedAccounts: [grant] };
@@ -199,9 +222,18 @@ describe("Global Regions console", () => {
   });
 
   it("sends a Safe to the server for verification without requiring an account lookup", async () => {
-    mock.grantTrust.mockRejectedValue(
-      new BackendApiError(409, "Safe verification is unavailable. Try again."),
-    );
+    const trusted = {
+      ...BHUTAN,
+      revision: 2,
+      trustedAccounts: [{ id: "3", kind: "safe", address: ADDRESS, username: null }],
+    };
+    mock.list.mockResolvedValueOnce([BHUTAN]).mockResolvedValueOnce([trusted]);
+    mock.grantTrust
+      .mockRejectedValueOnce(
+        new BackendApiError(409, "Safe verification is unavailable. Try again."),
+      )
+      .mockResolvedValueOnce(trusted);
+    mock.revokeTrust.mockResolvedValueOnce(BHUTAN);
     mount();
     await openRegion();
     fireEvent.change(screen.getByRole("combobox", { name: "Trust type" }), {
@@ -218,6 +250,48 @@ describe("Global Regions console", () => {
     );
     expect(mock.grantTrust).toHaveBeenCalledWith(BHUTAN.id, "safe", ADDRESS);
     expect(mock.listUsers).not.toHaveBeenCalled();
+    fireEvent.click(verify);
+    const remove = await screen.findByRole("button", { name: `Remove trust for ${ADDRESS}` });
+    expect(screen.getByText(/^Safe$/)).toBeTruthy();
+    fireEvent.click(remove);
+    expect(
+      screen.getByText(`Remove trust for ${ADDRESS}? Published listings stay visible.`),
+    ).toBeTruthy();
+    expect(mock.revokeTrust).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Confirm removal" }));
+    await waitFor(() => expect(mock.revokeTrust).toHaveBeenCalledWith(BHUTAN.id, "3"));
+  });
+
+  it("distinguishes failed, missing, and retiring account lookups without granting trust", async () => {
+    const unknown = "0x3333333333333333333333333333333333333333";
+    mock.listUsers
+      .mockRejectedValueOnce(new Error("Account lookup unavailable"))
+      .mockResolvedValueOnce({ users: [] })
+      .mockResolvedValueOnce({
+        users: [
+          { ethereumAddress: ADDRESS, status: "APPROVED", lifecycle: "RETIREMENT_SCHEDULED" },
+        ],
+      });
+    mount();
+    await openRegion();
+    const input = screen.getByRole("textbox", { name: "Trusted wallet address" });
+    const find = screen.getByRole("button", { name: "Find trusted account" });
+    fireEvent.change(input, { target: { value: VIEWER } });
+    fireEvent.click(find);
+    expect(await screen.findByRole("alert")).toHaveProperty(
+      "textContent",
+      "Account lookup unavailable",
+    );
+    fireEvent.change(input, { target: { value: unknown } });
+    expect(screen.queryByRole("alert")).toBeNull();
+    fireEvent.click(find);
+    expect(await screen.findByText("No account was found for this wallet.")).toBeTruthy();
+    fireEvent.change(input, { target: { value: ADDRESS } });
+    fireEvent.click(find);
+    expect(await screen.findByText("Only approved active accounts can be trusted.")).toBeTruthy();
+    expect(screen.getByText(ADDRESS)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Trust account" })).toBeNull();
+    expect(mock.grantTrust).not.toHaveBeenCalled();
   });
 
   it("requires fresh review after a replacement country's failed preview is retried", async () => {

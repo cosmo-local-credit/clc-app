@@ -437,10 +437,15 @@ describe("updatePoolProfile", () => {
       },
     });
     vi.stubGlobal("fetch", fetcher);
-    const result = await api.updatePoolProfile(ADDRESS, { ...base, listingEditVersion: "24" });
+    const result = await api.updatePoolProfile(ADDRESS, {
+      ...base,
+      listingEditVersion: "24",
+      listingPolicyVersion: "current-policy",
+    });
     expect(result).toMatchObject({ name: "Live Pool", submittedEditVersion: "25" });
     expect(JSON.parse(fetcher.mock.calls[0]?.[1]?.body)).toMatchObject({
       listingEditVersion: "24",
+      listingPolicyVersion: "current-policy",
     });
   });
 

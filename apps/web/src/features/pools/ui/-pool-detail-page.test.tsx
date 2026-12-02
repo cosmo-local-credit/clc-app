@@ -661,6 +661,7 @@ describe("PoolDetailPage pool details editor", () => {
     policy.editVersion = "25";
     cover.rerender(<PoolDetailPage poolAddress={ADDRESS} activeTab="offerings" />);
     await waitFor(() => expect(save).toHaveProperty("disabled", true));
+    await act(async () => fireEvent.submit((save as HTMLButtonElement).form!));
     expect(mocks.updateProfile).not.toHaveBeenCalled();
     policy.editVersion = "24";
     cover.rerender(<PoolDetailPage poolAddress={ADDRESS} activeTab="offerings" />);
@@ -680,6 +681,66 @@ describe("PoolDetailPage pool details editor", () => {
       ),
     );
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("keeps cleared fields in a draft and lets the owner retry a failed save", async () => {
+    mocks.poolResult.data = pool({
+      listingStatus: "approved",
+      listingEditVersion: "24",
+      bannerUrl: "https://example.org/live-banner.webp",
+    });
+    mocks.listingReview.mockResolvedValue({
+      review: { id: "24", action: "edit" },
+      proposed: {
+        name: null,
+        description: null,
+        unitOfAccount: null,
+        imageUrl: null,
+        bannerUrl: null,
+        tags: null,
+        terms: null,
+        locationName: null,
+        geoLat: null,
+        geoLng: null,
+      },
+    });
+    const refetch = vi.fn();
+    mocks.listingPreview.mockReturnValue({
+      ready: true,
+      required: true,
+      query: { data: { policyVersion: "current", editVersion: "24" }, refetch },
+    });
+    mocks.updateProfile.mockRejectedValueOnce(new Error("Network unavailable"));
+    render(<PoolDetailPage poolAddress={ADDRESS} activeTab="offerings" />);
+    fireEvent.click(screen.getByRole("button", { name: "Edit details" }));
+    const name = await screen.findByLabelText("Display name");
+    const dialog = within(screen.getByRole("dialog"));
+    expect(name).toHaveProperty("value", "Kilifi Traders");
+    expect(dialog.getByLabelText("Pool Description")).toHaveProperty("value", "");
+    expect(dialog.getByLabelText("Terms URL")).toHaveProperty("value", "");
+    expect(dialog.getByRole("button", { name: "Choose a location" })).toBeTruthy();
+    const description = dialog.getByLabelText("Pool Description");
+    fireEvent.change(description, { target: { value: "Revised draft description" } });
+    const save = dialog.getByRole("button", { name: "Save changes" });
+    await act(async () => fireEvent.click(save));
+    expect(description).toHaveProperty("value", "Revised draft description");
+    expect(refetch).not.toHaveBeenCalled();
+    fireEvent.click(save);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    const expected = expect.objectContaining({
+      description: "Revised draft description",
+      imageUrl: "",
+      bannerUrl: "",
+      unitOfAccount: "",
+      tags: [],
+      terms: "",
+      locationName: "",
+      geoLat: null,
+      geoLng: null,
+      listingEditVersion: "24",
+      listingPolicyVersion: "current",
+    });
+    expect(mocks.updateProfile.mock.calls).toEqual([[expected], [expected]]);
   });
 
   it("keeps the Pool edit open and refreshes the policy after a stale save", async () => {
