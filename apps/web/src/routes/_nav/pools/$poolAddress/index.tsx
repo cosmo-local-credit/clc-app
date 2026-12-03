@@ -3,6 +3,7 @@ import { creditSearch } from "#/lib/navigation/credit-search";
 import { lazy, useEffect } from "react";
 import { z } from "zod";
 
+import { ResourceListingRoute } from "#/components/regions/resource-listing-route";
 import { LayoutSwitch } from "#/desktop/switch";
 import { useAuthStatus } from "#/features/auth/hooks/use-auth-status";
 import { PoolDetailPage } from "#/features/pools/ui";
@@ -13,6 +14,7 @@ const PoolDesk = lazy(() =>
 import { parseVoucherAddress } from "#/lib/navigation/voucher-sheet-search";
 
 const searchSchema = z.object({
+  review: z.literal(true).optional().catch(undefined),
   tab: z
     .enum(["offerings", "wants", "vouchers", "holdings", "credit", "activity", "info"])
     .optional()
@@ -71,7 +73,7 @@ export const Route = createFileRoute("/_nav/pools/$poolAddress/")({
 
 function PoolDetailRoute() {
   const { poolAddress } = Route.useParams();
-  const { tab, wantId } = Route.useSearch();
+  const { tab, wantId, review } = Route.useSearch();
   const navigate = Route.useNavigate();
   const auth = useAuthStatus();
   // `tab=vouchers` remains parseable only so old links can be canonicalized by
@@ -98,15 +100,17 @@ function PoolDetailRoute() {
   }, [activeTab, auth.isAuthenticated, auth.isLoading, navigate, poolAddress, requested]);
 
   return (
-    <LayoutSwitch
-      mobile={
-        <div className="min-h-[100svh] bg-background pb-bottom-nav text-foreground">
-          <main className="px-6 pt-[calc(env(safe-area-inset-top)+0.875rem)]">
-            <PoolDetailPage poolAddress={poolAddress} activeTab={activeTab} wantId={wantId} />
-          </main>
-        </div>
-      }
-      desktop={<PoolDesk poolAddress={poolAddress} />}
-    />
+    <ResourceListingRoute kind="pool" resourceRef={poolAddress} review={review}>
+      <LayoutSwitch
+        mobile={
+          <div className="min-h-[100svh] bg-background pb-bottom-nav text-foreground">
+            <main className="px-6 pt-[calc(env(safe-area-inset-top)+0.875rem)]">
+              <PoolDetailPage poolAddress={poolAddress} activeTab={activeTab} wantId={wantId} />
+            </main>
+          </div>
+        }
+        desktop={<PoolDesk poolAddress={poolAddress} />}
+      />
+    </ResourceListingRoute>
   );
 }

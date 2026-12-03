@@ -3,6 +3,7 @@ import { useLingui } from "@lingui/react/macro";
 import { type ReactNode, useEffect } from "react";
 
 import { Button } from "#/components/ui/button";
+import { ResourceListingUnavailable } from "#/components/regions/resource-listing-panel";
 import {
   PoolActivityDetailSide,
   PoolActivityMissingSide,
@@ -133,23 +134,25 @@ export function PoolDeskFrame({
   if (model.poolQuery.isPending || model.poolQuery.isError || !pool) {
     return (
       <DeskCanvas className="justify-items-start">
-        <p className="text-sm text-muted-foreground">
-          {model.poolQuery.isPending
-            ? t`Loading pool…`
-            : model.poolQuery.isError
-              ? t`Couldn't load this pool.`
-              : t`Pool not found.`}
-        </p>
-        {model.poolQuery.isError ? (
-          <Button
-            variant="outline"
-            tap
-            pending={model.poolQuery.isFetching}
-            onClick={() => void model.poolQuery.refetch()}
-          >
-            {t`Retry`}
-          </Button>
-        ) : null}
+        <ResourceListingUnavailable kind="pool" resourceRef={poolAddress}>
+          <p className="text-sm text-muted-foreground">
+            {model.poolQuery.isPending
+              ? t`Loading pool…`
+              : model.poolQuery.isError
+                ? t`Couldn't load this pool.`
+                : t`Pool not found.`}
+          </p>
+          {model.poolQuery.isError ? (
+            <Button
+              variant="outline"
+              tap
+              pending={model.poolQuery.isFetching}
+              onClick={() => void model.poolQuery.refetch()}
+            >
+              {t`Retry`}
+            </Button>
+          ) : null}
+        </ResourceListingUnavailable>
       </DeskCanvas>
     );
   }

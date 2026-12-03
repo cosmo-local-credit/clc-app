@@ -1,6 +1,7 @@
 import { EXPLICIT_CAMERA_RANK, type MarketCamera } from "#/features/home/logic/market-camera";
 export type { MarketCamera } from "#/features/home/logic/market-camera";
 import "maplibre-gl/dist/maplibre-gl.css";
+import type { RegionOverlay } from "@clc/core/features/regions/logic";
 import { Trans } from "@lingui/react/macro";
 import MapLibreGL, {
   type DataDrivenPropertyValueSpecification,
@@ -14,6 +15,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
+import { BRAND_THEME_COLOR } from "#/lib/brand";
 import {
   type MarketMapMode,
   resolveMapStyleUrl,
@@ -67,6 +69,9 @@ const SPIDER_SOURCE_ID = "market-spider";
 const SPIDER_LEG_LAYER_ID = "market-spider-legs";
 const SPIDER_POINT_LAYER_ID = "market-spider-points";
 const SPIDER_LABEL_LAYER_ID = "market-spider-labels";
+const REGION_SOURCE_ID = "market-assigned-regions";
+const REGION_FILL_LAYER_ID = "market-assigned-region-fill";
+const REGION_OUTLINE_LAYER_ID = "market-assigned-region-outline";
 
 const INTERACTIVE_LAYER_IDS = [
   CLUSTERS_LAYER_ID,
@@ -175,6 +180,7 @@ type MarketMapProps = {
   fitBounds?: MarketFitBounds | null;
   cameraScope?: string;
   userLocation: UserLocation | null;
+  assignedRegions?: readonly RegionOverlay[];
   onSelectLocation: (id: string) => void;
   /** The pointer is over a pin, or has left every pin. Absent on the phone map. */
   onHoverLocation?: (id: string | null) => void;
@@ -595,6 +601,7 @@ export function MarketMap({
   fitBounds,
   cameraScope,
   userLocation,
+  assignedRegions,
   onSelectLocation,
   onHoverLocation,
   onDeselect,
@@ -1099,6 +1106,52 @@ export function MarketMap({
     }
     requestStyleRef.current?.(mapStyle, mode === "satellite" && satelliteStyle ? mode : "standard");
   }, [loaded, mapStyle, mode, satelliteStyle, standardStyle]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loaded || !map.getLayer(LABEL_LAYER_ID)) return;
+    const source = map.getSource<GeoJSONSource>(REGION_SOURCE_ID);
+    if (!assignedRegions?.length) {
+      if (!source) return;
+      map.removeLayer(REGION_OUTLINE_LAYER_ID);
+      map.removeLayer(REGION_FILL_LAYER_ID);
+      map.removeSource(REGION_SOURCE_ID);
+      return;
+    }
+    const data = {
+      type: "FeatureCollection" as const,
+      features: assignedRegions.map(({ id, boundary }) => ({
+        type: "Feature" as const,
+        id,
+        geometry: boundary,
+        properties: {},
+      })),
+    };
+    if (source) {
+      source.setData(data);
+      return;
+    }
+    map.addSource(REGION_SOURCE_ID, { type: "geojson", data });
+    // Insert below all market layers and never add either layer to hit testing.
+    map.addLayer(
+      {
+        id: REGION_FILL_LAYER_ID,
+        type: "fill",
+        source: REGION_SOURCE_ID,
+        paint: { "fill-color": BRAND_THEME_COLOR[theme], "fill-opacity": 0.14 },
+      },
+      LABEL_LAYER_ID,
+    );
+    map.addLayer(
+      {
+        id: REGION_OUTLINE_LAYER_ID,
+        type: "line",
+        source: REGION_SOURCE_ID,
+        paint: { "line-color": BRAND_THEME_COLOR[theme], "line-width": 2 },
+      },
+      LABEL_LAYER_ID,
+    );
+  }, [assignedRegions, loaded, styleRevision, theme]);
 
   useEffect(() => {
     const map = mapRef.current;

@@ -7,6 +7,8 @@ const api = vi.hoisted(() => ({
   listingReviews: vi.fn(),
   poolListingReview: vi.fn(),
   decidePoolListing: vi.fn(),
+  resourceListing: vi.fn(),
+  decideResourceListing: vi.fn(),
 }));
 const session = vi.hoisted(() => vi.fn());
 vi.mock("#/lib/api", () => ({ clcApi: { regions: api } }));
@@ -47,6 +49,66 @@ beforeEach(() => {
   api.listingReviews.mockReset().mockResolvedValue({ reviews: [review], next: null });
   api.poolListingReview.mockReset().mockResolvedValue(detail);
   api.decidePoolListing.mockReset();
+  api.resourceListing.mockReset();
+  api.decideResourceListing.mockReset();
+});
+
+it("filters and compares the exact version of a Catalog edit and keeps Pool IDs separate", async () => {
+  const catalog = {
+    ...review,
+    id: "17",
+    kind: "catalog",
+    address: "4",
+    resourceRef: "4",
+    name: "Seed Catalog",
+    action: "edit",
+  };
+  api.listingReviews.mockResolvedValue({ reviews: [review, catalog], next: null });
+  api.resourceListing.mockResolvedValue({
+    review: catalog,
+    canDecide: true,
+    selfReview: true,
+    published: { name: "Old Catalog", geoLat: 28, geoLng: 90, memberRefs: ["28"] },
+    proposed: {
+      name: "Seed Catalog",
+      geoLat: 27,
+      geoLng: 89,
+      memberRefs: ["28", "33"],
+      imageUrl: "https://example.test/catalog.png",
+    },
+  });
+  api.decideResourceListing.mockImplementation(async () => {
+    api.listingReviews.mockResolvedValue({ reviews: [review], next: null });
+    return { resourceRef: "4" };
+  });
+  mount();
+  await screen.findByText("Seed Catalog");
+  fireEvent.change(screen.getByRole("combobox", { name: "Resource type" }), {
+    target: { value: "catalog" },
+  });
+  expect(screen.queryByText("Bhutan Pool")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Review listing" }));
+  expect(await screen.findByText("Old Catalog")).toBeTruthy();
+  expect(screen.getByText('["28","33"]')).toBeTruthy();
+  expect(screen.getByRole("img", { name: "Logo" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Show map pins" }));
+  expect(screen.getAllByTestId("admin-review-map").map((map) => map.textContent)).toEqual([
+    "28/90",
+    "27/89",
+  ]);
+  expect(api.poolListingReview).not.toHaveBeenCalled();
+  expect(api.resourceListing).toHaveBeenCalledWith("catalog", "4", expect.any(AbortSignal));
+  expect(screen.getByRole("button", { name: "Confirm approval" })).toHaveProperty("disabled", true);
+  fireEvent.click(screen.getByRole("checkbox"));
+  fireEvent.click(screen.getByRole("button", { name: "Confirm approval" }));
+  await waitFor(() =>
+    expect(api.decideResourceListing).toHaveBeenCalledWith("catalog", "4", {
+      version: "17",
+      status: "approved",
+      reason: undefined,
+      confirmSelfReview: true,
+    }),
+  );
 });
 
 it("filters the queue and records a reason with the versioned denial", async () => {

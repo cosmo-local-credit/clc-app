@@ -6,6 +6,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
+import { PoolListingPreviewNotice } from "#/components/regions/pool-listing-preview";
 import { TermsAcceptanceField } from "#/components/terms-acceptance-field";
 import { Button } from "#/components/ui/button";
 import { MarkdownContent } from "#/components/ui/markdown-content";
@@ -94,6 +95,8 @@ export function ReviewStep({ wizard }: { wizard: VoucherWizard }) {
         }}
       </form.Subscribe>
 
+      <PoolListingPreviewNotice listing={wizard.listing} kind="voucher" />
+
       <form.Field name="acceptedTerms" validators={{ onSubmit: voucherTermsSchema }}>
         {(field) => (
           <TermsAcceptanceField
@@ -119,7 +122,9 @@ export function ReviewStep({ wizard }: { wizard: VoucherWizard }) {
             return (
               <Button
                 type="submit"
-                disabled={!acceptedTerms || wizard.blocked || wizard.iconBusy}
+                disabled={
+                  !acceptedTerms || wizard.blocked || wizard.iconBusy || !wizard.listing.ready
+                }
                 pending={publishing}
               >
                 {publishing ? <Trans>Publishing…</Trans> : <Trans>Confirm and publish</Trans>}

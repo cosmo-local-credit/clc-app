@@ -178,6 +178,7 @@ export type VoucherDeployPayload = {
   symbol: string;
   /** Opt in to a CLC label independent of the contract symbol. */
   displaySymbol?: string;
+  listingPolicyVersion?: string;
   decimals: string;
   owner: string;
   expiryTimestamp?: string;

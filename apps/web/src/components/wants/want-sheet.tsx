@@ -3,6 +3,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { RiCloseLine } from "react-icons/ri";
+import { StaffListingScope } from "#/components/regions/resource-listing-scope";
 import { Button } from "#/components/ui/button";
 import {
   MapSheet,
@@ -52,82 +53,84 @@ export function WantSheet({
     want ? { lat: want.geoLat, lng: want.geoLng } : null,
   );
   return (
-    <MapSheet
-      open={selection.want !== null}
-      modal={false}
-      snap={snap}
-      onSnapChange={onSnapChange}
-      onClose={selection.close}
-      onCoveredHeightChange={onCoveredHeightChange}
-      floating={floating}
-      minimumPeekRatio={1 / 3}
-      underBottomNavigation
-    >
-      <MapSheetPeek className="px-4 pb-4">
-        {query.isError ? (
-          <div className="space-y-3">
-            <div className="flex items-center gap-3">
-              <MapSheetTitle className="min-w-0 flex-1 text-muted-foreground text-sm">
-                <Trans>Couldn't load this Want.</Trans>
-              </MapSheetTitle>
-              <CloseWantButton label={t`Close`} onClick={selection.close} />
-            </div>
-            <Button
-              variant="outline"
-              tap
-              pending={query.isFetching}
-              onClick={() => query.refetch()}
-            >
-              <Trans>Retry</Trans>
-            </Button>
-          </div>
-        ) : want ? (
-          <div className="space-y-2">
-            <div className="flex min-h-14 w-full items-center gap-1">
-              <button
-                type="button"
-                className="flex min-h-14 min-w-0 flex-1 items-center gap-3 text-start"
-                onClick={() => onSnapChange(snap === "full" ? "peek" : "full")}
+    <StaffListingScope kind="want" resourceRef={id}>
+      <MapSheet
+        open={selection.want !== null}
+        modal={false}
+        snap={snap}
+        onSnapChange={onSnapChange}
+        onClose={selection.close}
+        onCoveredHeightChange={onCoveredHeightChange}
+        floating={floating}
+        minimumPeekRatio={1 / 3}
+        underBottomNavigation
+      >
+        <MapSheetPeek className="px-4 pb-4">
+          {query.isError ? (
+            <div className="space-y-3">
+              <div className="flex items-center gap-3">
+                <MapSheetTitle className="min-w-0 flex-1 text-muted-foreground text-sm">
+                  <Trans>Couldn't load this Want.</Trans>
+                </MapSheetTitle>
+                <CloseWantButton label={t`Close`} onClick={selection.close} />
+              </div>
+              <Button
+                variant="outline"
+                tap
+                pending={query.isFetching}
+                onClick={() => query.refetch()}
               >
-                <WantPicture want={want} size="size-12" />
-                <span className="min-w-0 flex-1">
-                  <MapSheetTitle dir="auto" className="truncate">
-                    {want.name}
-                  </MapSheetTitle>
-                  <span dir="auto" className="mt-1 block truncate text-xs text-muted-foreground">
-                    {want.locationName}
-                    {distance ? ` · ${distance}` : null}
+                <Trans>Retry</Trans>
+              </Button>
+            </div>
+          ) : want ? (
+            <div className="space-y-2">
+              <div className="flex min-h-14 w-full items-center gap-1">
+                <button
+                  type="button"
+                  className="flex min-h-14 min-w-0 flex-1 items-center gap-3 text-start"
+                  onClick={() => onSnapChange(snap === "full" ? "peek" : "full")}
+                >
+                  <WantPicture want={want} size="size-12" />
+                  <span className="min-w-0 flex-1">
+                    <MapSheetTitle dir="auto" className="truncate">
+                      {want.name}
+                    </MapSheetTitle>
+                    <span dir="auto" className="mt-1 block truncate text-xs text-muted-foreground">
+                      {want.locationName}
+                      {distance ? ` · ${distance}` : null}
+                    </span>
                   </span>
-                </span>
-              </button>
-              <WantShareButton want={want} />
+                </button>
+                <WantShareButton want={want} />
+                <CloseWantButton label={t`Close`} onClick={selection.close} />
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <WantMessageButton want={want} />
+                <WantEditButton want={want} />
+              </div>
+            </div>
+          ) : (
+            <div className="flex min-h-14 items-center gap-3">
+              <span className="text-sm text-muted-foreground">
+                <Trans>Loading Want…</Trans>
+              </span>
               <CloseWantButton label={t`Close`} onClick={selection.close} />
             </div>
-            <div className="flex flex-wrap gap-2">
-              <WantMessageButton want={want} />
-              <WantEditButton want={want} />
-            </div>
+          )}
+        </MapSheetPeek>
+        {want && reachedHalf ? (
+          <div className="border-t border-border px-4 pb-6 pt-4">
+            <WantDetail
+              want={want}
+              showHeader={false}
+              distanceOrigin={realFix}
+              showRelated={snap === "full"}
+            />
           </div>
-        ) : (
-          <div className="flex min-h-14 items-center gap-3">
-            <span className="text-sm text-muted-foreground">
-              <Trans>Loading Want…</Trans>
-            </span>
-            <CloseWantButton label={t`Close`} onClick={selection.close} />
-          </div>
-        )}
-      </MapSheetPeek>
-      {want && reachedHalf ? (
-        <div className="border-t border-border px-4 pb-6 pt-4">
-          <WantDetail
-            want={want}
-            showHeader={false}
-            distanceOrigin={realFix}
-            showRelated={snap === "full"}
-          />
-        </div>
-      ) : null}
-    </MapSheet>
+        ) : null}
+      </MapSheet>
+    </StaffListingScope>
   );
 }
 

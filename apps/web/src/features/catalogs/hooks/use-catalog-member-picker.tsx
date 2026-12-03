@@ -68,8 +68,15 @@ export function useCatalogMemberPicker({
 
   async function addCandidate(candidate: CatalogMemberCandidate) {
     try {
-      await add.mutateAsync({ catalogId, kind, resourceId: candidate.id, added: true });
-      toast.success(t`Added to catalog`);
+      const saved = await add.mutateAsync({
+        catalogId,
+        kind,
+        resourceId: candidate.id,
+        added: true,
+      });
+      toast.success(
+        saved.submittedEditVersion ? t`Listing changes awaiting approval` : t`Added to catalog`,
+      );
       onOpenChange(false);
     } catch {
       toast.error(t`Couldn't update the catalog. Try again.`);

@@ -5,8 +5,14 @@ import { beforeEach, expect, it, vi } from "vite-plus/test";
 import { NotificationsSection } from "#/components/messaging/notifications-section";
 import { ListingNotifications, useListingNotifications } from "./listing-notifications";
 
-const mocks = vi.hoisted(() => ({ listingReviews: vi.fn(), auth: vi.fn() }));
-vi.mock("#/lib/api/regions", () => ({ regionsClient: { listingReviews: mocks.listingReviews } }));
+const mocks = vi.hoisted(() => ({
+  listingReviews: vi.fn(),
+  retiredResources: vi.fn(),
+  auth: vi.fn(),
+}));
+vi.mock("#/lib/api/regions", () => ({
+  regionsClient: { listingReviews: mocks.listingReviews, retiredResources: mocks.retiredResources },
+}));
 vi.mock("#/features/auth/hooks/use-auth-status", () => ({ useAuthStatus: mocks.auth }));
 vi.mock("#/features/notifications/storage/notification-db", () => ({
   isNotificationStorageAvailable: () => true,
@@ -18,11 +24,21 @@ vi.mock("@tanstack/react-router", () => ({
     children,
     to,
     params,
+    search,
   }: {
     children: ReactNode;
     to: string;
     params: Record<string, string>;
-  }) => <a href={to.replace(/\$\w+/, Object.values(params)[0] ?? "")}>{children}</a>,
+    search?: { review?: boolean };
+  }) => (
+    <a
+      href={
+        to.replace(/\$\w+/, Object.values(params)[0] ?? "") + (search?.review ? "?review=true" : "")
+      }
+    >
+      {children}
+    </a>
+  ),
 }));
 const address = "0x0000000000000000000000000000000000000001";
 const profileAddress = "0x0000000000000000000000000000000000000002";
@@ -52,6 +68,58 @@ function mount(ui = <Harness />) {
 beforeEach(() => {
   mocks.auth.mockReset();
   mocks.listingReviews.mockReset();
+  mocks.retiredResources.mockReset();
+});
+
+it("loads retired resources only on expansion and keeps restoration links scoped to staff", async () => {
+  mocks.auth.mockReturnValue({
+    isAuthenticated: true,
+    session: { address, role: "REGIONAL_ADMIN" },
+  });
+  mocks.listingReviews.mockResolvedValue({ reviews: [], next: null });
+  mocks.retiredResources
+    .mockResolvedValueOnce({
+      resources: [{ kind: "catalog", resourceRef: "17", name: "Archived seeds" }],
+      next: "catalog:17",
+    })
+    .mockResolvedValueOnce({
+      resources: [{ kind: "post", resourceRef: "21", name: "Archived announcement" }],
+      next: null,
+    });
+  const view = mount();
+  const toggle = screen.getByRole("button", { name: "Retired resources" });
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  expect(mocks.retiredResources).not.toHaveBeenCalled();
+  fireEvent.click(toggle);
+  expect((await screen.findByRole("link", { name: "Archived seeds" })).getAttribute("href")).toBe(
+    "/catalogs/17?review=true",
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Load more" }));
+  expect(
+    (await screen.findByRole("link", { name: "Archived announcement" })).getAttribute("href"),
+  ).toBe("/posts/21?review=true");
+  expect(mocks.retiredResources).toHaveBeenLastCalledWith("catalog:17", expect.any(AbortSignal));
+  mocks.auth.mockReturnValue({ isAuthenticated: true, session: { address, role: "USER" } });
+  view.rerender(<Harness />);
+  expect(screen.queryByRole("button", { name: "Retired resources" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Archived seeds" })).toBeNull();
+  expect(mocks.retiredResources).toHaveBeenCalledTimes(2);
+});
+
+it("lets staff retry retirement history without mixing it with review failures", async () => {
+  mocks.auth.mockReturnValue({ isAuthenticated: true, session: { address, role: "ADMIN" } });
+  mocks.listingReviews.mockResolvedValue({ reviews: [], next: null });
+  mocks.retiredResources
+    .mockRejectedValueOnce(new Error("offline"))
+    .mockResolvedValueOnce({ resources: [], next: null });
+  mount();
+  fireEvent.click(screen.getByRole("button", { name: "Retired resources" }));
+  expect((await screen.findByRole("alert")).textContent).toBe(
+    "Couldn’t load retired resources.Retry",
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+  expect(await screen.findByText("No retired resources.")).toBeTruthy();
+  expect(screen.getByText("No listings need review.")).toBeTruthy();
 });
 
 it.each([
@@ -103,7 +171,7 @@ it("shows actionable notices to regional staff and follows Pool and public profi
   );
   mount();
   expect((await screen.findByRole("link", { name: "A Bhutan Pool" })).getAttribute("href")).toBe(
-    `/pools/${address}`,
+    `/pools/${address}?review=true`,
   );
   expect(screen.getByRole("link", { name: "steward" }).getAttribute("href")).toBe(
     `/profiles/${profileAddress}`,
@@ -118,6 +186,41 @@ it("shows actionable notices to regional staff and follows Pool and public profi
     target: { value: "all" },
   });
   expect(screen.getByRole("link", { name: "Second Pool" })).toBeTruthy();
+});
+
+it("opens review details for the exact resource kind and can filter the mixed queue", async () => {
+  mocks.auth.mockReturnValue({
+    isAuthenticated: true,
+    session: { address, role: "REGIONAL_ADMIN" },
+  });
+  const rows = [
+    { ...base, id: "1", kind: "voucher", address, name: "A Voucher", status: "pending" },
+    { ...base, id: "2", kind: "want", resourceRef: "13", name: "A Want", status: "pending" },
+    { ...base, id: "3", kind: "catalog", resourceRef: "13", name: "A Catalog", status: "pending" },
+    { ...base, id: "4", kind: "post", resourceRef: "7", name: "A Post", status: "pending" },
+  ];
+  mocks.listingReviews.mockImplementation((view) => ({
+    reviews: view === "queue" ? rows : [],
+    next: null,
+  }));
+  mount();
+  expect((await screen.findByRole("link", { name: "A Voucher" })).getAttribute("href")).toBe(
+    `/vouchers/${address}?review=true`,
+  );
+  expect(screen.getByRole("link", { name: "A Want" }).getAttribute("href")).toBe(
+    "/wants/13?review=true",
+  );
+  expect(screen.getByRole("link", { name: "A Catalog" }).getAttribute("href")).toBe(
+    "/catalogs/13?review=true",
+  );
+  expect(screen.getByRole("link", { name: "A Post" }).getAttribute("href")).toBe(
+    "/posts/7?review=true",
+  );
+  fireEvent.change(screen.getByRole("combobox", { name: "Resource type" }), {
+    target: { value: "catalog" },
+  });
+  expect(screen.queryByRole("link", { name: "A Want" })).toBeNull();
+  expect(screen.getByRole("link", { name: "A Catalog" })).toBeTruthy();
 });
 
 it("shows only owner outcomes to ordinary users, with denial explanations", async () => {

@@ -22,14 +22,15 @@ export function CatalogCreateDesk({ intent }: { intent?: CatalogCreateIntent }) 
 }
 
 function CatalogCreateContent({ intent }: { intent?: CatalogCreateIntent }) {
-  const { mine, usage, profile, member, catalog, failed, finish, place } = useCatalogCreate(intent);
+  const { mine, usage, profile, member, catalog, review, failed, finish, place } =
+    useCatalogCreate(intent);
   const title = (
     <DeskTitle>
       <Trans>Create catalog</Trans>
     </DeskTitle>
   );
 
-  if (mine.isPending || profile.isPending || usage.isPending) {
+  if (!catalog && (mine.isPending || profile.isPending || usage.isPending)) {
     return (
       <CreateFrame>
         {title}
@@ -39,7 +40,7 @@ function CatalogCreateContent({ intent }: { intent?: CatalogCreateIntent }) {
       </CreateFrame>
     );
   }
-  if (mine.isError || usage.isError) {
+  if (!catalog && (mine.isError || usage.isError)) {
     return (
       <CreateFrame>
         {title}
@@ -79,7 +80,11 @@ function CatalogCreateContent({ intent }: { intent?: CatalogCreateIntent }) {
             </Button>
           ) : null}
           <Button asChild variant="outline">
-            <Link to="/catalogs/$catalogId" params={{ catalogId: catalog.id }}>
+            <Link
+              to="/catalogs/$catalogId"
+              params={{ catalogId: catalog.id }}
+              search={review ? { review } : undefined}
+            >
               <Trans>My catalog</Trans>
             </Link>
           </Button>

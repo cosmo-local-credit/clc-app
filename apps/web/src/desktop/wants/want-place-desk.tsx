@@ -14,6 +14,11 @@ import {
 
 import { AuthenticatedDetailsGate } from "#/components/auth/authenticated-details-gate";
 import { ResourceOwnerContact } from "#/components/messaging/resource-owner-contact";
+import {
+  ResourceListingPanel,
+  ResourceListingUnavailable,
+} from "#/components/regions/resource-listing-panel";
+import { StaffListingScope } from "#/components/regions/resource-listing-scope";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { LocationMap } from "#/components/ui/location-map.lazy";
@@ -63,24 +68,28 @@ export function WantPlaceDesk({
         </Button>
       </div>
       <div className="grid min-h-0 flex-1 content-start gap-5 overflow-y-auto p-4 pb-6">
-        {query.isError ? (
-          <div className="space-y-3" role="alert">
-            <p className="text-sm text-muted-foreground">
-              <Trans>Couldn't load this Want.</Trans>
-            </p>
-            <Button
-              variant="outline"
-              pending={query.isFetching}
-              onClick={() => void query.refetch()}
-            >
-              <Trans>Retry</Trans>
-            </Button>
-          </div>
-        ) : want ? (
-          <WantPlaceBody want={want} distanceOrigin={distanceOrigin} />
-        ) : (
-          <Skeleton className="h-40" />
-        )}
+        <StaffListingScope kind="want" resourceRef={id}>
+          {query.isError ? (
+            <ResourceListingUnavailable kind="want" resourceRef={id}>
+              <div className="space-y-3" role="alert">
+                <p className="text-sm text-muted-foreground">
+                  <Trans>Couldn't load this Want.</Trans>
+                </p>
+                <Button
+                  variant="outline"
+                  pending={query.isFetching}
+                  onClick={() => void query.refetch()}
+                >
+                  <Trans>Retry</Trans>
+                </Button>
+              </div>
+            </ResourceListingUnavailable>
+          ) : want ? (
+            <WantPlaceBody want={want} distanceOrigin={distanceOrigin} />
+          ) : (
+            <Skeleton className="h-40" />
+          )}
+        </StaffListingScope>
       </div>
     </div>
   );
@@ -121,6 +130,8 @@ function WantPlaceBody({
           </Button>
         </div>
       </div>
+
+      <ResourceListingPanel kind="want" resourceRef={want.id} />
 
       <PlaceSection title={<Trans>When and where</Trans>}>
         <AuthenticatedDetailsGate>

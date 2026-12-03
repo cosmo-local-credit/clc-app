@@ -26,6 +26,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { PublicContactWarning } from "#/components/public-contact-warning";
 import { PublicLocationWarning } from "#/components/public-location-warning";
+import { PoolListingPreviewNotice } from "#/components/regions/pool-listing-preview";
 import { ResourceUsage } from "#/components/resource-usage";
 import { TermsAcceptanceField } from "#/components/terms-acceptance-field";
 import { Button } from "#/components/ui/button";
@@ -69,6 +70,7 @@ export function CreateVoucherFlow({
     form,
     blocked,
     inFlight,
+    listing,
     tagsQuery,
     profile,
     checkNameAvailable,
@@ -731,6 +733,7 @@ export function CreateVoucherFlow({
             </form.Subscribe>
 
             <div className="mt-3.5 space-y-3">
+              <PoolListingPreviewNotice listing={listing} kind="voucher" />
               <form.Field name="acceptedTerms" validators={{ onSubmit: voucherTermsSchema }}>
                 {(field) => (
                   <TermsAcceptanceField
@@ -752,7 +755,7 @@ export function CreateVoucherFlow({
                     type="submit"
                     tap
                     className="w-full"
-                    disabled={!acceptedTerms || blocked || iconBusy}
+                    disabled={!acceptedTerms || blocked || iconBusy || !listing.ready}
                     pending={isSubmitting || inFlight}
                   >
                     {isSubmitting || inFlight ? (

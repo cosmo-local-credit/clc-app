@@ -2,6 +2,7 @@ import { createFileRoute, redirect, retainSearchParams } from "@tanstack/react-r
 import { lazy } from "react";
 import { z } from "zod";
 
+import { ResourceListingRoute } from "#/components/regions/resource-listing-route";
 import { creditSearch } from "#/lib/navigation/credit-search";
 import { LayoutSwitch } from "#/desktop/switch";
 import { ReportPage } from "#/features/home/ui/report-page";
@@ -11,7 +12,10 @@ const PostDesk = lazy(() =>
 );
 import { parseVoucherAddress } from "#/lib/navigation/voucher-sheet-search";
 
-const searchSchema = z.object({ voucher: z.string().optional().catch(undefined) });
+const searchSchema = z.object({
+  review: z.literal(true).optional().catch(undefined),
+  voucher: z.string().optional().catch(undefined),
+});
 
 export const Route = createFileRoute("/_nav/posts/$reportId/")({
   staticData: { navOwner: "posts", desktop: "fill" },
@@ -44,16 +48,19 @@ export const Route = createFileRoute("/_nav/posts/$reportId/")({
 
 function ReportRoute() {
   const { reportId } = Route.useParams();
+  const { review } = Route.useSearch();
   return (
-    <LayoutSwitch
-      mobile={
-        <div className="min-h-[100svh] bg-background pb-bottom-nav text-foreground">
-          <main className="px-6 pt-[calc(env(safe-area-inset-top)+0.875rem)]">
-            <ReportPage reportId={reportId} />
-          </main>
-        </div>
-      }
-      desktop={<PostDesk reportId={reportId} />}
-    />
+    <ResourceListingRoute kind="post" resourceRef={reportId} review={review}>
+      <LayoutSwitch
+        mobile={
+          <div className="min-h-[100svh] bg-background pb-bottom-nav text-foreground">
+            <main className="px-6 pt-[calc(env(safe-area-inset-top)+0.875rem)]">
+              <ReportPage reportId={reportId} />
+            </main>
+          </div>
+        }
+        desktop={<PostDesk reportId={reportId} />}
+      />
+    </ResourceListingRoute>
   );
 }

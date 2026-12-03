@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import type { RegionOverlay } from "@clc/core/features/regions/logic";
 import { type ReactNode, useSyncExternalStore } from "react";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
@@ -24,6 +25,7 @@ type MapProps = {
     north: number;
   } | null;
   userLocation: { lat: number; lng: number } | null;
+  assignedRegions?: readonly RegionOverlay[];
   onSelectLocation: (id: string) => void;
   onDeselect?: () => void;
   onUserPan?: () => void;
@@ -64,8 +66,16 @@ const {
   catalogsResult,
   reportsResult,
   mapQueryState,
+  myRegionOverlay,
 } = vi.hoisted(() => ({
-  authState: { current: { isAuthenticated: false, isLoading: false, session: null } },
+  authState: {
+    current: {
+      isAuthenticated: false,
+      isLoading: false,
+      session: null as { address: string; role: string; accountLifecycle?: string } | null,
+    },
+  },
+  myRegionOverlay: vi.fn(),
   creditFeedback: { current: false },
   poolsResult: {
     current: [] as MarketPoolLocation[],
@@ -191,6 +201,8 @@ vi.mock("#/components/nearby-catalog", () => ({
 vi.mock("#/features/auth/hooks/use-auth-status", () => ({
   useAuthStatus: () => authState.current,
 }));
+
+vi.mock("#/lib/api/regions", () => ({ regionsClient: { myRegionOverlay } }));
 
 vi.mock("wagmi", () => ({
   useConnection: () => ({ address: undefined }),
@@ -532,6 +544,7 @@ function renderPage(node: ReactNode = <MarketPage />) {
 }
 
 beforeEach(() => {
+  myRegionOverlay.mockReset();
   authState.current = { isAuthenticated: false, isLoading: false, session: null };
   creditFeedback.current = false;
   window.localStorage.clear();
@@ -593,6 +606,49 @@ beforeEach(() => {
     isPending: false,
     isError: false,
   };
+});
+
+it("loads the scoped overlay separately from the map and drops it after an identity change", async () => {
+  const area: RegionOverlay = {
+    id: "1",
+    name: "Assigned region",
+    revision: 1,
+    boundary: {
+      type: "Polygon",
+      coordinates: [
+        [
+          [36, -2],
+          [37, -2],
+          [36, -1],
+          [36, -2],
+        ],
+      ],
+    },
+  };
+  let resolve: (areas: RegionOverlay[]) => void = () => {};
+  myRegionOverlay.mockReturnValueOnce(
+    new Promise<RegionOverlay[]>((resolveRead) => {
+      resolve = resolveRead;
+    }),
+  );
+  const view = renderPage();
+  expect(screen.getByTestId("market-map")).toBeTruthy();
+  expect(myRegionOverlay).not.toHaveBeenCalled();
+  authState.current = {
+    ...authState.current,
+    isAuthenticated: true,
+    session: { address: "0xabc", role: "REGIONAL_ADMIN" },
+  };
+  view.rerender(<MarketPage isAuthenticated locationOwner="0xabc" />);
+  expect(screen.getByTestId("market-map")).toBeTruthy();
+  expect(lastMapProps.current?.assignedRegions).toBeUndefined();
+  await act(async () => resolve([area]));
+  await waitFor(() => expect(lastMapProps.current?.assignedRegions).toEqual([area]));
+  expect(myRegionOverlay).toHaveBeenCalledExactlyOnceWith(expect.any(AbortSignal));
+  authState.current = { ...authState.current, session: { address: "0xdef", role: "ADMIN" } };
+  view.rerender(<MarketPage isAuthenticated locationOwner="0xdef" />);
+  expect(lastMapProps.current?.assignedRegions).toBeUndefined();
+  expect(myRegionOverlay).toHaveBeenCalledOnce();
 });
 
 describe("MarketPage location button", () => {

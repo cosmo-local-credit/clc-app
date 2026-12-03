@@ -1,5 +1,8 @@
 import type { ListingPreviewTarget } from "@clc/api/features/regions/client";
-import { poolListingPreviewQueryOptions } from "@clc/api/features/regions/queries";
+import {
+  poolListingPreviewQueryOptions,
+  voucherListingPreviewQueryOptions,
+} from "@clc/api/features/regions/queries";
 import { Trans } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 
@@ -34,14 +37,35 @@ export function usePoolListingPreview(
   };
 }
 
+export function useVoucherListingPreview(viewer: string, place: Place, enabled: boolean) {
+  const required = Boolean(enabled && viewer && place);
+  const query = useQuery({
+    ...voucherListingPreviewQueryOptions(
+      regionsClient,
+      viewer,
+      place?.lat ?? null,
+      place?.lng ?? null,
+    ),
+    enabled: required,
+  });
+  return {
+    query,
+    ready: !required || Boolean(query.data && !query.isFetching && !query.isError),
+    required,
+    staleDraft: false,
+  };
+}
+
 export function PoolListingPreviewNotice({
   listing,
   edit = false,
   keepsListingLive = false,
+  kind = "pool",
 }: {
   listing: ReturnType<typeof usePoolListingPreview>;
   edit?: boolean;
   keepsListingLive?: boolean;
+  kind?: "pool" | "voucher";
 }) {
   if (!listing.required) return null;
   if (listing.query.isError) {
@@ -83,6 +107,12 @@ export function PoolListingPreviewNotice({
             </Trans>
           ) : (
             <Trans>Changes to this Pool’s public listing may need approval.</Trans>
+          )
+        ) : kind === "voucher" ? (
+          region ? (
+            <Trans>This Voucher needs approval under the regional rules for {region}.</Trans>
+          ) : (
+            <Trans>This Voucher needs approval before it appears publicly.</Trans>
           )
         ) : region ? (
           <Trans>This Pool needs approval under the regional rules for {region}.</Trans>

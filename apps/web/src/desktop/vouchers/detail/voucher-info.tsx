@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { useConnection } from "wagmi";
 
 import { AuthenticatedDetailsGate } from "#/components/auth/authenticated-details-gate";
+import { useListingScope } from "#/components/regions/resource-listing-scope";
 import { ResourceOwnerContactValue } from "#/components/messaging/resource-owner-contact";
 import { MultisigOwnerNotice } from "#/components/safe/multisig-owner-notice";
 import { Button } from "#/components/ui/button";
@@ -102,6 +103,7 @@ function VoucherInfoBody({
   const auth = useAuthStatus();
   const { address: walletAddress } = useConnection();
   const { canEdit, ownerInfo } = useCanEditVoucher(address, detail);
+  const listing = useListingScope("voucher", address);
 
   if (privateInfo?.isPending || !detail) {
     return (
@@ -282,7 +284,7 @@ function VoucherInfoBody({
         ownerAddress={issuer}
         walletAddress={walletAddress}
         requesterAddress={auth.session?.address}
-        editable={canEdit ? detail : null}
+        editable={canEdit || listing?.data?.canEdit ? detail : null}
       />
     </div>
   );

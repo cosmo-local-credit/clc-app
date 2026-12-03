@@ -1,6 +1,7 @@
 import type { ManagerClosure } from "@clc/core/features/account-retirement/logic";
 import type { CatalogFilter } from "@clc/core/features/catalog/logic";
 import type { MarketBoundingBox } from "@clc/core/features/catalog/nearby";
+import { listingStatusSchema, type ListingStatus } from "@clc/core/features/regions/logic";
 import {
   type MarketKind,
   type MarkerColor,
@@ -56,6 +57,8 @@ export type MarketVoucher = {
 export type MarketVoucherDetail = {
   /** Set while the managing account is scheduled to close, or has closed. */
   managerClosure?: ManagerClosure;
+  /** Present only on protected management reads. */
+  listingStatus?: ListingStatus;
   id: string;
   chainId: number | null;
   address: HexAddress;
@@ -171,6 +174,7 @@ export type BackendMarketVoucherDetail = BackendMarketVoucher &
     bannerUrl: string | null;
     tags: unknown;
     active: boolean | null;
+    listingStatus: unknown;
   }>;
 
 /**
@@ -353,13 +357,20 @@ export function createMarketClient(http: HttpClient, options: CreateMarketClient
     },
 
     async getVoucherInfo(address: string, signal?: AbortSignal): Promise<MarketVoucherDetail> {
-      const result = await http.request<{ voucher?: BackendMarketVoucherDetail | null }>(
-        `/api/v2/vouchers/${encodeURIComponent(address)}/info`,
-        { method: "GET", cache: "no-store", signal },
-      );
+      const result = await http.request<{
+        voucher?: BackendMarketVoucherDetail | null;
+        listingStatus?: unknown;
+      }>(`/api/v2/vouchers/${encodeURIComponent(address)}/info`, {
+        method: "GET",
+        cache: "no-store",
+        signal,
+      });
       const voucher = normalizeMarketVoucherDetail(result.voucher);
       if (!voucher) throw new Error("Voucher info response did not include a valid address.");
-      return voucher;
+      const listing = listingStatusSchema.safeParse(
+        result.listingStatus ?? result.voucher?.listingStatus,
+      );
+      return listing.success ? { ...voucher, listingStatus: listing.data } : voucher;
     },
 
     /**
@@ -370,19 +381,29 @@ export function createMarketClient(http: HttpClient, options: CreateMarketClient
       address: string,
       profile: VoucherProfileUpdate,
       signal?: AbortSignal,
-    ): Promise<MarketVoucherDetail> {
-      const result = await http.request<{ voucher?: BackendMarketVoucherDetail | null }>(
-        `/api/v2/vouchers/${encodeURIComponent(address)}/profile`,
-        {
-          method: "PUT",
-          cache: "no-store",
-          signal,
-          body: JSON.stringify(serializeVoucherProfileUpdate(profile)),
-        },
-      );
+    ): Promise<MarketVoucherDetail & { submittedEditVersion?: string }> {
+      const result = await http.request<{
+        voucher?: BackendMarketVoucherDetail | null;
+        listingStatus?: unknown;
+        submittedEditVersion?: unknown;
+      }>(`/api/v2/vouchers/${encodeURIComponent(address)}/profile`, {
+        method: "PUT",
+        cache: "no-store",
+        signal,
+        body: JSON.stringify(serializeVoucherProfileUpdate(profile)),
+      });
       const voucher = normalizeMarketVoucherDetail(result.voucher);
       if (!voucher) throw new Error("Voucher update response did not include a valid address.");
-      return voucher;
+      const listing = listingStatusSchema.safeParse(
+        result.listingStatus ?? result.voucher?.listingStatus,
+      );
+      return {
+        ...voucher,
+        ...(listing.success ? { listingStatus: listing.data } : {}),
+        ...(typeof result.submittedEditVersion === "string"
+          ? { submittedEditVersion: result.submittedEditVersion }
+          : {}),
+      };
     },
 
     async getFilteredMarketVouchers(

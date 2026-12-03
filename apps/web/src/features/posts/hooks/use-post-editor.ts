@@ -251,15 +251,37 @@ export function usePostEditorForm({
         if (post) {
           const saved = await update.mutateAsync({ id: post.id, input: value });
           viewDraft.clear();
+          if (
+            saved.listingStatus === "pending" ||
+            saved.listingStatus === "denied" ||
+            saved.submittedEditVersion
+          ) {
+            await navigate({
+              to: "/posts/$reportId",
+              params: { reportId: saved.id },
+              search: { review: true },
+              replace: true,
+            });
+            return;
+          }
           toast.success(
             saved.status === "APPROVED"
               ? t`Post updated.`
               : t`Saved. Your post is awaiting approval again.`,
           );
         } else {
-          await create.mutateAsync(value);
+          const saved = await create.mutateAsync(value);
           viewDraft.clear();
           clearPostDraft();
+          if (saved.listingStatus === "pending") {
+            await navigate({
+              to: "/posts/$reportId",
+              params: { reportId: saved.id },
+              search: { review: true },
+              replace: true,
+            });
+            return;
+          }
           toast.success(t`Post published.`);
         }
         await navigate({ to: "/posts/mine" });

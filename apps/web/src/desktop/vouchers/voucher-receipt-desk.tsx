@@ -35,7 +35,7 @@ export function VoucherReceiptDesk({
 }) {
   const { t } = useLingui();
   const receipt = useVoucherDeploymentReceipt({ trackingId, mintTrackingId, mintAmount });
-  const { contract, draft, phase } = receipt;
+  const { contract, draft, phase, listing } = receipt;
   const name = contract?.name ?? draft?.name ?? null;
   const symbol = contract?.symbol ?? draft?.symbol ?? null;
   const preview =
@@ -168,9 +168,16 @@ export function VoucherReceiptDesk({
             receipt.blockingMessage ??
             (supplyCheckFailed
               ? t`We couldn't verify whether this voucher already has supply.`
-              : t`Create the first supply to finish publishing this voucher.`)
+              : listing.unlisted
+                ? t`Create the first supply for this voucher.`
+                : t`Create the first supply to finish publishing this voucher.`)
           }
         />
+        {listing.unlisted ? (
+          <div>
+            <StatusBadge tone={listing.tone}>{listing.label}</StatusBadge>
+          </div>
+        ) : null}
         <StagePanel receipt={receipt} />
         {mintAmount ? (
           <DeskKV
@@ -253,8 +260,18 @@ export function VoucherReceiptDesk({
     <ReceiptLayout preview={preview}>
       <ReceiptHeader
         icon={<SuccessCheck />}
-        title={<Trans>{contract.name} is live</Trans>}
-        status={<StatusBadge tone="success">{t`Published`}</StatusBadge>}
+        title={
+          listing.unlisted ? (
+            <Trans>{contract.name} is deployed</Trans>
+          ) : (
+            <Trans>{contract.name} is live</Trans>
+          )
+        }
+        status={
+          <StatusBadge tone={listing.unlisted ? listing.tone : "success"}>
+            {listing.unlisted ? listing.label : t`Published`}
+          </StatusBadge>
+        }
       />
       {publishedSupply || deploymentTxHash || mintTxHash ? (
         <DeskKV
@@ -307,7 +324,7 @@ export function VoucherReceiptDesk({
       ) : null}
       <AdvancedDetails rows={detailRows} />
       <div className="flex">
-        <Button onClick={() => receipt.exit(`/vouchers/${address}?from=vouchers`)}>
+        <Button onClick={receipt.viewVoucher}>
           <Trans>View voucher</Trans>
         </Button>
       </div>

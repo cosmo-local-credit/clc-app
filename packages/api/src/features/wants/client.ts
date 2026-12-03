@@ -8,6 +8,7 @@ import {
   wantWriteSchema,
 } from "@clc/core/features/wants/logic";
 import { z } from "zod";
+import { listingStatusSchema } from "@clc/core/features/regions/logic";
 import { BackendApiError, NO_HTTP_STATUS } from "../../client/errors";
 import type { HttpClient } from "../../client/http-client";
 import type { MarketBoundingBox } from "@clc/core/features/catalog/nearby";
@@ -27,6 +28,10 @@ const wantPageSchema = z.object({
     .optional(),
 });
 const wantResultSchema = z.object({ want: wantSchema });
+const savedWantSchema = wantResultSchema.extend({
+  listingStatus: listingStatusSchema.optional(),
+  submittedEditVersion: z.string().optional(),
+});
 const wantContactResultSchema = z.object({ contact: wantContactSchema.nullish() });
 
 const creatorVoucherSchema = z
@@ -233,16 +238,16 @@ export function createWantsClient(http: HttpClient) {
         { method: "GET", credentials: "omit", signal },
       );
     },
-    async create(input: WantWrite, signal?: AbortSignal): Promise<Want> {
+    create(input: WantWrite, signal?: AbortSignal) {
       return save("/api/v2/users/me/wants", "POST", input, signal);
     },
-    async update(id: string, input: WantWrite, signal?: AbortSignal): Promise<Want> {
+    update(id: string, input: WantWrite, signal?: AbortSignal) {
       return save(`/api/v2/users/me/wants/${encodeURIComponent(id)}`, "PUT", input, signal);
     },
-    async updateAsAdmin(id: string, input: WantWrite, signal?: AbortSignal): Promise<Want> {
+    updateAsAdmin(id: string, input: WantWrite, signal?: AbortSignal) {
       return save(`/api/v2/wants/${encodeURIComponent(id)}`, "PUT", input, signal, false);
     },
-    async reopen(id: string, input: WantWrite, signal?: AbortSignal): Promise<Want> {
+    reopen(id: string, input: WantWrite, signal?: AbortSignal) {
       return save(`/api/v2/users/me/wants/${encodeURIComponent(id)}/reopen`, "POST", input, signal);
     },
     close(id: string, signal?: AbortSignal) {
@@ -267,7 +272,7 @@ export function createWantsClient(http: HttpClient) {
     includeSharePermissions = true,
   ) {
     const { shareEmail, sharePhone, ...parsed } = wantWriteSchema.parse(input);
-    const result = await read(wantResultSchema, path, {
+    const { want, ...listing } = await read(savedWantSchema, path, {
       method,
       body: JSON.stringify({
         ...parsed,
@@ -279,6 +284,6 @@ export function createWantsClient(http: HttpClient) {
       }),
       signal,
     });
-    return withContact(result.want);
+    return { ...withContact(want), ...listing };
   }
 }

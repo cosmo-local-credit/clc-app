@@ -1,5 +1,10 @@
 import { isUnlisted } from "@clc/core/features/regions/logic";
 import { PoolListingReview } from "#/components/regions/pool-listing-review";
+import {
+  ResourceListingPanel,
+  ResourceListingUnavailable,
+} from "#/components/regions/resource-listing-panel";
+import { useListingScope } from "#/components/regions/resource-listing-scope";
 import type { PoolVoucher } from "@clc/api/features/pools/client";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
@@ -65,6 +70,7 @@ export function PoolDetailPage({
 }) {
   const { t } = useLingui();
   const auth = useAuthStatus();
+  const listing = useListingScope("pool", poolAddress);
   const poolQuery = useUserPoolByAddress(
     poolAddress,
     auth.isAuthenticated ? auth.session?.address : undefined,
@@ -99,7 +105,9 @@ export function PoolDetailPage({
     vouchers,
   );
   const canEditDetails =
-    auth.isAuthenticated && !!pool && (isAdminRole(auth.session?.role) || isPoolOwner);
+    auth.isAuthenticated &&
+    !!pool &&
+    (isAdminRole(auth.session?.role) || isPoolOwner || listing?.data?.canEdit === true);
   // On-chain management is narrower than editing the record. Every call behind
   // it is `onlyOwner` on a contract the pool's owner deployed, so an administrator —
   // who may correct the catalog for anyone — would only be signing a revert.
@@ -124,10 +132,18 @@ export function PoolDetailPage({
     return <DetailShell message={t`Loading pool…`} />;
   }
   if (poolQuery.isError) {
-    return <DetailShell message={t`Couldn't load this pool.`} />;
+    return (
+      <ResourceListingUnavailable kind="pool" resourceRef={poolAddress}>
+        <DetailShell message={t`Couldn't load this pool.`} />
+      </ResourceListingUnavailable>
+    );
   }
   if (!pool) {
-    return <DetailShell message={t`Pool not found.`} />;
+    return (
+      <ResourceListingUnavailable kind="pool" resourceRef={poolAddress}>
+        <DetailShell message={t`Pool not found.`} />
+      </ResourceListingUnavailable>
+    );
   }
 
   return (
@@ -171,6 +187,7 @@ export function PoolDetailPage({
       {(listingHidden || pool.listingEditVersion) && auth.session?.address ? (
         <PoolListingReview address={pool.address} viewer={auth.session.address} />
       ) : null}
+      <ResourceListingPanel kind="pool" resourceRef={pool.address} />
       {pool.active === false ? (
         <div role="status" className="space-y-1 border border-border bg-muted p-3 text-sm">
           <p className="font-semibold">

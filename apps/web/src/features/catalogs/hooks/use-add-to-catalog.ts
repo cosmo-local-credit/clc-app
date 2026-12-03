@@ -38,8 +38,15 @@ export function useAddToCatalog({ kind, resourceId }: Omit<CatalogCreateIntent, 
   async function add() {
     if (!catalog) return;
     try {
-      await mutation.mutateAsync({ catalogId: catalog.id, kind, resourceId, added: true });
-      toast.success(t`Added to catalog`);
+      const saved = await mutation.mutateAsync({
+        catalogId: catalog.id,
+        kind,
+        resourceId,
+        added: true,
+      });
+      toast.success(
+        saved.submittedEditVersion ? t`Listing changes awaiting approval` : t`Added to catalog`,
+      );
     } catch {
       toast.error(t`Couldn't update the catalog. Try again.`);
     }

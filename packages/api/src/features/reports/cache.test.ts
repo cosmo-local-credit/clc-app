@@ -123,6 +123,17 @@ describe("settleReportCreate", () => {
     await settleReportCreate(queryClient, detail("SUBMITTED"), AUTHOR);
     expect(queryClient.getQueryData(reportKeys.detail("4633"))).toBeUndefined();
   });
+  it("does not seed a regionally pending Post despite its approved moderation status", async () => {
+    await settleReportCreate(
+      queryClient,
+      { ...detail("APPROVED"), listingStatus: "pending" },
+      AUTHOR,
+    );
+    expect(queryClient.getQueryData(reportKeys.detail("4633"))).toBeUndefined();
+    expect(queryClient.getQueryData(reportKeys.myDetail(AUTHOR, "4633"))).toMatchObject({
+      listingStatus: "pending",
+    });
+  });
 
   // A superadmin's post publishes immediately.
   it("invalidates the public catalog for an approved post", async () => {
@@ -134,6 +145,17 @@ describe("settleReportCreate", () => {
 });
 
 describe("settleReportUpdate", () => {
+  it("retains the old public detail during regional edit review", async () => {
+    const key = reportKeys.detail("4633");
+    queryClient.setQueryData(key, { title: "Published" });
+    await settleReportUpdate(
+      queryClient,
+      { ...detail("APPROVED"), title: "Private edit", submittedEditVersion: "7" },
+      "APPROVED",
+      AUTHOR,
+    );
+    expect(queryClient.getQueryData(key)).toEqual({ title: "Published" });
+  });
   it("invalidates the managed lists for any edit", async () => {
     await settleReportUpdate(queryClient, detail("SUBMITTED"), "SUBMITTED", AUTHOR);
     expect(managedListsStale(queryClient)).toEqual([true, true]);

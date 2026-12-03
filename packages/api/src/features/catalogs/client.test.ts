@@ -30,6 +30,12 @@ function respond(result: unknown) {
 }
 afterEach(() => vi.unstubAllGlobals());
 describe("catalog HTTP contract", () => {
+  it("loads an unpublished Catalog for editing only through the private endpoint", async () => {
+    const fetcher = respond({ catalog: row });
+    await expect(api.editRecord("7")).resolves.toMatchObject({ id: "7", name: "Local" });
+    expect(fetcher.mock.calls[0]?.[0]).toBe("https://api.test/api/v2/catalogs/7/edit");
+    expect(fetcher.mock.calls[0]?.[1]).toMatchObject({ credentials: "include", cache: "no-store" });
+  });
   it("keeps anonymous discovery public and nearby discovery session based", async () => {
     const fetcher = respond({ catalogs: [row], nextCursor: null });
     expect((await api.list({})).catalogs[0]?.id).toBe("7");

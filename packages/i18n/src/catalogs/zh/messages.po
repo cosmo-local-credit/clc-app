@@ -88,6 +88,20 @@ msgid "{0, plural, one {# retirement request is still awaiting review.} other "
 "{# retirement requests are still awaiting review.}}"
 msgstr "{0, plural, other {还有 # 条停用申请正在等待审核。}}"
 
+#. placeholder {0}: positiveTokenCount ?? 0
+#: apps/web/src/components/retirement/retirement-balance-summary.tsx:48
+msgid "{0, plural, one {This pool holds # known voucher type with a positive "
+"balance.} other {This pool holds # known voucher types with positive "
+"balances.}}"
+msgstr "{0, plural, other {此资金池持有 # 种余额大于零的已知代金券。}}"
+
+#. placeholder {0}: positiveTokenCount ?? 0
+#: apps/web/src/components/retirement/retirement-balance-summary.tsx:42
+msgid "{0, plural, one {Your pool holds # known voucher type with a positive "
+"balance.} other {Your pool holds # known voucher types with positive "
+"balances.}}"
+msgstr "{0, plural, other {你的资金池持有 # 种余额大于零的已知代金券。}}"
+
 #. placeholder {0}: selected.symbol
 #. placeholder {1}: pool.name
 #: apps/web/src/features/pools/hooks/use-pool-voucher-editor.tsx:513
@@ -104,6 +118,12 @@ msgstr "可用信用额度：{0}"
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:465
 #~ msgid "{0} can be held, sent and redeemed."
 #~ msgstr "{0} 可以持有、发送和兑付。"
+
+#. placeholder {0}: contract.symbol
+#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:100
+#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:93
+msgid "{0} deployed"
+msgstr "已部署{0}"
 
 #. placeholder {0}: voucher.name
 #: apps/web/src/components/vouchers/voucher-contract-actions-panel.tsx:460
@@ -128,16 +148,15 @@ msgstr "已收取 {0} 费用。"
 
 #. placeholder {0}: contract.name
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:148
-#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:124
+#: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:265
+#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:125
+#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:242
 msgid "{0} is deployed"
 msgstr "{0} 已部署"
 
 #. placeholder {0}: contract.name
-#. placeholder {0}: contract.symbol
-#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:99
-#: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:256
-#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:92
-#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:233
+#: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:267
+#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:244
 msgid "{0} is live"
 msgstr "{0} 已上线"
 
@@ -289,10 +308,10 @@ msgstr "{count, plural, other {# 条新}}"
 #~ msgstr "{count, plural, other {已显示 # 笔转账。}}"
 
 #: apps/web/src/components/retirement/retirement-request-form.tsx:82
-msgid "{count, plural, one {Your pool holds # known voucher type with a "
-"positive balance.} other {Your pool holds # known voucher types with "
-"positive balances.}}"
-msgstr "{count, plural, other {您的资金池持有 # 种已知的余额为正的代金券。}}"
+#~ msgid "{count, plural, one {Your pool holds # known voucher type with a "
+#~ "positive balance.} other {Your pool holds # known voucher types with "
+#~ "positive balances.}}"
+#~ msgstr "{count, plural, other {您的资金池持有 # 种已知的余额为正的代金券。}}"
 
 #: apps/web/src/desktop/account/multisig-settings-desk.tsx:275
 #: apps/web/src/features/home/ui/multisig-settings-section.tsx:251
@@ -387,6 +406,23 @@ msgstr "{withdrawable} {0} 可用。收取的费用保留在资金池中。"
 #: apps/web/src/components/messaging/resource-owner-contact.tsx:209
 msgid "+{0} more"
 msgstr "另外 {0} 位"
+
+#: apps/web/src/components/regions/listing-notifications.tsx:120
+msgid "<0>{username}</0> proposed changes to <1>{name}</1> in {regionName}."
+msgstr "<0>{username}</0> 提议修改 {regionName} 的 <1>{name}</1>。"
+
+#: apps/web/src/components/regions/listing-notifications.tsx:125
+msgid "<0>{username}</0> proposed changes to <1>{name}</1>."
+msgstr "<0>{username}</0> 提议修改 <1>{name}</1>。"
+
+#: apps/web/src/components/regions/listing-notifications.tsx:143
+msgid "<0>{username}</0> requested approval to list <1>{name}</1> in "
+"{regionName}."
+msgstr "<0>{username}</0> 申请在 {regionName} 上架 <1>{name}</1>。"
+
+#: apps/web/src/components/regions/listing-notifications.tsx:149
+msgid "<0>{username}</0> requested approval to list <1>{name}</1>."
+msgstr "<0>{username}</0> 申请上架 <1>{name}</1>。"
 
 #: apps/web/src/components/auth/authenticated-details-gate.tsx:66
 msgid "<0>Sign in</0> for more information."
@@ -935,6 +971,10 @@ msgstr "全部累计的 <0>{symbol}</0>"
 msgid "All pools"
 msgstr "全部资金池"
 
+#: apps/web/src/components/regions/listing-notifications.tsx:292
+msgid "All resources"
+msgstr "全部资源"
+
 #: apps/web/src/components/reviews/voucher-reviews-panel.tsx:198
 #~ msgid "All reviews · newest first"
 #~ msgstr "全部评价 · 最新优先"
@@ -1018,8 +1058,6 @@ msgid "Amount"
 msgstr "金额"
 
 #. js-lingui-explicit-id
-#: apps/web/src/desktop/wallet/send-desk.tsx:291
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:237
 #: apps/web/src/lib/validation-i18n.ts:258
 msgid "Amount exceeds your balance"
 msgstr "金额超过您的余额"
@@ -1142,6 +1180,20 @@ msgstr "所需批准数"
 msgid "Approve {0}"
 msgstr "批准 {0}"
 
+#: apps/web/src/components/regions/pool-listing-review.tsx:132
+#: apps/web/src/components/regions/resource-listing-panel.tsx:287
+msgid "Approve changes"
+msgstr "批准修改"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:132
+#: apps/web/src/components/regions/resource-listing-panel.tsx:287
+msgid "Approve listing"
+msgstr "批准上架"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:184
+msgid "Approve this Pool’s listing?"
+msgstr "批准此资金池上架？"
+
 #: apps/web/src/components/messaging/resource-context-card.tsx:215
 #: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:699
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:62
@@ -1199,6 +1251,10 @@ msgstr "已分配的区域"
 #: apps/web/src/features/credit/ui/credit-route-capacity.tsx:56
 msgid "At least <0>{maxOut} {outSymbol}</0>"
 msgstr "至少 <0>{maxOut} {outSymbol}</0>"
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:505
+msgid "Attachments"
+msgstr "附件"
 
 #: apps/web/src/features/home/ui/report-page.tsx:528
 #~ msgid "Author"
@@ -1321,6 +1377,11 @@ msgstr "余额 <0>{0}</0>"
 msgid "Balance unavailable"
 msgstr "无法获取余额"
 
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:29
+#: apps/web/src/components/regions/resource-listing-panel.tsx:501
+msgid "Banner"
+msgstr "横幅"
+
 #: apps/web/src/components/profile/public-profile-fields.tsx:23
 #: apps/web/src/desktop/account/profile-desk.tsx:255
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:442
@@ -1434,37 +1495,40 @@ msgstr "相机访问被拒绝。"
 #: apps/web/src/components/auth/sign-in-panel.tsx:167
 #: apps/web/src/components/auth/sign-in-panel.tsx:280
 #: apps/web/src/components/nfc-card-prompt.tsx:117
+#: apps/web/src/components/regions/pool-listing-review.tsx:207
+#: apps/web/src/components/regions/pool-listing-review.tsx:245
+#: apps/web/src/components/regions/resource-listing-panel.tsx:459
 #: apps/web/src/components/reviews/review-editor.tsx:148
 #: apps/web/src/components/ui/photo-source-picker.tsx:128
 #: apps/web/src/components/vouchers/offering-editor-sheet.tsx:263
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:434
+#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:459
 #: apps/web/src/desktop/account/profile-desk.tsx:457
-#: apps/web/src/desktop/account/settings-desk.tsx:189
-#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:185
+#: apps/web/src/desktop/account/settings-desk.tsx:203
+#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:183
 #: apps/web/src/desktop/credit/review-dialog.tsx:154
 #: apps/web/src/desktop/messaging/thread-menu-desk.tsx:208
 #: apps/web/src/desktop/onboarding/sign-in-desk.tsx:365
 #: apps/web/src/desktop/onboarding/sign-in-desk.tsx:434
 #: apps/web/src/desktop/onboarding/sign-in-desk.tsx:465
-#: apps/web/src/desktop/pools/detail/pool-profile-desk.tsx:55
+#: apps/web/src/desktop/pools/detail/pool-profile-desk.tsx:70
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:97
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:247
 #: apps/web/src/desktop/pools/pool-swap-column.tsx:142
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:640
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:400
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:468
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:541
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:884
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:401
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:469
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:542
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:908
 #: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:606
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:489
-#: apps/web/src/desktop/wallet/send-review-dialog.tsx:118
+#: apps/web/src/desktop/wallet/send-review-dialog.tsx:146
 #: apps/web/src/desktop/wants/want-form-desk.tsx:402
 #: apps/web/src/features/auth/ui/profile-username-section.tsx:175
 #: apps/web/src/features/catalogs/ui/catalog-form.tsx:181
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:734
-#: apps/web/src/features/home/ui/settings-page.tsx:167
+#: apps/web/src/features/home/ui/settings-page.tsx:177
 #: apps/web/src/features/messaging/ui/thread-menu-sheet.tsx:239
-#: apps/web/src/features/pools/ui/pool-profile-editor-sheet.tsx:120
+#: apps/web/src/features/pools/ui/pool-profile-editor-sheet.tsx:144
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:380
 #: apps/web/src/features/pools/ui/pool-voucher-sheet.tsx:288
 #: apps/web/src/features/pools/ui/pool-voucher-sheet.tsx:530
@@ -1474,7 +1538,7 @@ msgstr "相机访问被拒绝。"
 #: apps/web/src/features/wallet/ui/collect-page.tsx:231
 #: apps/web/src/features/wallet/ui/send-amount-page.tsx:396
 #: apps/web/src/features/wallet/ui/token-picker-sheet.tsx:88
-#: apps/web/src/routes/__root.tsx:386
+#: apps/web/src/routes/__root.tsx:385
 msgid "Cancel"
 msgstr "取消"
 
@@ -1534,10 +1598,11 @@ msgstr "现金"
 msgid "Cash services aren't available on {0}."
 msgstr "{0} 不提供现金服务。"
 
-#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:234
+#: apps/web/src/components/regions/listing-notifications.tsx:107
+#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:206
 #: apps/web/src/desktop/market/market-bits.tsx:76
 #: apps/web/src/desktop/shell/command-palette.tsx:87
-#: apps/web/src/features/home/ui/marketplace-page.tsx:431
+#: apps/web/src/features/home/ui/marketplace-page.tsx:445
 msgid "Catalog"
 msgstr "目录"
 
@@ -1548,6 +1613,10 @@ msgstr "目录已删除。"
 #: apps/web/src/features/catalogs/hooks/use-catalog-form.ts:130
 msgid "Catalog limit reached. Ask an administrator to increase your allowance."
 msgstr "已达到目录数量上限。请联系管理员提高您的额度。"
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:512
+msgid "Catalog members"
+msgstr "目录中的资源"
 
 #: apps/web/src/desktop/catalogs/catalog-desk.tsx:53
 #: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:43
@@ -1571,13 +1640,14 @@ msgstr "目录："
 #: apps/web/src/components/account-retirement/retire-account-section.tsx:166
 #: apps/web/src/components/market-bar.tsx:190
 #: apps/web/src/components/market-bar.tsx:269
-#: apps/web/src/components/profile/public-profile-content.tsx:44
+#: apps/web/src/components/profile/public-profile-content.tsx:97
 #: apps/web/src/components/profile/public-profile-fields.tsx:36
+#: apps/web/src/components/regions/listing-notifications.tsx:253
 #: apps/web/src/components/resource-usage.tsx:116
 #: apps/web/src/desktop/market/market-layers.tsx:37
 #: apps/web/src/desktop/shell/crumbs.tsx:30
 #: apps/web/src/desktop/shell/sidebar.tsx:209
-#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:36
+#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:43
 #: apps/web/src/features/catalogs/ui/catalogs-page.tsx:30
 msgid "Catalogs"
 msgstr "目录"
@@ -1631,6 +1701,19 @@ msgstr "更改用户名"
 #: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:191
 #~ msgid "Changes how the voucher is shown. The deployed contract keeps its name."
 #~ msgstr "更改代金券的显示方式。部署的合约保留其名称。"
+
+#: apps/web/src/features/pools/hooks/use-pool-profile-form.ts:126
+msgid "Changes submitted for listing review."
+msgstr "修改已提交审核。"
+
+#: apps/web/src/components/regions/pool-listing-preview.tsx:109
+msgid "Changes to this Pool’s public listing may need approval."
+msgstr "此资金池的公开条目修改可能需要审批。"
+
+#: apps/web/src/components/regions/pool-listing-preview.tsx:104
+msgid "Changes to this Pool’s public listing may need approval. The current "
+"listing stays visible during review."
+msgstr "此资金池的公开条目修改可能需要审批。在审核期间，现有条目仍然可见。"
 
 #: apps/web/src/features/wallet/ui/collect-page.tsx:227
 msgid "Charge this card {amountText}"
@@ -1706,7 +1789,8 @@ msgstr "正在检查可用性…"
 msgid "Checking balance…"
 msgstr "正在检查余额…"
 
-#: apps/web/src/components/retirement/retirement-request-form.tsx:51
+#: apps/web/src/components/regions/resource-listing-panel.tsx:403
+#: apps/web/src/components/retirement/retirement-request-form.tsx:46
 msgid "Checking balances…"
 msgstr "正在检查余额…"
 
@@ -1729,6 +1813,17 @@ msgstr "正在检查是否已有对话…"
 #: apps/web/src/features/pools/ui/pool-voucher-sheet.tsx:234
 msgid "Checking how this pool prices vouchers…"
 msgstr "正在检查此资金池如何为代金券定价…"
+
+#: apps/web/src/components/regions/pool-listing-preview.tsx:93
+msgid "Checking listing requirements…"
+msgstr "正在检查上架要求…"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:75
+#: apps/web/src/components/regions/resource-listing-panel.tsx:71
+#: apps/web/src/components/regions/resource-listing-panel.tsx:279
+#: apps/web/src/components/regions/resource-listing-route.tsx:63
+msgid "Checking listing review…"
+msgstr "正在查看审核状态…"
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:42
 #: apps/web/src/features/wallet/ui/send-receipt-page.tsx:329
@@ -1803,6 +1898,10 @@ msgstr "正在检查您的会话…"
 msgid "Checking…"
 msgstr "检查…"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:419
+msgid "Choose a different voucher symbol"
+msgstr "请选择其他代金券代码"
+
 #. js-lingui-explicit-id
 #: apps/web/src/lib/validation-i18n.ts:325
 msgid "Choose a file or an embed"
@@ -1869,6 +1968,8 @@ msgid "Choose a unit of account"
 msgstr "选择记账单位"
 
 #. js-lingui-explicit-id
+#: apps/web/src/desktop/pools/pool-swap-column.tsx:523
+#: apps/web/src/features/pools/ui/pool-swap-page.tsx:495
 #: apps/web/src/lib/validation-i18n.ts:315
 msgid "Choose a voucher"
 msgstr "选择代金券"
@@ -2018,24 +2119,25 @@ msgid "Clear search"
 msgstr "清除搜索"
 
 #: apps/web/src/components/introduction/introduction.tsx:179
+#: apps/web/src/components/regions/pool-edit-draft.tsx:68
 #: apps/web/src/components/ui/dialog.tsx:76
 #: apps/web/src/components/ui/dialog.tsx:77
 #: apps/web/src/components/ui/sheet.tsx:93
 #: apps/web/src/components/ui/sheet.tsx:94
-#: apps/web/src/components/vouchers/voucher-sheet.tsx:118
-#: apps/web/src/components/vouchers/voucher-sheet.tsx:264
-#: apps/web/src/components/wants/want-sheet.tsx:73
-#: apps/web/src/components/wants/want-sheet.tsx:104
-#: apps/web/src/components/wants/want-sheet.tsx:116
+#: apps/web/src/components/vouchers/voucher-sheet.tsx:119
+#: apps/web/src/components/vouchers/voucher-sheet.tsx:266
+#: apps/web/src/components/wants/want-sheet.tsx:75
+#: apps/web/src/components/wants/want-sheet.tsx:106
+#: apps/web/src/components/wants/want-sheet.tsx:118
 #: apps/web/src/desktop/account/multisig-settings-desk.tsx:126
 #: apps/web/src/desktop/catalogs/catalog-member-picker-desk.tsx:66
 #: apps/web/src/desktop/pools/detail/pool-side-panel.tsx:103
-#: apps/web/src/desktop/posts/post-desk.tsx:514
+#: apps/web/src/desktop/posts/post-desk.tsx:524
 #: apps/web/src/desktop/safe/safe-pending-desk.tsx:56
 #: apps/web/src/desktop/ui/inspector.tsx:107
 #: apps/web/src/desktop/vouchers/detail/voucher-dialog.tsx:56
-#: apps/web/src/desktop/wants/want-place-desk.tsx:61
-#: apps/web/src/features/home/ui/report-page.tsx:292
+#: apps/web/src/desktop/wants/want-place-desk.tsx:66
+#: apps/web/src/features/home/ui/report-page.tsx:299
 #: apps/web/src/features/safe/ui/safe-pending-sheet.tsx:141
 msgid "Close"
 msgstr "关闭"
@@ -2151,6 +2253,10 @@ msgstr "公共空间"
 #~ msgid "Community vouchers and their details."
 #~ msgstr "社区代金券及其详细信息。"
 
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:44
+msgid "Compare map pins"
+msgstr "对比地图标记"
+
 #. placeholder {0}: info.signers.length
 #: apps/web/src/components/safe/recipient-owner-notice.tsx:33
 msgid "Compatible multisig, {0} signers"
@@ -2182,6 +2288,7 @@ msgstr "完成手机上的提示。"
 msgid "Complete your profile"
 msgstr "完成您的个人资料"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:446
 #: apps/web/src/desktop/credit/review-dialog.tsx:161
 #: apps/web/src/desktop/safe/safe-pending-desk.tsx:282
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:725
@@ -2217,6 +2324,26 @@ msgstr "确认并发布"
 #: apps/web/src/features/wallet/ui/send-amount-page.tsx:387
 msgid "Confirm and send"
 msgstr "确认并发送"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:193
+#: apps/web/src/components/regions/resource-listing-panel.tsx:440
+msgid "Confirm approval"
+msgstr "确认批准"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:177
+#: apps/web/src/components/regions/resource-listing-panel.tsx:414
+msgid "Confirm approval of my own listing"
+msgstr "确认批准我自己的条目"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:191
+#: apps/web/src/components/regions/resource-listing-panel.tsx:442
+msgid "Confirm denial"
+msgstr "确认拒绝"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:237
+#: apps/web/src/components/regions/resource-listing-panel.tsx:444
+msgid "Confirm discard"
+msgstr "确认放弃修改"
 
 #: apps/web/src/desktop/credit/review-dialog.tsx:56
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:691
@@ -2423,6 +2550,10 @@ msgstr "联系网站"
 msgid "Contact Website"
 msgstr "联系网站"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:495
+msgid "Content"
+msgstr "内容"
+
 #: apps/web/src/desktop/account/sign-in-card-settings-desk.tsx:55
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:515
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:870
@@ -2481,11 +2612,12 @@ msgstr "合约"
 
 #: apps/web/src/components/vouchers/voucher-about.tsx:66
 #: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:99
-#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:109
+#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:117
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:101
-#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:113
+#: apps/web/src/desktop/wallet/send-review-dialog.tsx:98
+#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:119
 #: apps/web/src/features/pools/ui/pool-info-panel.tsx:45
-#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:91
+#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:92
 #: apps/web/src/features/wallet/ui/send-amount-page.tsx:354
 msgid "Contract address"
 msgstr "合约地址"
@@ -2662,6 +2794,10 @@ msgstr "Cosmo-Local Credit 帮助人们和组织支持、共享和交换商品�
 msgid "Could not be moved"
 msgstr "无法转移"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:372
+msgid "Could not check balances."
+msgstr "无法检查余额。"
+
 #: apps/web/src/components/retirement/retirement-request-form.tsx:56
 msgid "Could not check balances. Try again before submitting your request."
 msgstr "无法检查余额。请重试后再提交申请。"
@@ -2742,9 +2878,18 @@ msgstr "无法检查消息可用性。"
 msgid "Couldn't check order availability."
 msgstr "无法检查订单可用性。"
 
+#: apps/web/src/components/regions/pool-listing-preview.tsx:75
+msgid "Couldn’t check the listing requirement."
+msgstr "无法检查上架要求。"
+
 #: apps/web/src/features/safe/hooks/use-report-write-error.ts:58
 msgid "Couldn't check the multisig queue. Try again."
 msgstr "无法检查多签钱包的交易队列。请重试。"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:63
+#: apps/web/src/components/regions/resource-listing-route.tsx:68
+msgid "Couldn’t check this listing’s review."
+msgstr "无法获取此条目的审核状态。"
 
 #: apps/web/src/desktop/market/market-notices.tsx:173
 #: apps/web/src/features/pools/ui/pools-page.tsx:252
@@ -2967,12 +3112,13 @@ msgstr "无法加载此区域中的所有结果。"
 msgid "Couldn't load catalog items."
 msgstr "无法加载目录项目。"
 
+#: apps/web/src/components/catalogs/catalog-refresh-error.tsx:14
 #: apps/web/src/components/catalogs/my-catalog-section.tsx:58
 #: apps/web/src/desktop/catalogs/catalog-create-desk.tsx:47
-#: apps/web/src/desktop/catalogs/catalog-desk.tsx:55
-#: apps/web/src/desktop/wallet/wallet-catalogs.tsx:46
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:64
+#: apps/web/src/desktop/wallet/wallet-catalogs.tsx:44
 #: apps/web/src/features/catalogs/ui/catalog-create-page.tsx:32
-#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:45
+#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:53
 #: apps/web/src/features/catalogs/ui/catalogs-page.tsx:117
 msgid "Couldn't load catalogs."
 msgstr "无法加载目录。"
@@ -3001,6 +3147,10 @@ msgstr "无法加载信用额度。"
 #~ msgid "Couldn't load holdings."
 #~ msgstr "无法加载持有的代金券。"
 
+#: apps/web/src/components/regions/listing-notifications.tsx:270
+msgid "Couldn’t load listing reviews."
+msgstr "无法加载待审核条目。"
+
 #: apps/web/src/desktop/market/market-list-desk.tsx:99
 #: apps/web/src/features/home/ui/marketplace-page.tsx:167
 #: apps/web/src/features/home/ui/marketplace-page.tsx:228
@@ -3019,6 +3169,7 @@ msgstr "无法加载消息。"
 msgid "Couldn't load more"
 msgstr "无法加载更多"
 
+#: apps/web/src/features/safe/ui/safe-pending-overlay.tsx:51
 #: apps/web/src/features/safe/ui/safe-queue-notice.tsx:25
 msgid "Couldn't load multisig proposals."
 msgstr "无法加载多签钱包的提案。"
@@ -3098,6 +3249,10 @@ msgstr "无法加载收件人。"
 msgid "Couldn't load resource limits."
 msgstr "无法加载资源限制。"
 
+#: apps/web/src/components/regions/listing-notifications.tsx:196
+msgid "Couldn’t load retired resources."
+msgstr "无法加载已停用的资源。"
+
 #: apps/web/src/components/reviews/voucher-reviews-panel.tsx:69
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:123
 msgid "Couldn't load reviews."
@@ -3124,6 +3279,10 @@ msgstr "无法加载帮助中心。"
 #: apps/web/src/desktop/activity/transactions-desk.tsx:913
 msgid "Couldn't load the private attachment."
 msgstr "无法加载私密附件。"
+
+#: apps/web/src/components/regions/pool-edit-draft.tsx:44
+msgid "Couldn’t load the proposed listing."
+msgstr "无法加载待审核的条目。"
 
 #: apps/web/src/desktop/wants/want-form-desk.tsx:86
 #: apps/web/src/features/wants/ui/want-form-page.tsx:35
@@ -3206,14 +3365,15 @@ msgstr "无法加载代金券"
 
 #: apps/web/src/components/account-retirement/recovery-page.tsx:152
 #: apps/web/src/components/account-retirement/recovery-page.tsx:194
-#: apps/web/src/components/wants/want-detail.tsx:230
+#: apps/web/src/components/wants/want-detail.tsx:233
 #: apps/web/src/desktop/pools/detail/pool-manage-desk.tsx:253
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:156
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:175
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:324
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:430
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:544
-#: apps/web/src/desktop/wants/want-place-desk.tsx:292
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:331
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:445
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:559
+#: apps/web/src/desktop/wants/want-place-desk.tsx:303
 #: apps/web/src/features/home/ui/wallet-page.tsx:191
 #: apps/web/src/features/home/ui/wallet-page.tsx:209
 #: apps/web/src/features/pools/ui/pool-controls-panel.tsx:298
@@ -3338,6 +3498,11 @@ msgstr "无法保存资金池详细信息。"
 #: apps/web/src/features/vouchers/hooks/use-voucher-profile-form.ts:109
 msgid "Couldn't save the voucher details."
 msgstr "无法保存代金券详细信息。"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:265
+#: apps/web/src/components/regions/resource-listing-panel.tsx:467
+msgid "Couldn’t save this listing decision. Refresh the review and try again."
+msgstr "无法保存审核决定。请刷新审核页面后重试。"
 
 #: apps/web/src/features/wants/hooks/use-want-form.ts:234
 #: apps/web/src/features/wants/hooks/use-want-form.ts:288
@@ -3544,6 +3709,11 @@ msgstr "创建资金池"
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:218
 msgid "Create supply"
 msgstr "增发"
+
+#: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:172
+#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:134
+msgid "Create the first supply for this voucher."
+msgstr "为此代金券创建首批供应。"
 
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:171
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:132
@@ -3862,6 +4032,16 @@ msgstr "删除需求"
 msgid "Deleting…"
 msgstr "正在删除…"
 
+#: apps/web/src/components/regions/pool-listing-review.tsx:141
+#: apps/web/src/components/regions/resource-listing-panel.tsx:290
+msgid "Deny changes"
+msgstr "拒绝修改"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:141
+#: apps/web/src/components/regions/resource-listing-panel.tsx:290
+msgid "Deny listing"
+msgstr "拒绝上架"
+
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:163
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:146
 msgid "Deployed"
@@ -3870,6 +4050,11 @@ msgstr "已部署"
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:273
 msgid "Deployment"
 msgstr "部署"
+
+#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:105
+#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:99
+msgid "Deployment confirmed"
+msgstr "部署已确认"
 
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:253
 msgid "Deployment transaction"
@@ -3919,17 +4104,19 @@ msgid "Describe your pool"
 msgstr "介绍您的资金池"
 
 #: apps/web/src/components/paper-wallet/paper-wallet-customizer.tsx:52
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:22
+#: apps/web/src/components/regions/resource-listing-panel.tsx:494
 #: apps/web/src/components/vouchers/offering-editor-sheet.tsx:146
-#: apps/web/src/components/wants/want-detail.tsx:124
-#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:81
+#: apps/web/src/components/wants/want-detail.tsx:127
+#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:79
 #: apps/web/src/desktop/onboarding/paper-wallet-desk.tsx:119
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:313
 #: apps/web/src/desktop/pools/create/pool-step-desk.tsx:138
 #: apps/web/src/desktop/vouchers/create/details-step.tsx:138
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:56
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:57
 #: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:520
 #: apps/web/src/desktop/wants/want-form-desk.tsx:142
-#: apps/web/src/desktop/wants/want-place-desk.tsx:183
+#: apps/web/src/desktop/wants/want-place-desk.tsx:194
 #: apps/web/src/features/catalogs/ui/catalog-form.tsx:70
 #: apps/web/src/features/pools/ui/pool-details-rows.tsx:33
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:44
@@ -3970,6 +4157,16 @@ msgstr "路线"
 msgid "Discard changes"
 msgstr "放弃更改"
 
+#: apps/web/src/components/regions/pool-listing-review.tsx:258
+#: apps/web/src/components/regions/resource-listing-panel.tsx:307
+msgid "Discard proposed changes"
+msgstr "放弃拟议修改"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:228
+#: apps/web/src/components/regions/resource-listing-panel.tsx:354
+msgid "Discard these proposed changes? The current listing stays as it is."
+msgstr "放弃这些拟议修改？现有条目将保持不变。"
+
 #: apps/web/src/components/ui/toaster.tsx:65
 #: apps/web/src/desktop/wallet/wallet-profile-action.tsx:39
 #: apps/web/src/features/app-updates/ui/app-update-banner.tsx:131
@@ -3977,8 +4174,9 @@ msgstr "放弃更改"
 msgid "Dismiss"
 msgstr "关闭"
 
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:102
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:578
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:21
+#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:109
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:585
 #: apps/web/src/features/pools/ui/pool-profile-fields.tsx:45
 msgid "Display name"
 msgstr "显示名称"
@@ -4109,9 +4307,10 @@ msgstr "编辑"
 msgid "Edit catalog"
 msgstr "编辑目录"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:90
 #: apps/web/src/components/vouchers/voucher-contract-actions-panel.tsx:89
 #: apps/web/src/desktop/pools/detail/pool-manage-desk.tsx:101
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:105
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:106
 #: apps/web/src/features/pools/ui/pool-controls-panel.tsx:94
 msgid "Edit details"
 msgstr "编辑详细信息"
@@ -4241,6 +4440,11 @@ msgstr "正在启用通知"
 #: apps/web/src/features/home/ui/notification-settings-section.tsx:55
 msgid "Enabling notifications…"
 msgstr "正在启用通知…"
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:509
+#: apps/web/src/components/regions/resource-listing-panel.tsx:511
+msgid "End date"
+msgstr "结束日期"
 
 #: apps/web/src/lib/category-label.ts:12
 msgid "Endowments"
@@ -4889,11 +5093,12 @@ msgstr "Gas 余额"
 msgid "Gathering"
 msgstr "聚会"
 
-#: apps/web/src/components/vouchers/voucher-summary.tsx:332
-#: apps/web/src/components/vouchers/voucher-summary.tsx:337
-#: apps/web/src/desktop/credit/get-desk.tsx:98
-#: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:119
-#: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:129
+#: apps/web/src/components/vouchers/voucher-summary.tsx:342
+#: apps/web/src/components/vouchers/voucher-summary.tsx:347
+#: apps/web/src/desktop/credit/get-desk.tsx:104
+#: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:117
+#: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:128
+#: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:138
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:121
 msgid "Get"
 msgstr "获取"
@@ -4983,12 +5188,13 @@ msgstr "健康"
 #: apps/web/src/components/messaging/activity-section-tabs.tsx:28
 #: apps/web/src/components/messaging/helpdesk-section.tsx:42
 #: apps/web/src/components/messaging/operator-helpdesk-section.tsx:81
-#: apps/web/src/desktop/account/settings-desk.tsx:77
-#: apps/web/src/desktop/account/settings-desk.tsx:82
+#: apps/web/src/components/regions/pool-listing-review.tsx:119
+#: apps/web/src/desktop/account/settings-desk.tsx:78
+#: apps/web/src/desktop/account/settings-desk.tsx:83
 #: apps/web/src/desktop/activity/activity-header.tsx:55
 #: apps/web/src/desktop/messaging/operator-helpdesk-desk.tsx:58
 #: apps/web/src/desktop/shell/sidebar.tsx:127
-#: apps/web/src/features/home/ui/settings-page.tsx:63
+#: apps/web/src/features/home/ui/settings-page.tsx:66
 #: apps/web/src/features/messaging/ui/thread-page.tsx:50
 msgid "Helpdesk"
 msgstr "帮助中心"
@@ -5008,6 +5214,10 @@ msgstr "恢复前隐藏"
 #: apps/web/src/desktop/ui/full-value.tsx:93
 msgid "Hide full"
 msgstr "收起"
+
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:44
+msgid "Hide map pins"
+msgstr "隐藏地图标记"
 
 #: apps/web/src/components/ui/password-input.tsx:24
 msgid "Hide password"
@@ -5202,6 +5412,10 @@ msgstr "我在 {poolName} 中用 {sentLabel} 兑换了 {amountLabel}。"
 msgid "I swapped {sentLabel} for {amountLabel}."
 msgstr "我用 {sentLabel} 兑换了 {amountLabel}。"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:397
+msgid "I understand that any remaining funds stay on chain."
+msgstr "我了解余下的资金会保留在区块链上。"
+
 #: apps/web/src/components/account-retirement/retire-account-section.tsx:209
 msgid "I understand the closing date, the content that will be hidden, the "
 "limits on recovery, and that blockchain records stay public."
@@ -5216,6 +5430,15 @@ msgstr "正在识别位置…"
 #: apps/web/src/components/install-instructions.tsx:33
 msgid "If shown, keep Open as Web App switched on, then tap Add."
 msgstr "如果出现该选项，请保持“作为 Web App 打开”处于开启状态，然后轻触“添加”。"
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:499
+#: apps/web/src/components/regions/resource-listing-panel.tsx:500
+msgid "Image"
+msgstr "图片"
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:502
+msgid "Images"
+msgstr "图片"
 
 #: apps/web/src/routes/__root.tsx:329
 #~ msgid "Import paper wallet?"
@@ -5625,6 +5848,39 @@ msgstr "流动性"
 msgid "List"
 msgstr "列表"
 
+#: apps/web/src/components/regions/pool-listing-review.tsx:104
+#: apps/web/src/components/regions/resource-listing-panel.tsx:260
+msgid "Listing approved"
+msgstr "已批准上架"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:97
+#: apps/web/src/components/regions/resource-listing-panel.tsx:247
+#: apps/web/src/features/catalogs/hooks/use-add-to-catalog.ts:48
+#: apps/web/src/features/catalogs/hooks/use-catalog-member-picker.tsx:78
+#: apps/web/src/features/catalogs/hooks/use-catalog-members.ts:24
+#: apps/web/src/features/vouchers/hooks/use-voucher-profile-form.ts:127
+msgid "Listing changes awaiting approval"
+msgstr "条目修改待审批"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:95
+#: apps/web/src/components/regions/resource-listing-panel.tsx:253
+msgid "Listing changes denied"
+msgstr "已拒绝条目修改"
+
+#: apps/web/src/components/regions/listing-notifications.tsx:103
+msgid "Listing creator"
+msgstr "提交人"
+
+#: apps/web/src/components/regions/listing-notifications.tsx:303
+msgid "Listing decisions"
+msgstr "审核结果"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:102
+#: apps/web/src/components/regions/resource-listing-panel.tsx:255
+#: apps/web/src/features/vouchers/hooks/use-voucher-deployment-receipt.ts:278
+msgid "Listing denied"
+msgstr "已拒绝上架"
+
 #: apps/web/src/features/vouchers/hooks/use-offering-form.ts:38
 msgid "Litre"
 msgstr "升"
@@ -5641,30 +5897,32 @@ msgstr "加载更早的消息"
 #: apps/web/src/components/messaging/operator-helpdesk-section.tsx:96
 #: apps/web/src/components/messaging/post-requests-section.tsx:117
 #: apps/web/src/components/offerings/offerings-panel.tsx:246
-#: apps/web/src/components/profile/public-profile-content.tsx:178
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:393
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:528
+#: apps/web/src/components/profile/public-profile-content.tsx:275
+#: apps/web/src/components/regions/listing-notifications.tsx:236
+#: apps/web/src/components/regions/listing-notifications.tsx:329
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:397
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:532
 #: apps/web/src/components/vouchers/voucher-wants-panel.tsx:46
-#: apps/web/src/components/wants/want-detail.tsx:308
+#: apps/web/src/components/wants/want-detail.tsx:311
 #: apps/web/src/desktop/activity/transactions-desk.tsx:563
-#: apps/web/src/desktop/catalogs/catalog-desk.tsx:276
-#: apps/web/src/desktop/credit/get-desk.tsx:341
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:308
+#: apps/web/src/desktop/credit/get-desk.tsx:361
 #: apps/web/src/desktop/market/market-list-states.tsx:100
-#: apps/web/src/desktop/market/market-map-desk.tsx:253
+#: apps/web/src/desktop/market/market-map-desk.tsx:250
 #: apps/web/src/desktop/market/market-search-field.tsx:450
 #: apps/web/src/desktop/messaging/conversation-list-desk.tsx:115
 #: apps/web/src/desktop/messaging/operator-helpdesk-desk.tsx:119
 #: apps/web/src/desktop/pools/detail/pool-posts.tsx:128
-#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:93
-#: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:193
+#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:94
+#: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:197
 #: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:188
 #: apps/web/src/desktop/vouchers/detail/voucher-posts.tsx:169
 #: apps/web/src/desktop/vouchers/detail/voucher-wants.tsx:85
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:206
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:246
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:668
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:742
-#: apps/web/src/desktop/wants/want-place-desk.tsx:403
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:683
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:757
+#: apps/web/src/desktop/wants/want-place-desk.tsx:414
 #: apps/web/src/features/catalogs/ui/catalog-members.tsx:110
 #: apps/web/src/features/catalogs/ui/catalogs-page.tsx:157
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:223
@@ -5746,6 +6004,10 @@ msgstr "帮助中心加载中…"
 msgid "Loading holdings…"
 msgstr "正在加载持有的代金券…"
 
+#: apps/web/src/components/regions/listing-notifications.tsx:309
+msgid "Loading listing reviews…"
+msgstr "正在加载待审核条目…"
+
 #: apps/web/src/components/ui/location-picker.tsx:132
 #: apps/web/src/components/ui/location-picker.tsx:151
 #: apps/web/src/components/wants/want-detail.tsx:97
@@ -5754,6 +6016,10 @@ msgstr "正在加载持有的代金券…"
 #: apps/web/src/desktop/wants/want-place-desk.tsx:131
 msgid "Loading location map"
 msgstr "加载位置图"
+
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:61
+msgid "Loading map…"
+msgstr "正在加载地图…"
 
 #: apps/web/src/desktop/market/market-list-desk.tsx:287
 #: apps/web/src/desktop/market/market-map-desk.tsx:175
@@ -5838,6 +6104,10 @@ msgstr "正在加载价格源…"
 #: apps/web/src/desktop/activity/transactions-desk.tsx:906
 msgid "Loading private attachment…"
 msgstr "正在加载私密附件…"
+
+#: apps/web/src/components/regions/pool-edit-draft.tsx:55
+msgid "Loading proposed listing…"
+msgstr "正在加载待审核的条目…"
 
 #: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:78
 msgid "Loading receipt…"
@@ -5940,19 +6210,21 @@ msgstr "正在加载您的个人资料…"
 #: apps/web/src/components/market-search.tsx:302
 #: apps/web/src/components/nearby-catalog.tsx:126
 #: apps/web/src/components/offerings/offerings-panel.tsx:246
-#: apps/web/src/components/profile/public-profile-content.tsx:280
-#: apps/web/src/components/profile/public-profile-content.tsx:283
+#: apps/web/src/components/profile/public-profile-content.tsx:377
+#: apps/web/src/components/profile/public-profile-content.tsx:380
+#: apps/web/src/components/regions/listing-notifications.tsx:208
+#: apps/web/src/components/regions/my-regions.tsx:53
 #: apps/web/src/components/resource-usage.tsx:64
 #: apps/web/src/components/resource-usage.tsx:141
 #: apps/web/src/components/reviews/voucher-reviews-panel.tsx:272
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:393
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:528
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:397
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:532
 #: apps/web/src/components/vouchers/voucher-summary.tsx:143
 #: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:188
-#: apps/web/src/components/wants/want-detail.tsx:292
+#: apps/web/src/components/wants/want-detail.tsx:295
 #: apps/web/src/desktop/catalogs/catalog-create-desk.tsx:37
-#: apps/web/src/desktop/catalogs/catalog-desk.tsx:45
-#: apps/web/src/desktop/catalogs/catalog-desk.tsx:276
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:53
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:308
 #: apps/web/src/desktop/catalogs/catalog-member-picker-desk.tsx:76
 #: apps/web/src/desktop/catalogs/catalog-member-picker-desk.tsx:295
 #: apps/web/src/desktop/market/market-search-field.tsx:358
@@ -5962,25 +6234,28 @@ msgstr "正在加载您的个人资料…"
 #: apps/web/src/desktop/safe/safe-pending-desk.tsx:82
 #: apps/web/src/desktop/shell/desk-loading.tsx:19
 #: apps/web/src/desktop/vouchers/create-voucher-desk.tsx:157
-#: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:193
+#: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:197
 #: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:188
 #: apps/web/src/desktop/vouchers/detail/voucher-posts.tsx:169
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:277
 #: apps/web/src/desktop/vouchers/detail/voucher-section-bits.tsx:34
 #: apps/web/src/desktop/vouchers/detail/voucher-section-bits.tsx:63
-#: apps/web/src/desktop/wallet/wallet-catalogs.tsx:43
-#: apps/web/src/desktop/wants/want-place-desk.tsx:383
+#: apps/web/src/desktop/wallet/wallet-catalogs.tsx:41
+#: apps/web/src/desktop/wants/want-place-desk.tsx:394
 #: apps/web/src/features/catalogs/ui/catalog-create-page.tsx:27
-#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:38
+#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:45
+#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:135
 #: apps/web/src/features/catalogs/ui/catalog-member-picker.tsx:61
 #: apps/web/src/features/catalogs/ui/catalog-member-picker.tsx:309
 #: apps/web/src/features/catalogs/ui/catalog-members.tsx:38
 #: apps/web/src/features/catalogs/ui/catalog-members.tsx:110
 #: apps/web/src/features/catalogs/ui/catalogs-page.tsx:112
 #: apps/web/src/features/catalogs/ui/catalogs-page.tsx:157
+#: apps/web/src/features/home/ui/market-map.tsx:1370
 #: apps/web/src/features/pools/ui/pool-voucher-sheet.tsx:1069
+#: apps/web/src/features/safe/ui/safe-pending-overlay.tsx:56
 #: apps/web/src/features/safe/ui/safe-pending-sheet.tsx:82
-#: apps/web/src/features/wallet/hooks/use-send-payment.ts:129
+#: apps/web/src/features/wallet/hooks/use-send-payment.ts:131
 #: apps/web/src/features/wallet/ui/all-vouchers-page.tsx:245
 msgid "Loading…"
 msgstr "加载中…"
@@ -5991,6 +6266,8 @@ msgid "Local money and M-Pesa"
 msgstr "本地货币和 M-Pesa"
 
 #: apps/web/src/components/profile/public-profile-fields.tsx:29
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:25
+#: apps/web/src/components/regions/resource-listing-panel.tsx:496
 #: apps/web/src/components/ui/location-picker.tsx:68
 #: apps/web/src/components/wallet/transfer-details-sheet.tsx:313
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:121
@@ -5999,14 +6276,14 @@ msgstr "本地货币和 M-Pesa"
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:348
 #: apps/web/src/desktop/pools/create/place-step-desk.tsx:65
 #: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:177
-#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:392
-#: apps/web/src/desktop/posts/post-desk.tsx:198
+#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:393
+#: apps/web/src/desktop/posts/post-desk.tsx:208
 #: apps/web/src/desktop/vouchers/create/desk-location-field.tsx:46
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:58
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:59
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:282
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:96
-#: apps/web/src/desktop/wants/want-place-desk.tsx:148
-#: apps/web/src/features/home/ui/report-page.tsx:538
+#: apps/web/src/desktop/wants/want-place-desk.tsx:159
+#: apps/web/src/features/home/ui/report-page.tsx:545
 #: apps/web/src/features/onboarding/ui/onboarding-profile-form.tsx:70
 #: apps/web/src/features/pools/ui/pool-details-rows.tsx:65
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:45
@@ -6036,15 +6313,16 @@ msgid "Location unavailable"
 msgstr "位置不可用"
 
 #: apps/web/src/components/paper-wallet/paper-wallet-customizer.tsx:67
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:181
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:28
+#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:206
 #: apps/web/src/desktop/onboarding/paper-wallet-desk.tsx:130
 #: apps/web/src/desktop/pools/create/place-step-desk.tsx:42
 #: apps/web/src/desktop/vouchers/create/desk-logo-field.tsx:100
 #: apps/web/src/desktop/vouchers/create/place-step.tsx:47
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:656
-#: apps/web/src/features/pools/ui/create-pool-flow.tsx:406
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:680
+#: apps/web/src/features/pools/ui/create-pool-flow.tsx:408
 #: apps/web/src/features/pools/ui/pool-profile-fields.tsx:108
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:412
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:425
 msgid "Logo"
 msgstr "标识"
 
@@ -6071,6 +6349,10 @@ msgstr "管理"
 #: apps/web/src/features/pools/ui/pool-holdings-panel.tsx:198
 msgid "Manage {0}"
 msgstr "管理 {0}"
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:262
+msgid "Manage listing"
+msgstr "管理条目"
 
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:62
 #: apps/web/src/features/pools/ui/pool-voucher-sheet.tsx:87
@@ -6103,9 +6385,11 @@ msgid "Map of {0}"
 msgstr "{0}地图"
 
 #: apps/web/src/components/profile/public-profile-fields.tsx:30
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:26
+#: apps/web/src/components/regions/resource-listing-panel.tsx:497
 #: apps/web/src/components/vouchers/marker-style-picker.tsx:172
 #: apps/web/src/desktop/vouchers/create/place-step.tsx:95
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:62
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:63
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:46
 msgid "Map pin"
 msgstr "地图标记"
@@ -6408,6 +6692,7 @@ msgstr "由多签钱包持有 · {0} 位签名者"
 #: apps/web/src/desktop/account/multisig-settings-desk.tsx:72
 #: apps/web/src/desktop/safe/safe-pending-desk.tsx:54
 #: apps/web/src/features/home/ui/multisig-settings-section.tsx:93
+#: apps/web/src/features/safe/ui/safe-pending-overlay.tsx:47
 #: apps/web/src/features/safe/ui/safe-pending-sheet.tsx:55
 msgid "Multisig transactions"
 msgstr "多签交易"
@@ -6487,13 +6772,14 @@ msgid "My Wants"
 msgstr "我的需求"
 
 #: apps/web/src/components/profile/public-profile-fields.tsx:22
+#: apps/web/src/components/regions/resource-listing-panel.tsx:492
 #: apps/web/src/desktop/account/profile-desk.tsx:150
 #: apps/web/src/desktop/account/profile-desk.tsx:161
-#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:62
+#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:60
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:325
 #: apps/web/src/desktop/pools/create/pool-step-desk.tsx:90
 #: apps/web/src/desktop/vouchers/create/details-step.tsx:62
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:50
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:51
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:96
 #: apps/web/src/desktop/wants/want-form-desk.tsx:133
 #: apps/web/src/features/auth/ui/profile-edit-page.tsx:113
@@ -6501,7 +6787,7 @@ msgstr "我的需求"
 #: apps/web/src/features/catalogs/ui/catalog-form.tsx:51
 #: apps/web/src/features/onboarding/ui/onboarding-profile-form.tsx:151
 #: apps/web/src/features/onboarding/ui/onboarding-profile-form.tsx:165
-#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:79
+#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:80
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:27
 #: apps/web/src/features/wants/ui/want-form-page.tsx:113
 msgid "Name"
@@ -6854,6 +7140,11 @@ msgstr "未列出发行方"
 #~ msgid "No items yet. Add pools or vouchers from their detail pages."
 #~ msgstr "暂无项目。请从资金池或代金券的详情页面添加。"
 
+#: apps/web/src/components/regions/listing-notifications.tsx:319
+#: apps/web/src/components/regions/resource-listing-route.tsx:92
+msgid "No listings need review."
+msgstr "没有条目需要审核。"
+
 #: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:194
 msgid "No location listed"
 msgstr "未列出地点"
@@ -7042,6 +7333,10 @@ msgstr "没有已解决的帮助台会话。"
 #: apps/web/src/components/profile/public-profile-content.tsx:165
 msgid "No resources to show."
 msgstr "没有可显示的资源。"
+
+#: apps/web/src/components/regions/listing-notifications.tsx:216
+msgid "No retired resources."
+msgstr "没有已停用的资源。"
 
 #: apps/web/src/components/reviews/voucher-reviews-panel.tsx:214
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:217
@@ -7476,6 +7771,7 @@ msgstr "在地图中打开"
 #: apps/web/src/components/safe/multisig-owner-notice.tsx:30
 #: apps/web/src/desktop/safe/safe-pending-desk.tsx:133
 #: apps/web/src/features/safe/hooks/use-report-write-error.ts:44
+#: apps/web/src/features/safe/ui/safe-pending-overlay.tsx:67
 #: apps/web/src/features/safe/ui/safe-pending-sheet.tsx:136
 msgid "Open in Safe"
 msgstr "在 Safe 中打开"
@@ -7623,7 +7919,11 @@ msgstr "订单总计"
 msgid "Other"
 msgstr "其他"
 
-#: apps/web/src/components/retirement/retirement-request-form.tsx:72
+#: apps/web/src/components/retirement/retirement-balance-summary.tsx:29
+msgid "Other accounts hold <0>{amount} {symbol}</0> of this voucher."
+msgstr "其他账户持有此代金券的 <0>{amount} {symbol}</0>。"
+
+#: apps/web/src/components/retirement/retirement-balance-summary.tsx:21
 msgid "Other accounts hold <0>{amount} {symbol}</0> of your voucher."
 msgstr "其他账户持有您发行的代金券，共计 <0>{amount} {symbol}</0>。"
 
@@ -7902,6 +8202,14 @@ msgstr "待处理"
 msgid "Pending approval"
 msgstr "等待批准"
 
+#: apps/web/src/components/regions/pool-listing-review.tsx:100
+#: apps/web/src/components/regions/resource-listing-panel.tsx:249
+#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:105
+#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:99
+#: apps/web/src/features/vouchers/hooks/use-voucher-deployment-receipt.ts:278
+msgid "Pending listing approval"
+msgstr "上架待审批"
+
 #: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:759
 #: apps/web/src/features/pools/ui/pool-holdings-panel.tsx:93
 #: apps/web/src/features/pools/ui/pool-holdings-panel.tsx:93
@@ -8043,32 +8351,33 @@ msgstr "苗圃"
 #: apps/web/src/components/account-retirement/retire-account-section.tsx:151
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:89
 #: apps/web/src/components/market-search.tsx:334
+#: apps/web/src/components/regions/listing-notifications.tsx:111
 #: apps/web/src/components/wallet/recipient-address-input.tsx:211
 #: apps/web/src/desktop/activity/transactions-desk.tsx:873
 #: apps/web/src/desktop/credit/fallback-pools.tsx:42
-#: apps/web/src/desktop/credit/route-details.tsx:88
-#: apps/web/src/desktop/credit/route-details.tsx:171
+#: apps/web/src/desktop/credit/route-details.tsx:89
+#: apps/web/src/desktop/credit/route-details.tsx:176
 #: apps/web/src/desktop/market/market-bits.tsx:72
 #: apps/web/src/desktop/market/market-search-field.tsx:428
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:308
-#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:159
+#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:167
 #: apps/web/src/desktop/pools/pool-swap-column.tsx:124
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:243
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:392
 #: apps/web/src/desktop/shell/command-palette.tsx:85
 #: apps/web/src/desktop/wallet/send-recipient-field.tsx:187
 #: apps/web/src/features/home/ui/activity-page.tsx:453
-#: apps/web/src/features/home/ui/marketplace-page.tsx:429
+#: apps/web/src/features/home/ui/marketplace-page.tsx:443
 #: apps/web/src/features/key-rotation/ui/rotation-labels.ts:11
-#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:109
+#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:115
 #: apps/web/src/features/pools/ui/pool-details-rows.tsx:30
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:61
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:359
-#: apps/web/src/features/pools/ui/pool-swap-page.tsx:693
+#: apps/web/src/features/pools/ui/pool-swap-page.tsx:697
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:236
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:382
-#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:60
-#: apps/web/src/features/wants/ui/want-detail-page.tsx:25
+#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:63
+#: apps/web/src/features/wants/ui/want-detail-page.tsx:26
 msgid "Pool"
 msgstr "资金池"
 
@@ -8279,11 +8588,13 @@ msgstr "资金池："
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:89
 #: apps/web/src/components/market-bar.tsx:189
 #: apps/web/src/components/market-bar.tsx:268
-#: apps/web/src/components/profile/public-profile-content.tsx:42
+#: apps/web/src/components/profile/public-profile-content.tsx:95
 #: apps/web/src/components/profile/public-profile-fields.tsx:34
+#: apps/web/src/components/regions/listing-notifications.tsx:257
+#: apps/web/src/components/regions/resource-listing-panel.tsx:507
 #: apps/web/src/components/resource-usage.tsx:118
 #: apps/web/src/desktop/activity/transactions-desk.tsx:873
-#: apps/web/src/desktop/catalogs/catalog-desk.tsx:173
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:199
 #: apps/web/src/desktop/market/market-layers.tsx:36
 #: apps/web/src/desktop/market/market-search-field.tsx:349
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:75
@@ -8293,9 +8604,9 @@ msgstr "资金池："
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:220
 #: apps/web/src/features/catalogs/ui/catalog-members.tsx:29
 #: apps/web/src/features/home/ui/report-filter-ui.tsx:171
-#: apps/web/src/features/pools/ui/create-pool-flow.tsx:92
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:135
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:506
+#: apps/web/src/features/pools/ui/create-pool-flow.tsx:94
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:152
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:534
 #: apps/web/src/features/pools/ui/pools-page.tsx:167
 #: apps/web/src/features/posts/ui/post-pool-picker.tsx:125
 msgid "Pools"
@@ -8323,11 +8634,12 @@ msgstr "持有 {targetSymbol} 的资金池"
 msgid "Position your photo"
 msgstr "调整照片位置"
 
+#: apps/web/src/components/regions/listing-notifications.tsx:110
 #: apps/web/src/components/vouchers/marker-style-picker.tsx:159
 #: apps/web/src/desktop/market/market-bits.tsx:78
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:167
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:249
-#: apps/web/src/features/home/ui/marketplace-page.tsx:430
+#: apps/web/src/features/home/ui/marketplace-page.tsx:444
 msgid "Post"
 msgstr "帖子"
 
@@ -8384,12 +8696,13 @@ msgstr "帖子：{0}"
 #: apps/web/src/components/market-bar.tsx:192
 #: apps/web/src/components/market-bar.tsx:334
 #: apps/web/src/components/navigation/bottom-navigation.tsx:68
-#: apps/web/src/components/profile/public-profile-content.tsx:43
+#: apps/web/src/components/profile/public-profile-content.tsx:96
 #: apps/web/src/components/profile/public-profile-fields.tsx:35
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:162
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:369
+#: apps/web/src/components/regions/listing-notifications.tsx:256
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:166
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:373
 #: apps/web/src/desktop/market/market-layers.tsx:38
-#: apps/web/src/desktop/market/place-panel.tsx:64
+#: apps/web/src/desktop/market/place-panel.tsx:63
 #: apps/web/src/desktop/pools/detail/pool-posts.tsx:118
 #: apps/web/src/desktop/posts/posts-desk.tsx:104
 #: apps/web/src/desktop/posts/posts-desk.tsx:224
@@ -8398,13 +8711,13 @@ msgstr "帖子：{0}"
 #: apps/web/src/desktop/vouchers/detail/voucher-posts.tsx:184
 #: apps/web/src/desktop/vouchers/detail/voucher-section-nav.tsx:35
 #: apps/web/src/features/home/ui/posts-page.tsx:77
-#: apps/web/src/features/home/ui/report-page.tsx:70
-#: apps/web/src/features/home/ui/report-page.tsx:574
-#: apps/web/src/features/home/ui/report-page.tsx:593
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:430
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:437
+#: apps/web/src/features/home/ui/report-page.tsx:75
+#: apps/web/src/features/home/ui/report-page.tsx:581
+#: apps/web/src/features/home/ui/report-page.tsx:600
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:458
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:465
 #: apps/web/src/features/posts/ui/my-posts-page.tsx:27
-#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:62
+#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:65
 msgid "Posts"
 msgstr "帖子"
 
@@ -8679,6 +8992,15 @@ msgstr "提议"
 msgid "Propose a voucher"
 msgstr "提议代金券"
 
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:55
+#: apps/web/src/components/regions/resource-listing-panel.tsx:533
+msgid "Proposed"
+msgstr "拟议内容"
+
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:34
+msgid "Proposed listing changes"
+msgstr "拟议的条目修改"
+
 #: apps/web/src/components/messaging/resource-context-card.tsx:121
 msgid "Proposed voucher"
 msgstr "提议的代金券"
@@ -8766,10 +9088,18 @@ msgstr "发布"
 msgid "Publish offering"
 msgstr "发布商品或服务项目"
 
-#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:100
-#: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:257
-#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:95
-#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:236
+#: apps/web/src/components/regions/pool-listing-review.tsx:182
+msgid "Publish these Pool listing changes?"
+msgstr "发布此资金池的条目修改？"
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:349
+msgid "Publish this version of the listing?"
+msgstr "发布此版本的条目？"
+
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:55
+#: apps/web/src/components/regions/resource-listing-panel.tsx:525
+#: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:272
+#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:250
 msgid "Published"
 msgstr "已发布"
 
@@ -8911,8 +9241,14 @@ msgid "Ready to collect {amountText}"
 msgstr "可领取 {amountText}"
 
 #: apps/web/src/components/account-retirement/retire-account-section.tsx:186
+#: apps/web/src/components/regions/resource-listing-panel.tsx:359
 msgid "Reason"
 msgstr "原因"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:162
+#: apps/web/src/components/regions/resource-listing-panel.tsx:359
+msgid "Reason for denial"
+msgstr "拒绝原因"
 
 #: apps/web/src/components/reviews/review-editor.tsx:102
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:440
@@ -9088,6 +9424,11 @@ msgstr "重做"
 #: apps/web/src/features/safe/ui/safe-queue-notice.tsx:43
 msgid "Refresh"
 msgstr "刷新"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:275
+#: apps/web/src/components/regions/resource-listing-panel.tsx:478
+msgid "Refresh review"
+msgstr "刷新审核"
 
 #: apps/web/src/features/pools/ui/pools-page.tsx:328
 #~ msgid "Refreshing creditable pools…"
@@ -9437,6 +9778,11 @@ msgstr "已解决"
 msgid "Resource shared"
 msgstr "已分享资源"
 
+#: apps/web/src/components/regions/listing-notifications.tsx:286
+msgid "Resource type"
+msgstr "资源类型"
+
+#: apps/web/src/components/regions/listing-notifications.tsx:283
 #: apps/web/src/desktop/market/market-layers.tsx:49
 msgid "Resources"
 msgstr "资源"
@@ -9454,9 +9800,22 @@ msgstr "地图上显示的资源"
 msgid "Restore account"
 msgstr "恢复账户"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:317
+msgid "Restore listing"
+msgstr "恢复条目"
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:344
+msgid "Restore this listing?"
+msgstr "恢复此条目？"
+
 #: apps/web/src/components/account-retirement/recovery-page.tsx:87
 msgid "Restoring…"
 msgstr "正在恢复…"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:221
+#: apps/web/src/components/regions/resource-listing-panel.tsx:302
+msgid "Resubmit for approval"
+msgstr "重新提交审批"
 
 #: apps/web/src/desktop/shell/command-palette.tsx:304
 msgid "Results"
@@ -9475,6 +9834,14 @@ msgstr "无法获取结果"
 #: apps/web/src/components/account-retirement/retire-account-section.tsx:34
 msgid "Retire account"
 msgstr "停用账户"
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:312
+msgid "Retire listing"
+msgstr "停用条目"
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:339
+msgid "Retire this listing and hide it from public discovery?"
+msgstr "停用此条目并将其从公开搜索中隐藏？"
 
 #: apps/web/src/components/vouchers/voucher-contract-actions-panel.tsx:133
 #: apps/web/src/components/vouchers/voucher-contract-actions-panel.tsx:475
@@ -9496,10 +9863,18 @@ msgstr "要停用您的账户吗？"
 msgid "Retired — withdrawals available"
 msgstr "已停用 — 仍可提取资金"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:258
+msgid "Retired listing"
+msgstr "已停用的条目"
+
 #: apps/web/src/desktop/pools/pool-main.tsx:268
 #: apps/web/src/features/pools/ui/pool-detail-page.tsx:171
 msgid "Retired pool"
 msgstr "已停用的资金池"
+
+#: apps/web/src/components/regions/listing-notifications.tsx:183
+msgid "Retired resources"
+msgstr "已停用的资源"
 
 #: apps/web/src/components/retirement/retirement-request-list.tsx:14
 #: apps/web/src/desktop/wallet/wallet-retirements.tsx:20
@@ -9547,6 +9922,7 @@ msgstr "静修"
 #: apps/web/src/components/activity/swap-pool-owner-contacts.tsx:63
 #: apps/web/src/components/auth/authenticated-details-gate.tsx:58
 #: apps/web/src/components/catalogs/add-to-catalog-button.tsx:38
+#: apps/web/src/components/catalogs/catalog-refresh-error.tsx:17
 #: apps/web/src/components/catalogs/my-catalog-section.tsx:66
 #: apps/web/src/components/creditable-browse-control.tsx:123
 #: apps/web/src/components/messaging/conversation-lookup-state.tsx:24
@@ -9560,73 +9936,83 @@ msgstr "静修"
 #: apps/web/src/components/messaging/voucher-proposal-picker.tsx:161
 #: apps/web/src/components/messaging/voucher-proposal-picker.tsx:181
 #: apps/web/src/components/messaging/voucher-proposal-picker.tsx:199
-#: apps/web/src/components/profile/public-profile-content.tsx:296
+#: apps/web/src/components/profile/public-profile-content.tsx:393
+#: apps/web/src/components/regions/listing-notifications.tsx:199
+#: apps/web/src/components/regions/listing-notifications.tsx:273
+#: apps/web/src/components/regions/pool-edit-draft.tsx:47
+#: apps/web/src/components/regions/pool-listing-preview.tsx:78
+#: apps/web/src/components/regions/pool-listing-review.tsx:66
+#: apps/web/src/components/regions/resource-listing-panel.tsx:381
+#: apps/web/src/components/regions/resource-listing-route.tsx:76
 #: apps/web/src/components/resource-usage.tsx:134
 #: apps/web/src/components/retirement/my-retirement-requests.tsx:29
 #: apps/web/src/components/retirement/retirement-control.tsx:80
-#: apps/web/src/components/retirement/retirement-request-form.tsx:65
+#: apps/web/src/components/retirement/retirement-request-form.tsx:60
 #: apps/web/src/components/ui/unit-of-account-combobox.tsx:61
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:238
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:243
-#: apps/web/src/components/vouchers/voucher-sheet.tsx:127
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:242
+#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:268
+#: apps/web/src/components/vouchers/voucher-sheet.tsx:128
 #: apps/web/src/components/vouchers/voucher-summary.tsx:157
 #: apps/web/src/components/vouchers/voucher-wants-panel.tsx:23
-#: apps/web/src/components/wants/want-detail.tsx:173
-#: apps/web/src/components/wants/want-detail.tsx:298
-#: apps/web/src/components/wants/want-sheet.tsx:81
+#: apps/web/src/components/wants/want-detail.tsx:176
+#: apps/web/src/components/wants/want-detail.tsx:301
+#: apps/web/src/components/wants/want-sheet.tsx:83
 #: apps/web/src/desktop/auth/auth-gate-desk.tsx:103
 #: apps/web/src/desktop/catalogs/catalog-create-desk.tsx:57
-#: apps/web/src/desktop/catalogs/catalog-desk.tsx:59
-#: apps/web/src/desktop/catalogs/catalog-desk.tsx:198
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:72
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:159
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:225
 #: apps/web/src/desktop/catalogs/catalog-member-picker-desk.tsx:90
 #: apps/web/src/desktop/catalogs/catalog-member-picker-desk.tsx:229
 #: apps/web/src/desktop/catalogs/catalog-member-picker-desk.tsx:277
 #: apps/web/src/desktop/market/market-list-states.tsx:91
-#: apps/web/src/desktop/market/market-map-desk.tsx:220
-#: apps/web/src/desktop/market/market-map-desk.tsx:253
+#: apps/web/src/desktop/market/market-map-desk.tsx:217
+#: apps/web/src/desktop/market/market-map-desk.tsx:250
 #: apps/web/src/desktop/market/market-notices.tsx:114
 #: apps/web/src/desktop/market/market-notices.tsx:169
-#: apps/web/src/desktop/market/place-panel.tsx:143
+#: apps/web/src/desktop/market/place-panel.tsx:142
 #: apps/web/src/desktop/messaging/new-message-dialog.tsx:213
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:61
 #: apps/web/src/desktop/pools/create/place-step-desk.tsx:99
 #: apps/web/src/desktop/pools/create/unit-combobox-desk.tsx:132
 #: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:51
 #: apps/web/src/desktop/pools/detail/pool-manage-desk.tsx:717
-#: apps/web/src/desktop/pools/detail/pool-profile-desk.tsx:33
+#: apps/web/src/desktop/pools/detail/pool-profile-desk.tsx:36
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:135
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:174
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:740
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:823
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:840
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:878
-#: apps/web/src/desktop/pools/pool-desk.tsx:149
+#: apps/web/src/desktop/pools/pool-desk.tsx:152
 #: apps/web/src/desktop/pools/pool-swap-column.tsx:86
 #: apps/web/src/desktop/posts/my-posts-desk.tsx:99
-#: apps/web/src/desktop/posts/post-desk.tsx:79
+#: apps/web/src/desktop/posts/post-desk.tsx:86
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:105
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:573
 #: apps/web/src/desktop/shell/command-palette.tsx:407
 #: apps/web/src/desktop/vouchers/create-voucher-desk.tsx:147
-#: apps/web/src/desktop/vouchers/create/details-step.tsx:302
+#: apps/web/src/desktop/vouchers/create/details-step.tsx:304
 #: apps/web/src/desktop/vouchers/create/place-step.tsx:128
 #: apps/web/src/desktop/vouchers/detail/voucher-catalog-button.tsx:29
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:286
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:714
-#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:121
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:287
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:738
+#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:123
 #: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:101
 #: apps/web/src/desktop/vouchers/detail/voucher-section-bits.tsx:70
 #: apps/web/src/desktop/vouchers/detail/voucher-wants.tsx:36
-#: apps/web/src/desktop/vouchers/voucher-desk.tsx:136
+#: apps/web/src/desktop/vouchers/voucher-desk.tsx:141
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:56
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:130
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:386
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:339
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:401
 #: apps/web/src/desktop/wants/want-form-desk.tsx:89
-#: apps/web/src/desktop/wants/want-place-desk.tsx:76
-#: apps/web/src/desktop/wants/want-place-desk.tsx:238
-#: apps/web/src/desktop/wants/want-place-desk.tsx:392
+#: apps/web/src/desktop/wants/want-place-desk.tsx:83
+#: apps/web/src/desktop/wants/want-place-desk.tsx:249
+#: apps/web/src/desktop/wants/want-place-desk.tsx:403
 #: apps/web/src/features/catalogs/ui/catalog-create-page.tsx:42
-#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:54
+#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:62
+#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:138
 #: apps/web/src/features/catalogs/ui/catalog-member-picker.tsx:76
 #: apps/web/src/features/catalogs/ui/catalog-member-picker.tsx:258
 #: apps/web/src/features/catalogs/ui/catalog-member-picker.tsx:323
@@ -9635,14 +10021,14 @@ msgstr "静修"
 #: apps/web/src/features/catalogs/ui/catalogs-page.tsx:125
 #: apps/web/src/features/home/ui/market-filter-ui.tsx:53
 #: apps/web/src/features/home/ui/market-filter-ui.tsx:69
-#: apps/web/src/features/home/ui/market-map.tsx:1232
+#: apps/web/src/features/home/ui/market-map.tsx:1353
 #: apps/web/src/features/home/ui/marketplace-page.tsx:175
 #: apps/web/src/features/home/ui/marketplace-page.tsx:236
-#: apps/web/src/features/home/ui/report-page.tsx:61
+#: apps/web/src/features/home/ui/report-page.tsx:65
 #: apps/web/src/features/home/ui/wallet-page.tsx:161
-#: apps/web/src/features/pools/ui/create-pool-flow.tsx:463
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:493
-#: apps/web/src/features/pools/ui/pool-profile-editor-sheet.tsx:73
+#: apps/web/src/features/pools/ui/create-pool-flow.tsx:465
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:521
+#: apps/web/src/features/pools/ui/pool-profile-editor-sheet.tsx:76
 #: apps/web/src/features/pools/ui/pool-profile-fields.tsx:159
 #: apps/web/src/features/pools/ui/pool-voucher-sheet.tsx:218
 #: apps/web/src/features/pools/ui/pool-voucher-sheet.tsx:276
@@ -9659,11 +10045,11 @@ msgstr "静修"
 #: apps/web/src/features/posts/ui/post-pool-picker.tsx:162
 #: apps/web/src/features/posts/ui/post-voucher-picker.tsx:213
 #: apps/web/src/features/safe/ui/safe-queue-notice.tsx:30
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:493
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:506
 #: apps/web/src/features/wallet/ui/send-receipt-page.tsx:347
 #: apps/web/src/features/wallet/ui/send-receipt-page.tsx:401
-#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:154
-#: apps/web/src/features/wants/ui/want-detail-page.tsx:47
+#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:159
+#: apps/web/src/features/wants/ui/want-detail-page.tsx:49
 #: apps/web/src/features/wants/ui/want-form-page.tsx:38
 #: apps/web/src/features/wants/ui/wants-page.tsx:121
 msgid "Retry"
@@ -10404,14 +10790,16 @@ msgid "Setting up your wallet…"
 msgstr "正在设置您的钱包…"
 
 #: apps/web/src/components/navigation/bottom-navigation.tsx:76
-#: apps/web/src/desktop/account/settings-desk.tsx:70
+#: apps/web/src/desktop/account/my-regions-desk.tsx:12
+#: apps/web/src/desktop/account/settings-desk.tsx:71
 #: apps/web/src/desktop/shell/command-palette.tsx:145
 #: apps/web/src/desktop/shell/crumbs.tsx:20
 #: apps/web/src/desktop/shell/sidebar.tsx:121
 #: apps/web/src/features/auth/ui/profile-edit-page.tsx:32
-#: apps/web/src/features/home/ui/settings-page.tsx:56
+#: apps/web/src/features/home/ui/settings-page.tsx:59
 #: apps/web/src/features/install/ui/install-page.tsx:64
 #: apps/web/src/features/key-rotation/ui/key-rotation-page.tsx:130
+#: apps/web/src/routes/_nav/settings/regions.tsx:41
 msgid "Settings"
 msgstr "设置"
 
@@ -10858,6 +11246,11 @@ msgstr "已过期"
 msgid "Standard"
 msgstr "标准"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:508
+#: apps/web/src/components/regions/resource-listing-panel.tsx:510
+msgid "Start date"
+msgstr "开始日期"
+
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:301
 #: apps/web/src/features/posts/ui/post-editor-page.tsx:155
 msgid "Start over"
@@ -11153,15 +11546,17 @@ msgstr "切换钱包？"
 msgid "Switching to your passkey…"
 msgstr "正在切换到您的通行密钥…"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:503
+#: apps/web/src/components/vouchers/voucher-display-symbol-field.tsx:40
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:309
 #: apps/web/src/desktop/pools/create/pool-step-desk.tsx:199
-#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:164
+#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:172
 #: apps/web/src/desktop/vouchers/create/details-step.tsx:193
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:51
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:52
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:97
-#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:110
+#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:116
 #: apps/web/src/features/pools/ui/pool-details-rows.tsx:31
-#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:80
+#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:81
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:28
 msgid "Symbol"
 msgstr "符号"
@@ -11174,19 +11569,21 @@ msgstr "符号已被占用，改用 {0}。"
 
 #: apps/web/src/components/market-search.tsx:224
 #: apps/web/src/components/offerings/offering-tags-field.tsx:20
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:224
-#: apps/web/src/desktop/catalogs/catalog-desk.tsx:105
-#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:113
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:27
+#: apps/web/src/components/regions/resource-listing-panel.tsx:498
+#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:249
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:123
+#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:111
 #: apps/web/src/desktop/market/market-toolbar.tsx:266
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:351
 #: apps/web/src/desktop/pools/create/place-step-desk.tsx:81
-#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:402
+#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:403
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:547
 #: apps/web/src/desktop/vouchers/create/place-step.tsx:110
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:68
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:696
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:69
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:720
 #: apps/web/src/desktop/wants/want-form-desk.tsx:154
-#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:84
+#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:97
 #: apps/web/src/features/catalogs/ui/catalog-form.tsx:102
 #: apps/web/src/features/catalogs/ui/catalogs-page.tsx:87
 #: apps/web/src/features/home/ui/marketplace-page.tsx:128
@@ -11194,7 +11591,7 @@ msgstr "符号已被占用，改用 {0}。"
 #: apps/web/src/features/pools/ui/pool-details-rows.tsx:66
 #: apps/web/src/features/pools/ui/pool-profile-fields.tsx:140
 #: apps/web/src/features/posts/ui/post-editor-page.tsx:362
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:474
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:487
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:52
 #: apps/web/src/features/wants/ui/want-form-page.tsx:131
 #: apps/web/src/features/wants/ui/wants-page.tsx:79
@@ -11271,28 +11668,30 @@ msgstr "向大家简单介绍一下您自己"
 msgid "Tell people about your business..."
 msgstr "告诉人们您的业务…"
 
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:23
+#: apps/web/src/components/regions/resource-listing-panel.tsx:504
 #: apps/web/src/components/vouchers/voucher-about.tsx:124
 #: apps/web/src/components/vouchers/voucher-about.tsx:157
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:332
+#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:357
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:358
 #: apps/web/src/desktop/pools/create/place-step-desk.tsx:190
-#: apps/web/src/desktop/pools/create/review-step-desk.tsx:41
+#: apps/web/src/desktop/pools/create/review-step-desk.tsx:43
 #: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:152
 #: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:168
 #: apps/web/src/desktop/vouchers/create/place-step.tsx:227
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:73
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:87
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:802
-#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:215
-#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:249
-#: apps/web/src/features/pools/ui/create-pool-flow.tsx:555
-#: apps/web/src/features/pools/ui/create-pool-flow.tsx:659
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:74
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:88
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:826
+#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:217
+#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:251
+#: apps/web/src/features/pools/ui/create-pool-flow.tsx:557
+#: apps/web/src/features/pools/ui/create-pool-flow.tsx:662
 #: apps/web/src/features/pools/ui/pool-details-rows.tsx:78
 #: apps/web/src/features/pools/ui/pool-info-panel.tsx:96
 #: apps/web/src/features/pools/ui/pool-info-panel.tsx:112
 #: apps/web/src/features/pools/ui/pool-profile-fields.tsx:248
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:595
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:713
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:608
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:726
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:64
 msgid "Terms"
 msgstr "条款"
@@ -11366,8 +11765,10 @@ msgstr "该资金池名称已被占用"
 msgid "That pool name was taken while you were filling this in."
 msgstr "该资金池名称在您填写此信息时已被占用。"
 
-#: apps/web/src/features/pools/hooks/use-create-pool-form.ts:244
-#: apps/web/src/features/vouchers/hooks/use-create-voucher-form.ts:232
+#: apps/web/src/components/vouchers/voucher-display-symbol-field.tsx:37
+#: apps/web/src/features/pools/hooks/use-create-pool-form.ts:246
+#: apps/web/src/features/vouchers/hooks/use-create-voucher-form.ts:187
+#: apps/web/src/features/vouchers/hooks/use-voucher-profile-form.ts:131
 msgid "That symbol is already in use."
 msgstr "该符号已被使用。"
 
@@ -11452,6 +11853,10 @@ msgstr "已达到信用额度。无法再向此资金池添加代金券。"
 #~ msgid "The currency used to describe value in this pool"
 #~ msgstr "资金池中用于描述价值的货币"
 
+#: apps/web/src/components/regions/pool-listing-review.tsx:114
+msgid "The current Pool listing stays visible and available for swaps."
+msgstr "现有的资金池条目仍然可见，并且可以继续用来兑换。"
+
 #. js-lingui-explicit-id
 #: apps/web/src/lib/validation-i18n.ts:390
 msgid "The end of the period must not be before its start"
@@ -11467,7 +11872,14 @@ msgstr "精确位置将公开显示。请选择安全的公共会面地点，而
 msgid "The last move is still settling. Check again in a minute."
 msgstr "上一次转移仍在确认中。请一分钟后再查看。"
 
-#: apps/web/src/features/home/ui/market-map.tsx:1225
+#: apps/web/src/features/pools/hooks/use-create-pool-form.ts:270
+#: apps/web/src/features/vouchers/hooks/use-create-voucher-form.ts:276
+msgid "The listing requirement changed. Review it and try again."
+msgstr "上架要求已更改。请查看后重试。"
+
+#: apps/web/src/components/regions/my-regions.tsx:99
+#: apps/web/src/components/regions/region-map.tsx:118
+#: apps/web/src/features/home/ui/market-map.tsx:1346
 msgid "The map could not be loaded."
 msgstr "无法加载地图。"
 
@@ -11545,6 +11957,12 @@ msgstr "资金池无法发布。"
 #: apps/web/src/features/pools/hooks/use-pool-control-forms.ts:148
 msgid "The pool doesn't hold that much {0}."
 msgstr "资金池没有那么多 {0}。"
+
+#: apps/web/src/components/regions/pool-edit-draft.tsx:63
+#: apps/web/src/components/regions/pool-listing-preview.tsx:86
+msgid "The proposal changed. Close and reopen the editor to see the latest "
+"version."
+msgstr "提案已更改。请关闭后重新打开编辑器以查看最新版本。"
 
 #: apps/web/src/features/pools/hooks/use-pool-swap-form.ts:329
 msgid "The quote changed. Review the updated amounts before confirming."
@@ -11670,7 +12088,7 @@ msgstr "此卡的上一笔付款仍在确认中。请等待确认后再扣款。
 msgid "This card's wallet key is damaged and can't be used."
 msgstr "该卡的钱包密钥已损坏且无法使用。"
 
-#: apps/web/src/components/retirement/retirement-request-form.tsx:91
+#: apps/web/src/components/retirement/retirement-balance-summary.tsx:56
 msgid "This check includes known pool holdings. Tokens not yet tracked may be "
 "missing."
 msgstr "本次检查包括资金池中已知的资产。尚未被跟踪的代币可能未包含在内。"
@@ -11763,6 +12181,10 @@ msgstr "此链接包含无效的代金券筛选条件。"
 #: apps/web/src/features/pools/ui/pool-filter-ui.tsx:55
 msgid "This link has too many filters ({0}, maximum {1})."
 msgstr "此链接包含过多筛选条件（{0} 个，最多 {1} 个）。"
+
+#: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:118
+msgid "This listing is not public."
+msgstr "此条目不公开。"
 
 #: apps/web/src/components/vouchers/offering-editor-sheet.tsx:116
 #: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:492
@@ -11870,10 +12292,22 @@ msgid "This pool is hidden from discovery and does not accept new swaps or "
 "deposits in CLC. You can still withdraw funds and view its history."
 msgstr "此资金池已从搜索中隐藏，且不再接受 CLC 中的新兑换或存入。您仍可提取资金并查看其历史记录。"
 
+#: apps/web/src/components/regions/pool-listing-review.tsx:116
+msgid "This Pool is private while its listing is not approved."
+msgstr "在条目获批前，此资金池不会公开。"
+
 #: apps/web/src/desktop/pools/pool-swap-column.tsx:95
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:54
 msgid "This pool is retired. New swaps and deposits are not available."
 msgstr "此资金池已停用。无法进行新的兑换或存入。"
+
+#: apps/web/src/components/regions/pool-listing-preview.tsx:120
+msgid "This Pool needs approval before it appears publicly."
+msgstr "此资金池获批后才会公开显示。"
+
+#: apps/web/src/components/regions/pool-listing-preview.tsx:118
+msgid "This Pool needs approval under the regional rules for {region}."
+msgstr "根据 {region} 的地区规定，此资金池需要审批。"
 
 #. placeholder {0}: swap.availableAmountOut
 #. placeholder {1}: selectedTo?.token.symbol
@@ -11931,7 +12365,7 @@ msgstr "此二维码是登录卡。请扫描钱包地址。"
 msgid "This request was declined."
 msgstr "此请求已被拒绝。"
 
-#: apps/web/src/components/retirement/retirement-request-form.tsx:98
+#: apps/web/src/components/retirement/retirement-balance-summary.tsx:64
 msgid "This resource is already retired."
 msgstr "此资源已停用。"
 
@@ -11955,6 +12389,14 @@ msgstr "不再支持该版本。"
 msgid "This voucher is already approved."
 msgstr "此代金券已获得批准。"
 
+#: apps/web/src/components/regions/pool-listing-preview.tsx:115
+msgid "This Voucher needs approval before it appears publicly."
+msgstr "此代金券获批后才会公开显示。"
+
+#: apps/web/src/components/regions/pool-listing-preview.tsx:113
+msgid "This Voucher needs approval under the regional rules for {region}."
+msgstr "根据 {region} 的地区规定，此代金券需要审批。"
+
 #: apps/web/src/features/pools/hooks/use-pool-voucher-editor.tsx:268
 #: apps/web/src/features/pools/hooks/use-pool-voucher-editor.tsx:460
 msgid "This voucher's decimals are unknown, so a limit can't be set."
@@ -11968,6 +12410,7 @@ msgstr "此代金券的小数位数未知，因此无法设置限制。"
 msgid "Time"
 msgstr "时间"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:493
 #: apps/web/src/desktop/posts/my-posts-desk.tsx:22
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:325
 #: apps/web/src/features/posts/ui/post-editor-page.tsx:171
@@ -12156,24 +12599,25 @@ msgstr "旅行"
 #: apps/web/src/components/market-search.tsx:306
 #: apps/web/src/components/messaging/helpdesk-section.tsx:37
 #: apps/web/src/components/messaging/messages-section.tsx:52
-#: apps/web/src/components/messaging/notifications-section.tsx:33
+#: apps/web/src/components/messaging/notifications-section.tsx:38
 #: apps/web/src/components/messaging/operator-helpdesk-section.tsx:65
 #: apps/web/src/components/messaging/operator-helpdesk-section.tsx:183
 #: apps/web/src/components/nfc-card-prompt.tsx:112
 #: apps/web/src/components/offerings/offerings-panel.tsx:187
+#: apps/web/src/components/regions/my-regions.tsx:37
 #: apps/web/src/components/reviews/redemption-review-prompt.tsx:42
 #: apps/web/src/components/reviews/voucher-reviews-panel.tsx:77
 #: apps/web/src/components/reviews/voucher-reviews-panel.tsx:149
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:358
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:436
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:362
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:440
 #: apps/web/src/desktop/account/multisig-settings-desk.tsx:65
 #: apps/web/src/desktop/account/profile-desk.tsx:55
-#: apps/web/src/desktop/account/settings-desk.tsx:558
+#: apps/web/src/desktop/account/settings-desk.tsx:572
 #: apps/web/src/desktop/activity/transactions-desk.tsx:513
 #: apps/web/src/desktop/market/market-search-field.tsx:442
 #: apps/web/src/desktop/messaging/conversation-list-desk.tsx:71
 #: apps/web/src/desktop/messaging/helpdesk-desk.tsx:55
-#: apps/web/src/desktop/messaging/notifications-desk.tsx:36
+#: apps/web/src/desktop/messaging/notifications-desk.tsx:41
 #: apps/web/src/desktop/messaging/operator-helpdesk-desk.tsx:88
 #: apps/web/src/desktop/messaging/operator-helpdesk-desk.tsx:221
 #: apps/web/src/desktop/messaging/operator-helpdesk-desk.tsx:240
@@ -12182,24 +12626,24 @@ msgstr "旅行"
 #: apps/web/src/desktop/pools/detail/pool-activity-detail-desk.tsx:199
 #: apps/web/src/desktop/pools/detail/pool-manage-desk.tsx:256
 #: apps/web/src/desktop/pools/detail/pool-posts.tsx:48
-#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:82
-#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:61
+#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:83
+#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:62
 #: apps/web/src/desktop/pools/pool-swap-column.tsx:315
 #: apps/web/src/desktop/pools/pool-swap-column.tsx:342
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:300
 #: apps/web/src/desktop/pools/swap-review-desk.tsx:34
 #: apps/web/src/desktop/posts/post-facets.tsx:419
-#: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:160
+#: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:164
 #: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:134
 #: apps/web/src/desktop/vouchers/detail/voucher-posts.tsx:78
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:92
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:130
-#: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:241
+#: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:248
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:164
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:183
 #: apps/web/src/desktop/wallet/receive-poster-dialog.tsx:184
-#: apps/web/src/desktop/wallet/send-desk.tsx:286
-#: apps/web/src/desktop/wallet/send-desk.tsx:556
+#: apps/web/src/desktop/wallet/send-desk.tsx:288
+#: apps/web/src/desktop/wallet/send-desk.tsx:558
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:306
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:396
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:576
@@ -12222,15 +12666,15 @@ msgstr "旅行"
 #: apps/web/src/features/pools/ui/pool-activity-details-sheet.tsx:192
 #: apps/web/src/features/pools/ui/pool-activity-panel.tsx:93
 #: apps/web/src/features/pools/ui/pool-controls-panel.tsx:301
-#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:56
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:423
+#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:57
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:451
 #: apps/web/src/features/pools/ui/pool-filter-ui.tsx:83
 #: apps/web/src/features/pools/ui/pool-holding-list.tsx:59
-#: apps/web/src/features/pools/ui/pool-holdings-panel.tsx:63
+#: apps/web/src/features/pools/ui/pool-holdings-panel.tsx:64
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:162
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:183
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:276
-#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:216
+#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:224
 #: apps/web/src/features/wallet/ui/all-vouchers-page.tsx:182
 #: apps/web/src/features/wallet/ui/all-vouchers-page.tsx:199
 #: apps/web/src/features/wallet/ui/receive-poster-sheet.tsx:216
@@ -12353,6 +12797,7 @@ msgstr "单位"
 msgid "Unit must be 32 characters or fewer"
 msgstr "单位不得超过 32 个字符"
 
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:24
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:310
 #: apps/web/src/desktop/pools/create/pool-step-desk.tsx:115
 #: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:107
@@ -12717,6 +13162,10 @@ msgstr "查看全部"
 msgid "View image full screen"
 msgstr "全屏查看图像"
 
+#: apps/web/src/components/regions/resource-listing-route.tsx:58
+msgid "View listing"
+msgstr "查看条目"
+
 #: apps/web/src/components/profile/public-profile-fields.tsx:78
 msgid "View my public profile"
 msgstr "查看我的公开个人资料"
@@ -12778,26 +13227,28 @@ msgstr "代金券"
 
 #: apps/web/src/components/account-retirement/retire-account-section.tsx:149
 #: apps/web/src/components/messaging/notification-context-links.tsx:84
+#: apps/web/src/components/regions/listing-notifications.tsx:109
 #: apps/web/src/components/vouchers/voucher-labels.ts:17
 #: apps/web/src/components/vouchers/voucher-labels.ts:57
 #: apps/web/src/desktop/activity/transactions-desk.tsx:388
-#: apps/web/src/desktop/credit/get-desk.tsx:66
-#: apps/web/src/desktop/credit/get-desk.tsx:259
+#: apps/web/src/desktop/credit/get-desk.tsx:72
+#: apps/web/src/desktop/credit/get-desk.tsx:266
 #: apps/web/src/desktop/market/market-bits.tsx:82
-#: apps/web/src/desktop/market/place-panel.tsx:214
+#: apps/web/src/desktop/market/place-panel.tsx:217
 #: apps/web/src/desktop/pools/detail/pool-activity-detail-desk.tsx:130
-#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:565
-#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:651
-#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:819
+#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:566
+#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:652
+#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:820
 #: apps/web/src/desktop/shell/command-palette.tsx:83
 #: apps/web/src/desktop/vouchers/create/voucher-preview.tsx:110
 #: apps/web/src/desktop/vouchers/create/wizard-steps.tsx:12
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:82
-#: apps/web/src/desktop/wallet/send-desk.tsx:302
-#: apps/web/src/desktop/wallet/send-desk.tsx:434
+#: apps/web/src/desktop/wallet/send-desk.tsx:304
+#: apps/web/src/desktop/wallet/send-desk.tsx:436
+#: apps/web/src/desktop/wallet/send-review-dialog.tsx:75
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:201
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:96
-#: apps/web/src/features/home/ui/marketplace-page.tsx:428
+#: apps/web/src/features/home/ui/marketplace-page.tsx:442
 #: apps/web/src/features/key-rotation/ui/rotation-labels.ts:13
 #: apps/web/src/features/pools/ui/pool-activity-details-sheet.tsx:135
 #: apps/web/src/features/posts/hooks/use-post-editor.ts:149
@@ -12956,28 +13407,30 @@ msgstr "代金券：任意"
 #: apps/web/src/components/catalog-filter-controls.tsx:256
 #: apps/web/src/components/market-bar.tsx:187
 #: apps/web/src/components/market-bar.tsx:267
-#: apps/web/src/components/profile/public-profile-content.tsx:39
+#: apps/web/src/components/profile/public-profile-content.tsx:92
 #: apps/web/src/components/profile/public-profile-fields.tsx:31
+#: apps/web/src/components/regions/listing-notifications.tsx:255
+#: apps/web/src/components/regions/resource-listing-panel.tsx:506
 #: apps/web/src/components/resource-usage.tsx:115
-#: apps/web/src/components/wants/want-detail.tsx:222
-#: apps/web/src/desktop/catalogs/catalog-desk.tsx:173
+#: apps/web/src/components/wants/want-detail.tsx:225
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:199
 #: apps/web/src/desktop/market/market-layers.tsx:34
 #: apps/web/src/desktop/market/market-search-field.tsx:348
 #: apps/web/src/desktop/pools/detail/pool-manage-desk.tsx:326
-#: apps/web/src/desktop/pools/pool-main.tsx:404
+#: apps/web/src/desktop/pools/pool-main.tsx:427
 #: apps/web/src/desktop/posts/post-facets.tsx:115
 #: apps/web/src/desktop/shell/crumbs.tsx:26
 #: apps/web/src/desktop/shell/sidebar.tsx:206
 #: apps/web/src/desktop/vouchers/create-voucher-desk.tsx:122
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:262
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:400
-#: apps/web/src/desktop/wants/want-place-desk.tsx:288
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:415
+#: apps/web/src/desktop/wants/want-place-desk.tsx:299
 #: apps/web/src/features/catalogs/ui/catalog-members.tsx:29
 #: apps/web/src/features/home/ui/market-list-page.tsx:126
 #: apps/web/src/features/posts/ui/post-voucher-picker.tsx:173
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:104
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:116
-#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:68
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:113
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:125
+#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:71
 msgid "Vouchers"
 msgstr "代金券"
 
@@ -13094,15 +13547,16 @@ msgstr "钱包操作"
 msgid "Wallet session"
 msgstr "钱包会话"
 
+#: apps/web/src/components/regions/listing-notifications.tsx:108
 #: apps/web/src/desktop/market/market-bits.tsx:74
-#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:378
+#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:379
 #: apps/web/src/desktop/shell/command-palette.tsx:81
 #: apps/web/src/desktop/wants/want-form-desk.tsx:438
 #: apps/web/src/desktop/wants/want-outline.tsx:11
-#: apps/web/src/desktop/wants/want-place-desk.tsx:59
-#: apps/web/src/features/home/ui/marketplace-page.tsx:427
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:135
-#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:64
+#: apps/web/src/desktop/wants/want-place-desk.tsx:64
+#: apps/web/src/features/home/ui/marketplace-page.tsx:441
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:152
+#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:67
 msgid "Want"
 msgstr "需求"
 
@@ -13127,20 +13581,21 @@ msgstr "需求："
 #: apps/web/src/components/account-retirement/retire-account-section.tsx:165
 #: apps/web/src/components/market-bar.tsx:188
 #: apps/web/src/components/market-bar.tsx:266
-#: apps/web/src/components/profile/public-profile-content.tsx:41
+#: apps/web/src/components/profile/public-profile-content.tsx:94
 #: apps/web/src/components/profile/public-profile-fields.tsx:33
+#: apps/web/src/components/regions/listing-notifications.tsx:254
 #: apps/web/src/components/resource-usage.tsx:119
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:154
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:158
 #: apps/web/src/desktop/market/market-layers.tsx:35
-#: apps/web/src/desktop/market/place-panel.tsx:62
-#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:429
-#: apps/web/src/desktop/pools/pool-main.tsx:437
+#: apps/web/src/desktop/market/place-panel.tsx:61
+#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:430
+#: apps/web/src/desktop/pools/pool-main.tsx:460
 #: apps/web/src/desktop/shell/crumbs.tsx:24
 #: apps/web/src/desktop/shell/sidebar.tsx:204
 #: apps/web/src/desktop/vouchers/detail/voucher-section-nav.tsx:33
 #: apps/web/src/desktop/vouchers/detail/voucher-wants.tsx:91
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:45
-#: apps/web/src/features/wants/ui/want-detail-page.tsx:28
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:52
+#: apps/web/src/features/wants/ui/want-detail-page.tsx:29
 #: apps/web/src/features/wants/ui/wants-page.tsx:55
 msgid "Wants"
 msgstr "需求"
@@ -13184,6 +13639,11 @@ msgstr "我们无法得知资金池如何为代金券定价，因此无法在此
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:131
 msgid "We couldn't verify whether this voucher already has supply."
 msgstr "无法验证此代金券是否已有发行量。"
+
+#: apps/web/src/components/regions/pool-listing-preview.tsx:124
+msgid "We’ll notify you when a decision is made. Contact Helpdesk if you have "
+"questions."
+msgstr "作出决定后我们会通知你。如果有疑问，请联系帮助中心。"
 
 #: apps/web/src/components/paper-wallet/paper-wallet-customizer.tsx:39
 #: apps/web/src/components/profile/public-profile-fields.tsx:24
@@ -13609,6 +14069,22 @@ msgid "Your current username stops working as soon as you save, and someone "
 "else can then take it."
 msgstr "一旦您保存，您当前的用户名就会停止工作，然后其他人就可以使用它。"
 
+#: apps/web/src/components/regions/listing-notifications.tsx:131
+msgid "Your listing changes for <0>{name}</0> were approved."
+msgstr "你对 <0>{name}</0> 的条目修改已获批准。"
+
+#: apps/web/src/components/regions/listing-notifications.tsx:136
+msgid "Your listing changes for <0>{name}</0> were denied."
+msgstr "你对 <0>{name}</0> 的条目修改未获批准。"
+
+#: apps/web/src/components/regions/listing-notifications.tsx:155
+msgid "Your listing for <0>{name}</0> was approved."
+msgstr "你的 <0>{name}</0> 已获准上架。"
+
+#: apps/web/src/components/regions/listing-notifications.tsx:159
+msgid "Your listing for <0>{name}</0> was denied."
+msgstr "你的 <0>{name}</0> 未获准上架。"
+
 #: apps/web/src/features/wallet/hooks/use-pretium-cash.ts:309
 msgid "Your MPESA payout will arrive shortly."
 msgstr "您的 MPESA 付款很快就会到账。"
@@ -13808,253 +14284,3 @@ msgstr "放大"
 #: apps/web/src/features/home/ui/market-map-controls.tsx:17
 msgid "Zoom out"
 msgstr "缩小"
-
-#. placeholder {0}: contract.symbol
-#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:100
-#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:93
-msgid "{0} deployed"
-msgstr ""
-
-#: apps/web/src/components/regions/listing-notifications.tsx:48
-msgid "<0>{username}</0> requested approval to list <1>{name}</1> in "
-"{regionName}."
-msgstr ""
-
-#: apps/web/src/components/regions/listing-notifications.tsx:53
-msgid "<0>{username}</0> requested approval to list <1>{name}</1>."
-msgstr ""
-
-#: apps/web/src/components/regions/listing-notifications.tsx:124
-msgid "All resources"
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-review.tsx:112
-msgid "Approve listing"
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-review.tsx:154
-msgid "Approve this Pool’s listing?"
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-preview.tsx:61
-msgid "Changes to this Pool’s public listing may need approval."
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-preview.tsx:51
-msgid "Checking listing requirements…"
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-review.tsx:68
-msgid "Checking listing review…"
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-review.tsx:162
-msgid "Confirm approval"
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-review.tsx:150
-msgid "Confirm approval of my own listing"
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-review.tsx:160
-msgid "Confirm denial"
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-preview.tsx:40
-msgid "Couldn’t check the listing requirement."
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-review.tsx:56
-msgid "Couldn’t check this listing’s review."
-msgstr ""
-
-#: apps/web/src/components/regions/listing-notifications.tsx:102
-msgid "Couldn’t load listing reviews."
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-review.tsx:194
-msgid "Couldn’t save this listing decision. Refresh the review and try again."
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-review.tsx:121
-msgid "Deny listing"
-msgstr ""
-
-#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:105
-#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:99
-msgid "Deployment confirmed"
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-review.tsx:89
-msgid "Listing approved"
-msgstr ""
-
-#: apps/web/src/components/regions/listing-notifications.tsx:40
-msgid "Listing creator"
-msgstr ""
-
-#: apps/web/src/components/regions/listing-notifications.tsx:131
-msgid "Listing decisions"
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-review.tsx:87
-msgid "Listing denied"
-msgstr ""
-
-#: apps/web/src/components/regions/listing-notifications.tsx:137
-msgid "Loading listing reviews…"
-msgstr ""
-
-#: apps/web/src/components/regions/listing-notifications.tsx:147
-msgid "No listings need review."
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-review.tsx:85
-#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:105
-#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:99
-msgid "Pending listing approval"
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-review.tsx:135
-msgid "Reason for denial"
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-review.tsx:204
-msgid "Refresh review"
-msgstr ""
-
-#: apps/web/src/components/regions/listing-notifications.tsx:118
-msgid "Resource type"
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-review.tsx:188
-msgid "Resubmit for approval"
-msgstr ""
-
-#: apps/web/src/features/pools/hooks/use-create-pool-form.ts:270
-msgid "The listing requirement changed. Review it and try again."
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-review.tsx:98
-msgid "This Pool is private while its listing is not approved."
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-preview.tsx:65
-msgid "This Pool needs approval before it appears publicly."
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-preview.tsx:63
-msgid "This Pool needs approval under the regional rules for {region}."
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-preview.tsx:69
-msgid "We’ll notify you when a decision is made. Contact Helpdesk if you have "
-"questions."
-msgstr ""
-
-#: apps/web/src/components/regions/listing-notifications.tsx:59
-msgid "Your listing for <0>{name}</0> was approved."
-msgstr ""
-
-#: apps/web/src/components/regions/listing-notifications.tsx:63
-msgid "Your listing for <0>{name}</0> was denied."
-msgstr ""
-
-#: apps/web/src/components/regions/listing-notifications.tsx:49
-msgid "<0>{username}</0> proposed changes to <1>{name}</1> in {regionName}."
-msgstr ""
-
-#: apps/web/src/components/regions/listing-notifications.tsx:54
-msgid "<0>{username}</0> proposed changes to <1>{name}</1>."
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-review.tsx:132
-msgid "Approve changes"
-msgstr ""
-
-#: apps/web/src/components/regions/pool-edit-comparison.tsx:29
-msgid "Banner"
-msgstr ""
-
-#: apps/web/src/features/pools/hooks/use-pool-profile-form.ts:126
-msgid "Changes submitted for listing review."
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-preview.tsx:80
-msgid "Changes to this Pool’s public listing may need approval. The current "
-"listing stays visible during review."
-msgstr ""
-
-#: apps/web/src/components/regions/pool-edit-comparison.tsx:44
-msgid "Compare map pins"
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-review.tsx:237
-msgid "Confirm discard"
-msgstr ""
-
-#: apps/web/src/components/regions/pool-edit-draft.tsx:44
-msgid "Couldn’t load the proposed listing."
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-review.tsx:141
-msgid "Deny changes"
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-review.tsx:258
-msgid "Discard proposed changes"
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-review.tsx:228
-msgid "Discard these proposed changes? The current listing stays as it is."
-msgstr ""
-
-#: apps/web/src/components/regions/pool-edit-comparison.tsx:44
-msgid "Hide map pins"
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-review.tsx:97
-msgid "Listing changes awaiting approval"
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-review.tsx:95
-msgid "Listing changes denied"
-msgstr ""
-
-#: apps/web/src/components/regions/pool-edit-comparison.tsx:61
-msgid "Loading map…"
-msgstr ""
-
-#: apps/web/src/components/regions/pool-edit-draft.tsx:55
-msgid "Loading proposed listing…"
-msgstr ""
-
-#: apps/web/src/components/regions/pool-edit-comparison.tsx:55
-msgid "Proposed"
-msgstr ""
-
-#: apps/web/src/components/regions/pool-edit-comparison.tsx:34
-msgid "Proposed listing changes"
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-review.tsx:182
-msgid "Publish these Pool listing changes?"
-msgstr ""
-
-#: apps/web/src/components/regions/pool-listing-review.tsx:114
-msgid "The current Pool listing stays visible and available for swaps."
-msgstr ""
-
-#: apps/web/src/components/regions/pool-edit-draft.tsx:63
-#: apps/web/src/components/regions/pool-listing-preview.tsx:62
-msgid "The proposal changed. Close and reopen the editor to see the latest "
-"version."
-msgstr ""
-
-#: apps/web/src/components/regions/listing-notifications.tsx:60
-msgid "Your listing changes for <0>{name}</0> were approved."
-msgstr ""
-
-#: apps/web/src/components/regions/listing-notifications.tsx:65
-msgid "Your listing changes for <0>{name}</0> were denied."
-msgstr ""

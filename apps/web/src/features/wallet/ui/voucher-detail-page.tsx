@@ -1,8 +1,10 @@
 import { GUEST_STORAGE_OWNER } from "#/lib/storage/owner-tier-key";
+import { isUnlisted } from "@clc/core/features/regions/logic";
 import { useLingui } from "@lingui/react/macro";
 import { useEffect, type ReactNode } from "react";
 
 import { ManagerClosureNotice } from "#/components/closure/manager-closure-notice";
+import { ResourceListingUnavailable } from "#/components/regions/resource-listing-panel";
 import { Button } from "#/components/ui/button";
 import { BackChevron, WALLET_TOKEN_BY_ID, type WalletToken } from "#/components/wallet";
 import {
@@ -145,16 +147,20 @@ export function VoucherDetailPage({
   }
   if (!baseToken && !detail && detailQuery.isError) {
     return (
-      <VoucherShell back={back} message={t`Couldn't load this voucher.`}>
-        <Button
-          variant="outline"
-          tap
-          pending={detailQuery.isFetching}
-          onClick={() => void detailQuery.refetch()}
-        >
-          {t`Retry`}
-        </Button>
-      </VoucherShell>
+      <div className="px-6 pt-[calc(env(safe-area-inset-top)+0.875rem)]">
+        <ResourceListingUnavailable kind="voucher" resourceRef={voucherAddress}>
+          <VoucherShell back={back} message={t`Couldn't load this voucher.`}>
+            <Button
+              variant="outline"
+              tap
+              pending={detailQuery.isFetching}
+              onClick={() => void detailQuery.refetch()}
+            >
+              {t`Retry`}
+            </Button>
+          </VoucherShell>
+        </ResourceListingUnavailable>
+      </div>
     );
   }
 
@@ -199,6 +205,7 @@ export function VoucherDetailPage({
         balance={balance}
         place={distanceLabel ?? locationName}
         tags={detail?.tags}
+        listingAvailable={!isUnlisted(detail?.listingStatus)}
         ownerAddress={detail?.ownerAddress}
         locationName={locationName}
         lat={lat}
@@ -216,12 +223,14 @@ export function VoucherDetailPage({
           </h1>
         }
         headerActions={
-          <ShareVoucherButton
-            name={token.name}
-            address={address}
-            destination="detail"
-            className="-me-3 -mt-2"
-          />
+          isUnlisted(detail?.listingStatus) ? null : (
+            <ShareVoucherButton
+              name={token.name}
+              address={address}
+              destination="detail"
+              className="-me-3 -mt-2"
+            />
+          )
         }
       />
 

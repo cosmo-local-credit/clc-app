@@ -11,6 +11,11 @@ import {
   poolListingPreviewQueryOptions,
   regionCountriesQueryOptions,
   regionCountryQueryOptions,
+  listingReviewCountQueryOptions,
+  resourceListingQueryOptions,
+  retiredResourcesQueryOptions,
+  voucherListingPreviewQueryOptions,
+  myRegionOverlayQueryOptions,
 } from "./queries";
 
 const staff = "0x1111111111111111111111111111111111111111";
@@ -119,9 +124,9 @@ describe("region transport", () => {
     const query = new QueryClient();
     const otherStaff = "0x2222222222222222222222222222222222222222";
     try {
-      await expect(query.fetchQuery(adminRegionsQueryOptions(client, staff))).resolves.toEqual([
-        region,
-      ]);
+      await expect(query.fetchQuery(adminRegionsQueryOptions(client, staff))).resolves.toEqual({
+        regions: [region],
+      });
       await expect(query.fetchQuery(regionCountriesQueryOptions(client, staff))).resolves.toEqual([
         bhutan,
       ]);
@@ -143,6 +148,35 @@ describe("region transport", () => {
     } finally {
       query.clear();
     }
+  });
+
+  it("gets supported policies before any region exists and loads a separate private map overlay", async () => {
+    const settings = setup({ regions: [], reviewableKinds: ["pool", "catalog"] });
+    await expect(settings.client.listSettings()).resolves.toEqual({
+      regions: [],
+      reviewableKinds: ["pool", "catalog"],
+    });
+    const area = {
+      id: region.id,
+      name: region.name,
+      revision: region.revision,
+      boundary: region.boundary,
+    };
+    const overlay = setup({ regions: [area] });
+    const query = new QueryClient();
+    const options = myRegionOverlayQueryOptions(overlay.client, staff);
+    expect(options.queryKey).not.toEqual(myRegionsQueryOptions(overlay.client, staff).queryKey);
+    expect(options.refetchOnWindowFocus).toBe("always");
+    expect(await query.fetchQuery(options)).toEqual([area]);
+    expect(overlay.fetch).toHaveBeenCalledWith(
+      "https://api.test/api/v2/regions/me/overlay",
+      expect.objectContaining({
+        cache: "no-store",
+        credentials: "include",
+        signal: expect.any(AbortSignal),
+      }),
+    );
+    query.clear();
   });
   it("manages the private trust list with canonical address and the grant ID", async () => {
     const trusted = {
@@ -190,6 +224,123 @@ describe("listing review transport", () => {
     profileAddress: null,
   };
 
+  it("pages staff retirement history privately without background polling", async () => {
+    const page = {
+      resources: [{ kind: "catalog", resourceRef: "17", name: "Archived seeds" }],
+      next: "catalog:17",
+    };
+    const { client, fetch } = setup(page);
+    const cache = new QueryClient();
+    const options = retiredResourcesQueryOptions(client, staff);
+    expect(options.refetchInterval).toBeUndefined();
+    expect((await cache.fetchInfiniteQuery(options)).pages).toEqual([page]);
+    await client.retiredResources("catalog:17");
+    expect(fetch).toHaveBeenLastCalledWith(
+      "https://api.test/api/v2/listing-resources/retired?after=catalog%3A17",
+      expect.objectContaining({ credentials: "include", cache: "no-store" }),
+    );
+    cache.clear();
+  });
+
+  it("previews Voucher creation independently of Pool creation at the same pin", async () => {
+    const preview = {
+      policy: "requiresApproval",
+      policyVersion: "voucher-revision-5",
+      regionName: "Bhutan",
+    };
+    const { client, fetch } = setup({ preview });
+    const query = new QueryClient();
+    const options = voucherListingPreviewQueryOptions(client, staff, 27.5, 89.6);
+    expect(options.queryKey).not.toEqual(
+      poolListingPreviewQueryOptions(client, staff, 27.5, 89.6).queryKey,
+    );
+    expect(await query.fetchQuery(options)).toEqual(preview);
+    expect(fetch).toHaveBeenCalledExactlyOnceWith(
+      "https://api.test/api/v2/regions/listing-preview",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ kind: "voucher", geoLat: 27.5, geoLng: 89.6 }),
+        credentials: "include",
+        cache: "no-store",
+        signal: expect.any(AbortSignal),
+      }),
+    );
+    query.clear();
+  });
+
+  it("requests a single scoped count and isolates private details by viewer and kind", async () => {
+    const counter = setup({ count: 6 });
+    const queue = new QueryClient();
+    const count = listingReviewCountQueryOptions(counter.client, staff);
+    expect(await queue.fetchQuery(count)).toBe(6);
+    expect(count.refetchIntervalInBackground).toBe(false);
+    expect(listingReviewCountQueryOptions(counter.client, "").enabled).toBe(false);
+    expect(counter.fetch).toHaveBeenCalledWith(
+      "https://api.test/api/v2/listing-reviews?view=count",
+      expect.objectContaining({ credentials: "include", cache: "no-store" }),
+    );
+
+    const catalog = { ...review, kind: "catalog", resourceRef: "5", address: "5" };
+    const detail = {
+      name: "Village Catalog",
+      canEdit: true,
+      canRetire: true,
+      canRestore: false,
+      review: catalog,
+      published: { name: "Previous name" },
+      proposed: { name: "Village Catalog", members: ["28", "33"] },
+      canDecide: true,
+      selfReview: false,
+      canResubmit: false,
+      canDiscard: false,
+      preview: null,
+    };
+    const single = setup(detail);
+    const options = resourceListingQueryOptions(single.client, staff, "catalog", "5");
+    expect(resourceListingQueryOptions(single.client, staff, "post", "5").queryKey).not.toEqual(
+      options.queryKey,
+    );
+    expect(
+      resourceListingQueryOptions(single.client, "other", "catalog", "5").queryKey,
+    ).not.toEqual(options.queryKey);
+    expect(await queue.fetchQuery(options)).toEqual(detail);
+    expect(single.fetch).toHaveBeenCalledWith(
+      "https://api.test/api/v2/listing-resources/catalog/5",
+      expect.objectContaining({ cache: "no-store", signal: expect.any(AbortSignal) }),
+    );
+    queue.clear();
+  });
+
+  it("uses the typed resource reference in every protected action", async () => {
+    const { client, fetch } = setup({ resourceRef: "5" });
+    const decision = { version: "41", status: "approved" as const, confirmSelfReview: true };
+    const retirement = { reason: "Listing removed by request", acknowledgeBalances: true };
+    await client.decideResourceListing("catalog", "5", decision);
+    await client.retireResourceListing("catalog", "5", retirement);
+    await client.restoreResourceListing("catalog", "5", { reason: "Resolved" });
+    await client.discardResourceListing("catalog", "5", "41");
+    await client.resubmitResourceListing("catalog", "5", "41", "policy-2");
+    expect(
+      fetch.mock.calls.map(([path, request]) => [
+        new URL(path as string).pathname,
+        request?.method,
+        JSON.parse(request?.body as string),
+        request?.cache,
+      ]),
+    ).toEqual([
+      ["/api/v2/listing-resources/catalog/5/decision", "POST", decision, "no-store"],
+      ["/api/v2/listing-resources/catalog/5/retire", "POST", retirement, "no-store"],
+      ["/api/v2/listing-resources/catalog/5/restore", "POST", { reason: "Resolved" }, "no-store"],
+      ["/api/v2/listing-resources/catalog/5/discard", "POST", { version: "41" }, "no-store"],
+      [
+        "/api/v2/listing-resources/catalog/5/resubmit",
+        "POST",
+        { version: "41", policyVersion: "policy-2" },
+        "no-store",
+      ],
+    ]);
+  });
+
   it("isolates reviewer data and pagination from the creator's outcomes and other viewers", async () => {
     const { fetch, client } = setup({ reviews: [review], next: "41" });
     const cache = new QueryClient();
@@ -197,7 +348,7 @@ describe("listing review transport", () => {
     await cache.fetchInfiniteQuery(queue);
     await client.listingReviews("queue", "41");
     expect(fetch.mock.calls[1]?.[0]).toBe(
-      "https://api.test/api/v2/listing-reviews?view=queue&before=41",
+      "https://api.test/api/v2/listing-reviews?view=queue&allKinds=true&before=41",
     );
     expect(
       cache.getQueryData(listingReviewsQueryOptions(client, staff, "outcomes").queryKey),

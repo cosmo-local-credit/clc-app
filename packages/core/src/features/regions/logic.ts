@@ -29,7 +29,8 @@ export const regionCountryBoundarySchema = regionCountrySchema.extend({
 });
 
 export const listingKinds = ["catalog", "want", "voucher", "post", "pool"] as const;
-const listingKindSchema = z.enum(listingKinds);
+export const listingKindSchema = z.enum(listingKinds);
+export type ListingKind = z.infer<typeof listingKindSchema>;
 const listingPolicySchema = z.enum(["automatic", "requiresApproval"]);
 export const listingStatusSchema = z.enum(["pending", "approved", "denied"]);
 const listingEditPolicySchema = z.enum(["inherit", "automatic", "requiresApproval"]);
@@ -68,6 +69,7 @@ export const listingReviewSchema = z.object({
   action: z.enum(["newListing", "edit"]).optional(),
   chainId: z.number().int().positive(),
   address: z.string().min(1),
+  resourceRef: z.string().min(1).optional(),
   name: z.string(),
   status: listingStatusSchema,
   regionName: z.string().nullable(),
@@ -95,6 +97,32 @@ export type PoolListingSnapshot = z.infer<typeof poolListingSnapshotSchema>;
 
 export type ListingReview = z.infer<typeof listingReviewSchema>;
 export type ListingReviewView = "queue" | "outcomes";
+
+export const resourceListingDetailSchema = z.object({
+  name: z.string(),
+  canEdit: z.boolean(),
+  canRetire: z.boolean(),
+  canRestore: z.boolean(),
+  review: listingReviewSchema.nullable(),
+  published: z.record(z.string(), z.unknown()).nullable(),
+  proposed: z.record(z.string(), z.unknown()).nullable(),
+  canDecide: z.boolean(),
+  selfReview: z.boolean(),
+  canResubmit: z.boolean(),
+  canDiscard: z.boolean(),
+  preview: listingPreviewSchema.nullable(),
+});
+
+export type ResourceListingDetail = z.infer<typeof resourceListingDetailSchema>;
+
+export const regionOverlaySchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  revision: z.number().int().positive(),
+  boundary: regionBoundarySchema,
+});
+
+export type RegionOverlay = z.infer<typeof regionOverlaySchema>;
 
 export const regionSchema = z.object({
   id: z.string().min(1),
@@ -157,4 +185,25 @@ export function poolListingChanges(
       after: [...(proposed.tags ?? [])].sort().join(", "),
     },
   ].filter(({ before, after }) => before !== after);
+}
+
+export function resourceListingChanges(
+  published: Record<string, unknown> | null,
+  proposed: Record<string, unknown> | null,
+) {
+  function groupPin(snapshot: Record<string, unknown> | null) {
+    const { geoLat, geoLng, ...fields } = snapshot ?? {};
+    return typeof geoLat === "number" && typeof geoLng === "number"
+      ? { ...fields, pin: [geoLng, geoLat] }
+      : fields;
+  }
+  const before = groupPin(published);
+  const after = groupPin(proposed);
+  return [...new Set([...Object.keys(before), ...Object.keys(after)])].flatMap((field) => {
+    const previous = before[field] ?? null;
+    const next = after[field] ?? null;
+    return JSON.stringify(previous) === JSON.stringify(next)
+      ? []
+      : [{ field, before: previous, after: next }];
+  });
 }

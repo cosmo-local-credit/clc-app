@@ -29,6 +29,7 @@ const mocks = vi.hoisted(() => ({
 // exercise the existing form paths in an Automatic region.
 vi.mock("#/components/regions/pool-listing-preview", () => ({
   usePoolListingPreview: () => ({ ready: true, required: false, query: {} }),
+  useVoucherListingPreview: () => ({ ready: true, required: false, query: {} }),
   PoolListingPreviewNotice: () => null,
 }));
 
