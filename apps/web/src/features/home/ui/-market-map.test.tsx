@@ -165,8 +165,21 @@ const { mapInstances, markerInstances, MockMap, MockMarker, MockLngLatBounds } =
       return this.sources.get(id);
     }
 
-    addLayer(layer: { id: string; type: string; filter?: unknown; layout?: unknown }) {
-      this.layers.push(layer);
+    addLayer(
+      layer: { id: string; type: string; filter?: unknown; layout?: unknown },
+      before?: string,
+    ) {
+      const index = before ? this.layers.findIndex((existing) => existing.id === before) : -1;
+      if (index >= 0) this.layers.splice(index, 0, layer);
+      else this.layers.push(layer);
+    }
+
+    removeLayer(id: string) {
+      this.layers = this.layers.filter((layer) => layer.id !== id);
+    }
+
+    removeSource(id: string) {
+      this.sources.delete(id);
     }
 
     getLayer(id: string) {
@@ -282,6 +295,7 @@ vi.mock("maplibre-gl", () => ({
 }));
 
 import { installCanvasStub, installPath2DStub } from "./-market-canvas-stub";
+import type { RegionOverlay } from "@clc/core/features/regions/logic";
 import { marketMinimumZoom, type MarketLocation, MARKET_SOURCE_ID } from "./market-data";
 import { EXPLICIT_CAMERA_RANK } from "#/features/home/logic/market-camera";
 import { useThemeStore } from "#/providers/theme";
@@ -401,6 +415,67 @@ function clickEmptyMap(map: ReturnType<typeof loadedMap>) {
 }
 
 describe("MarketMap lifecycle", () => {
+  it("draws assigned regions below pins, restores the overlay on style load, and clears it when scope is lost", () => {
+    const area: RegionOverlay = {
+      id: "1",
+      name: "Assigned region",
+      revision: 2,
+      boundary: {
+        type: "Polygon",
+        coordinates: [
+          [
+            [36, -2],
+            [37, -2],
+            [36, -1],
+            [36, -2],
+          ],
+        ],
+      },
+    };
+    const props = {
+      locations: LOCATIONS,
+      selectedLocationId: null,
+      camera: null,
+      userLocation: null,
+      onSelectLocation: vi.fn(),
+    };
+    const { rerender } = render(<MarketMap {...props} />);
+    const map = loadedMap();
+    const sourceId = "market-assigned-regions";
+    const fill = "market-assigned-region-fill";
+    const outline = "market-assigned-region-outline";
+    expect(map.getSource(sourceId)).toBeUndefined();
+    rerender(<MarketMap {...props} assignedRegions={[area]} />);
+    const ids = map.layers.map(({ id }) => id);
+    expect(ids.indexOf(fill)).toBeLessThan(ids.indexOf(outline));
+    expect(ids.indexOf(outline)).toBeLessThan(ids.indexOf("market-point-labels"));
+    const source = map.getSource(sourceId)!;
+    expect(source.spec.data).toMatchObject({ features: [{ id: "1", geometry: area.boundary }] });
+    act(() => {
+      map.trigger("move");
+      map.trigger("zoom");
+      map.trigger("moveend");
+    });
+    expect(source.setData).not.toHaveBeenCalled();
+    expect(map.fitBounds).not.toHaveBeenCalled();
+    rerender(<MarketMap {...props} assignedRegions={[{ ...area, id: "2", revision: 3 }]} />);
+    expect(source.setData).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        features: [{ type: "Feature", id: "2", geometry: area.boundary, properties: {} }],
+      }),
+    );
+    act(() => useThemeStore.getState().setTheme("dark"));
+    expect(map.getSource(sourceId)).toBeUndefined();
+    act(() => map.trigger("style.load"));
+    expect(map.getSource(sourceId)?.spec.data).toMatchObject({ features: [{ id: "2" }] });
+    expect(mapInstances).toHaveLength(1);
+    rerender(<MarketMap {...props} />);
+    expect(map.getLayer(outline)).toBeUndefined();
+    expect(map.getLayer(fill)).toBeUndefined();
+    expect(map.getSource(sourceId)).toBeUndefined();
+    expect(map.getSource(MARKET_SOURCE_ID)).toBeDefined();
+  });
+
   it("sets the responsive minimum zoom during construction", () => {
     const clientWidth = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(2048);
     try {

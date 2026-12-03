@@ -11,6 +11,7 @@ const {
   exitVoucherCreateHistoryMock,
   getNameAvailability,
   getTakenSymbols,
+  previewVoucherListing,
   navigateMock,
   profile,
 } = vi.hoisted(() => ({
@@ -18,6 +19,7 @@ const {
   exitVoucherCreateHistoryMock: vi.fn(),
   getNameAvailability: vi.fn(),
   getTakenSymbols: vi.fn(),
+  previewVoucherListing: vi.fn(),
   navigateMock: vi.fn(),
   // Mutable so one test can hand the form a profile that also carries a saved
   // location and currency, which the rest deliberately leave at their defaults.
@@ -71,6 +73,7 @@ vi.mock("sonner", () => ({ toast: { error: vi.fn(), info: vi.fn(), success: vi.f
 
 vi.mock("#/lib/api/symbols", () => ({ symbolsClient: { getTakenSymbols } }));
 vi.mock("#/lib/api/names", () => ({ namesClient: { getNameAvailability } }));
+vi.mock("#/lib/api/regions", () => ({ regionsClient: { previewVoucherListing } }));
 
 vi.mock("#/lib/navigation/voucher-create-history", () => ({
   beginVoucherCreateHistory: vi.fn(),
@@ -189,6 +192,12 @@ function renderFlow(ui: ReactElement) {
   return { ...view, queryClient };
 }
 
+async function publishReviewedVoucher() {
+  const publish = screen.getByRole("button", { name: "Confirm & Publish" });
+  await waitFor(() => expect(publish).toHaveProperty("disabled", false));
+  fireEvent.click(publish);
+}
+
 /** Replaces what the terms editor holds, as if the author had formatted it. */
 async function writeTerms(label: string, markdown: string) {
   const root = screen.getByRole("textbox", { name: label }) as HTMLElement & {
@@ -202,6 +211,9 @@ async function writeTerms(label: string, markdown: string) {
 }
 
 beforeEach(() => {
+  previewVoucherListing
+    .mockReset()
+    .mockResolvedValue({ policy: "automatic", policyVersion: "voucher-policy" });
   quotaMock.data.vouchers.canCreate = true;
   quotaMock.isError = false;
   profile.current = { ...DEFAULT_PROFILE };
@@ -223,6 +235,66 @@ afterEach(() => {
 });
 
 describe("CreateVoucherFlow", () => {
+  it("waits for regional policy, sends the reviewed version, and asks again after a policy conflict", async () => {
+    useVoucherCreateDraft.getState().setDraft({
+      name: "Kilifi Harvest",
+      symbol: "KHV",
+      price: "1",
+      unitOfAccount: "KES",
+      description: "Fresh food from Kilifi producers.",
+      voucherType: "standard",
+      expiryDate: "",
+      decimals: "6",
+      supply: "1000",
+      location: { locationName: "Kilifi, Kenya", country: "KE", lat: -3.5107, lng: 39.9093 },
+      tags: [],
+      email: "",
+      website: "",
+      phone: "",
+      terms: "",
+      iconUrl: "",
+      markerIcon: null,
+      markerColor: null,
+      acceptedTerms: true,
+    });
+    let finish!: (policy: { policy: string; policyVersion: string; regionName: string }) => void;
+    previewVoucherListing
+      .mockReturnValueOnce(
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+      )
+      .mockResolvedValueOnce({
+        policy: "requiresApproval",
+        policyVersion: "new",
+        regionName: "Kilifi",
+      });
+    deployMutateAsync
+      .mockReset()
+      .mockRejectedValueOnce(new BackendApiError(409, "Recheck policy", "LISTING_POLICY_CHANGED"))
+      .mockResolvedValueOnce({ trackingId: "tracking-2" });
+    renderFlow(<CreateVoucherFlow step="review" />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Accept Terms and Conditions" }));
+    const publish = screen.getByRole("button", { name: "Confirm & Publish" });
+    expect(publish).toHaveProperty("disabled", true);
+    fireEvent.click(publish);
+    expect(deployMutateAsync).not.toHaveBeenCalled();
+    await act(async () =>
+      finish({ policy: "requiresApproval", policyVersion: "old", regionName: "Kilifi" }),
+    );
+    expect(
+      await screen.findByText("This Voucher needs approval under the regional rules for Kilifi."),
+    ).toBeTruthy();
+    await publishReviewedVoucher();
+    await waitFor(() => expect(previewVoucherListing).toHaveBeenCalledTimes(2));
+    expect(exitVoucherCreateHistoryMock).not.toHaveBeenCalled();
+    await publishReviewedVoucher();
+    await waitFor(() => expect(exitVoucherCreateHistoryMock).toHaveBeenCalledOnce());
+    expect(deployMutateAsync.mock.calls.map(([payload]) => payload.listingPolicyVersion)).toEqual([
+      "old",
+      "new",
+    ]);
+  });
   it("keeps technical pricing and token settings in Advanced", () => {
     renderFlow(<CreateVoucherFlow step="voucher" />);
 
@@ -454,7 +526,7 @@ describe("CreateVoucherFlow", () => {
     expect(screen.getByRole("heading", { name: "House rules" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("checkbox", { name: "Accept Terms and Conditions" }));
-    fireEvent.click(screen.getByRole("button", { name: "Confirm & Publish" }));
+    await publishReviewedVoucher();
     await waitFor(() => expect(deployMutateAsync).toHaveBeenCalled());
     expect(deployMutateAsync.mock.calls[0]?.[0]).toMatchObject({
       terms: "# House rules\n\nRedeemable on **market days** only.",
@@ -493,7 +565,7 @@ describe("CreateVoucherFlow", () => {
         getTakenSymbols.mockResolvedValueOnce({ kind: "voucher", prefix: "KHV", taken: ["KHV"] });
       }
       fireEvent.click(screen.getByRole("checkbox", { name: "Accept Terms and Conditions" }));
-      fireEvent.click(screen.getByRole("button", { name: "Confirm & Publish" }));
+      await publishReviewedVoucher();
 
       // Back to the field that is wrong, not a raw error code under a review
       // screen the issuer cannot act on.
@@ -598,16 +670,15 @@ describe("CreateVoucherFlow", () => {
     expect(screen.getByText("Agriculture")).toBeTruthy();
     expect(screen.getByText("https://kilifi.example/terms")).toBeTruthy();
 
-    const publish = screen.getByRole("button", { name: "Confirm & Publish" });
     fireEvent.click(screen.getByRole("checkbox", { name: "Accept Terms and Conditions" }));
-    expect((publish as HTMLButtonElement).disabled).toBe(false);
-    fireEvent.click(publish);
+    await publishReviewedVoucher();
 
     await waitFor(() =>
       expect(deployMutateAsync).toHaveBeenCalledWith({
         name: "Kilifi Harvest",
         symbol: "KHV",
         displaySymbol: "KHV",
+        listingPolicyVersion: "voucher-policy",
         decimals: "6",
         owner: "0x1a3E18f7329bb8b533E5Be0D8B176eE1ed73563d",
         description: "Fresh food from Kilifi producers.",
@@ -680,7 +751,7 @@ describe("CreateVoucherFlow", () => {
     expect(screen.getByText("Education")).toBeTruthy();
     // Terms are asked for afresh, whatever the draft held.
     fireEvent.click(screen.getByRole("checkbox", { name: "Accept Terms and Conditions" }));
-    fireEvent.click(screen.getByRole("button", { name: "Confirm & Publish" }));
+    await publishReviewedVoucher();
     await waitFor(() =>
       expect(deployMutateAsync).toHaveBeenCalledWith(
         expect.objectContaining({ markerIcon: "education" }),
@@ -697,7 +768,7 @@ describe("CreateVoucherFlow", () => {
       screen.getByRole("button", { name: "Kilifi, Kenya" }).getAttribute("data-marker-color"),
     ).toBe("orange");
     view.rerender(<CreateVoucherFlow step="review" />);
-    fireEvent.click(screen.getByRole("button", { name: "Confirm & Publish" }));
+    await publishReviewedVoucher();
     await waitFor(() => expect(deployMutateAsync).toHaveBeenCalledTimes(2));
     const payload = deployMutateAsync.mock.calls[1]?.[0] as Record<string, unknown>;
     expect("markerIcon" in payload).toBe(false);
@@ -968,7 +1039,7 @@ describe("CreateVoucherFlow", () => {
 
       view.rerender(<CreateVoucherFlow step="review" />);
       fireEvent.click(screen.getByRole("checkbox", { name: "Accept Terms and Conditions" }));
-      fireEvent.click(screen.getByRole("button", { name: "Confirm & Publish" }));
+      await publishReviewedVoucher();
 
       await waitFor(() =>
         expect(deployMutateAsync).toHaveBeenCalledWith(

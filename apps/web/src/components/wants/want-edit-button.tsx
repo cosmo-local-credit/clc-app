@@ -5,6 +5,7 @@ import type { Want } from "@clc/core/features/wants/logic";
 import { RiPencilLine } from "react-icons/ri";
 
 import { Button } from "#/components/ui/button";
+import { useListingScope } from "#/components/regions/resource-listing-scope";
 import { useAuthStatus } from "#/features/auth/hooks/use-auth-status";
 
 export function WantEditButton({
@@ -16,10 +17,12 @@ export function WantEditButton({
 }) {
   const { t } = useLingui();
   const { isAuthenticated, session } = useAuthStatus();
+  const listing = useListingScope("want", want.id);
   if (
     !isAuthenticated ||
     !session ||
     (!isAdminRole(session.role) &&
+      listing?.data?.canEdit !== true &&
       session.address.toLowerCase() !== want.ownerAddress?.toLowerCase())
   )
     return null;

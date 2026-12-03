@@ -1,5 +1,10 @@
 import type { ReportDetail, ReportImage } from "@clc/api/features/reports/client";
 import { Trans, useLingui } from "@lingui/react/macro";
+import {
+  ResourceListingPanel,
+  ResourceListingUnavailable,
+} from "#/components/regions/resource-listing-panel";
+import { useListingScope } from "#/components/regions/resource-listing-scope";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, Suspense, useEffect, useState } from "react";
 import { RiArrowLeftSLine, RiArrowRightSLine, RiCloseLine } from "react-icons/ri";
@@ -49,6 +54,7 @@ export function PostDesk({ reportId }: { reportId: string }) {
   const { t } = useLingui();
   const { reportQuery, report, isAuthenticated, isAuthor, updated, locationLabel } =
     useReportPage(reportId);
+  const listing = useListingScope("post", reportId);
   useDeskTrailLabel(report?.title);
 
   if (reportQuery.isPending) {
@@ -66,20 +72,22 @@ export function PostDesk({ reportId }: { reportId: string }) {
   if (reportQuery.isError || !report) {
     return (
       <DeskCanvas width="read" className="grid-cols-[minmax(0,720px)]">
-        <DeskPanel className="grid justify-items-start gap-3">
-          <p className="text-muted-foreground text-sm">
-            {reportQuery.isError ? t`Couldn't load this post.` : t`Post not found.`}
-          </p>
-          {reportQuery.isError ? (
-            <Button
-              variant="outline"
-              pending={reportQuery.isFetching}
-              onClick={() => void reportQuery.refetch()}
-            >
-              <Trans>Retry</Trans>
-            </Button>
-          ) : null}
-        </DeskPanel>
+        <ResourceListingUnavailable kind="post" resourceRef={reportId}>
+          <DeskPanel className="grid justify-items-start gap-3">
+            <p className="text-muted-foreground text-sm">
+              {reportQuery.isError ? t`Couldn't load this post.` : t`Post not found.`}
+            </p>
+            {reportQuery.isError ? (
+              <Button
+                variant="outline"
+                pending={reportQuery.isFetching}
+                onClick={() => void reportQuery.refetch()}
+              >
+                <Trans>Retry</Trans>
+              </Button>
+            ) : null}
+          </DeskPanel>
+        </ResourceListingUnavailable>
       </DeskCanvas>
     );
   }
@@ -102,7 +110,7 @@ export function PostDesk({ reportId }: { reportId: string }) {
                   size="icon"
                 />
                 <ResourceMessageButton context={{ kind: "post", resourceId: report.id }} />
-                {isAuthor ? (
+                {isAuthor || listing?.data?.canEdit === true ? (
                   <Button asChild variant="outline">
                     <Link to="/posts/$reportId/edit" params={{ reportId: report.id }}>
                       <Trans>Edit</Trans>
@@ -112,6 +120,8 @@ export function PostDesk({ reportId }: { reportId: string }) {
               </>
             }
           />
+
+          <ResourceListingPanel kind="post" resourceRef={report.id} />
 
           {updated || placeShown ? (
             <p className="text-muted-foreground text-xs">

@@ -37,6 +37,7 @@ export function VoucherDeploymentReceiptPage({
     ownerMismatch,
     blockingMessage,
     pendingState,
+    listing,
   } = receipt;
 
   if (receipt.phase === "missing") {
@@ -129,7 +130,9 @@ export function VoucherDeploymentReceiptPage({
               blockingMessage ??
               (supplyCheckFailed
                 ? t`We couldn't verify whether this voucher already has supply.`
-                : t`Create the first supply to finish publishing this voucher.`)}
+                : listing.unlisted
+                  ? t`Create the first supply for this voucher.`
+                  : t`Create the first supply to finish publishing this voucher.`)}
           </p>
           <div className="mt-3">
             <StatusPill
@@ -147,6 +150,11 @@ export function VoucherDeploymentReceiptPage({
               }
             />
           </div>
+          {listing.unlisted ? (
+            <div className="mt-2">
+              <StatusPill tone={listing.tone} label={listing.label} />
+            </div>
+          ) : null}
         </div>
 
         {mintAmount ? (
@@ -230,10 +238,17 @@ export function VoucherDeploymentReceiptPage({
       <div className="flex flex-col items-center text-center">
         <SuccessCheck />
         <h1 className="mt-3.5 font-heading text-[1.75rem] font-bold leading-tight">
-          <Trans>{contract.name} is live</Trans>
+          {listing.unlisted ? (
+            <Trans>{contract.name} is deployed</Trans>
+          ) : (
+            <Trans>{contract.name} is live</Trans>
+          )}
         </h1>
         <div className="mt-3">
-          <StatusPill tone="success" label={t`Published`} />
+          <StatusPill
+            tone={listing.unlisted ? listing.tone : "success"}
+            label={listing.unlisted ? listing.label : t`Published`}
+          />
         </div>
       </div>
 
@@ -282,11 +297,7 @@ export function VoucherDeploymentReceiptPage({
       </AdvancedDeploymentDetails>
 
       <div className="mt-auto pt-6">
-        <Button
-          tap
-          className="w-full"
-          onClick={() => receipt.exit(`/vouchers/${address}?from=vouchers`)}
-        >
+        <Button tap className="w-full" onClick={receipt.viewVoucher}>
           <Trans>View voucher</Trans>
         </Button>
       </div>

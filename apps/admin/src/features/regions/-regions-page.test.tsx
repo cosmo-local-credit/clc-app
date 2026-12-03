@@ -50,7 +50,13 @@ vi.mock("#/features/auth/admin-session", () => ({
 }));
 vi.mock("#/lib/api", () => ({
   clcApi: {
-    regions: mock,
+    regions: {
+      ...mock,
+      listSettings: async (signal: AbortSignal) => {
+        const settings: unknown = await mock.list(signal);
+        return Array.isArray(settings) ? { regions: settings } : settings;
+      },
+    },
     admin: { listUsers: mock.listUsers },
   },
 }));
@@ -166,6 +172,57 @@ describe("Global Regions console", () => {
       }),
     );
   });
+
+  it.each(["ADMIN", "SUPERADMIN"])(
+    "enables both selectors for every advertised kind on the first region for %s",
+    async (role) => {
+      mock.operatorRole = role;
+      mock.list.mockResolvedValueOnce({
+        regions: [],
+        reviewableKinds: ["pool", "voucher", "catalog", "post", "want"],
+      });
+      mock.create.mockResolvedValue(BHUTAN);
+      mount();
+      await screen.findByText("No regions have been created.");
+      fireEvent.click(screen.getByRole("button", { name: "Add region" }));
+      fireEvent.change(await screen.findByRole("combobox", { name: "Country or territory" }), {
+        target: { value: "BTN" },
+      });
+      for (const kind of ["Pools", "Catalogs", "Wants", "Vouchers", "Posts"]) {
+        const newPolicy = screen.getByRole("combobox", { name: `${kind} new listings` });
+        const editPolicy = screen.getByRole("combobox", { name: `${kind} edits` });
+        expect(newPolicy).toHaveProperty("disabled", false);
+        expect(editPolicy).toHaveProperty("disabled", false);
+        fireEvent.change(newPolicy, { target: { value: "requiresApproval" } });
+        fireEvent.change(editPolicy, { target: { value: "automatic" } });
+      }
+      fireEvent.click(
+        await screen.findByRole("checkbox", { name: "I have reviewed this boundary" }),
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Save region" }));
+      await waitFor(() =>
+        expect(mock.create).toHaveBeenCalledWith(
+          expect.objectContaining({
+            poolApproval: true,
+            listingPolicies: {
+              pool: "requiresApproval",
+              voucher: "requiresApproval",
+              want: "requiresApproval",
+              catalog: "requiresApproval",
+              post: "requiresApproval",
+            },
+            listingEditPolicies: {
+              pool: "automatic",
+              voucher: "automatic",
+              want: "automatic",
+              catalog: "automatic",
+              post: "automatic",
+            },
+          }),
+        ),
+      );
+    },
+  );
 
   it("shows independent edit approval while preserving the older Pool listing setting", async () => {
     mock.list.mockResolvedValue([
@@ -420,7 +477,7 @@ describe("Global Regions console", () => {
     fireEvent.click(screen.getByRole("button", { name: "Edit region" }));
     fireEvent.change(screen.getByLabelText("Region name"), { target: { value: "Eastern Bhutan" } });
     act(() => {
-      client.setQueryData(regionKeys.admin(VIEWER), [{ ...BHUTAN, revision: 2 }]);
+      client.setQueryData(regionKeys.admin(VIEWER), { regions: [{ ...BHUTAN, revision: 2 }] });
     });
     fireEvent.click(screen.getByRole("checkbox", { name: "I have reviewed this boundary" }));
     fireEvent.click(screen.getByRole("button", { name: "Save region" }));

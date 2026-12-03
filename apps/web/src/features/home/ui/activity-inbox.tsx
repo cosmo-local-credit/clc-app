@@ -51,6 +51,7 @@ export function ActivityInbox({
       counts={{
         transactions: counts.transactions,
         messages: counts.messages,
+        notifications: counts.notifications,
         helpdesk: counts.helpdesk,
       }}
     />

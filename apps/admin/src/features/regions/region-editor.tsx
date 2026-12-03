@@ -6,6 +6,7 @@ import {
   listingKinds,
   type ListingEditPolicies,
   type ListingEditPolicy,
+  type ListingKind,
   type ListingPolicies,
   type ListingPolicy,
   type Region,
@@ -19,16 +20,10 @@ import { Input } from "#/components/ui/input";
 import { clcApi } from "#/lib/api";
 import { errorMessage } from "#/lib/data-state";
 import { readRegionBoundary } from "./boundary-upload";
+import { listingKindLabels } from "./listing-labels";
 import { RegionMap } from "./region-map.lazy";
 
 type BoundaryMode = "country" | "custom";
-const listingLabels = {
-  catalog: "Catalogs",
-  want: "Wants",
-  voucher: "Vouchers",
-  post: "Posts",
-  pool: "Pools",
-} as const;
 const PREVIEW_ID = "preview";
 const HIGHLIGHT = [PREVIEW_ID];
 const SELECT_STYLE = "h-9 w-full border border-input bg-card px-3 text-sm text-foreground";
@@ -36,11 +31,13 @@ const SELECT_STYLE = "h-9 w-full border border-input bg-card px-3 text-sm text-f
 export function RegionEditor({
   viewer,
   region,
+  reviewableKinds,
   onSaved,
   onCancel,
 }: {
   viewer: string;
   region?: Region;
+  reviewableKinds: readonly ListingKind[];
   onSaved: (region: Region) => void;
   onCancel: () => void;
 }) {
@@ -60,7 +57,6 @@ export function RegionEditor({
   const [reviewed, setReviewed] = useState(false);
   const [listingPolicies, setListingPolicies] = useState<ListingPolicies>({});
   const [listingEditPolicies, setListingEditPolicies] = useState<ListingEditPolicies>({});
-  const reviewableKinds = region ? (region.reviewableKinds ?? []) : ["pool"];
   const [confirmedDeactivation, setConfirmedDeactivation] = useState(false);
   const countries = useQuery({
     ...regionCountriesQueryOptions(clcApi.regions, viewer),
@@ -303,13 +299,14 @@ export function RegionEditor({
           <legend className="px-2 text-sm font-semibold">Listing policies</legend>
           {listingKinds.map((kind) => {
             const editable = reviewableKinds.includes(kind);
-            const label = listingLabels[kind];
+            const label = listingKindLabels[kind];
             const policy =
               listingPolicies[kind] ??
               region?.listingPolicies?.[kind] ??
               (kind === "pool" && region?.poolApproval ? "requiresApproval" : "automatic");
             const editPolicy =
               listingEditPolicies[kind] ?? region?.listingEditPolicies?.[kind] ?? "inherit";
+            const hasReview = policy === "requiresApproval" || editPolicy === "requiresApproval";
             return (
               <div key={kind} className="grid content-start gap-2">
                 <p className="text-sm font-semibold">{label}</p>
@@ -352,8 +349,7 @@ export function RegionEditor({
                 </label>
                 {!editable ? (
                   <span className="text-xs text-muted-foreground">Approval not available yet</span>
-                ) : (policy === "requiresApproval" || editPolicy === "requiresApproval") &&
-                  !region?.assignedAdmins.length ? (
+                ) : hasReview && !region?.assignedAdmins.length ? (
                   <span className="text-xs text-muted-foreground">Global admins will review</span>
                 ) : null}
               </div>

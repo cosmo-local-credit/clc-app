@@ -88,7 +88,7 @@ export function useVoucherProfileForm(voucher: MarketVoucherDetail, onClose: () 
         const clearContactFields = (["email", "website", "phone"] as const).filter(
           (field) => Boolean(voucher[field]?.trim()) && value[field].trim() === "",
         );
-        await update.mutateAsync({
+        const saved = await update.mutateAsync({
           // `name` is the effective label, not proof that an override exists, so
           // it is sent only once the owner has changed it. Entering the immutable
           // contract name clears an existing override instead of storing a
@@ -124,7 +124,11 @@ export function useVoucherProfileForm(voucher: MarketVoucherDetail, onClose: () 
           geoLng: value.location?.lng ?? null,
           tags: value.tags,
         });
-        toast.success(t`Voucher details updated.`);
+        toast.success(
+          saved && "submittedEditVersion" in saved
+            ? t`Listing changes awaiting approval`
+            : t`Voucher details updated.`,
+        );
         onClose();
       } catch (error) {
         if (isVoucherDisplaySymbolConflict(error)) {

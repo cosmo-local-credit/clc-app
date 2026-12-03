@@ -15,6 +15,8 @@ import {
 import { useConnection } from "wagmi";
 
 import { ReportList } from "#/components/reports/report-list";
+import { ResourceListingPanel } from "#/components/regions/resource-listing-panel";
+import { useListingScope } from "#/components/regions/resource-listing-scope";
 import { AuthenticatedDetailsGate } from "#/components/auth/authenticated-details-gate";
 import { VoucherReviewsPanel } from "#/components/reviews/voucher-reviews-panel";
 import { Button } from "#/components/ui/button";
@@ -106,6 +108,7 @@ export function VoucherDetailSections({
 }) {
   const { t } = useLingui();
   const auth = useAuthStatus();
+  const listing = useListingScope("voucher", address);
   const { address: walletAddress } = useConnection();
   const ownerInfo = useAssetOwnerInfo(address ?? "", detail?.ownerAddress);
   const canEditDetails =
@@ -119,6 +122,7 @@ export function VoucherDetailSections({
 
   return (
     <div className={cn("space-y-8 pb-6", className)}>
+      <ResourceListingPanel kind="voucher" resourceRef={address} />
       <VoucherSection
         id="offerings"
         accessibleTitle={t`Offerings`}
@@ -177,7 +181,7 @@ export function VoucherDetailSections({
             ownerAddress={ownerAddress}
             walletAddress={walletAddress}
             viewerAddress={auth.session?.address}
-            canEditDetails={canEditDetails}
+            canEditDetails={canEditDetails || listing?.data?.canEdit === true}
             detail={detail}
             privateInfo={privateInfo}
             ownerInfo={ownerInfo.info}

@@ -12,6 +12,7 @@ import {
   type MapSheetSnap,
 } from "#/components/ui/map-sheet";
 import { Skeleton } from "#/components/ui/skeleton";
+import { isUnlisted } from "@clc/core/features/regions/logic";
 import { useMarketVoucherDetail } from "#/features/home/hooks/use-market-voucher-detail";
 import { useVoucherSheetSelection } from "#/lib/navigation/use-voucher-sheet-selection";
 import { useMarketDistanceLabel } from "./voucher-labels";
@@ -229,6 +230,7 @@ function VoucherCard({
           balance={balance}
           place={place}
           tags={detail?.tags}
+          listingAvailable={!isUnlisted(detail?.listingStatus)}
           ownerAddress={detail?.ownerAddress}
           locationName={locationName}
           lat={lat}

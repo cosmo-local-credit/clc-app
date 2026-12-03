@@ -30,6 +30,7 @@ const {
       status: string;
       decimals: number | null;
       admin: `0x${string}` | null;
+      listingStatus?: "pending" | "denied" | "approved";
     },
     contractError: null as Error | null,
     trackingOutcome: { kind: "pending" } as TrackingOutcome,
@@ -126,6 +127,37 @@ function renderReceipt({
     </QueryClientProvider>,
   );
 }
+
+it.each([
+  ["pending", "Pending listing approval"],
+  ["denied", "Listing denied"],
+] as const)(
+  "keeps a minted Voucher out of the published state when the listing is %s",
+  (listingStatus, label) => {
+    const address = "0x7C41ba09E8d5A62f3b0D14eC7a9F26B8d3510Ee4";
+    state.trackingOutcome = { kind: "success", otx: { txHash: "0xabc" } };
+    state.contract = {
+      address,
+      name: "Kilifi Harvest",
+      symbol: "KHV",
+      status: "CONFIRMED",
+      decimals: 6,
+      admin: state.walletAddress!,
+      listingStatus,
+    };
+    state.supplyRaw = "1000000";
+    renderReceipt();
+    expect(screen.getByRole("heading", { name: "Kilifi Harvest is deployed" })).toBeTruthy();
+    expect(screen.getByText(label)).toBeTruthy();
+    expect(screen.queryByText("Published")).toBeNull();
+    expect(mintMock).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "View voucher" }));
+    expect(exitVoucherCreateHistoryMock).toHaveBeenCalledWith({
+      history: expect.any(Object),
+      destination: `/vouchers/${address}?from=vouchers&review=true`,
+    });
+  },
+);
 
 beforeEach(() => {
   useVoucherCreateDraft.getState().clearDraft();

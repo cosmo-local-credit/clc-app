@@ -1,7 +1,7 @@
 import { BackendApiError } from "@clc/api/client/errors";
 import { adminRegionsQueryOptions, regionKeys } from "@clc/api/features/regions/queries";
 import { formatVoucherAddress } from "@clc/core/features/catalog/logic";
-import type { Region } from "@clc/core/features/regions/logic";
+import type { ListingKind, Region } from "@clc/core/features/regions/logic";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
@@ -13,12 +13,14 @@ import { Input } from "#/components/ui/input";
 import { useAdminSession } from "#/features/auth/admin-session";
 import { clcApi } from "#/lib/api";
 import { errorMessage } from "#/lib/data-state";
+import { listingKindLabels } from "./listing-labels";
 import { RegionAssignments } from "./region-assignments";
 import { RegionTrustedAccounts } from "./region-trusted-accounts";
 import { RegionEditor } from "./region-editor";
 import { RegionMap } from "./region-map.lazy";
 
 const EMPTY_REGIONS: Region[] = [];
+const LEGACY_REVIEWABLE_KINDS: readonly ListingKind[] = ["pool"];
 
 export function RegionsPage() {
   const session = useAdminSession();
@@ -35,7 +37,9 @@ export function RegionsPage() {
 function ManageRegions({ viewer, superadmin }: { viewer: string; superadmin: boolean }) {
   const queryClient = useQueryClient();
   const query = useQuery(adminRegionsQueryOptions(clcApi.regions, viewer));
-  const regions = query.data ?? EMPTY_REGIONS;
+  const regions = query.data?.regions ?? EMPTY_REGIONS;
+  const reviewableKinds =
+    query.data?.reviewableKinds ?? regions[0]?.reviewableKinds ?? LEGACY_REVIEWABLE_KINDS;
   const [selection, setSelection] = useState<string>();
   const [search, setSearch] = useState("");
   const [staffFilter, setStaffFilter] = useState("");
@@ -103,11 +107,13 @@ function ManageRegions({ viewer, superadmin }: { viewer: string; superadmin: boo
   );
 
   function updateRegionCache(updated: Region) {
-    queryClient.setQueryData<Region[]>(regionKeys.admin(viewer), (previous) =>
-      [...(previous ?? []).filter((region) => region.id !== updated.id), updated].sort((a, b) =>
-        a.name.localeCompare(b.name),
-      ),
-    );
+    queryClient.setQueryData(regionKeys.admin(viewer), (previous: typeof query.data) => ({
+      ...previous,
+      regions: [
+        ...(previous?.regions ?? []).filter((region) => region.id !== updated.id),
+        updated,
+      ].sort((a, b) => a.name.localeCompare(b.name)),
+    }));
     void queryClient.invalidateQueries({ queryKey: regionKeys.admin(viewer), exact: true });
   }
 
@@ -158,6 +164,9 @@ function ManageRegions({ viewer, superadmin }: { viewer: string; superadmin: boo
               key={editor?.id ?? "new"}
               viewer={viewer}
               region={editor ?? undefined}
+              reviewableKinds={
+                query.data?.reviewableKinds ?? editor?.reviewableKinds ?? reviewableKinds
+              }
               onSaved={onEditorSave}
               onCancel={() => setEditor(undefined)}
             />
@@ -225,20 +234,38 @@ function ManageRegions({ viewer, superadmin }: { viewer: string; superadmin: boo
                   Edit region
                 </Button>
               </div>
-              <p className="text-sm">
-                Pool listings · {selected.poolApproval ? "Requires approval" : "Automatic"}
-              </p>
-              <p className="text-sm">
-                Pool edits ·{" "}
-                {selected.listingEditPolicies?.pool === "requiresApproval"
-                  ? "Requires approval"
-                  : selected.listingEditPolicies?.pool === "automatic"
-                    ? "Automatic"
-                    : "Same as new listings"}
-              </p>
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+                {reviewableKinds.map((kind) => {
+                  const label = listingKindLabels[kind].slice(0, -1);
+                  const policy =
+                    selected.listingPolicies?.[kind] ??
+                    (kind === "pool" && selected.poolApproval ? "requiresApproval" : "automatic");
+                  const editPolicy = selected.listingEditPolicies?.[kind];
+                  return (
+                    <div key={kind} className="text-sm">
+                      <p>
+                        {label} listings ·{" "}
+                        {policy === "requiresApproval" ? "Requires approval" : "Automatic"}
+                      </p>
+                      <p>
+                        {label} edits ·{" "}
+                        {editPolicy === "requiresApproval"
+                          ? "Requires approval"
+                          : editPolicy === "automatic"
+                            ? "Automatic"
+                            : "Same as new listings"}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
               {selected.active &&
               (selected.poolApproval ||
-                selected.listingEditPolicies?.pool === "requiresApproval") &&
+                reviewableKinds.some(
+                  (kind) =>
+                    selected.listingPolicies?.[kind] === "requiresApproval" ||
+                    selected.listingEditPolicies?.[kind] === "requiresApproval",
+                )) &&
               !selected.assignedAdmins.length ? (
                 <p className="text-sm text-muted-foreground">Global admins will review</p>
               ) : null}

@@ -322,6 +322,42 @@ describe("catalog curation", () => {
       }),
     );
   });
+  it("retains a pending creation and retries the intended member without creating again", async () => {
+    mocks.api.mine
+      .mockResolvedValueOnce({ catalogs: [], nextCursor: null })
+      .mockRejectedValue(new Error("owner catalog refresh unavailable"));
+    mocks.api.create.mockResolvedValue({ ...catalog, listingStatus: "pending" });
+    mocks.api.setMember
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValue({ added: true });
+    mount(<CatalogCreatePage intent={intent} />);
+    fireEvent.change(await screen.findByRole("textbox", { name: "Name" }), {
+      target: { value: "Local makers" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Create catalog" }));
+    expect(
+      await screen.findByText("Catalog saved. The item couldn't be added. Try again."),
+    ).toBeTruthy();
+    expect(screen.getByRole("link", { name: "My catalog" }).getAttribute("href")).toBe(
+      "/catalogs/7?review=true",
+    );
+    expect(mocks.navigate).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Add to catalog" }));
+    await waitFor(() =>
+      expect(mocks.navigate).toHaveBeenCalledExactlyOnceWith({
+        to: "/catalogs/$catalogId",
+        params: { catalogId: "7" },
+        search: { review: true },
+        replace: true,
+      }),
+    );
+    expect(mocks.api.create).toHaveBeenCalledTimes(1);
+    expect(mocks.api.setMember.mock.calls).toEqual([
+      ["7", "pool", "12", true],
+      ["7", "pool", "12", true],
+    ]);
+  });
   it("returns a voucher creation intent to the voucher after adding it", async () => {
     const voucherIntent = {
       kind: "voucher" as const,

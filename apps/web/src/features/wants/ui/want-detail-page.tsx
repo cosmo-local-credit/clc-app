@@ -1,6 +1,7 @@
 import { wantDetailQueryOptions } from "@clc/api/features/wants/queries";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
+import { ResourceListingUnavailable } from "#/components/regions/resource-listing-panel";
 import { Button } from "#/components/ui/button";
 import { BackChevron } from "#/components/wallet";
 import { wantsClient } from "#/lib/api/wants";
@@ -34,19 +35,21 @@ export function WantDetailPage({
           <Trans>Loading Want…</Trans>
         </p>
       ) : query.isError ? (
-        <div className="space-y-3 border border-border bg-card p-4" role="alert">
-          <p className="text-sm">
-            <Trans>Couldn't load this Want.</Trans>
-          </p>
-          <Button
-            variant="outline"
-            tap
-            pending={query.isFetching}
-            onClick={() => void query.refetch()}
-          >
-            <Trans>Retry</Trans>
-          </Button>
-        </div>
+        <ResourceListingUnavailable kind="want" resourceRef={id}>
+          <div className="space-y-3 border border-border bg-card p-4" role="alert">
+            <p className="text-sm">
+              <Trans>Couldn't load this Want.</Trans>
+            </p>
+            <Button
+              variant="outline"
+              tap
+              pending={query.isFetching}
+              onClick={() => void query.refetch()}
+            >
+              <Trans>Retry</Trans>
+            </Button>
+          </div>
+        </ResourceListingUnavailable>
       ) : (
         <WantDetail want={query.data} distanceOrigin={distanceOrigin} showLocationMap showRelated />
       )}

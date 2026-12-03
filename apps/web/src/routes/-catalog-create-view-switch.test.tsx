@@ -1,3 +1,4 @@
+import type { CatalogCreateIntent } from "@clc/core/features/catalogs/logic";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
@@ -90,7 +91,7 @@ import { CatalogCreatePage } from "#/features/catalogs/ui/catalog-create-page";
 import { clearViewDrafts, useViewDraftStore } from "#/lib/view-drafts";
 
 const ALICE = `0x${"a".repeat(40)}`;
-const BOB = `0x${"b".repeat(40)}`;
+const BOB = `0x${"b".repeat(40)}` as const;
 
 const originalMatchMedia = window.matchMedia;
 const media = { matches: false, listeners: new Set<() => void>() };
@@ -110,10 +111,13 @@ function openViewport(desktop: boolean) {
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
 });
-function creator() {
+function creator(intent?: CatalogCreateIntent) {
   return (
     <QueryClientProvider client={queryClient}>
-      <LayoutSwitch mobile={<CatalogCreatePage />} desktop={<CatalogCreateDesk />} />
+      <LayoutSwitch
+        mobile={<CatalogCreatePage intent={intent} />}
+        desktop={<CatalogCreateDesk intent={intent} />}
+      />
     </QueryClientProvider>
   );
 }
@@ -148,6 +152,24 @@ afterEach(() => {
 });
 
 describe("Create catalog across a phone/desktop view switch", () => {
+  it("opens review on desktop when attaching the member becomes a pending edit", async () => {
+    openViewport(true);
+    mocks.api.create.mockResolvedValue({ id: "7" });
+    mocks.api.setMember.mockResolvedValue({ added: false, submittedEditVersion: "19" });
+    render(creator({ kind: "pool", resourceId: "12", address: BOB }));
+    await typeName("Local makers");
+    fireEvent.click(screen.getByRole("button", { name: "Create catalog" }));
+
+    await waitFor(() =>
+      expect(mocks.navigate).toHaveBeenCalledExactlyOnceWith({
+        to: "/catalogs/$catalogId",
+        params: { catalogId: "7" },
+        search: { review: true },
+        replace: true,
+      }),
+    );
+    expect(mocks.api.setMember).toHaveBeenCalledExactlyOnceWith("7", "pool", "12", true);
+  });
   it("brings the typed fields to the other view and back", async () => {
     render(creator());
     await typeName("Local makers");

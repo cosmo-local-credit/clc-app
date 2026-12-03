@@ -10,8 +10,9 @@ import {
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
-const { mintMock } = vi.hoisted(() => ({
+const { mintMock, state } = vi.hoisted(() => ({
   mintMock: vi.fn().mockResolvedValue({ trackingId: "mint-1", signatureType: "webauthn" }),
+  state: { supply: "0", listingStatus: undefined as "pending" | undefined },
 }));
 
 vi.mock("wagmi", () => ({
@@ -34,7 +35,7 @@ vi.mock("#/features/home/hooks/use-market-voucher-detail", () => ({
 
 vi.mock("#/features/vouchers/hooks/use-voucher-supply", () => ({
   useVoucherSupply: () => ({
-    data: "0",
+    data: state.supply,
     error: null,
     isError: false,
     isPending: false,
@@ -63,6 +64,7 @@ vi.mock("#/hooks/use-deployment", () => ({
       symbol: "KHV",
       status: "CONFIRMED",
       decimals: 6,
+      listingStatus: state.listingStatus,
     },
     error: null,
     isError: false,
@@ -71,12 +73,49 @@ vi.mock("#/hooks/use-deployment", () => ({
 
 import { voucherReceiptSearchSchema } from "#/features/vouchers/receipt-search";
 import { VoucherDeploymentReceiptPage } from "#/features/vouchers/ui";
+import { VoucherReceiptDesk } from "#/desktop/vouchers/voucher-receipt-desk";
 
 afterEach(() => {
   vi.clearAllMocks();
+  state.supply = "0";
+  state.listingStatus = undefined;
 });
 
 describe("voucher mint receipt navigation", () => {
+  it("opens a desktop deployed but pending Voucher in the private review", async () => {
+    state.supply = "1000000";
+    state.listingStatus = "pending";
+    const rootRoute = createRootRoute({ component: Outlet });
+    const receiptRoute = createRoute({
+      getParentRoute: () => rootRoute,
+      path: "/vouchers/create/receipt",
+      component: () => <VoucherReceiptDesk trackingId="deploy-1" />,
+    });
+    const detail = createRoute({
+      getParentRoute: () => rootRoute,
+      path: "/vouchers/$voucherAddress",
+      validateSearch: (search: Record<string, unknown>) => search,
+      component: () => <h1>Voucher details</h1>,
+    });
+    const router = createRouter({
+      routeTree: rootRoute.addChildren([receiptRoute, detail]),
+      history: createMemoryHistory({
+        initialEntries: ["/vouchers/create/receipt?trackingId=deploy-1"],
+      }),
+    });
+    await router.load();
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("Pending listing approval")).toBeTruthy();
+    expect(screen.queryByText("Published")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "View voucher" }));
+    await waitFor(() =>
+      expect(router.state.location.search).toMatchObject({ from: "vouchers", review: true }),
+    );
+  });
   it("keeps the supply chosen during creation when the flow lands with it in the URL", async () => {
     const rootRoute = createRootRoute({ component: Outlet });
     // The receipt sits in the navigation shell, as it does in the app.

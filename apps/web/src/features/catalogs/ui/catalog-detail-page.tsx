@@ -3,6 +3,10 @@ import { useState } from "react";
 import { AuthenticatedDetailsGate } from "#/components/auth/authenticated-details-gate";
 import { CatalogRefreshError } from "#/components/catalogs/catalog-refresh-error";
 import {
+  ResourceListingPanel,
+  ResourceListingUnavailable,
+} from "#/components/regions/resource-listing-panel";
+import {
   ResourceMessageButton,
   ResourceOwnerContact,
 } from "#/components/messaging/resource-owner-contact";
@@ -26,9 +30,12 @@ import { ListSkeleton } from "#/components/ui/list-skeleton";
 
 export function CatalogDetailPage({ id, editor }: { id: string; editor?: CatalogEditor }) {
   const { t } = useLingui();
-  const { query, catalog, notFound, canEdit } = useCatalogDetail(id);
   const [localEditing, setLocalEditing] = useState(false);
   const editing = editor?.editing ?? localEditing;
+  const { query, catalog, notFound, canEdit, editCatalog, editQuery } = useCatalogDetail(
+    id,
+    editing,
+  );
   const openEditor = editor?.open ?? (() => setLocalEditing(true));
   const closeEditor = editor?.close ?? (() => setLocalEditing(false));
   return (
@@ -37,19 +44,25 @@ export function CatalogDetailPage({ id, editor }: { id: string; editor?: Catalog
       {query.isPending ? (
         <ListSkeleton shape="cards" count={1} label={<Trans>Loading…</Trans>} />
       ) : query.isError && !catalog ? (
-        <div className="space-y-3">
-          <h1 className="font-heading text-[1.75rem] font-bold leading-tight">
-            {notFound ? <Trans>Catalog not found.</Trans> : <Trans>Couldn't load catalogs.</Trans>}
-          </h1>
-          <Button
-            variant="outline"
-            tap
-            pending={query.isFetching}
-            onClick={() => void query.refetch()}
-          >
-            <Trans>Retry</Trans>
-          </Button>
-        </div>
+        <ResourceListingUnavailable kind="catalog" resourceRef={id}>
+          <div className="space-y-3">
+            <h1 className="font-heading text-[1.75rem] font-bold leading-tight">
+              {notFound ? (
+                <Trans>Catalog not found.</Trans>
+              ) : (
+                <Trans>Couldn't load catalogs.</Trans>
+              )}
+            </h1>
+            <Button
+              variant="outline"
+              tap
+              pending={query.isFetching}
+              onClick={() => void query.refetch()}
+            >
+              <Trans>Retry</Trans>
+            </Button>
+          </div>
+        </ResourceListingUnavailable>
       ) : catalog ? (
         <>
           <header className="flex items-start gap-3">
@@ -71,6 +84,7 @@ export function CatalogDetailPage({ id, editor }: { id: string; editor?: Catalog
             </div>
             <CatalogShareButton id={catalog.id} name={catalog.name} className="-me-3 -mt-2" />
           </header>
+          <ResourceListingPanel kind="catalog" resourceRef={id} />
           {query.isError ? (
             <CatalogRefreshError retrying={query.isFetching} onRetry={() => void query.refetch()} />
           ) : null}
@@ -102,27 +116,32 @@ export function CatalogDetailPage({ id, editor }: { id: string; editor?: Catalog
             ownerAddress={catalog.ownerAddress}
             context={{ kind: "catalog", resourceId: id }}
           />
-          {canEdit ? (
-            <SheetRoot
-              open={editing}
-              onOpenChange={(open) => (open ? openEditor() : closeEditor())}
-            >
-              <SheetPortal>
-                <SheetBackdrop />
-                <SheetContent>
-                  <SheetHeader>
-                    <SheetTitle>
-                      <Trans>Edit catalog</Trans>
-                    </SheetTitle>
-                  </SheetHeader>
-                  <div className="overflow-y-auto px-6 pb-8">
-                    {editing ? <CatalogForm catalog={catalog} onSaved={closeEditor} /> : null}
-                  </div>
-                </SheetContent>
-              </SheetPortal>
-            </SheetRoot>
-          ) : null}
         </>
+      ) : null}
+      {(catalog ? canEdit : notFound && editQuery.isEnabled) ? (
+        <SheetRoot open={editing} onOpenChange={(open) => (open ? openEditor() : closeEditor())}>
+          <SheetPortal>
+            <SheetBackdrop />
+            <SheetContent>
+              <SheetHeader>
+                <SheetTitle>
+                  <Trans>Edit catalog</Trans>
+                </SheetTitle>
+              </SheetHeader>
+              <div className="overflow-y-auto px-6 pb-8">
+                {editing && editCatalog ? (
+                  <CatalogForm catalog={editCatalog} onSaved={closeEditor} />
+                ) : editQuery.isFetching ? (
+                  <ListSkeleton shape="cards" count={1} label={<Trans>Loading…</Trans>} />
+                ) : editQuery.isError ? (
+                  <Button variant="outline" tap onClick={() => void editQuery.refetch()}>
+                    <Trans>Retry</Trans>
+                  </Button>
+                ) : null}
+              </div>
+            </SheetContent>
+          </SheetPortal>
+        </SheetRoot>
       ) : null}
     </div>
   );

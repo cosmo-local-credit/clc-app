@@ -194,6 +194,7 @@ export function VoucherIdentitySummary({
   website,
   catalogResourceId,
   catalogAddress,
+  listingAvailable = true,
   className,
 }: {
   address: string;
@@ -216,6 +217,7 @@ export function VoucherIdentitySummary({
   website?: string | null;
   catalogResourceId?: string | null;
   catalogAddress?: Address | null;
+  listingAvailable?: boolean;
   className?: string;
 }) {
   return (
@@ -239,15 +241,19 @@ export function VoucherIdentitySummary({
           <div className="min-w-0 flex-1">
             {title}
             <VoucherBalanceSummaryLine balance={balance} className="mt-1.5" />
-            <CreditHopsBadge kind="voucher" address={address} className="mt-1.5" />
+            {listingAvailable ? (
+              <CreditHopsBadge kind="voucher" address={address} className="mt-1.5" />
+            ) : null}
           </div>
         </div>
         {headerActions ? <div className="flex shrink-0 items-center">{headerActions}</div> : null}
       </div>
 
-      <p className="mt-2 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-muted-foreground text-xs">
-        <ReviewSummaryContent kind="voucher" address={address} place={place} />
-      </p>
+      {listingAvailable ? (
+        <p className="mt-2 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-muted-foreground text-xs">
+          <ReviewSummaryContent kind="voucher" address={address} place={place} />
+        </p>
+      ) : null}
       <VoucherTagList tags={tags} className="mt-2" />
       <VoucherActionRow
         address={address}
@@ -261,6 +267,7 @@ export function VoucherIdentitySummary({
         website={website}
         catalogResourceId={catalogResourceId}
         catalogAddress={catalogAddress}
+        listingAvailable={listingAvailable}
         className="mt-3"
       />
     </div>
@@ -291,6 +298,7 @@ function VoucherActionRow({
   website,
   catalogResourceId,
   catalogAddress,
+  listingAvailable,
   className,
 }: {
   address: string;
@@ -304,6 +312,7 @@ function VoucherActionRow({
   website?: string | null;
   catalogResourceId?: string | null;
   catalogAddress?: Address | null;
+  listingAvailable: boolean;
   className?: string;
 }) {
   const { t } = useLingui();
@@ -325,19 +334,21 @@ function VoucherActionRow({
     >
       {/* A signed-in wallet gets the voucher through one pool or two; a guest, who has
           no Credit, browses the pools that hold it. */}
-      <Button asChild tap>
-        {auth.isAuthenticated ? (
-          <Link to="/get/$voucherAddress" params={{ voucherAddress: address }}>
-            <RiHandCoinLine aria-hidden="true" />
-            <Trans>Get</Trans>
-          </Link>
-        ) : (
-          <Link to="/market" search={{ scope: "pools", out_voucher: address.toLowerCase() }}>
-            <RiHandCoinLine aria-hidden="true" />
-            <Trans>Get</Trans>
-          </Link>
-        )}
-      </Button>
+      {listingAvailable ? (
+        <Button asChild tap>
+          {auth.isAuthenticated ? (
+            <Link to="/get/$voucherAddress" params={{ voucherAddress: address }}>
+              <RiHandCoinLine aria-hidden="true" />
+              <Trans>Get</Trans>
+            </Link>
+          ) : (
+            <Link to="/market" search={{ scope: "pools", out_voucher: address.toLowerCase() }}>
+              <RiHandCoinLine aria-hidden="true" />
+              <Trans>Get</Trans>
+            </Link>
+          )}
+        </Button>
+      ) : null}
       {hasPositiveBalance ? (
         <Button asChild variant="outline" tap>
           <Link to="/wallet/send" search={{ token: address }}>
@@ -383,7 +394,7 @@ function VoucherActionRow({
           </a>
         </Button>
       ) : null}
-      {catalogResourceId && catalogAddress ? (
+      {listingAvailable && catalogResourceId && catalogAddress ? (
         <AddToCatalogButton
           kind="voucher"
           resourceId={catalogResourceId}
@@ -391,7 +402,9 @@ function VoucherActionRow({
           tap
         />
       ) : null}
-      <ResourceMessageButton context={{ kind: "voucher", resourceId: address }} />
+      {listingAvailable ? (
+        <ResourceMessageButton context={{ kind: "voucher", resourceId: address }} />
+      ) : null}
     </div>
   );
 }

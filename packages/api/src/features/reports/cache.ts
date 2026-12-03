@@ -3,6 +3,7 @@ import type { QueryClient } from "@tanstack/react-query";
 
 import type { ManagedReportDetail, ReportDetail } from "./client";
 import { reportKeys } from "./queries";
+import { listingReviewKeys } from "../regions/queries";
 
 /**
  * What a post write does to the cache once the server has accepted it.
@@ -94,7 +95,13 @@ function seedReportDetails(
     queryClient.setQueryData(reportKeys.myDetail(owner, report.id), report);
   }
 
-  if (report.status === "APPROVED") {
+  // The approved snapshot remains unchanged while a separate edit is pending.
+  if (report.submittedEditVersion) return;
+  if (
+    report.status === "APPROVED" &&
+    report.listingStatus !== "pending" &&
+    report.listingStatus !== "denied"
+  ) {
     queryClient.setQueryData(reportKeys.detail(report.id), asPublicReportDetail(report));
   } else {
     queryClient.removeQueries({ queryKey: reportKeys.detail(report.id), exact: true });
@@ -102,7 +109,12 @@ function seedReportDetails(
 }
 
 function asPublicReportDetail(report: ManagedReportDetail): ReportDetail {
-  const { authorAddress: _authorAddress, ...publicReport } = report;
+  const {
+    authorAddress: _authorAddress,
+    listingStatus: _listingStatus,
+    submittedEditVersion: _submittedEditVersion,
+    ...publicReport
+  } = report;
   return { ...publicReport, status: null };
 }
 
@@ -121,6 +133,8 @@ export function settleReportCreate(
   seedReportDetails(queryClient, report, authorAddress);
 
   const settlements = [invalidateManagedReportLists(queryClient)];
+  if (report.listingStatus === "pending")
+    settlements.push(queryClient.invalidateQueries({ queryKey: listingReviewKeys.all }));
   if (report.status === "APPROVED") {
     settlements.push(invalidatePublicReportLists(queryClient));
   }
@@ -144,6 +158,8 @@ export function settleReportUpdate(
   seedReportDetails(queryClient, report, authorAddress);
 
   const settlements = [invalidateManagedReportLists(queryClient)];
+  if (report.listingStatus === "pending" || report.submittedEditVersion)
+    settlements.push(queryClient.invalidateQueries({ queryKey: listingReviewKeys.all }));
   if (touchesPublicCatalog(previousStatus, report.status)) {
     settlements.push(invalidatePublicReportLists(queryClient));
   }

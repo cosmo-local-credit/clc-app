@@ -8,6 +8,7 @@ import type { CatalogsClient } from "./client";
 import type { CreditScope } from "../credit-router/client";
 import { creditScopeKey } from "../credit-router/queries";
 import { transientBackendReadQueryPolicy } from "../../client/errors";
+import { listingReviewKeys } from "../regions/queries";
 
 export const catalogKeys = {
   all: ["clc", "catalogs"] as const,
@@ -42,6 +43,8 @@ export const catalogKeys = {
   },
   mine: (address: string) => ["clc", "catalogs", "mine", address.toLowerCase()] as const,
   detail: (id: string) => ["clc", "catalogs", "detail", id] as const,
+  edit: (id: string, viewer: string) =>
+    ["clc", "catalogs", "edit", id, viewer.toLowerCase()] as const,
   members: (id: string, kind: CatalogKind) => ["clc", "catalogs", "members", id, kind] as const,
   completeMembers: (id: string, kind: CatalogKind) =>
     ["clc", "catalogs", "members", "complete", id, kind] as const,
@@ -98,6 +101,20 @@ export function catalogDetailQueryOptions(client: CatalogsClient, id: string) {
   return queryOptions({
     queryKey: catalogKeys.detail(id),
     queryFn: ({ signal }) => client.detail(id, signal),
+  });
+}
+export function catalogEditQueryOptions(
+  client: CatalogsClient,
+  id: string,
+  viewer: string | undefined,
+) {
+  return queryOptions({
+    queryKey: catalogKeys.edit(id, viewer ?? "none"),
+    queryFn: ({ signal }) => client.editRecord(id, signal),
+    enabled: Boolean(id && viewer),
+    gcTime: 0,
+    refetchOnWindowFocus: "always",
+    retry: false,
   });
 }
 export function catalogMembersQueryOptions(client: CatalogsClient, id: string, kind: CatalogKind) {
@@ -175,12 +192,17 @@ export function saveCatalogMutationOptions(
     mutationKey: catalogMutationKeys.save(id),
     onSettled: () => queryClient.invalidateQueries({ queryKey: resourceLimitKeys.all }),
     mutationFn: (input: CatalogWrite) => (id ? client.update(id, input) : client.create(input)),
-    onSuccess: async (catalog) => {
-      queryClient.setQueryData(catalogKeys.detail(catalog.id), catalog);
-      await queryClient.invalidateQueries({
-        queryKey: catalogKeys.all,
-        predicate: (query) => query.queryKey[2] !== "detail",
-      });
+    onSuccess: async ({ listingStatus, submittedEditVersion, ...catalog }) => {
+      if (listingStatus !== "pending" && listingStatus !== "denied" && !submittedEditVersion) {
+        queryClient.setQueryData(catalogKeys.detail(catalog.id), catalog);
+      }
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: catalogKeys.all,
+          predicate: (query) => query.queryKey[2] !== "detail",
+        }),
+        queryClient.invalidateQueries({ queryKey: listingReviewKeys.all }),
+      ]);
     },
   });
 }
@@ -221,11 +243,16 @@ export function catalogMemberMutationOptions(
       added: boolean;
     }) => client.setMember(input.catalogId, input.kind, input.resourceId, input.added),
     onSuccess: async (state, input) => {
-      queryClient.setQueryData(
-        catalogKeys.membership(address, input.catalogId, input.kind, input.resourceId),
-        state,
-      );
-      await queryClient.invalidateQueries({ queryKey: catalogKeys.all });
+      if (!state.submittedEditVersion) {
+        queryClient.setQueryData(
+          catalogKeys.membership(address, input.catalogId, input.kind, input.resourceId),
+          { added: state.added },
+        );
+      }
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: catalogKeys.all }),
+        queryClient.invalidateQueries({ queryKey: listingReviewKeys.all }),
+      ]);
     },
   });
 }

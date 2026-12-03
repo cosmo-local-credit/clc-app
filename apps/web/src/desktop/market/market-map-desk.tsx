@@ -274,6 +274,7 @@ export function MarketMapDesk({
               fitBounds={null}
               cameraScope={locationOwner}
               userLocation={screen.userLocation}
+              assignedRegions={screen.assignedRegions}
               onSelectLocation={screen.handleSelectLocation}
               onHoverLocation={(id) => {
                 hoverFromMap.current = true;

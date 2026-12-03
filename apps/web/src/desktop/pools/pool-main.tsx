@@ -1,5 +1,7 @@
 import { isUnlisted } from "@clc/core/features/regions/logic";
 import { PoolListingReview } from "#/components/regions/pool-listing-review";
+import { ResourceListingPanel } from "#/components/regions/resource-listing-panel";
+import { useListingScope } from "#/components/regions/resource-listing-scope";
 import type { ActivityKind } from "@clc/api/features/accounts/client";
 import type { PoolVoucher, UserPool } from "@clc/api/features/pools/client";
 import { formatVoucherAddress } from "@clc/core/features/catalog/logic";
@@ -66,6 +68,7 @@ export function usePoolDeskRequestedTab(): PoolTab | undefined {
 /** Everything the pool page reads once and shares between its main and side columns. */
 export function usePoolDeskModel(poolAddress: string) {
   const auth = useAuthStatus();
+  const listing = useListingScope("pool", poolAddress);
   const poolQuery = useUserPoolByAddress(
     poolAddress,
     auth.isAuthenticated ? auth.session?.address : undefined,
@@ -91,7 +94,9 @@ export function usePoolDeskModel(poolAddress: string) {
     poolVouchers.filter((voucher) => voucher.active),
   );
   const canEditDetails =
-    auth.isAuthenticated && !!pool && (isAdminRole(auth.session?.role) || isPoolOwner);
+    auth.isAuthenticated &&
+    !!pool &&
+    (isAdminRole(auth.session?.role) || isPoolOwner || listing?.data?.canEdit === true);
   const privateInfo = poolQuery.privateInfo
     ? { ...poolQuery.privateInfo, retry: () => void poolQuery.privateInfo?.refetch() }
     : undefined;
@@ -289,6 +294,7 @@ export function PoolMain({
       {(listingHidden || pool.listingEditVersion) && auth.session?.address ? (
         <PoolListingReview address={pool.address} viewer={auth.session.address} />
       ) : null}
+      <ResourceListingPanel kind="pool" resourceRef={pool.address} />
       <ManagerClosureNotice closure={pool.managerClosure} resource="pool" active={pool.active} />
 
       {auth.isAuthenticated ? (
