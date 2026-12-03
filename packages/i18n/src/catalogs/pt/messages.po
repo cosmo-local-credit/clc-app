@@ -737,7 +737,7 @@ msgid "Add a message or choose profile details"
 msgstr "Adicionar uma mensagem ou escolher os detalhes do perfil"
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:110
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:396
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:408
 msgid "Add a message or place an order"
 msgstr "Adicionar uma mensagem ou fazer um pedido"
 
@@ -759,7 +759,7 @@ msgid "Add a pool"
 msgstr "Adicionar um fundo"
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:112
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:398
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:410
 msgid "Add a private message"
 msgstr "Adicionar uma mensagem privada"
 
@@ -868,15 +868,15 @@ msgstr "Adicionado ao catálogo"
 
 #: apps/web/src/components/wallet/transfer-details-sheet.tsx:221
 #: apps/web/src/components/wallet/transfer-details-sheet.tsx:226
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:287
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:298
 #: apps/web/src/features/wallet/ui/recent-recipient-row.tsx:28
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:256
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:268
 #: apps/web/src/features/wallet/ui/send-recipient-page.tsx:176
 msgid "Address"
 msgstr "Endereço"
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:569
-#: apps/web/src/desktop/wallet/send-desk.tsx:574
+#: apps/web/src/desktop/wallet/send-desk.tsx:580
+#: apps/web/src/desktop/wallet/send-desk.tsx:585
 #: apps/web/src/features/wallet/ui/address-book-sheet.tsx:42
 #: apps/web/src/features/wallet/ui/send-recipient-page.tsx:170
 msgid "Address book"
@@ -889,8 +889,8 @@ msgstr "Livro de endereços"
 #: apps/web/src/desktop/wallet/cash-desk.tsx:31
 #: apps/web/src/desktop/wallet/receive-desk.tsx:47
 #: apps/web/src/desktop/wallet/receive-desk.tsx:99
-#: apps/web/src/desktop/wallet/send-desk.tsx:332
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:187
+#: apps/web/src/desktop/wallet/send-desk.tsx:336
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:198
 #: apps/web/src/desktop/wallet/send-review-dialog.tsx:90
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:273
 #: apps/web/src/features/home/ui/settings-page.tsx:213
@@ -1024,10 +1024,10 @@ msgstr "Confirme sempre se o token e a rede correspondem antes de enviar."
 #: apps/web/src/desktop/safe/safe-pending-desk.tsx:179
 #: apps/web/src/desktop/safe/safe-pending-desk.tsx:188
 #: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:113
-#: apps/web/src/desktop/wallet/send-desk.tsx:217
-#: apps/web/src/desktop/wallet/send-desk.tsx:224
-#: apps/web/src/desktop/wallet/send-desk.tsx:341
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:164
+#: apps/web/src/desktop/wallet/send-desk.tsx:221
+#: apps/web/src/desktop/wallet/send-desk.tsx:228
+#: apps/web/src/desktop/wallet/send-desk.tsx:345
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:175
 #: apps/web/src/desktop/wallet/send-review-dialog.tsx:69
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:264
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:267
@@ -1040,10 +1040,10 @@ msgstr "Confirme sempre se o token e a rede correspondem antes de enviar."
 #: apps/web/src/features/pools/ui/pool-controls-panel.tsx:405
 #: apps/web/src/features/safe/ui/safe-pending-sheet.tsx:183
 #: apps/web/src/features/safe/ui/safe-pending-sheet.tsx:193
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:87
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:176
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:318
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:200
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:92
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:186
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:344
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:212
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:239
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:491
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:599
@@ -1052,14 +1052,16 @@ msgid "Amount"
 msgstr "Montante"
 
 #. js-lingui-explicit-id
+#: apps/web/src/desktop/wallet/send-desk.tsx:291
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:237
 #: apps/web/src/lib/validation-i18n.ts:258
 msgid "Amount exceeds your balance"
 msgstr "O montante excede o seu saldo"
 
 #: apps/web/src/desktop/pools/pool-swap-column.tsx:349
-#: apps/web/src/desktop/wallet/send-desk.tsx:287
+#: apps/web/src/desktop/wallet/send-desk.tsx:291
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:188
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:227
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:237
 msgid "Amount exceeds your balance"
 msgstr "O montante excede o seu saldo"
 
@@ -1309,8 +1311,8 @@ msgstr "Voltar ao suporte"
 msgid "Back to market"
 msgstr "Voltar ao mercado"
 
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:296
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:267
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:307
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:279
 msgid "Back to pool"
 msgstr "Voltar ao fundo"
 
@@ -1329,14 +1331,14 @@ msgstr "Saco"
 #: apps/web/src/desktop/credit/get-desk.tsx:274
 #: apps/web/src/desktop/pools/pool-swap-column.tsx:168
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:101
-#: apps/web/src/desktop/wallet/send-desk.tsx:311
+#: apps/web/src/desktop/wallet/send-desk.tsx:315
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:226
 #: apps/web/src/features/key-rotation/ui/rotation-labels.ts:16
 msgid "Balance"
 msgstr "Saldo"
 
 #. placeholder {0}: payment.maxAmount
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:133
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:143
 msgid "Balance {0}"
 msgstr "Saldo {0}"
 
@@ -1347,7 +1349,7 @@ msgid "Balance {tokenBalance}"
 msgstr "Saldo {tokenBalance}"
 
 #. placeholder {0}: selectedToken.amount
-#: apps/web/src/desktop/wallet/send-desk.tsx:247
+#: apps/web/src/desktop/wallet/send-desk.tsx:251
 msgid "Balance <0>{0}</0>"
 msgstr "Saldo <0>{0}</0>"
 
@@ -1379,7 +1381,7 @@ msgstr "Biodiversidade"
 msgid "Block"
 msgstr "Bloquear"
 
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:183
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:269
 msgid "Block number"
 msgstr "Número do bloco"
 
@@ -1506,7 +1508,7 @@ msgstr "Acesso à câmara recusada."
 #: apps/web/src/features/safe/ui/safe-rejection-control.tsx:85
 #: apps/web/src/features/wallet/ui/address-book-sheet.tsx:73
 #: apps/web/src/features/wallet/ui/collect-page.tsx:231
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:357
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:396
 #: apps/web/src/features/wallet/ui/token-picker-sheet.tsx:88
 #: apps/web/src/routes/__root.tsx:386
 msgid "Cancel"
@@ -1768,7 +1770,7 @@ msgid "Checking how this pool prices vouchers…"
 msgstr "A verificar como este fundo calcula o valor dos vales…"
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:42
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:317
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:329
 msgid "Checking message availability…"
 msgstr "A verificar a disponibilidade da mensagem…"
 
@@ -1781,7 +1783,7 @@ msgstr "A verificar a disponibilidade da mensagem…"
 #~ msgstr "A testar a compatibilidade das notificações com este dispositivo."
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:88
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:364
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:376
 msgid "Checking order availability…"
 msgstr "A verificar a disponibilidade de pedidos…"
 
@@ -2259,7 +2261,7 @@ msgid "Confirm and publish"
 msgstr "Confirmar e publicar"
 
 #: apps/web/src/desktop/wallet/send-review-dialog.tsx:110
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:348
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:387
 msgid "Confirm and send"
 msgstr "Confirmar e enviar"
 
@@ -2282,7 +2284,7 @@ msgid "Confirm retirement"
 msgstr "Confirmar retirada"
 
 #: apps/web/src/desktop/wallet/send-review-dialog.tsx:62
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:310
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:326
 msgid "Confirm send"
 msgstr "Confirmar envio"
 
@@ -2300,6 +2302,7 @@ msgstr "Confirme com a sua chave de acesso. O seu cartão antigo deixará de "
 "funcionar para iniciar sessão, em todos os dispositivos."
 
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:67
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:287
 #: apps/web/src/components/wallet/transfer-details-sheet.tsx:75
 #: apps/web/src/desktop/activity/transactions-desk.tsx:340
 #: apps/web/src/desktop/activity/transactions-desk.tsx:761
@@ -2308,14 +2311,13 @@ msgstr "Confirme com a sua chave de acesso. O seu cartão antigo deixará de "
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:280
 #: apps/web/src/desktop/safe/safe-pending-desk.tsx:262
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:361
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:105
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:202
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:107
 #: apps/web/src/features/pools/hooks/use-pool-deployment-receipt.ts:46
 #: apps/web/src/features/pools/ui/pool-activity-details-sheet.tsx:72
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:257
 #: apps/web/src/features/safe/ui/safe-pending-sheet.tsx:261
 #: apps/web/src/features/wallet/ui/collect-page.tsx:435
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:232
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:244
 msgid "Confirmed"
 msgstr "Confirmado"
 
@@ -2539,6 +2541,7 @@ msgstr "Contrato"
 #: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:113
 #: apps/web/src/features/pools/ui/pool-info-panel.tsx:45
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:91
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:354
 msgid "Contract address"
 msgstr "Endereço do contrato"
 
@@ -2648,8 +2651,8 @@ msgid "Copy receipt"
 msgstr "Copiar recibo"
 
 #: apps/web/src/desktop/pools/detail/pool-activity-detail-desk.tsx:163
-#: apps/web/src/desktop/wallet/send-desk.tsx:331
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:186
+#: apps/web/src/desktop/wallet/send-desk.tsx:335
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:197
 #: apps/web/src/desktop/wallet/send-review-dialog.tsx:89
 msgid "Copy recipient address"
 msgstr "Copiar o endereço do destinatário"
@@ -2663,22 +2666,22 @@ msgstr "Copiar o endereço do remetente"
 msgid "Copy supply creation transaction hash"
 msgstr "Copiar o hash da transação de emissão"
 
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:189
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:274
 msgid "Copy tracking ID"
 msgstr "Copiar o ID de acompanhamento"
 
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:106
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:265
 #: apps/web/src/desktop/activity/transactions-desk.tsx:717
 #: apps/web/src/desktop/pools/detail/pool-activity-detail-desk.tsx:178
 #: apps/web/src/desktop/pools/pool-receipt-desk.tsx:125
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:255
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:201
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:212
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:669
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:177
 #: apps/web/src/features/pools/ui/pool-activity-details-sheet.tsx:169
 #: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:126
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:244
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:215
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:227
 msgid "Copy transaction hash"
 msgstr "Copiar o hash da transação"
 
@@ -2788,12 +2791,12 @@ msgid "Couldn't check for a conversation."
 msgstr "Não foi possível verificar se existe uma conversa."
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:60
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:326
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:338
 msgid "Couldn't check message availability."
 msgstr "Não foi possível verificar a disponibilidade da mensagem."
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:134
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:374
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:386
 msgid "Couldn't check order availability."
 msgstr "Não foi possível verificar a disponibilidade de pedidos."
 
@@ -2844,8 +2847,8 @@ msgstr "Não foi possível copiar"
 #: apps/web/src/desktop/wallet/receive-desk.tsx:42
 #: apps/web/src/desktop/wallet/receive-desk.tsx:49
 #: apps/web/src/desktop/wallet/receive-desk.tsx:100
-#: apps/web/src/desktop/wallet/send-desk.tsx:333
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:188
+#: apps/web/src/desktop/wallet/send-desk.tsx:337
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:199
 #: apps/web/src/desktop/wallet/send-review-dialog.tsx:91
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:268
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:274
@@ -2934,15 +2937,15 @@ msgstr "Não foi possível copiar o hash da transação de emissão"
 #: apps/web/src/desktop/pools/pool-receipt-desk.tsx:130
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:168
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:174
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:203
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:214
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:671
 #: apps/web/src/features/pools/hooks/use-pool-activity-details.ts:55
 #: apps/web/src/features/pools/hooks/use-pool-activity-details.ts:61
 #: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:128
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:179
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:185
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:138
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:144
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:150
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:156
 msgid "Couldn't copy transaction hash"
 msgstr "Não foi possível copiar o hash da transação"
 
@@ -3004,7 +3007,7 @@ msgstr "Não foi possível importar a imagem"
 #: apps/web/src/desktop/activity/transactions-desk.tsx:647
 #: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:1081
 #: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:153
-#: apps/web/src/desktop/wallet/send-desk.tsx:542
+#: apps/web/src/desktop/wallet/send-desk.tsx:553
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:483
 #: apps/web/src/features/home/ui/activity-page.tsx:219
 #: apps/web/src/features/pools/ui/pool-activity-panel.tsx:85
@@ -3230,8 +3233,8 @@ msgstr "Não foi possível carregar este vale."
 msgid "Couldn't load this Want."
 msgstr "Não foi possível carregar este pedido."
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:266
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:141
+#: apps/web/src/desktop/wallet/send-desk.tsx:270
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:151
 msgid "Couldn't load tokens"
 msgstr "Não foi possível carregar os tokens"
 
@@ -3467,7 +3470,7 @@ msgstr "Não foi possível enviar. A sua mensagem foi guardada; envie-a "
 "novamente."
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:197
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:494
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:506
 msgid "Couldn't share this message."
 msgstr "Não foi possível partilhar esta mensagem."
 
@@ -4022,9 +4025,9 @@ msgstr "Destruir vales"
 msgid "Destroying vouchers…"
 msgstr "A destruir vales…"
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:211
 #: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:94
 #: apps/web/src/desktop/ui/inspector.tsx:210
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:121
 msgid "Details"
 msgstr "Detalhes"
 
@@ -4067,13 +4070,13 @@ msgstr "O nome para mostrar deve ter 120 caracteres ou menos"
 #~ msgstr "Distância"
 
 #: apps/web/src/components/introduction/introduction.tsx:185
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:173
 #: apps/web/src/desktop/onboarding/guide-dialog.tsx:39
 #: apps/web/src/desktop/onboarding/paper-wallet-desk.tsx:98
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:1091
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:351
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:408
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:296
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:219
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:307
 #: apps/web/src/features/key-rotation/ui/new-card-step.tsx:108
 #: apps/web/src/features/key-rotation/ui/passkeys-step.tsx:74
 #: apps/web/src/features/onboarding/ui/onboarding-wallet-step.tsx:240
@@ -4081,8 +4084,8 @@ msgstr "O nome para mostrar deve ter 120 caracteres ou menos"
 #: apps/web/src/features/pools/ui/pool-receive-sheet.tsx:80
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:341
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:391
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:267
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:636
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:279
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:648
 msgid "Done"
 msgstr "Concluído"
 
@@ -4168,7 +4171,7 @@ msgstr "Ecovila"
 #: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:359
 #: apps/web/src/features/home/ui/report-page.tsx:85
 #: apps/web/src/features/posts/ui/my-posts-page.tsx:117
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:115
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:118
 msgid "Edit"
 msgstr "Editar"
 
@@ -4281,7 +4284,7 @@ msgstr "Idosos"
 #: apps/web/src/features/pools/ui/pool-details-rows.tsx:69
 #: apps/web/src/features/pools/ui/pool-info-panel.tsx:64
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:55
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:442
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:454
 msgid "Email"
 msgstr "E-mail"
 
@@ -4544,7 +4547,7 @@ msgstr "Cada conta recebe uma cartão de início de sessão. Vincular "
 "{providerLabel} acrescenta outra forma de iniciar sessão."
 
 #: apps/web/src/components/activity/routed-swap-activity.tsx:15
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:88
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:36
 msgid "Exchange failed"
 msgstr "A troca falhou"
 
@@ -4557,6 +4560,7 @@ msgstr "Taxa de câmbio"
 #~ msgid "Exchange rate relative to the default voucher ({unitSymbol})"
 #~ msgstr "Taxa de câmbio relativa ao vale predefinido ({unitSymbol})"
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:38
 #: apps/web/src/features/credit/ui/credit-failure-notice.tsx:60
 msgid "Exchange unavailable"
 msgstr "Troca indisponível"
@@ -4571,7 +4575,7 @@ msgid "Exchange would fail: {0}"
 msgstr "A troca falharia: {0}"
 
 #: apps/web/src/components/activity/routed-swap-activity.tsx:13
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:90
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:40
 msgid "Exchanged"
 msgstr "Trocado"
 
@@ -4579,7 +4583,7 @@ msgstr "Trocado"
 msgid "Exchanging"
 msgstr "A trocar"
 
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:92
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:42
 msgid "Exchanging…"
 msgstr "A trocar…"
 
@@ -5223,6 +5227,7 @@ msgid "I have saved this key. If lost, my wallet cannot be recovered."
 msgstr "Guardei esta chave. Se a perder, não será possível recuperar a minha "
 "carteira."
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:157
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:315
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:292
 msgid "I made a swap."
@@ -5256,16 +5261,16 @@ msgid "I sent {amountLabel} to {0}."
 msgstr "Enviei {amountLabel} a {0}."
 
 #: apps/web/src/components/wallet/transfer-details-sheet.tsx:218
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:254
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:266
 msgid "I sent {amountLabel} to {recipientLabel}."
 msgstr "Enviei {amountLabel} a {recipientLabel}."
 
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:284
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:295
 msgid "I sent {amountLabel} to {shareRecipient}."
 msgstr "Enviei {amountLabel} a {shareRecipient}."
 
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:285
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:255
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:296
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:267
 msgid "I sent a payment."
 msgstr "Enviei um pagamento."
 
@@ -5274,6 +5279,7 @@ msgstr "Enviei um pagamento."
 msgid "I swapped {sentLabel} for {amountLabel} in {poolName}."
 msgstr "Troquei {sentLabel} por {amountLabel} em {poolName}."
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:156
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:314
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:291
 msgid "I swapped {sentLabel} for {amountLabel}."
@@ -5501,9 +5507,9 @@ msgstr "Deixe em branco para mostrar o marcador do pedido."
 msgid "Leave without saving?"
 msgstr "Sair sem gravar?"
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:259
 #: apps/web/src/desktop/credit/review-dialog.tsx:129
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:837
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:169
 msgid "Left in your wallet"
 msgstr "Restante na sua carteira"
 
@@ -5781,7 +5787,7 @@ msgstr "A carregar"
 #: apps/web/src/desktop/pools/detail/pool-activity-detail-desk.tsx:223
 #: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:1077
 #: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:145
-#: apps/web/src/desktop/wallet/send-desk.tsx:536
+#: apps/web/src/desktop/wallet/send-desk.tsx:547
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:480
 #: apps/web/src/features/home/ui/activity-page.tsx:214
 #: apps/web/src/features/home/ui/activity-page.tsx:263
@@ -5790,7 +5796,7 @@ msgstr "A carregar"
 msgid "Loading activity…"
 msgstr "A carregar a atividade…"
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:579
+#: apps/web/src/desktop/wallet/send-desk.tsx:590
 #: apps/web/src/features/wallet/ui/address-book-sheet.tsx:48
 msgid "Loading address book…"
 msgstr "A carregar o livro de endereços…"
@@ -5928,7 +5934,7 @@ msgstr "A carregar fontes de preços…"
 msgid "Loading private attachment…"
 msgstr "A carregar o ficheiro em anexo privado…"
 
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:211
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:78
 msgid "Loading receipt…"
 msgstr "A carregar o recibo…"
 
@@ -5963,8 +5969,8 @@ msgstr "A carregar as etiquetas…"
 msgid "Loading the editor…"
 msgstr "A carregar o editor…"
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:264
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:147
+#: apps/web/src/desktop/wallet/send-desk.tsx:268
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:157
 msgid "Loading tokens…"
 msgstr "A carregar tokens…"
 
@@ -6037,6 +6043,7 @@ msgstr "A carregar o seu perfil…"
 #: apps/web/src/components/vouchers/voucher-detail-sections.tsx:393
 #: apps/web/src/components/vouchers/voucher-detail-sections.tsx:528
 #: apps/web/src/components/vouchers/voucher-summary.tsx:143
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:188
 #: apps/web/src/components/wants/want-detail.tsx:292
 #: apps/web/src/desktop/catalogs/catalog-create-desk.tsx:37
 #: apps/web/src/desktop/catalogs/catalog-desk.tsx:45
@@ -6098,7 +6105,7 @@ msgstr "Dinheiro local e M-Pesa"
 #: apps/web/src/features/onboarding/ui/onboarding-profile-form.tsx:70
 #: apps/web/src/features/pools/ui/pool-details-rows.tsx:65
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:45
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:466
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:478
 msgid "Location"
 msgstr "Localização"
 
@@ -6262,7 +6269,7 @@ msgstr "Destinatários correspondentes"
 #: apps/web/src/desktop/credit/get-desk.tsx:308
 #: apps/web/src/desktop/credit/route-details.tsx:212
 #: apps/web/src/desktop/pools/detail/pool-manage-desk.tsx:449
-#: apps/web/src/desktop/wallet/send-desk.tsx:252
+#: apps/web/src/desktop/wallet/send-desk.tsx:256
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:440
 #: apps/web/src/features/pools/ui/pool-controls-panel.tsx:430
 #: apps/web/src/features/wallet/ui/withdraw-sheet.tsx:168
@@ -6293,7 +6300,7 @@ msgstr "O conteúdo multimédia deve ser um URL http(s) de um ficheiro carregado
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:140
 #: apps/web/src/features/messaging/ui/message-composer.tsx:98
 #: apps/web/src/features/wallet/hooks/use-send-share-form.ts:91
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:412
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:424
 msgid "Message"
 msgstr "Mensagem"
 
@@ -6303,7 +6310,7 @@ msgid "Message must be 500 characters or fewer"
 msgstr "A mensagem deve ter 500 caracteres ou menos"
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:78
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:353
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:365
 msgid "Message or order shared."
 msgstr "Mensagem ou pedido partilhado."
 
@@ -6313,7 +6320,7 @@ msgid "Message requests"
 msgstr "Pedidos de mensagem"
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:80
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:355
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:367
 msgid "Message shared."
 msgstr "Mensagem partilhada."
 
@@ -6325,7 +6332,7 @@ msgid "Messages"
 msgstr "Mensagens"
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:67
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:344
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:356
 msgid "Messages are available only for registered Cosmo users."
 msgstr "As mensagens só estão disponíveis para utilizadores registados da "
 "Cosmo."
@@ -6334,9 +6341,10 @@ msgstr "As mensagens só estão disponíveis para utilizadores registados da "
 msgid "Metre"
 msgstr "Metro"
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:67
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:253
 #: apps/web/src/desktop/credit/review-dialog.tsx:73
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:785
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:163
 msgid "Minimum received"
 msgstr "Mínimo recebido"
 
@@ -6642,16 +6650,16 @@ msgstr "Nenhum de vocês pode enviar mensagens. Só você pode pedir para voltar
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:1063
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:1064
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:261
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:214
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:225
 #: apps/web/src/features/onboarding/ui/onboarding-wallet-step.tsx:318
 #: apps/web/src/features/onboarding/ui/onboarding-wallet-step.tsx:319
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:247
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:218
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:621
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:230
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:633
 msgid "Network"
 msgstr "Rede"
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:364
+#: apps/web/src/desktop/wallet/send-desk.tsx:368
 msgid "Network fee"
 msgstr "Taxa de rede"
 
@@ -7158,7 +7166,7 @@ msgstr "Ainda não há avaliações."
 #~ msgid "No route from your vouchers reaches {targetSymbol}."
 #~ msgstr "Nenhuma rota a partir dos seus vales chega a {targetSymbol}."
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:583
+#: apps/web/src/desktop/wallet/send-desk.tsx:594
 #: apps/web/src/features/wallet/ui/address-book-sheet.tsx:53
 msgid "No saved recipients yet."
 msgstr "Ainda não há destinatários guardados."
@@ -7173,8 +7181,8 @@ msgstr "Não há sugestões disponíveis."
 msgid "No tags found."
 msgstr "Não foram encontradas etiquetas."
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:270
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:145
+#: apps/web/src/desktop/wallet/send-desk.tsx:274
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:155
 msgid "No tokens available"
 msgstr "Não existem tokens disponíveis"
 
@@ -7689,7 +7697,7 @@ msgid "Optional"
 msgstr "Opcional"
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:148
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:420
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:432
 msgid "Optional message"
 msgstr "Mensagem opcional"
 
@@ -7974,8 +7982,8 @@ msgstr "Código QR de pagamento"
 
 #: apps/web/src/components/wallet/transfer-details-sheet.tsx:213
 #: apps/web/src/desktop/activity/transactions-desk.tsx:790
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:281
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:251
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:292
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:263
 msgid "Payment receipt"
 msgstr "Recibo de pagamento"
 
@@ -7985,6 +7993,7 @@ msgstr "Estado do pagamento desconhecido"
 
 #: apps/web/src/components/messaging/conversation-row.tsx:43
 #: apps/web/src/components/messaging/post-requests-section.tsx:85
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:287
 #: apps/web/src/desktop/messaging/conversation-list-desk.tsx:182
 #: apps/web/src/desktop/messaging/thread-desk.tsx:67
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:1095
@@ -7993,18 +8002,17 @@ msgstr "Estado do pagamento desconhecido"
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:85
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:160
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:384
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:109
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:207
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:227
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:111
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:218
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:238
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:675
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:202
 #: apps/web/src/features/onboarding/ui/onboarding-wallet-step.tsx:367
 #: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:73
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:156
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:70
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:143
 #: apps/web/src/features/wallet/ui/collect-page.tsx:444
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:157
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:169
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:417
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:523
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:657
@@ -8075,7 +8083,7 @@ msgstr "Permacultura"
 #: apps/web/src/features/pools/ui/pool-details-rows.tsx:75
 #: apps/web/src/features/pools/ui/pool-info-panel.tsx:86
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:61
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:454
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:466
 msgid "Phone"
 msgstr "Telefone"
 
@@ -8251,6 +8259,7 @@ msgstr "A descrição do fundo deve ter 500 caracteres ou menos"
 msgid "Pool details updated."
 msgstr "Detalhes do fundo atualizados."
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:233
 #: apps/web/src/desktop/credit/review-dialog.tsx:110
 #: apps/web/src/desktop/credit/route-details.tsx:110
 #: apps/web/src/desktop/pools/detail/pool-activity-detail-desk.tsx:100
@@ -8261,7 +8270,6 @@ msgstr "Detalhes do fundo atualizados."
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:321
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:476
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:825
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:143
 #: apps/web/src/features/pools/ui/pool-activity-details-sheet.tsx:89
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:113
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:332
@@ -8845,6 +8853,7 @@ msgstr "A cartão de início de sessão está protegida. Mantenha a palavra-pass
 
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:83
 #: apps/web/src/components/activity/swap-activity.tsx:51
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:238
 #: apps/web/src/desktop/activity/transactions-desk.tsx:853
 #: apps/web/src/desktop/credit/review-dialog.tsx:112
 #: apps/web/src/desktop/credit/route-details.tsx:127
@@ -8855,7 +8864,6 @@ msgstr "A cartão de início de sessão está protegida. Mantenha a palavra-pass
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:321
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:482
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:830
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:148
 #: apps/web/src/features/pools/ui/pool-activity-details-sheet.tsx:104
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:126
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:341
@@ -9089,13 +9097,13 @@ msgstr "Receber vales"
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:76
 #: apps/web/src/components/activity/activity-filter-sheet.tsx:33
 #: apps/web/src/components/vouchers/voucher-detail-sections.tsx:484
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:243
 #: apps/web/src/desktop/activity/transactions-desk.tsx:203
 #: apps/web/src/desktop/activity/transactions-desk.tsx:606
 #: apps/web/src/desktop/activity/transactions-desk.tsx:740
 #: apps/web/src/desktop/activity/transactions-desk.tsx:846
 #: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:957
 #: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:76
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:153
 #: apps/web/src/features/home/ui/activity-page.tsx:500
 msgid "Received"
 msgstr "Recebido"
@@ -9116,7 +9124,7 @@ msgstr "Recentes"
 msgid "Recent collections"
 msgstr "Cobranças recentes"
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:525
+#: apps/web/src/desktop/wallet/send-desk.tsx:536
 #: apps/web/src/features/wallet/ui/send-recipient-page.tsx:223
 msgid "Recent recipients"
 msgstr "Destinatários recentes"
@@ -9134,17 +9142,17 @@ msgstr "Destinatários recentes"
 #: apps/web/src/desktop/safe/safe-pending-desk.tsx:185
 #: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:377
 #: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:389
-#: apps/web/src/desktop/wallet/send-desk.tsx:321
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:174
+#: apps/web/src/desktop/wallet/send-desk.tsx:325
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:185
 #: apps/web/src/desktop/wallet/send-review-dialog.tsx:82
 #: apps/web/src/features/pools/ui/pool-controls-panel.tsx:353
 #: apps/web/src/features/pools/ui/pool-controls-panel.tsx:369
 #: apps/web/src/features/pools/ui/pool-controls-panel.tsx:490
 #: apps/web/src/features/safe/ui/safe-pending-sheet.tsx:180
 #: apps/web/src/features/safe/ui/safe-pending-sheet.tsx:190
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:327
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:205
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:613
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:366
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:217
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:625
 msgid "Recipient"
 msgstr "Destinatário"
 
@@ -9152,7 +9160,7 @@ msgstr "Destinatário"
 #~ msgid "Recipient ENS, phone or address"
 #~ msgstr "ENS, telefone ou endereço do destinatário"
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:199
+#: apps/web/src/desktop/wallet/send-desk.tsx:203
 #: apps/web/src/features/wallet/ui/send-recipient-page.tsx:144
 msgid "Recipient username, pool name, phone or address"
 msgstr "Nome de utilizador, nome do fundo, telefone ou endereço do destinatário"
@@ -9173,6 +9181,8 @@ msgstr "Volte a ligar a carteira que publicou este vale para emitir a respetiva 
 #~ msgstr "Volte a ligar a carteira que publicou este vale para o emitir."
 
 #: apps/web/src/components/vouchers/voucher-summary.tsx:356
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:129
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:135
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:332
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:337
 #: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:163
@@ -9191,6 +9201,10 @@ msgstr "Resgate este vale novamente para atualizar sua avaliação."
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:104
 msgid "Redeem this voucher to leave a review within seven days."
 msgstr "Resgate este vale para deixar uma avaliação em até sete dias."
+
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:190
+msgid "Redeem unavailable."
+msgstr "Não é possível resgatar este vale."
 
 #: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:376
 #: apps/web/src/desktop/vouchers/create/place-step.tsx:258
@@ -9782,8 +9796,8 @@ msgstr "Retiro"
 #: apps/web/src/features/posts/ui/post-voucher-picker.tsx:213
 #: apps/web/src/features/safe/ui/safe-queue-notice.tsx:30
 #: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:493
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:335
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:389
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:347
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:401
 #: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:154
 #: apps/web/src/features/wants/ui/want-detail-page.tsx:47
 #: apps/web/src/features/wants/ui/want-form-page.tsx:38
@@ -9805,19 +9819,19 @@ msgstr "Tentar novamente a ligação"
 msgid "Reverse swap direction"
 msgstr "Inverter a direção da troca"
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:287
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:157
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:91
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:107
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:202
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:93
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:109
 #: apps/web/src/features/pools/hooks/use-pool-deployment-receipt.ts:49
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:168
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:167
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:172
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:179
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:184
 msgid "Reverted"
 msgstr "Revertido"
 
 #: apps/web/src/desktop/credit/get-desk.tsx:212
-#: apps/web/src/desktop/wallet/send-desk.tsx:387
+#: apps/web/src/desktop/wallet/send-desk.tsx:391
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:259
 msgid "Review"
 msgstr "Rever"
@@ -9829,6 +9843,7 @@ msgstr "Reveja esta transação na sua carteira multisig."
 
 #: apps/web/src/components/account-retirement/retire-account-section.tsx:168
 #: apps/web/src/components/vouchers/voucher-detail-sections.tsx:158
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:99
 #: apps/web/src/desktop/market/place-panel.tsx:63
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:303
 #: apps/web/src/desktop/vouchers/detail/voucher-section-nav.tsx:34
@@ -10304,8 +10319,8 @@ msgstr "Ver todos os resultados para “{deferred}”"
 msgid "Select {name}"
 msgstr "Selecionar {name}"
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:268
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:143
+#: apps/web/src/desktop/wallet/send-desk.tsx:272
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:153
 #: apps/web/src/features/wallet/ui/token-picker-sheet.tsx:46
 msgid "Select a token"
 msgstr "Selecione um token"
@@ -10375,22 +10390,26 @@ msgstr "Vender para uma conta bancária"
 
 #: apps/web/src/components/account-retirement/recovery-page.tsx:131
 #: apps/web/src/components/vouchers/voucher-summary.tsx:345
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:148
 #: apps/web/src/desktop/messaging/composer-desk.tsx:143
 #: apps/web/src/desktop/shell/command-palette.tsx:101
 #: apps/web/src/desktop/shell/crumbs.tsx:32
 #: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:148
 #: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:151
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:317
-#: apps/web/src/desktop/wallet/send-desk.tsx:185
+#: apps/web/src/desktop/wallet/send-desk.tsx:189
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:348
 #: apps/web/src/features/home/ui/wallet-page.tsx:76
 #: apps/web/src/features/messaging/ui/message-composer.tsx:141
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:84
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:243
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:89
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:253
 msgid "Send"
 msgstr "Enviar"
 
 #. placeholder {0}: details.receiveSymbol
+#. placeholder {0}: receipt.voucherSymbol
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:142
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:148
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:345
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:330
 msgid "Send {0}"
@@ -10447,34 +10466,34 @@ msgstr "Enviar para {label}"
 msgid "Send xDAI as instructed."
 msgstr "Envie xDAI conforme indicado."
 
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:93
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:152
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:95
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:164
 msgid "Sending"
 msgstr "A enviar"
 
 #: apps/web/src/components/messaging/operator-helpdesk-composer.tsx:123
 #: apps/web/src/desktop/messaging/composer-desk.tsx:143
-#: apps/web/src/desktop/wallet/send-desk.tsx:387
+#: apps/web/src/desktop/wallet/send-desk.tsx:391
 #: apps/web/src/desktop/wallet/send-review-dialog.tsx:110
 #: apps/web/src/features/messaging/ui/message-composer.tsx:141
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:243
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:348
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:253
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:387
 msgid "Sending…"
 msgstr "A enviar…"
 
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:70
 #: apps/web/src/components/activity/activity-filter-sheet.tsx:32
 #: apps/web/src/components/vouchers/voucher-detail-sections.tsx:486
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:228
 #: apps/web/src/desktop/activity/transactions-desk.tsx:202
 #: apps/web/src/desktop/activity/transactions-desk.tsx:608
 #: apps/web/src/desktop/activity/transactions-desk.tsx:742
 #: apps/web/src/desktop/activity/transactions-desk.tsx:840
 #: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:956
 #: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:78
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:89
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:138
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:91
 #: apps/web/src/features/home/ui/activity-page.tsx:502
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:193
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:205
 msgid "Sent"
 msgstr "Enviado"
 
@@ -10539,7 +10558,8 @@ msgstr "A configurar a sua carteira…"
 msgid "Settings"
 msgstr "Definições"
 
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:157
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:186
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:247
 msgid "Settling…"
 msgstr "A liquidar…"
 
@@ -10552,7 +10572,7 @@ msgstr "A liquidar…"
 #: apps/web/src/desktop/wants/want-place-desk.tsx:119
 #: apps/web/src/features/wallet/ui/receive-page.tsx:142
 #: apps/web/src/features/wallet/ui/receive-poster-sheet.tsx:246
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:519
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:531
 #: apps/web/src/hooks/use-share-link.ts:40
 msgid "Share"
 msgstr "Partilhar"
@@ -10604,7 +10624,7 @@ msgid "Shared by {0}"
 msgstr "Partilhado por {0}"
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:221
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:519
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:531
 msgid "Sharing…"
 msgstr "A partilhar…"
 
@@ -11022,6 +11042,7 @@ msgid "Starts {starts}"
 msgstr "Começa {starts}"
 
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:65
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:284
 #: apps/web/src/components/wallet/transfer-details-sheet.tsx:137
 #: apps/web/src/desktop/activity/transactions-desk.tsx:330
 #: apps/web/src/desktop/activity/transactions-desk.tsx:753
@@ -11031,14 +11052,13 @@ msgstr "Começa {starts}"
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:279
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:399
 #: apps/web/src/desktop/posts/my-posts-desk.tsx:29
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:234
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:245
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:524
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:614
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:199
 #: apps/web/src/features/pools/ui/pool-activity-details-sheet.tsx:70
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:437
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:230
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:626
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:242
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:638
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:483
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:591
 msgid "Status"
@@ -11060,9 +11080,9 @@ msgstr "Passos"
 msgid "Storytelling"
 msgstr "Narração de histórias"
 
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:220
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:231
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:251
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:222
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:234
 msgid "Submitted"
 msgstr "Submetido"
 
@@ -11215,6 +11235,8 @@ msgid "Swap in this pool to leave a review within seven days."
 msgstr "Faça uma troca neste pool para deixar uma avaliação no prazo de sete "
 "dias."
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:122
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:153
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:309
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:286
 msgid "Swap receipt"
@@ -12164,16 +12186,16 @@ msgstr "O título deve ter 200 caracteres ou menos"
 #: apps/web/src/desktop/activity/transactions-desk.tsx:780
 #: apps/web/src/desktop/pools/detail/pool-activity-detail-desk.tsx:159
 #: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:86
-#: apps/web/src/desktop/wallet/send-desk.tsx:189
+#: apps/web/src/desktop/wallet/send-desk.tsx:193
 #: apps/web/src/features/home/ui/activity-page.tsx:520
 #: apps/web/src/features/pools/ui/pool-activity-details-sheet.tsx:157
 #: apps/web/src/features/pools/ui/pool-activity-panel.tsx:218
 #: apps/web/src/features/wallet/ui/collect-page.tsx:138
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:93
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:98
 msgid "To"
 msgstr "Para"
 
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:143
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:154
 msgid "to <0>{shareRecipient}</0>"
 msgstr "para <0>{shareRecipient}</0>"
 
@@ -12227,7 +12249,7 @@ msgstr "Taxas totais"
 msgid "Total value"
 msgstr "Valor total"
 
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:185
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:271
 msgid "Tracking ID"
 msgstr "ID de acompanhamento"
 
@@ -12236,16 +12258,16 @@ msgid "Training"
 msgstr "Formação"
 
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:103
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:264
 #: apps/web/src/desktop/activity/transactions-desk.tsx:781
 #: apps/web/src/desktop/activity/transactions-desk.tsx:891
 #: apps/web/src/desktop/pools/detail/pool-activity-detail-desk.tsx:174
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:251
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:196
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:207
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:664
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:174
 #: apps/web/src/features/pools/ui/pool-activity-details-sheet.tsx:166
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:243
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:214
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:226
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:517
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:651
 msgid "Transaction"
@@ -12269,12 +12291,12 @@ msgstr "Hash da transação"
 #: apps/web/src/desktop/activity/transactions-desk.tsx:700
 #: apps/web/src/desktop/pools/pool-receipt-desk.tsx:129
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:173
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:202
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:213
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:670
 #: apps/web/src/features/pools/hooks/use-pool-activity-details.ts:60
 #: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:128
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:184
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:143
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:155
 msgid "Transaction hash copied"
 msgstr "Hash da transação copiado"
 
@@ -12378,8 +12400,8 @@ msgstr "Viagem"
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:164
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:183
 #: apps/web/src/desktop/wallet/receive-poster-dialog.tsx:184
-#: apps/web/src/desktop/wallet/send-desk.tsx:282
-#: apps/web/src/desktop/wallet/send-desk.tsx:545
+#: apps/web/src/desktop/wallet/send-desk.tsx:286
+#: apps/web/src/desktop/wallet/send-desk.tsx:556
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:306
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:396
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:576
@@ -12484,7 +12506,7 @@ msgstr "Não foi possível carregar o idioma. Voltámos ao inglês."
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:162
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:372
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:216
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:71
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:73
 #: apps/web/src/features/catalogs/ui/catalog-member-picker.tsx:314
 #: apps/web/src/features/home/hooks/use-notification-settings.tsx:206
 #: apps/web/src/features/home/hooks/use-notification-settings.tsx:215
@@ -12500,7 +12522,7 @@ msgstr "Não foi possível carregar o idioma. Voltámos ao inglês."
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:48
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:145
 #: apps/web/src/features/wallet/hooks/use-send-payment.ts:130
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:112
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:115
 msgid "Unavailable"
 msgstr "Não disponível"
 
@@ -12742,7 +12764,7 @@ msgid "Use letters and numbers, for example KES"
 msgstr "Use letras e números, por exemplo KES"
 
 #. placeholder {0}: payment.maxAmount
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:222
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:232
 msgid "Use max · {0}"
 msgstr "Usar o máximo · {0}"
 
@@ -12831,7 +12853,7 @@ msgstr "Nome de utilizador, endereço ou número de telefone"
 msgid "Uses voucher rates set for this pool"
 msgstr "Usa as taxas de câmbio dos vales definidas para este fundo"
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:351
+#: apps/web/src/desktop/wallet/send-desk.tsx:355
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:243
 msgid "Value"
 msgstr "Valor"
@@ -12979,14 +13001,15 @@ msgstr "vale"
 #: apps/web/src/desktop/vouchers/create/voucher-preview.tsx:110
 #: apps/web/src/desktop/vouchers/create/wizard-steps.tsx:12
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:82
-#: apps/web/src/desktop/wallet/send-desk.tsx:298
-#: apps/web/src/desktop/wallet/send-desk.tsx:428
+#: apps/web/src/desktop/wallet/send-desk.tsx:302
+#: apps/web/src/desktop/wallet/send-desk.tsx:434
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:201
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:96
 #: apps/web/src/features/home/ui/marketplace-page.tsx:428
 #: apps/web/src/features/key-rotation/ui/rotation-labels.ts:13
 #: apps/web/src/features/pools/ui/pool-activity-details-sheet.tsx:135
 #: apps/web/src/features/posts/hooks/use-post-editor.ts:149
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:335
 msgid "Voucher"
 msgstr "Vale"
 
@@ -13216,9 +13239,9 @@ msgid "Waiting for earlier multisig transactions to execute."
 msgstr "A aguardar a execução das transações multissig anteriores."
 
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:143
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:153
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:164
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:154
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:154
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:166
 msgid "Waiting for on-chain confirmation"
 msgstr "A aguardar a confirmação em cadeia"
 
@@ -13705,7 +13728,7 @@ msgstr "Ainda não escreveu nenhuma publicação."
 msgid "You receive"
 msgstr "Recebe"
 
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:114
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:65
 msgid "You received"
 msgstr "Recebeu"
 
@@ -13730,7 +13753,7 @@ msgstr "Você assinou a rejeição"
 msgid "You spend"
 msgstr "Gasta"
 
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:113
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:59
 msgid "You spent"
 msgstr "Gastou"
 

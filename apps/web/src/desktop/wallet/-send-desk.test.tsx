@@ -1,24 +1,28 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { getAddress } from "viem";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 const SENDER = "0x1a3E18f7329bb8b533E5Be0D8B176eE1ed73563d";
-const RECIPIENT = "0x2b4F29a8438cc9c644F6Cf1E9C287fF2fe84674e";
+const RECIPIENT = getAddress("0x2b4f29a8438cc9c644f6cf1e9c287ff2fe84674e");
+const OTHER_RECIPIENT = "0x3333333333333333333333333333333333333333";
 const TOKEN = "0x1111111111111111111111111111111111111111";
 const SECOND_TOKEN = "0x2222222222222222222222222222222222222222";
 const LONG_NAME = "Maria Fernanda de los Angeles Rodriguez-Hernandez Cooperativa Agricola del Sur";
+const SWAP_TRACKING = "f47ac10b-58cc-4372-a567-0e02b2c3d479";
 
 const mocks = vi.hoisted(() => ({
   navigate: vi.fn(),
   send: { mutateAsync: vi.fn(), isPending: false, error: null as Error | null },
   upsert: { mutateAsync: vi.fn(), isPending: false },
   token: { balance: "1000", decimals: 2, sharedTicker: false },
+  search: {} as Record<string, unknown>,
 }));
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => mocks.navigate,
   useRouterState: ({ select }: { select: (state: unknown) => unknown }) =>
-    select({ location: { search: {} } }),
+    select({ location: { search: mocks.search } }),
 }));
 vi.mock("wagmi", () => ({ useConnection: () => ({ address: SENDER }) }));
 vi.mock("#/features/webauthn/hooks/use-calibur-delegation", () => ({
@@ -103,9 +107,10 @@ vi.mock("#/desktop/wallet/send-recipient-field", () => ({
       value={value}
       onChange={(event) => {
         onValueChange(event.target.value);
+        const address = event.target.value;
         onRecipientChange(
-          event.target.value === RECIPIENT
-            ? { name: LONG_NAME, address: RECIPIENT, source: "manual" }
+          address === RECIPIENT || address === OTHER_RECIPIENT
+            ? { name: LONG_NAME, address, source: "manual" }
             : null,
         );
       }}
@@ -115,10 +120,10 @@ vi.mock("#/desktop/wallet/send-recipient-field", () => ({
 
 import { SendDesk } from "./send-desk";
 
-function mount() {
+function mount(step: "recipient" | "amount" = "recipient") {
   return render(
     <QueryClientProvider client={new QueryClient()}>
-      <SendDesk step="recipient" />
+      <SendDesk step={step} />
     </QueryClientProvider>,
   );
 }
@@ -139,6 +144,7 @@ beforeEach(() => {
   mocks.token.balance = "1000";
   mocks.token.decimals = 2;
   mocks.token.sharedTicker = false;
+  mocks.search = {};
   mocks.send.mutateAsync.mockResolvedValue({ trackingId: "track-1", valuationSnapshots: [] });
   mocks.upsert.mutateAsync.mockResolvedValue(undefined);
   Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
@@ -272,6 +278,49 @@ describe("Send page", () => {
       }),
     );
   });
+
+  it.each([RECIPIENT, OTHER_RECIPIENT])(
+    "reviews a seeded decimal redemption and preserves its return only for the original issuer (%s)",
+    async (recipient) => {
+      mocks.token.balance = "4";
+      mocks.token.decimals = 7;
+      mocks.search = {
+        token: TOKEN,
+        recipient: RECIPIENT,
+        amount: "0.0000002",
+        returnSwapTrackingId: SWAP_TRACKING,
+        returnSwapCredit: 1,
+      };
+      mount("amount");
+      const input = screen.getByRole("textbox", { name: "Amount" }) as HTMLInputElement;
+      expect(input.value).toBe("0.0000002");
+      if (recipient !== RECIPIENT) {
+        fireEvent.change(screen.getByRole("textbox", { name: /Recipient username/ }), {
+          target: { value: recipient },
+        });
+      }
+      fireEvent.click(screen.getByRole("button", { name: "Review" }));
+      const dialog = await screen.findByRole("dialog");
+      expect(dialog.textContent).toContain("0.0000002 RIV");
+      expect(mocks.send.mutateAsync).not.toHaveBeenCalled();
+      fireEvent.click(within(dialog).getByRole("button", { name: "Confirm and send" }));
+
+      await waitFor(() => expect(mocks.navigate).toHaveBeenCalledTimes(1));
+      expect(mocks.send.mutateAsync).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          tokenAddress: TOKEN,
+          recipientAddress: recipient,
+          amountRaw: "2",
+        }),
+      );
+      const search = mocks.navigate.mock.calls[0]?.[0].search;
+      if (recipient === RECIPIENT) {
+        expect(search).toMatchObject({ returnSwapTrackingId: SWAP_TRACKING, returnSwapCredit: 1 });
+      } else {
+        expect(search).not.toHaveProperty("returnSwapTrackingId");
+      }
+    },
+  );
 
   it("shows the whole recipient name and address in the review, with Copy", async () => {
     mount();

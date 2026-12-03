@@ -15,6 +15,14 @@ export const receiptUoaSchema = z
   .optional()
   .catch(undefined);
 
+/** Internal return target for a redemption from a routed exchange receipt. */
+export const sendSwapReturnSearchSchema = z.object({
+  returnSwapTrackingId: z.uuid().optional().catch(undefined),
+  returnSwapCredit: z.literal(1).optional().catch(undefined),
+});
+
+export type SendSwapReturn = z.infer<typeof sendSwapReturnSearchSchema>;
+
 /**
  * Reload-safe receipt state. The valuation is an informational snapshot only;
  * the relay and transaction remain authoritative for the transferred amount.
@@ -36,6 +44,7 @@ export const sendReceiptSearchSchema = z
     uoaUnavailable: z.boolean().optional().catch(undefined),
     /** Pool the send started from, so Done returns there instead of the wallet. */
     returnPool: z.string().optional().catch(undefined),
+    ...sendSwapReturnSearchSchema.shape,
   })
   .transform(({ uoaValue, uoa, uoaUnavailable, ...receipt }) => {
     const hasValuation = uoaValue !== undefined && uoa !== undefined;

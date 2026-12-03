@@ -44,6 +44,8 @@ export function SendReceiptDesk() {
     uoa,
     uoaUnavailable,
     returnPool,
+    returnSwapTrackingId,
+    returnSwapCredit,
   } = useSearch({ from: "/_nav/wallet/send/receipt" });
   useDeskTrailLabel(symbol ?? null);
   const tracking = useOtxTracking(trackingId ?? null, {
@@ -115,6 +117,15 @@ export function SendReceiptDesk() {
       void navigate({
         to: "/pools/$poolAddress",
         params: { poolAddress: returnPool },
+        replace: true,
+      });
+      return;
+    }
+    if (returnSwapTrackingId) {
+      void navigate({
+        to: "/routed-swaps/$trackingId",
+        params: { trackingId: returnSwapTrackingId },
+        search: { credit: returnSwapCredit },
         replace: true,
       });
       return;

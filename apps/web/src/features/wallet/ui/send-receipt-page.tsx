@@ -33,6 +33,7 @@ import { useSendShareForm } from "#/features/wallet/hooks/use-send-share-form";
 import { useStorageOwner } from "#/features/auth/hooks/use-storage-owner";
 import { useAddressBookRecipients } from "#/features/wallet/hooks/use-address-book";
 import { useReverseRecipientResolution } from "#/features/wallet/hooks/use-recipient-resolution";
+import type { SendSwapReturn } from "#/features/wallet/send-receipt-search";
 import { createRelayerClient } from "@clc/api/features/relayer/client";
 import { RELAYER_URL } from "#/lib/relayer-config";
 import { CHAIN_INFO } from "#/lib/chain";
@@ -60,8 +61,10 @@ export function SendReceiptPage({
   uoa,
   uoaUnavailable,
   returnPool,
+  returnSwapTrackingId,
+  returnSwapCredit,
   embedded = false,
-}: {
+}: SendSwapReturn & {
   token?: string;
   trackingId?: string;
   recipient?: string;
@@ -119,6 +122,15 @@ export function SendReceiptPage({
       void navigate({
         to: "/pools/$poolAddress",
         params: { poolAddress: returnPool },
+        replace: true,
+      });
+      return;
+    }
+    if (returnSwapTrackingId) {
+      void navigate({
+        to: "/routed-swaps/$trackingId",
+        params: { trackingId: returnSwapTrackingId },
+        search: { credit: returnSwapCredit },
         replace: true,
       });
       return;
