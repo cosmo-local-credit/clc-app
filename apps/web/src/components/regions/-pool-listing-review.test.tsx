@@ -197,10 +197,13 @@ describe("protected Pool listing review", () => {
   });
 
   it("identifies a denied edit without suggesting the public listing was denied", async () => {
+    const live = { name: "Live Pool", geoLat: 27, geoLng: 89 };
     api.poolListingReview.mockResolvedValue({
       ...detail,
       canDecide: false,
       canDiscard: true,
+      pool: live,
+      proposed: { ...live, name: "Proposed Pool" },
       review: {
         ...detail.review,
         action: "edit",
@@ -211,6 +214,8 @@ describe("protected Pool listing review", () => {
     mount();
     expect(await screen.findByText("Listing changes denied")).toBeTruthy();
     expect(screen.getByText("Try a different location")).toBeTruthy();
+    expect(screen.getByText("Proposed Pool")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Compare map pins" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Resubmit for approval" })).toBeNull();
   });
 });

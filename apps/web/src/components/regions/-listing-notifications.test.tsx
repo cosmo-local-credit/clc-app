@@ -2,12 +2,18 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, expect, it, vi } from "vite-plus/test";
+import { NotificationsSection } from "#/components/messaging/notifications-section";
 import { ListingNotifications, useListingNotifications } from "./listing-notifications";
 
 const mocks = vi.hoisted(() => ({ listingReviews: vi.fn(), auth: vi.fn() }));
 vi.mock("#/lib/api/regions", () => ({ regionsClient: { listingReviews: mocks.listingReviews } }));
 vi.mock("#/features/auth/hooks/use-auth-status", () => ({ useAuthStatus: mocks.auth }));
+vi.mock("#/features/notifications/storage/notification-db", () => ({
+  isNotificationStorageAvailable: () => true,
+  listNotificationInboxMessages: async () => [],
+}));
 vi.mock("@tanstack/react-router", () => ({
+  useRouter: () => ({ navigate: vi.fn() }),
   Link: ({
     children,
     to,
@@ -35,9 +41,9 @@ const base = {
 function Harness() {
   return <ListingNotifications listing={useListingNotifications()} />;
 }
-function mount() {
+function mount(ui = <Harness />) {
   const client = new QueryClient();
-  return render(<Harness />, {
+  return render(ui, {
     wrapper: ({ children }) => (
       <QueryClientProvider client={client}>{children}</QueryClientProvider>
     ),
@@ -46,6 +52,29 @@ function mount() {
 beforeEach(() => {
   mocks.auth.mockReset();
   mocks.listingReviews.mockReset();
+});
+
+it.each([
+  { name: "empty", reviews: [], expected: "No notifications yet." },
+  {
+    name: "regional decision only",
+    reviews: [{ ...base, status: "approved", name: "Older Pool", address: "unknown-pool" }],
+    expected: "Older Pool",
+  },
+])("shows the right mobile inbox state for $name", async ({ reviews, expected }) => {
+  mocks.auth.mockReturnValue({
+    isAuthenticated: true,
+    address,
+    session: { address, role: "USER" },
+  });
+  mocks.listingReviews.mockResolvedValue({ reviews, next: null });
+  mount(<NotificationsSection />);
+  const notice = await screen.findByText(expected);
+  if (reviews.length) {
+    expect(screen.queryByText("No notifications yet.")).toBeNull();
+    expect(notice.closest("a")).toBeNull();
+    expect(notice.closest("p")?.textContent).toContain("was approved");
+  }
 });
 
 it("shows actionable notices to regional staff and follows Pool and public profile links", async () => {

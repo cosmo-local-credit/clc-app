@@ -192,10 +192,16 @@ describe("Global Regions console", () => {
 
   it("looks up an active account and removes its trust only after confirmation", async () => {
     const grant = { id: "2", kind: "account", address: ADDRESS, username: "steward" };
-    const trusted = { ...BHUTAN, revision: 2, trustedAccounts: [grant] };
-    const revoked = { ...BHUTAN, revision: 3, trustedAccounts: [] };
+    const unnamed = {
+      id: "9",
+      kind: "account",
+      address: "0x3333333333333333333333333333333333333333",
+      username: null,
+    };
+    const trusted = { ...BHUTAN, revision: 2, trustedAccounts: [grant, unnamed] };
+    const revoked = { ...BHUTAN, revision: 3, trustedAccounts: [unnamed] };
     mock.list
-      .mockResolvedValueOnce([BHUTAN])
+      .mockResolvedValueOnce([{ ...BHUTAN, trustedAccounts: [unnamed] }])
       .mockResolvedValueOnce([trusted])
       .mockResolvedValue([revoked]);
     mock.listUsers.mockResolvedValue({
@@ -205,6 +211,10 @@ describe("Global Regions console", () => {
     mock.revokeTrust.mockResolvedValue(revoked);
     mount();
     await openRegion();
+    const unnamedButton = `Remove trust for ${unnamed.address}`;
+    expect(
+      screen.getByRole("button", { name: unnamedButton }).closest("li")?.textContent,
+    ).toContain("Account");
     const search = screen.getByRole("textbox", { name: "Trusted wallet address" });
     fireEvent.change(search, { target: { value: ADDRESS } });
     fireEvent.click(screen.getByRole("button", { name: "Find trusted account" }));
@@ -217,8 +227,11 @@ describe("Global Regions console", () => {
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     fireEvent.click(screen.getByRole("button", { name: "Remove trust for steward" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirm removal" }));
-    expect(await screen.findByText("No trusted accounts in this region.")).toBeTruthy();
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Remove trust for steward" })).toBeNull(),
+    );
     expect(mock.revokeTrust).toHaveBeenCalledWith(BHUTAN.id, "2");
+    expect(screen.getByRole("button", { name: unnamedButton })).toBeTruthy();
   });
 
   it("sends a Safe to the server for verification without requiring an account lookup", async () => {
@@ -233,14 +246,18 @@ describe("Global Regions console", () => {
         new BackendApiError(409, "Safe verification is unavailable. Try again."),
       )
       .mockResolvedValueOnce(trusted);
+    mock.listUsers.mockResolvedValue({ users: [] });
     mock.revokeTrust.mockResolvedValueOnce(BHUTAN);
     mount();
     await openRegion();
-    fireEvent.change(screen.getByRole("combobox", { name: "Trust type" }), {
+    const trustType = screen.getByRole("combobox", { name: "Trust type" });
+    fireEvent.change(trustType, {
       target: { value: "safe" },
     });
-    const verify = screen.getByRole("button", { name: "Verify and trust Safe" });
+    const verify = screen.getByRole<HTMLButtonElement>("button", { name: "Verify and trust Safe" });
     expect(verify).toHaveProperty("disabled", true);
+    await act(async () => fireEvent.submit(verify.form!));
+    expect(mock.grantTrust).not.toHaveBeenCalled();
     fireEvent.change(screen.getByRole("textbox", { name: "Trusted wallet address" }), {
       target: { value: ADDRESS },
     });
@@ -250,7 +267,14 @@ describe("Global Regions console", () => {
     );
     expect(mock.grantTrust).toHaveBeenCalledWith(BHUTAN.id, "safe", ADDRESS);
     expect(mock.listUsers).not.toHaveBeenCalled();
-    fireEvent.click(verify);
+    fireEvent.change(trustType, { target: { value: "account" } });
+    expect(screen.queryByRole("alert")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Find trusted account" }));
+    expect(await screen.findByText("No account was found for this wallet.")).toBeTruthy();
+    expect(mock.grantTrust).toHaveBeenCalledOnce();
+    fireEvent.change(trustType, { target: { value: "safe" } });
+    expect(screen.queryByText("No account was found for this wallet.")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Verify and trust Safe" }));
     const remove = await screen.findByRole("button", { name: `Remove trust for ${ADDRESS}` });
     expect(screen.getByText(/^Safe$/)).toBeTruthy();
     fireEvent.click(remove);

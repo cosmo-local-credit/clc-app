@@ -60,6 +60,7 @@ vi.mock("#/components/reports/report-list", () => ({
 const mocks = vi.hoisted(() => ({
   listingPreview: vi.fn(),
   listingReview: vi.fn(),
+  poolWants: vi.fn(),
   search: {} as Record<string, unknown>,
   auth: {
     state: "authenticated",
@@ -137,6 +138,9 @@ vi.mock("#/features/pools/hooks/use-user-pools", () => ({
 }));
 vi.mock("#/lib/api/regions", () => ({
   regionsClient: { poolListingReview: mocks.listingReview },
+}));
+vi.mock("#/lib/api/wants", () => ({
+  wantsClient: { pool: mocks.poolWants },
 }));
 vi.mock("#/components/regions/pool-listing-review", () => ({
   PoolListingReview: () => <div>Private listing review</div>,
@@ -273,6 +277,7 @@ vi.mock("#/components/ui/markdown-editor", async () => {
 });
 
 import { PoolDetailPage } from "./pool-detail-page";
+import { PoolProfileEditorSheet } from "./pool-profile-editor-sheet";
 
 let queryClient: QueryClient;
 
@@ -335,6 +340,7 @@ const savedProfile = {
 
 beforeEach(() => {
   mocks.listingPreview.mockReset().mockReturnValue({ ready: true, required: false, query: {} });
+  mocks.poolWants.mockReset().mockResolvedValue({ wants: [], first: 0, last: 0 });
   queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   mocks.search = {};
   mocks.vouchersResult.vouchers = [];
@@ -449,9 +455,10 @@ describe("PoolDetailPage pool details editor", () => {
     expect(screen.getByRole("tab", { name: "Activity" })).toBeTruthy();
   });
 
-  it("shows the private review and keeps recovery available while the Pool is pending", () => {
+  it("keeps recovery available and opens the linked Wants tab only once the Pool is approved", async () => {
     mocks.poolResult.data = pool({ listingStatus: "pending" });
-    render(<PoolDetailPage poolAddress={ADDRESS} activeTab="offerings" />);
+    const screenView = () => <PoolDetailPage poolAddress={ADDRESS} activeTab="wants" />;
+    const view = render(screenView());
     expect(screen.getByText("Private listing review")).toBeTruthy();
     expect(screen.getByRole("tabpanel", { name: "Holdings" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Withdraw liquidity" })).toBeTruthy();
@@ -459,6 +466,19 @@ describe("PoolDetailPage pool details editor", () => {
     expect(screen.queryByRole("link", { name: "Deposit" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
     expect(screen.queryByTestId("pool-reviews-panel")).toBeNull();
+    expect(screen.queryByRole("tab", { name: "Wants" })).toBeNull();
+    expect(mocks.poolWants).not.toHaveBeenCalled();
+
+    mocks.poolResult.data = pool({ listingStatus: "approved" });
+    view.rerender(screenView());
+    expect(screen.queryByText("Private listing review")).toBeNull();
+    const wants = screen.getByRole("tabpanel", { name: "Wants" });
+    expect(await within(wants).findByText("No Wants are connected to this pool yet.")).toBeTruthy();
+    expect(mocks.poolWants).toHaveBeenCalledExactlyOnceWith(
+      ADDRESS,
+      expect.objectContaining({ perPage: 20 }),
+      expect.any(AbortSignal),
+    );
   });
 
   it("keeps guest browsing public while hiding wallet and private pool controls", () => {
@@ -768,6 +788,30 @@ describe("PoolDetailPage pool details editor", () => {
     );
     expect(screen.getByRole("dialog")).toBe(dialog);
     expect(name).toHaveProperty("value", "Kilifi Market Traders");
+  });
+
+  it("keeps an unlabeled legacy pin available for policy checks after the session resolves", async () => {
+    const legacy = pool({ locationName: null });
+    const pin = { locationName: "", lat: legacy.geoLat, lng: legacy.geoLng };
+    const target = { poolAddress: ADDRESS };
+    const close = vi.fn();
+    const editor = () => <PoolProfileEditorSheet pool={legacy} open onClose={close} />;
+    const authenticated = { ...mocks.auth };
+    Object.assign(mocks.auth, {
+      state: "loading",
+      isLoading: true,
+      isAuthenticated: false,
+      session: null,
+    });
+    const view = render(editor());
+    await screen.findByRole("dialog");
+    expect(mocks.listingPreview).toHaveBeenLastCalledWith("", pin, true, target);
+
+    Object.assign(mocks.auth, authenticated);
+    view.rerender(editor());
+    expect(mocks.listingPreview).toHaveBeenLastCalledWith(OWNER, pin, true, target);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save changes" })));
+    expect(mocks.updateProfile).not.toHaveBeenCalled();
   });
 
   // The label is an override, and an ordinary metadata save must not create one.

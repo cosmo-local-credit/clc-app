@@ -63,12 +63,18 @@ it("only previews a chosen pin and waits for the authoritative requirement", asy
   ).toBeTruthy();
   expect(previewPoolListing).toHaveBeenCalledWith(27.5, 89.6, expect.any(AbortSignal));
   expect(screen.getByRole("button", { name: "Confirm" })).toHaveProperty("disabled", false);
-  previewPoolListing.mockResolvedValueOnce({ policy: "automatic", policyVersion: "2" });
+  previewPoolListing.mockResolvedValueOnce({ policy: "requiresApproval", policyVersion: "2" });
   mounted.rerender(view(29.5));
+  expect(
+    await screen.findByText("This Pool needs approval before it appears publicly."),
+  ).toBeTruthy();
+  expect(screen.queryByText(/Bhutan/)).toBeNull();
+  previewPoolListing.mockResolvedValueOnce({ policy: "automatic", policyVersion: "3" });
+  mounted.rerender(view(30.5));
   await waitFor(() =>
     expect(screen.getByRole("button", { name: "Confirm" })).toHaveProperty("disabled", false),
   );
-  expect(screen.queryByText(/Bhutan/)).toBeNull();
+  expect(screen.queryByText(/This Pool needs approval/)).toBeNull();
 });
 
 it("keeps an edit from submitting on a failed preview and lets it retry", async () => {

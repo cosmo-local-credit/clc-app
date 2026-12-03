@@ -564,6 +564,14 @@ describe("CreatePoolFlow", () => {
     );
     expect(exitPoolCreateHistoryMock).not.toHaveBeenCalled();
 
+    listingPreview.mockReturnValue({ ready: false, required: true, query: {} });
+    view.rerender(<CreatePoolFlow step="review" />);
+    const publish = screen.getByRole<HTMLButtonElement>("button", { name: "Confirm & Publish" });
+    expect(publish.disabled).toBe(true);
+    await act(async () => fireEvent.submit(publish.form!));
+    expect(deployMutateAsync).toHaveBeenCalledTimes(1);
+    expect(exitPoolCreateHistoryMock).not.toHaveBeenCalled();
+
     listingPreview.mockReturnValue({
       ready: true,
       required: true,

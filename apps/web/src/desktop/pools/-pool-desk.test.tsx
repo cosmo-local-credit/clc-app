@@ -343,9 +343,11 @@ describe("pool detail stacking", () => {
 
   it("removes the swap column, public actions and reviews while the listing is pending", async () => {
     (refs.model.current as { pool: { listingStatus?: string } }).pool.listingStatus = "pending";
-    mount(`/pools/${POOL}?tab=offerings`);
+    mount(`/pools/${POOL}?tab=credit`);
     expect(await screen.findByText("Private listing review")).toBeTruthy();
     expect(screen.getByText("holdings body")).toBeTruthy();
+    expect(screen.queryByRole("tab", { name: "Credit" })).toBeNull();
+    expect(screen.queryByText("credit body")).toBeNull();
     expect(screen.getByRole("button", { name: "Manage" })).toBeTruthy();
     expect(screen.queryByLabelText("Swap panel")).toBeNull();
     expect(screen.queryByRole("link", { name: "Deposit" })).toBeNull();
@@ -372,6 +374,13 @@ describe("pool detail stacking", () => {
 
 describe("pool tabs", () => {
   const tab = (name: string) => screen.getByRole("tab", { name });
+
+  it("opens the Credit panel from a published Pool link", async () => {
+    mount(`/pools/${POOL}?tab=credit`);
+    expect(await screen.findByRole("tabpanel", { name: "Credit" })).toBeTruthy();
+    expect(tab("Credit").getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByText("credit body")).toBeTruthy();
+  });
 
   it("is a tablist with the chosen tab selected and its panel labelled by it", async () => {
     mount(`/pools/${POOL}`);

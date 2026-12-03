@@ -7,9 +7,10 @@ import { PoolEditDraft } from "./pool-edit-draft";
 
 const address = "0x0000000000000000000000000000000000000001";
 const request = vi.hoisted(() => vi.fn());
+const auth = vi.hoisted(() => vi.fn());
 vi.mock("#/lib/api/regions", () => ({ regionsClient: { poolListingReview: request } }));
 vi.mock("#/features/auth/hooks/use-auth-status", () => ({
-  useAuthStatus: () => ({ session: { address } }),
+  useAuthStatus: auth,
 }));
 
 function mount(version?: string) {
@@ -28,7 +29,10 @@ function mount(version?: string) {
   return close;
 }
 
-beforeEach(() => request.mockReset());
+beforeEach(() => {
+  request.mockReset();
+  auth.mockReset().mockReturnValue({ session: { address } });
+});
 
 it("loads proposed values instead of seeding the editor from the live record", async () => {
   request.mockRejectedValueOnce(new Error("offline")).mockResolvedValue({
@@ -55,5 +59,13 @@ it("allows closing without submitting when the reviewed version no longer matche
 it("does not request private review details when there is no current draft", () => {
   mount();
   expect(screen.getByLabelText("Listing name")).toHaveProperty("value", "Published");
+  expect(request).not.toHaveBeenCalled();
+});
+
+it("waits for a wallet session before reading private draft data", () => {
+  auth.mockReturnValue({ session: undefined });
+  mount("24");
+  expect(screen.getByText("Loading proposed listing…")).toBeTruthy();
+  expect(screen.queryByLabelText("Listing name")).toBeNull();
   expect(request).not.toHaveBeenCalled();
 });

@@ -86,11 +86,17 @@ it("filters the queue and records a reason with the versioned denial", async () 
 });
 
 it("keeps self-review unsubmitted until confirmed and refreshes a rejected decision", async () => {
-  api.poolListingReview.mockResolvedValue({ ...detail, selfReview: true });
+  api.poolListingReview.mockResolvedValue({
+    ...detail,
+    pool: { ...detail.pool, description: null },
+    selfReview: true,
+  });
   api.decidePoolListing.mockRejectedValue(new Error("Review changed"));
   mount();
   fireEvent.click(await screen.findByRole("button", { name: "Review listing" }));
   const button = await screen.findByRole("button", { name: "Confirm approval" });
+  expect(screen.getByText("Thimphu")).toBeTruthy();
+  expect(screen.getByText("Local terms")).toBeTruthy();
   expect(button).toHaveProperty("disabled", true);
   fireEvent.click(screen.getByRole("checkbox"));
   fireEvent.click(button);
