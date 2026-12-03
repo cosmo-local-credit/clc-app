@@ -2,7 +2,16 @@ import {
   regionCountriesQueryOptions,
   regionCountryQueryOptions,
 } from "@clc/api/features/regions/queries";
-import type { Region, RegionBoundary, RegionInput } from "@clc/core/features/regions/logic";
+import {
+  listingKinds,
+  type ListingEditPolicies,
+  type ListingEditPolicy,
+  type ListingPolicies,
+  type ListingPolicy,
+  type Region,
+  type RegionBoundary,
+  type RegionInput,
+} from "@clc/core/features/regions/logic";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
 import { Button } from "#/components/ui/button";
@@ -13,6 +22,13 @@ import { readRegionBoundary } from "./boundary-upload";
 import { RegionMap } from "./region-map.lazy";
 
 type BoundaryMode = "country" | "custom";
+const listingLabels = {
+  catalog: "Catalogs",
+  want: "Wants",
+  voucher: "Vouchers",
+  post: "Posts",
+  pool: "Pools",
+} as const;
 const PREVIEW_ID = "preview";
 const HIGHLIGHT = [PREVIEW_ID];
 const SELECT_STYLE = "h-9 w-full border border-input bg-card px-3 text-sm text-foreground";
@@ -42,6 +58,9 @@ export function RegionEditor({
   const latestUpload = useRef(0);
   const [active, setActive] = useState(region?.active ?? true);
   const [reviewed, setReviewed] = useState(false);
+  const [listingPolicies, setListingPolicies] = useState<ListingPolicies>({});
+  const [listingEditPolicies, setListingEditPolicies] = useState<ListingEditPolicies>({});
+  const reviewableKinds = region ? (region.reviewableKinds ?? []) : ["pool"];
   const [confirmedDeactivation, setConfirmedDeactivation] = useState(false);
   const countries = useQuery({
     ...regionCountriesQueryOptions(clcApi.regions, viewer),
@@ -107,7 +126,15 @@ export function RegionEditor({
         onSubmit={(event) => {
           event.preventDefault();
           if (!canSave || !boundary) return;
-          const common = { name: name.trim(), active, poolApproval: region?.poolApproval ?? false };
+          const common = {
+            name: name.trim(),
+            active,
+            poolApproval: listingPolicies.pool
+              ? listingPolicies.pool === "requiresApproval"
+              : (region?.poolApproval ?? false),
+            ...(Object.keys(listingPolicies).length ? { listingPolicies } : {}),
+            ...(Object.keys(listingEditPolicies).length ? { listingEditPolicies } : {}),
+          };
           save.mutate(
             mode === "country"
               ? { ...common, countryCode, boundary }
@@ -269,6 +296,70 @@ export function RegionEditor({
             {errorMessage(save.error)}
           </p>
         ) : null}
+        <fieldset
+          className="grid grid-cols-1 gap-3 border border-border p-4 sm:grid-cols-2 xl:grid-cols-5"
+          disabled={save.isPending}
+        >
+          <legend className="px-2 text-sm font-semibold">Listing policies</legend>
+          {listingKinds.map((kind) => {
+            const editable = reviewableKinds.includes(kind);
+            const label = listingLabels[kind];
+            const policy =
+              listingPolicies[kind] ??
+              region?.listingPolicies?.[kind] ??
+              (kind === "pool" && region?.poolApproval ? "requiresApproval" : "automatic");
+            const editPolicy =
+              listingEditPolicies[kind] ?? region?.listingEditPolicies?.[kind] ?? "inherit";
+            return (
+              <div key={kind} className="grid content-start gap-2">
+                <p className="text-sm font-semibold">{label}</p>
+                <label className="grid gap-1 text-sm">
+                  New listings
+                  <select
+                    aria-label={`${label} new listings`}
+                    className={SELECT_STYLE}
+                    value={policy}
+                    disabled={!editable}
+                    onChange={(event) =>
+                      setListingPolicies((current) => ({
+                        ...current,
+                        [kind]: event.target.value as ListingPolicy,
+                      }))
+                    }
+                  >
+                    <option value="automatic">Automatic</option>
+                    <option value="requiresApproval">Requires approval</option>
+                  </select>
+                </label>
+                <label className="grid gap-1 text-sm">
+                  Edits
+                  <select
+                    aria-label={`${label} edits`}
+                    className={SELECT_STYLE}
+                    value={editPolicy}
+                    disabled={!editable}
+                    onChange={(event) =>
+                      setListingEditPolicies((current) => ({
+                        ...current,
+                        [kind]: event.target.value as ListingEditPolicy,
+                      }))
+                    }
+                  >
+                    <option value="inherit">Same as new listings</option>
+                    <option value="automatic">Automatic</option>
+                    <option value="requiresApproval">Requires approval</option>
+                  </select>
+                </label>
+                {!editable ? (
+                  <span className="text-xs text-muted-foreground">Approval not available yet</span>
+                ) : (policy === "requiresApproval" || editPolicy === "requiresApproval") &&
+                  !region?.assignedAdmins.length ? (
+                  <span className="text-xs text-muted-foreground">Global admins will review</span>
+                ) : null}
+              </div>
+            );
+          })}
+        </fieldset>
         <div className="flex flex-wrap gap-2">
           <Button type="submit" disabled={!canSave}>
             {save.isPending ? "Saving…" : "Save region"}

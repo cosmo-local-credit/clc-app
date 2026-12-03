@@ -1,3 +1,4 @@
+import { PoolListingPreviewNotice } from "#/components/regions/pool-listing-preview";
 import { poolDeploymentContractCount } from "@clc/core/features/pools/logic";
 import { isHttpUrl } from "@clc/core/lib/contact";
 import { getFieldError } from "@clc/core/lib/forms";
@@ -32,6 +33,7 @@ export function ReviewStepDesk({ pool }: { pool: CreatePoolController }) {
       <DeskTitle>
         <Trans>Confirm and publish</Trans>
       </DeskTitle>
+      <PoolListingPreviewNotice listing={pool.listing} />
 
       <form.Subscribe selector={(state) => state.values}>
         {(values) => (
@@ -78,7 +80,9 @@ export function ReviewStepDesk({ pool }: { pool: CreatePoolController }) {
               </Button>
               <Button
                 type="submit"
-                disabled={!acceptedTerms || !pool.canPublish || pool.logoBusy}
+                disabled={
+                  !acceptedTerms || !pool.canPublish || pool.logoBusy || !pool.listing.ready
+                }
                 pending={publishing}
               >
                 {publishing ? <Trans>Publishing…</Trans> : <Trans>Confirm and publish</Trans>}

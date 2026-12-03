@@ -101,6 +101,7 @@ export function usePoolDeploymentReceipt(trackingId: string | undefined) {
     completedCount,
     contract,
     confirmed,
+    listingStatus: contract?.listingStatus,
     failed,
     failureMessage,
     txHash,

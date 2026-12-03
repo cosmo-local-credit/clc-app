@@ -1,4 +1,4 @@
-import type { Region } from "@clc/core/features/regions/logic";
+import type { ListingReview, Region } from "@clc/core/features/regions/logic";
 import { QueryClient } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { createHttpClient } from "../../client/http-client";
@@ -6,6 +6,9 @@ import { createRegionsClient } from "./client";
 import {
   adminRegionsQueryOptions,
   myRegionsQueryOptions,
+  listingReviewsQueryOptions,
+  poolListingReviewQueryOptions,
+  poolListingPreviewQueryOptions,
   regionCountriesQueryOptions,
   regionCountryQueryOptions,
 } from "./queries";
@@ -140,5 +143,131 @@ describe("region transport", () => {
     } finally {
       query.clear();
     }
+  });
+  it("manages the private trust list with canonical address and the grant ID", async () => {
+    const trusted = {
+      ...region,
+      trustedAccounts: [{ id: "9", kind: "safe", address: staff, username: null }],
+    };
+    const { client, fetch } = setup({ region: trusted });
+    await expect(client.grantTrust(region.id, "safe", staff)).resolves.toEqual(trusted);
+    await client.revokeTrust(region.id, "9");
+    expect(fetch).toHaveBeenNthCalledWith(
+      1,
+      `https://api.test/api/v2/admin/regions/${region.id}/trusted-accounts`,
+      expect.objectContaining({
+        method: "POST",
+        credentials: "include",
+        cache: "no-store",
+        body: JSON.stringify({ kind: "safe", address: staff }),
+      }),
+    );
+    expect(fetch).toHaveBeenNthCalledWith(
+      2,
+      `https://api.test/api/v2/admin/regions/${region.id}/trusted-accounts/9`,
+      expect.objectContaining({
+        method: "DELETE",
+        cache: "no-store",
+      }),
+    );
+  });
+});
+
+describe("listing review transport", () => {
+  const pool = "0x2222222222222222222222222222222222222222";
+  const review: ListingReview = {
+    id: "41",
+    kind: "pool",
+    chainId: 100,
+    address: pool,
+    name: "Thimphu Pool",
+    regionName: "Bhutan",
+    status: "pending",
+    submittedAt: "2026-12-01T00:00:00Z",
+    decidedAt: null,
+    denialReason: null,
+    username: null,
+    profileAddress: null,
+  };
+
+  it("isolates reviewer data and pagination from the creator's outcomes and other viewers", async () => {
+    const { fetch, client } = setup({ reviews: [review], next: "41" });
+    const cache = new QueryClient();
+    const queue = listingReviewsQueryOptions(client, staff, "queue");
+    await cache.fetchInfiniteQuery(queue);
+    await client.listingReviews("queue", "41");
+    expect(fetch.mock.calls[1]?.[0]).toBe(
+      "https://api.test/api/v2/listing-reviews?view=queue&before=41",
+    );
+    expect(
+      cache.getQueryData(listingReviewsQueryOptions(client, staff, "outcomes").queryKey),
+    ).toBeUndefined();
+    expect(
+      cache.getQueryData(listingReviewsQueryOptions(client, pool, "queue").queryKey),
+    ).toBeUndefined();
+    expect(queue.getNextPageParam({ reviews: [review], next: "41" }, [], undefined, [])).toBe("41");
+    cache.clear();
+  });
+
+  it("reads protected detail with cancellation and submits only the chosen review and policy versions", async () => {
+    const record = {
+      pool: { description: null, locationName: "Thimphu", terms: null },
+      review,
+      canDecide: true,
+      canResubmit: false,
+      selfReview: false,
+      preview: null,
+    };
+    const { fetch, client } = setup(record);
+    const cache = new QueryClient();
+    await expect(
+      cache.fetchQuery(poolListingReviewQueryOptions(client, staff, pool)),
+    ).resolves.toEqual(record);
+    const path = `https://api.test/api/v2/pools/${pool}/listing-review`;
+    expect(fetch).toHaveBeenCalledWith(
+      path,
+      expect.objectContaining({
+        credentials: "include",
+        cache: "no-store",
+        signal: expect.any(AbortSignal),
+      }),
+    );
+    const action = setup({ address: pool });
+    const input = { version: "41", status: "denied", reason: "Clarify the terms" } as const;
+    await action.client.decidePoolListing(pool, input);
+    await action.client.resubmitPoolListing(pool, "41", "preview-3");
+    await action.client.discardPoolListingEdit(pool, "41");
+    expect(
+      action.fetch.mock.calls.map(([url, init]) => [
+        url,
+        init?.cache,
+        JSON.parse(init?.body as string),
+      ]),
+    ).toEqual([
+      [`${path}/decision`, "no-store", input],
+      [`${path}/resubmit`, "no-store", { version: "41", policyVersion: "preview-3" }],
+      [`${path}/discard`, "no-store", { version: "41" }],
+    ]);
+    cache.clear();
+  });
+  it("separates create and edit previews at exactly the same coordinates", async () => {
+    const preview = { policy: "requiresApproval", policyVersion: "policy", editVersion: "41" };
+    const { fetch, client } = setup({ preview });
+    const query = new QueryClient();
+    const editing = poolListingPreviewQueryOptions(client, staff, null, null, {
+      poolAddress: pool,
+    });
+    const creating = poolListingPreviewQueryOptions(client, staff, null, null);
+    await expect(query.fetchQuery(editing)).resolves.toEqual(preview);
+    expect(query.getQueryData(creating.queryKey)).toBeUndefined();
+    expect(fetch).toHaveBeenCalledWith(
+      "https://api.test/api/v2/regions/listing-preview",
+      expect.objectContaining({
+        body: JSON.stringify({ geoLat: null, geoLng: null, poolAddress: pool }),
+        signal: expect.any(AbortSignal),
+        cache: "no-store",
+      }),
+    );
+    query.clear();
   });
 });

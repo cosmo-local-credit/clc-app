@@ -11,12 +11,21 @@ const {
   getNameAvailability,
   getTakenSymbols,
   navigateMock,
+  listingPreview,
 } = vi.hoisted(() => ({
   deployMutateAsync: vi.fn(),
   exitPoolCreateHistoryMock: vi.fn(),
   getNameAvailability: vi.fn(),
   getTakenSymbols: vi.fn(),
   navigateMock: vi.fn(),
+  listingPreview: vi.fn(),
+}));
+
+// Listing preview has its own query lifecycle tests. These flow fixtures
+// exercise the existing form paths in an Automatic region.
+vi.mock("#/components/regions/pool-listing-preview", () => ({
+  usePoolListingPreview: listingPreview,
+  PoolListingPreviewNotice: () => null,
 }));
 
 vi.mock("@tanstack/react-router", () => ({
@@ -196,6 +205,7 @@ async function writeTerms(label: string, markdown: string) {
 }
 
 beforeEach(() => {
+  listingPreview.mockReset().mockReturnValue({ ready: true, required: false, query: {} });
   quotaMock.data.pools.canCreate = true;
   quotaMock.isError = false;
   getTakenSymbols.mockImplementation(async (kind: string, prefix: string) => ({
@@ -489,8 +499,16 @@ describe("CreatePoolFlow", () => {
     expect((publish as HTMLButtonElement).disabled).toBe(false);
   });
 
-  it("keeps form state across all three routes and deploys only supported API fields", async () => {
-    deployMutateAsync.mockResolvedValue({ trackingId: "tracking-1" });
+  it("keeps form state and requires a new confirmation when a listing policy changes", async () => {
+    const refreshed = vi.fn();
+    listingPreview.mockReturnValue({
+      ready: true,
+      required: true,
+      query: { data: { policyVersion: "current-policy" }, refetch: refreshed },
+    });
+    deployMutateAsync
+      .mockRejectedValueOnce(new BackendApiError(409, "Policy changed", "LISTING_POLICY_CHANGED"))
+      .mockResolvedValue({ trackingId: "tracking-1" });
     const view = renderFlow(<CreatePoolFlow step="pool" />);
 
     fireEvent.change(screen.getByLabelText("Pool Name"), {
@@ -535,6 +553,32 @@ describe("CreatePoolFlow", () => {
 
     for (const checkbox of screen.getAllByRole("checkbox")) fireEvent.click(checkbox);
     fireEvent.click(screen.getByRole("button", { name: "Confirm & Publish" }));
+    await waitFor(() => expect(refreshed).toHaveBeenCalledOnce());
+    expect(toast.info).toHaveBeenCalledWith(
+      "The listing requirement changed. Review it and try again.",
+    );
+    expect(deployMutateAsync).toHaveBeenCalledTimes(1);
+    expect(deployMutateAsync.mock.calls[0]?.[0]).toHaveProperty(
+      "listingPolicyVersion",
+      "current-policy",
+    );
+    expect(exitPoolCreateHistoryMock).not.toHaveBeenCalled();
+
+    listingPreview.mockReturnValue({ ready: false, required: true, query: {} });
+    view.rerender(<CreatePoolFlow step="review" />);
+    const publish = screen.getByRole<HTMLButtonElement>("button", { name: "Confirm & Publish" });
+    expect(publish.disabled).toBe(true);
+    await act(async () => fireEvent.submit(publish.form!));
+    expect(deployMutateAsync).toHaveBeenCalledTimes(1);
+    expect(exitPoolCreateHistoryMock).not.toHaveBeenCalled();
+
+    listingPreview.mockReturnValue({
+      ready: true,
+      required: true,
+      query: { data: { policyVersion: "replacement-policy" }, refetch: refreshed },
+    });
+    view.rerender(<CreatePoolFlow step="review" />);
+    fireEvent.click(screen.getByRole("button", { name: "Confirm & Publish" }));
 
     await waitFor(() =>
       expect(deployMutateAsync).toHaveBeenCalledWith({
@@ -556,6 +600,7 @@ describe("CreatePoolFlow", () => {
         geoLat: -3.5107,
         geoLng: 39.9093,
         tags: ["Agriculture"],
+        listingPolicyVersion: "replacement-policy",
       }),
     );
     expect(exitPoolCreateHistoryMock).toHaveBeenCalledWith({

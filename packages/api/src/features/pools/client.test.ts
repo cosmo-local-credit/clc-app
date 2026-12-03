@@ -38,6 +38,23 @@ describe("pools client", () => {
     );
   });
 
+  it("accepts a private proposal version only from protected details", async () => {
+    const address = "0x1111111111111111111111111111111111111111";
+    vi.stubGlobal(
+      "fetch",
+      mockFetch({ ok: true, result: { pool: { address }, listingEditVersion: "24" } }),
+    );
+    await expect(api.getPoolInfo(address)).resolves.toMatchObject({
+      address,
+      listingEditVersion: "24",
+    });
+    await expect(api.getOwnedPoolByAddress(address)).resolves.toMatchObject({
+      address,
+      listingEditVersion: "24",
+    });
+    await expect(api.getPoolByAddress(address)).resolves.not.toHaveProperty("listingEditVersion");
+  });
+
   it("fetches global pools with first-page pagination", async () => {
     const fetcher = mockFetch({
       ok: true,
@@ -410,6 +427,27 @@ describe("updatePoolProfile", () => {
     geoLng: 39.9,
     tags: ["food"],
   };
+
+  it("submits the expected draft version and preserves the server's staged result", async () => {
+    const fetcher = mockFetch({
+      ok: true,
+      result: {
+        pool: { address: ADDRESS, name: "Live Pool" },
+        submittedEditVersion: "25",
+      },
+    });
+    vi.stubGlobal("fetch", fetcher);
+    const result = await api.updatePoolProfile(ADDRESS, {
+      ...base,
+      listingEditVersion: "24",
+      listingPolicyVersion: "current-policy",
+    });
+    expect(result).toMatchObject({ name: "Live Pool", submittedEditVersion: "25" });
+    expect(JSON.parse(fetcher.mock.calls[0]?.[1]?.body)).toMatchObject({
+      listingEditVersion: "24",
+      listingPolicyVersion: "current-policy",
+    });
+  });
 
   it("PUTs the whole record to the owner route and returns the saved row", async () => {
     const fetcher = mockFetch({

@@ -53,6 +53,7 @@ import {
   type VoucherProfileUpdate,
 } from "../market/client";
 import {
+  normalizePrivatePool,
   normalizeUserPool,
   type PoolProfileUpdate,
   serializePoolProfileUpdate,
@@ -704,7 +705,7 @@ type BackendAdminPoolPage = {
   last?: number;
 };
 
-type BackendAdminPoolEnvelope = { pool?: BackendAdminPool | null } & BackendAdminPool;
+type BackendAdminPoolEnvelope = Parameters<typeof normalizePrivatePool>[0];
 
 type BackendAdminVoucherEnvelope = {
   voucher?: BackendMarketVoucherDetail | null;
@@ -917,7 +918,7 @@ export function createAdminClient(http: HttpClient): AdminClient {
         `/api/v2/admin/pools/${encodeURIComponent(address)}`,
         { method: "GET", cache: "no-store", signal },
       );
-      const pool = normalizeUserPool(result.pool ?? result);
+      const pool = normalizePrivatePool(result);
       if (!pool) throw new Error("Pool response did not include a valid address.");
       return pool;
     },
@@ -928,7 +929,7 @@ export function createAdminClient(http: HttpClient): AdminClient {
         `/api/v2/admin/pools/${encodeURIComponent(address)}/profile`,
         { method: "PUT", signal, body: JSON.stringify(serializePoolProfileUpdate(profile)) },
       );
-      const pool = normalizeUserPool(result.pool ?? result);
+      const pool = normalizePrivatePool(result);
       if (!pool) throw new Error("Pool update response did not include a valid address.");
       return pool;
     },

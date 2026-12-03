@@ -1,8 +1,13 @@
+import { BackendApiError } from "@clc/api/client/errors";
+import { useRef } from "react";
+import { usePoolListingPreview } from "#/components/regions/pool-listing-preview";
+import { useAuthStatus } from "#/features/auth/hooks/use-auth-status";
 import type { UserPool } from "@clc/api/features/pools/client";
 import type { LocationInput } from "@clc/core/features/location/logic";
+import type { PoolListingSnapshot } from "@clc/core/features/regions/logic";
 import { poolProfileTextSchema } from "@clc/core/features/pools/logic";
 import { isHttpUrl } from "@clc/core/lib/contact";
-import { useForm } from "@clc/core/lib/forms";
+import { useForm, useStore } from "@clc/core/lib/forms";
 import { useLingui } from "@lingui/react/macro";
 import { useIsMutating } from "@tanstack/react-query";
 import { useState } from "react";
@@ -37,7 +42,15 @@ const profileFormSchema = poolProfileTextSchema.extend({
  * flow asked for, minus the chain facts a redeploy would be needed to change.
  * TanStack Form takes `defaultValues` once, so mount it only while editing.
  */
-export function usePoolProfileForm({ pool, onClose }: { pool: UserPool; onClose: () => void }) {
+export function usePoolProfileForm({
+  pool,
+  proposed,
+  onClose,
+}: {
+  pool: UserPool;
+  proposed?: PoolListingSnapshot;
+  onClose: () => void;
+}) {
   const { t, i18n } = useLingui();
   const tagsQuery = useTokenTags();
   const update = useUpdatePoolProfile(pool.address);
@@ -45,33 +58,39 @@ export function usePoolProfileForm({ pool, onClose }: { pool: UserPool; onClose:
   // other view's press would write the record a second time.
   const inFlight = useIsMutating({ mutationKey: updatePoolProfileMutationKey(pool.address) }) > 0;
   const [imageBusy, setImageBusy] = useState(false);
+  const edit = proposed ?? pool;
   const storedLocation: PoolPlace | undefined =
-    pool.locationName !== null && pool.geoLat !== null && pool.geoLng !== null
-      ? { locationName: pool.locationName, lat: pool.geoLat, lng: pool.geoLng }
+    edit.geoLat !== null && edit.geoLng !== null
+      ? { locationName: edit.locationName ?? "", lat: edit.geoLat, lng: edit.geoLng }
       : undefined;
 
+  const auth = useAuthStatus();
+  const review = useRef<ReturnType<typeof usePoolListingPreview> | null>(null);
   const form = useForm({
     defaultValues: {
-      displayName: pool.name,
-      description: pool.description,
-      unitOfAccount: pool.unitOfAccount ?? "",
-      imageUrl: pool.imageUrl ?? "",
+      displayName: edit.name ?? pool.name,
+      description: edit.description ?? "",
+      unitOfAccount: edit.unitOfAccount ?? "",
+      imageUrl: edit.imageUrl ?? "",
       location: storedLocation,
-      tags: pool.tags,
+      tags: edit.tags ?? [],
       email: pool.email ?? "",
       website: pool.website ?? "",
       phone: pool.phone ?? "",
-      terms: pool.terms ?? "",
-      termsMode: (pool.terms && !isHttpUrl(pool.terms) ? "text" : "url") as "url" | "text",
+      terms: edit.terms ?? "",
+      termsMode: (edit.terms && !isHttpUrl(edit.terms) ? "text" : "url") as "url" | "text",
     },
     validators: { onSubmit: profileFormSchema },
     onSubmit: async ({ value }) => {
-      if (inFlight) return;
+      if (inFlight || (review.current?.required && !review.current.ready)) return;
+      const listingPolicyVersion = review.current?.query.data?.policyVersion;
       try {
         const clearContactFields = (["email", "website", "phone"] as const).filter(
           (field) => Boolean(pool[field]?.trim()) && value[field].trim() === "",
         );
-        await update.mutateAsync({
+        const saved = await update.mutateAsync({
+          ...(pool.listingEditVersion ? { listingEditVersion: pool.listingEditVersion } : {}),
+          ...(listingPolicyVersion ? { listingPolicyVersion } : {}),
           // `name` is the effective label, not proof that an override exists, so
           // it is sent only once the owner has changed it. Entering the immutable
           // contract name clears an existing override instead of storing a
@@ -94,14 +113,24 @@ export function usePoolProfileForm({ pool, onClose }: { pool: UserPool; onClose:
           // Preserved on omission by clc-core, so sent only when it changed; ""
           // is how the stored logo is removed.
           ...(value.imageUrl === (pool.imageUrl ?? "") ? {} : { imageUrl: value.imageUrl }),
+          ...(proposed && proposed.bannerUrl !== pool.bannerUrl
+            ? { bannerUrl: proposed.bannerUrl ?? "" }
+            : {}),
           locationName: value.location?.locationName ?? "",
           geoLat: value.location?.lat ?? null,
           geoLng: value.location?.lng ?? null,
           tags: value.tags,
         });
-        toast.success(t`Pool details updated.`);
+        toast.success(
+          saved?.submittedEditVersion
+            ? t`Changes submitted for listing review.`
+            : t`Pool details updated.`,
+        );
         onClose();
       } catch (error) {
+        if (error instanceof BackendApiError && error.code === "LISTING_POLICY_CHANGED") {
+          void review.current?.query.refetch();
+        }
         toast.error(
           translateRecipientError(error, i18n) ??
             (error instanceof Error ? error.message : t`Couldn't save the pool details.`),
@@ -110,5 +139,13 @@ export function usePoolProfileForm({ pool, onClose }: { pool: UserPool; onClose:
     },
   });
 
-  return { form, inFlight, tagsQuery, imageBusy, setImageBusy };
+  const location = useStore(form.store, (state) => state.values.location);
+  const preview = usePoolListingPreview(auth.session?.address ?? "", location, true, {
+    poolAddress: pool.address,
+  });
+  const staleDraft =
+    preview.query.data !== undefined && preview.query.data.editVersion !== pool.listingEditVersion;
+  const listing = { ...preview, ready: preview.ready && !staleDraft, staleDraft };
+  review.current = listing;
+  return { form, inFlight, tagsQuery, imageBusy, setImageBusy, listing };
 }

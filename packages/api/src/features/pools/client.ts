@@ -1,3 +1,4 @@
+import { listingStatusSchema, type ListingStatus } from "@clc/core/features/regions/logic";
 import type { ManagerClosure } from "@clc/core/features/account-retirement/logic";
 import {
   type CatalogFilter,
@@ -61,6 +62,11 @@ export type UserPool = {
   managerClosure?: ManagerClosure;
   /** False when retired in CLC; the contract and owner withdrawals remain. */
   active?: boolean;
+  listingStatus?: ListingStatus;
+  /** Only present on authorized private detail reads. */
+  listingEditVersion?: string;
+  /** Only present when a profile write stages a proposal. */
+  submittedEditVersion?: string;
   chainId: number | null;
   address: HexAddress;
   name: string;
@@ -113,6 +119,8 @@ export type UserPool = {
  * addresses come from the chain and cannot be edited into disagreement with it.
  */
 export type PoolProfileUpdate = {
+  listingPolicyVersion?: string;
+  listingEditVersion?: string;
   /**
    * The catalog label, overriding the deployed SwapPool name for reads. Omit to
    * preserve the current override; send an empty string to clear it.
@@ -157,6 +165,8 @@ function emptyToNull(value: string): string | null {
  */
 export function serializePoolProfileUpdate(profile: PoolProfileUpdate) {
   return {
+    ...(profile.listingEditVersion ? { listingEditVersion: profile.listingEditVersion } : {}),
+    ...(profile.listingPolicyVersion ? { listingPolicyVersion: profile.listingPolicyVersion } : {}),
     ...(profile.displayName === undefined ? {} : { displayName: profile.displayName }),
     description: emptyToNull(profile.description),
     unitOfAccount: emptyToNull(profile.unitOfAccount),
@@ -237,6 +247,7 @@ export type PoolVoucherPage = {
 };
 
 type BackendPool = Partial<{
+  listingStatus: unknown;
   managerClosure: unknown;
   id: string | number;
   active: boolean;
@@ -335,7 +346,11 @@ type BackendPoolVoucherPage = {
   last?: number;
 };
 
-type BackendPoolEnvelope = { pool?: BackendPool | null } & BackendPool;
+type BackendPoolEnvelope = {
+  pool?: BackendPool | null;
+  listingEditVersion?: unknown;
+  submittedEditVersion?: unknown;
+} & BackendPool;
 
 function poolReadRequest(signal?: AbortSignal): RequestInit {
   return { method: "GET", cache: "no-store", signal };
@@ -372,7 +387,7 @@ export function createPoolsClient(http: HttpClient, options: { adminComposition?
         `/api/v2/users/me/owned-pools/${encodeURIComponent(address)}`,
         poolReadRequest(signal),
       );
-      const pool = normalizeUserPool(result.pool ?? result);
+      const pool = normalizePrivatePool(result);
       if (!pool) throw new Error("Owned pool response did not include a valid address.");
       return pool;
     },
@@ -464,7 +479,7 @@ export function createPoolsClient(http: HttpClient, options: { adminComposition?
         `/api/v2/pools/${encodeURIComponent(address)}/info`,
         poolReadRequest(signal),
       );
-      const pool = normalizeUserPool(result.pool ?? result);
+      const pool = normalizePrivatePool(result);
       if (!pool) throw new Error("Pool info response did not include a valid address.");
       return pool;
     },
@@ -487,7 +502,7 @@ export function createPoolsClient(http: HttpClient, options: { adminComposition?
           body: JSON.stringify(serializePoolProfileUpdate(profile)),
         },
       );
-      const pool = normalizeUserPool(result.pool ?? result);
+      const pool = normalizePrivatePool(result);
       if (!pool) throw new Error("Pool update response did not include a valid address.");
       return pool;
     },
@@ -540,6 +555,16 @@ function normalizePoolTagFacet(facet: { tag?: unknown; count?: unknown }): PoolT
   return { tag, count };
 }
 
+export function normalizePrivatePool(result: BackendPoolEnvelope): UserPool | null {
+  const pool = normalizeUserPool(result.pool ?? result);
+  if (!pool) return null;
+  if (typeof result.listingEditVersion === "string")
+    pool.listingEditVersion = result.listingEditVersion;
+  if (typeof result.submittedEditVersion === "string")
+    pool.submittedEditVersion = result.submittedEditVersion;
+  return pool;
+}
+
 export function normalizeUserPool(pool: BackendPool): UserPool | null {
   const address = normalizeHex(pool.address);
   if (!address) return null;
@@ -549,6 +574,9 @@ export function normalizeUserPool(pool: BackendPool): UserPool | null {
     id: String(pool.id ?? address),
     managerClosure: normalizeManagerClosure(pool.managerClosure),
     active: pool.active !== false,
+    ...(pool.listingStatus !== undefined
+      ? { listingStatus: listingStatusSchema.parse(pool.listingStatus) }
+      : {}),
     chainId: normalizeNumber(pool.chainId),
     address,
     name,

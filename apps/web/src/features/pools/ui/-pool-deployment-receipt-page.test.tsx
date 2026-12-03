@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { offeringKeys } from "@clc/api/features/offerings/queries";
+import type { ListingStatus } from "@clc/core/features/regions/logic";
 
 const { exitPoolCreateHistoryMock, state } = vi.hoisted(() => ({
   exitPoolCreateHistoryMock: vi.fn(),
@@ -11,6 +12,7 @@ const { exitPoolCreateHistoryMock, state } = vi.hoisted(() => ({
       name: string;
       symbol: string;
       status: string;
+      listingStatus?: ListingStatus;
     },
     contractError: null as Error | null,
     trackingData: undefined as
@@ -96,6 +98,28 @@ afterEach(() => {
 });
 
 describe("PoolDeploymentReceiptPage", () => {
+  it("lets the creator view the deployed Pool while its public listing is pending", () => {
+    const address = "0x3333333333333333333333333333333333333333";
+    state.contract = {
+      address,
+      name: "New pool",
+      symbol: "NEW",
+      status: "CONFIRMED",
+      listingStatus: "pending",
+    };
+    state.trackingOutcome = { kind: "success", otx: { txHash: "0xabc" } };
+    renderReceipt();
+
+    expect(screen.getByRole("heading", { name: "NEW deployed" })).toBeTruthy();
+    expect(screen.getByText("Pending listing approval")).toBeTruthy();
+    expect(screen.queryByText("Deployment confirmed")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "View pool" }));
+    expect(exitPoolCreateHistoryMock).toHaveBeenCalledExactlyOnceWith({
+      history: {},
+      destination: `/pools/${address}`,
+    });
+  });
+
   it("invalidates cached offers only when the new pool is confirmed", async () => {
     const address = "0x3333333333333333333333333333333333333333";
     const client = new QueryClient();
@@ -211,8 +235,8 @@ describe("PoolDeploymentReceiptPage", () => {
 
     renderReceipt();
 
-    expect(screen.getByRole("heading", { name: "KGP1 is live" })).toBeTruthy();
-    expect(screen.getByText("Published")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "KGP1 deployed" })).toBeTruthy();
+    expect(screen.getByText("Deployment confirmed")).toBeTruthy();
     expect(screen.getByText("A growers pool.")).toBeTruthy();
     expect(screen.getByText("https://kilifi.example")).toBeTruthy();
     expect(screen.getByText("Contract address")).toBeTruthy();

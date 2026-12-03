@@ -1,3 +1,7 @@
+import {
+  ListingNotifications,
+  useListingNotifications,
+} from "#/components/regions/listing-notifications";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useRouter } from "@tanstack/react-router";
 
@@ -13,6 +17,7 @@ export function NotificationsSection() {
   const { i18n, t } = useLingui();
   const router = useRouter();
   const inbox = useNotificationInbox();
+  const listing = useListingNotifications();
   const items = inbox.data ?? [];
   return (
     <div className="space-y-3">
@@ -34,11 +39,12 @@ export function NotificationsSection() {
           </Button>
         </div>
       ) : null}
-      {inbox.isSuccess && items.length === 0 ? (
+      {inbox.isSuccess && items.length === 0 && !listing.hasItems ? (
         <p className="border border-border bg-card p-3 text-muted-foreground text-sm">
           <Trans>No notifications yet.</Trans>
         </p>
       ) : null}
+      <ListingNotifications listing={listing} />
       {items.length > 0 ? (
         <ul className="border border-border bg-card" aria-label={t`Notifications`}>
           {items.map((item, index) => (

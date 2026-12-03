@@ -1,3 +1,4 @@
+import { listingStatusSchema, type ListingStatus } from "@clc/core/features/regions/logic";
 import {
   type HexAddress,
   normalizeHex,
@@ -11,6 +12,7 @@ import type { HttpClient } from "../../client/http-client";
 export type DeploymentContractType = "POOL" | "TOKEN";
 
 export type DeploymentContract = {
+  listingStatus?: ListingStatus;
   address: HexAddress | null;
   admin: HexAddress | null;
   name: string;
@@ -21,6 +23,7 @@ export type DeploymentContract = {
 };
 
 type BackendDeploymentContract = Partial<{
+  listingStatus: unknown;
   displaySymbol: string | null;
   address: string | null;
   admin: string;
@@ -83,6 +86,9 @@ export function createDeploymentsClient(http: HttpClient) {
         name,
         symbol,
         status,
+        ...(contract.listingStatus !== undefined
+          ? { listingStatus: listingStatusSchema.parse(contract.listingStatus) }
+          : {}),
         decimals: normalizeNumber(contract.decimals),
       };
     },

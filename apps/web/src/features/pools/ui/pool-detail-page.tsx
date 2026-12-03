@@ -1,3 +1,5 @@
+import { isUnlisted } from "@clc/core/features/regions/logic";
+import { PoolListingReview } from "#/components/regions/pool-listing-review";
 import type { PoolVoucher } from "@clc/api/features/pools/client";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
@@ -68,6 +70,8 @@ export function PoolDetailPage({
     auth.isAuthenticated ? auth.session?.address : undefined,
   );
   const pool = poolQuery.data;
+  const listingHidden = isUnlisted(pool?.listingStatus);
+  const unavailable = pool?.active === false || listingHidden;
   // The same rule the voucher screen applies: the backend session's address
   // must be the catalog owner, or the session must have an administrative role. clc-core
   // decides for real; this only keeps the button off everyone else's screen.
@@ -107,17 +111,14 @@ export function PoolDetailPage({
   const approving = side.request?.kind === "tool" && side.request.tool === "approve";
   const [receiving, setReceiving] = useState(false);
   const selectedTab =
-    pool?.active === false && activeTab !== "activity" && activeTab !== "info"
-      ? "holdings"
-      : activeTab;
-  const visibleTabs =
-    pool?.active === false
-      ? POOL_TABS.filter((tab) => tab === "holdings" || tab === "activity" || tab === "info")
-      : auth.isAuthenticated
-        ? POOL_TABS
-        : POOL_TABS.filter(
-            (tab) => tab === "offerings" || tab === "wants" || tab === "holdings" || tab === "info",
-          );
+    unavailable && activeTab !== "activity" && activeTab !== "info" ? "holdings" : activeTab;
+  const visibleTabs = unavailable
+    ? POOL_TABS.filter((tab) => tab === "holdings" || tab === "activity" || tab === "info")
+    : auth.isAuthenticated
+      ? POOL_TABS
+      : POOL_TABS.filter(
+          (tab) => tab === "offerings" || tab === "wants" || tab === "holdings" || tab === "info",
+        );
 
   if (poolQuery.isPending) {
     return <DetailShell message={t`Loading pool…`} />;
@@ -151,7 +152,7 @@ export function PoolDetailPage({
               {pool.description}
             </p>
             <p className="mt-2 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-muted-foreground text-xs">
-              <ReviewSummaryContent kind="pool" address={pool.address} />
+              {!listingHidden ? <ReviewSummaryContent kind="pool" address={pool.address} /> : null}
             </p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {pool.tags.map((tag) => (
@@ -161,10 +162,15 @@ export function PoolDetailPage({
               ))}
             </div>
           </div>
-          <ShareLinkButton title={pool.name} path={`/pools/${pool.address}`} />
+          {!listingHidden ? (
+            <ShareLinkButton title={pool.name} path={`/pools/${pool.address}`} />
+          ) : null}
         </div>
       </section>
 
+      {(listingHidden || pool.listingEditVersion) && auth.session?.address ? (
+        <PoolListingReview address={pool.address} viewer={auth.session.address} />
+      ) : null}
       {pool.active === false ? (
         <div role="status" className="space-y-1 border border-border bg-muted p-3 text-sm">
           <p className="font-semibold">
@@ -184,7 +190,7 @@ export function PoolDetailPage({
       {/* The three-up action row the wallet screen already uses, so a pool's
           actions are read the same way as every other screen's: the icon over
           a 12px label, which fits a third of a 360px row in every catalog. */}
-      {auth.isAuthenticated && pool.active !== false ? (
+      {auth.isAuthenticated && !unavailable ? (
         <section className="grid grid-cols-3 gap-2" aria-label={t`Pool actions`}>
           <Button asChild size="lg" className="flex-col gap-1 px-1 text-xs leading-tight">
             <Link to="/pools/$poolAddress/swap" params={{ poolAddress }}>
@@ -229,14 +235,16 @@ export function PoolDetailPage({
         </section>
       ) : null}
 
-      {auth.isAuthenticated && pool.active !== false ? (
+      {auth.isAuthenticated && !unavailable ? (
         <PoolReceiveSheet pool={pool} open={receiving} onClose={() => setReceiving(false)} />
       ) : null}
       <div className="flex flex-wrap gap-2">
-        {auth.isAuthenticated && pool.active !== false ? (
+        {auth.isAuthenticated && !unavailable ? (
           <AddToCatalogButton kind="pool" resourceId={pool.id} address={pool.address} tap />
         ) : null}
-        <ResourceMessageButton context={{ kind: "pool", resourceId: pool.address }} />
+        {!listingHidden ? (
+          <ResourceMessageButton context={{ kind: "pool", resourceId: pool.address }} />
+        ) : null}
       </div>
 
       {canEditDetails ? (
@@ -309,11 +317,11 @@ export function PoolDetailPage({
         })}
       </div>
 
-      {pool.active !== false && selectedTab === "offerings" ? (
+      {!unavailable && selectedTab === "offerings" ? (
         <PoolOfferingsPanel poolAddress={poolAddress} vouchers={vouchers} />
       ) : null}
 
-      {pool.active !== false && selectedTab === "wants" ? (
+      {!unavailable && selectedTab === "wants" ? (
         <PoolWantsPanel poolAddress={poolAddress} />
       ) : null}
 
@@ -327,7 +335,7 @@ export function PoolDetailPage({
         />
       ) : null}
 
-      {pool.active !== false && selectedTab === "credit" ? (
+      {!unavailable && selectedTab === "credit" ? (
         <PoolCreditPanel pool={pool} vouchers={vouchers} />
       ) : null}
 
@@ -349,18 +357,21 @@ export function PoolDetailPage({
         </AuthenticatedDetailsGate>
       ) : null}
 
-      <section id="pool-reviews" className="space-y-3" aria-labelledby="pool-reviews-title">
-        <SectionHeading id="pool-reviews-title" as="h2">
-          <Trans>Reviews</Trans>
-        </SectionHeading>
-        <PoolReviewsPanel key={poolAddress} address={poolAddress} presentation="section" />
-      </section>
-
-      <PoolPostsSection
-        pool={{ chainId: pool.chainId, address: pool.address }}
-        authenticated={auth.isAuthenticated}
-        authLoading={auth.isLoading}
-      />
+      {!listingHidden ? (
+        <>
+          <section id="pool-reviews" className="space-y-3" aria-labelledby="pool-reviews-title">
+            <SectionHeading id="pool-reviews-title" as="h2">
+              <Trans>Reviews</Trans>
+            </SectionHeading>
+            <PoolReviewsPanel key={poolAddress} address={poolAddress} presentation="section" />
+          </section>
+          <PoolPostsSection
+            pool={{ chainId: pool.chainId, address: pool.address }}
+            authenticated={auth.isAuthenticated}
+            authLoading={auth.isLoading}
+          />
+        </>
+      ) : null}
 
       {canManageOnChain ? (
         <PoolVoucherSheet

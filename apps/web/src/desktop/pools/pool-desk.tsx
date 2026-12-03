@@ -1,3 +1,4 @@
+import { isUnlisted } from "@clc/core/features/regions/logic";
 import { useLingui } from "@lingui/react/macro";
 import { type ReactNode, useEffect } from "react";
 
@@ -166,7 +167,8 @@ export function PoolDeskFrame({
       activityTypes={activityTypes}
     />
   );
-  let docked: ReactNode = side;
+  const listingHidden = isUnlisted(pool.listingStatus);
+  let docked: ReactNode = listingHidden && !dimmed ? null : side;
   if (panel && !dimmed) {
     switch (panel.kind) {
       case "details":
@@ -213,7 +215,9 @@ export function PoolDeskFrame({
     }
   }
   const sideFirst =
-    panel !== null || dimmed || (model.auth.isAuthenticated && pool.active !== false);
+    panel !== null ||
+    dimmed ||
+    (model.auth.isAuthenticated && pool.active !== false && !listingHidden);
   return (
     <DeskDetail
       stacked={sideFirst ? "side-first" : "main-first"}

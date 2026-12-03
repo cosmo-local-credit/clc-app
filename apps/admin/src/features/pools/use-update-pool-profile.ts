@@ -2,6 +2,7 @@ import type { PoolProfileUpdate, UserPool } from "@clc/api/features/pools/client
 import { poolKeys } from "@clc/api/features/pools/queries";
 import { adminKeys } from "@clc/api/features/admin/queries";
 import { deploymentKeys } from "@clc/api/features/deployments/queries";
+import { listingReviewKeys } from "@clc/api/features/regions/queries";
 import { vocabularyKeys } from "@clc/api/features/vocabulary/queries";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
@@ -22,7 +23,16 @@ export function useUpdatePoolProfile(address: string) {
   return useMutation({
     mutationFn: (profile: PoolProfileUpdate) => clcApi.admin.updatePoolProfile(address, profile),
     onSuccess: (pool: UserPool) => {
-      queryClient.setQueryData(adminKeys.pool(address), pool);
+      const { submittedEditVersion, ...published } = pool;
+      if (submittedEditVersion) {
+        queryClient.setQueryData(adminKeys.pool(address), {
+          ...published,
+          listingEditVersion: submittedEditVersion,
+        });
+        return queryClient.invalidateQueries({ queryKey: listingReviewKeys.all });
+      }
+      queryClient.setQueryData(adminKeys.pool(address), published);
+      void queryClient.invalidateQueries({ queryKey: adminKeys.pool(address) });
       return Promise.all([
         queryClient.invalidateQueries({
           queryKey: adminKeys.all,
@@ -32,6 +42,7 @@ export function useUpdatePoolProfile(address: string) {
           queryKey: poolKeys.all,
         }),
         queryClient.invalidateQueries({ queryKey: deploymentKeys.tokenTags() }),
+        queryClient.invalidateQueries({ queryKey: listingReviewKeys.all }),
         queryClient.invalidateQueries({ queryKey: vocabularyKeys.all }),
       ]);
     },

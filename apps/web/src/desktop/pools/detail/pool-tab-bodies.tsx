@@ -1,3 +1,4 @@
+import { isUnlisted } from "@clc/core/features/regions/logic";
 import type { ActivityKind } from "@clc/api/features/accounts/client";
 import type { Offering } from "@clc/api/features/offerings/client";
 import type { PoolVoucher, UserPool } from "@clc/api/features/pools/client";
@@ -557,7 +558,7 @@ export function PoolHoldingsTable({
   const { t } = useLingui();
   const locale = useLocale();
   const state = usePoolHoldingGroups(pool, catalog);
-  const canAct = pool.active !== false;
+  const canAct = pool.active !== false && !isUnlisted(pool.listingStatus);
   const unitSymbol = state.unit;
   const acceptedColumns: DeskColumn<AcceptedPoolHolding>[] = [
     {

@@ -54,6 +54,7 @@ describe("deployment client", () => {
             symbol,
             status: "CONFIRMED",
             decimals: 6,
+            ...(type === "POOL" ? { listingStatus: "pending" } : {}),
           },
         }),
       ),
@@ -66,6 +67,7 @@ describe("deployment client", () => {
       symbol,
       status: "CONFIRMED",
       decimals: 6,
+      ...(type === "POOL" ? { listingStatus: "pending" } : {}),
     });
   });
 
