@@ -889,6 +889,22 @@ describe("SendReceiptPage", () => {
     });
   });
 
+  it("returns a completed routed redemption to its original exchange", () => {
+    useOtxTracking.mockReturnValue({
+      outcome: { kind: "success", otx: { txHash: TX_HASH, createdAt: "" } },
+    });
+    const swapTrackingId = "f47ac10b-58cc-4372-a567-0e02b2c3d479";
+    render(<SendReceiptPage returnSwapTrackingId={swapTrackingId} returnSwapCredit={1} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(navigate).toHaveBeenCalledExactlyOnceWith({
+      to: "/routed-swaps/$trackingId",
+      params: { trackingId: swapTrackingId },
+      search: { credit: 1 },
+      replace: true,
+    });
+  });
+
   it("does not render fabricated receipt data when fields are absent", () => {
     useOtxTracking.mockReturnValue({
       outcome: {

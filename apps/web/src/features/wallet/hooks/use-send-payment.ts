@@ -24,6 +24,7 @@ import {
   sanitizeSendAmount,
   seededRecipientContext,
 } from "#/features/wallet/logic/send-amount";
+import type { SendSwapReturn } from "#/features/wallet/send-receipt-search";
 import { useCaliburDelegation } from "#/features/webauthn/hooks/use-calibur-delegation";
 import type { ViewDraft } from "#/lib/view-drafts";
 
@@ -48,7 +49,7 @@ export function useSendPayment({
   /** The view's draft; its restored voucher and amount win over the seed. */
   draft: ViewDraft<SendDraft>;
   /** What the URL or a shortcut chose. */
-  seed: {
+  seed: SendSwapReturn & {
     token?: string;
     amount?: string;
     recipient?: string;
@@ -84,11 +85,12 @@ export function useSendPayment({
     if (!selectedId && firstTokenId) setSelectedId(firstTokenId);
   }, [selectedId, firstTokenId]);
 
-  // Seeded once. The seed is a starting point a shortcut chose, not a
-  // controlled value — typing over it must not be undone by a re-render.
-  const [amount, setAmountValue] = useState(() =>
-    sanitizeSendAmount(restored ? restored.amount : (seed.amount ?? "")),
-  );
+  // Receipt seeds and layout drafts keep their exact digits. The live token's
+  // precision and balance still decide whether this value can be sent.
+  const [amount, setAmountValue] = useState(() => {
+    const value = (restored?.amount ?? seed.amount ?? "").trim();
+    return /^\d+(?:\.\d*)?$/.test(value) ? value : "";
+  });
   // "Max" sends the exact raw balance rather than the two places shown.
   const [maxAmountRaw, setMaxAmountRaw] = useState<string | null>(null);
 
@@ -154,7 +156,9 @@ export function useSendPayment({
   useKeepSendDraft(draft, {
     query,
     recipient,
-    amount,
+    // Keep an exact receipt seed across layouts, but keep the existing Max
+    // handoff: the remounted form gets an ordinary amount, not the snapshot.
+    amount: maxAmountRaw === null ? amount : sanitizeSendAmount(amount),
     // The displayed default is a selection too. Keep its id even if a later
     // balance response removes it, rather than substituting another asset.
     token: selectedId ?? selectedToken?.id,
@@ -177,6 +181,10 @@ export function useSendPayment({
   }
 
   function selectToken(id: string) {
+    // A precise amount from Max or a receipt was chosen for the previous token.
+    if (id !== selectedToken?.id && amount !== sanitizeSendAmount(amount)) {
+      setAmountValue("");
+    }
     setMaxAmountRaw(null);
     setSelectedId(id);
   }
@@ -212,8 +220,16 @@ export function useSendPayment({
       tokenAddress,
       exactVoucherAmount ?? amount,
     );
+    const returnSwapTrackingId =
+      !returnPool &&
+      recipientAddress.toLowerCase() === seed.recipient?.toLowerCase() &&
+      tokenAddress.toLowerCase() === seed.token?.toLowerCase()
+        ? seed.returnSwapTrackingId
+        : undefined;
     void navigate({
       to: "/wallet/send/receipt",
+      // Don't leave the submitted redemption form as a Back destination.
+      ...(returnSwapTrackingId ? { replace: true } : {}),
       search: {
         trackingId: result.trackingId,
         token: tokenAddress,
@@ -225,6 +241,9 @@ export function useSendPayment({
           ? { uoaValue: submittedUnitValue.value, uoa: submittedUnitValue.unit }
           : { uoaUnavailable: true }),
         returnPool,
+        ...(returnSwapTrackingId
+          ? { returnSwapTrackingId, returnSwapCredit: seed.returnSwapCredit }
+          : {}),
       },
     });
   }

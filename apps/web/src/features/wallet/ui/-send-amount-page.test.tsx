@@ -56,6 +56,7 @@ import { SendAmountPage } from "./send-amount-page";
 const USDC = "0x765DE816845861e75A25fCA122bb6898B8B1282a";
 const BABAS = "0xBaba5Eed3c1D7f3A0b6C2e8F4d1a9F57c3b2C0de";
 const RECIPIENT = "0xa316408425cF17F1827483dee621c6C3A9B5fad4";
+const SWAP_TRACKING = "f47ac10b-58cc-4372-a567-0e02b2c3d479";
 
 function renderWithQueryClient(ui: React.ReactElement) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -353,6 +354,67 @@ describe("SendAmountPage", () => {
         },
       });
     });
+  });
+
+  it("reviews the exact routed redemption amount and carries the exchange back to Done", async () => {
+    mockTokens({ usdcBalance: "2", usdcDecimals: 7 });
+    renderWithQueryClient(
+      <SendAmountPage
+        token={USDC}
+        recipient={RECIPIENT}
+        amount="0.0000002"
+        returnSwapTrackingId={SWAP_TRACKING}
+        returnSwapCredit={1}
+      />,
+    );
+
+    await screen.findByRole("button", { name: /use max · 0.0000002/i });
+    expect((screen.getByRole("textbox", { name: /amount/i }) as HTMLInputElement).value).toBe(
+      "0.0000002",
+    );
+    fireEvent.click(screen.getByRole("button", { name: /^send$/i }));
+    const confirmation = screen.getByRole("dialog");
+    expect(confirmation.textContent).toContain("0.0000002 USDC");
+    expect(sendMutateAsync).not.toHaveBeenCalled();
+    fireEvent.click(within(confirmation).getByRole("button", { name: /confirm and send/i }));
+
+    await waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith({
+        to: "/wallet/send/receipt",
+        replace: true,
+        search: expect.objectContaining({
+          amount: "0.0000002",
+          returnSwapTrackingId: SWAP_TRACKING,
+          returnSwapCredit: 1,
+        }),
+      }),
+    );
+    expect(sendMutateAsync).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ tokenAddress: USDC, recipientAddress: RECIPIENT, amountRaw: "2" }),
+    );
+  });
+
+  it("drops the routed redemption amount and return when sending another voucher", async () => {
+    mockTokens();
+    renderWithQueryClient(
+      <SendAmountPage
+        token={USDC}
+        recipient={RECIPIENT}
+        amount="0.000002"
+        returnSwapTrackingId={SWAP_TRACKING}
+      />,
+    );
+    await screen.findByRole("button", { name: /use max · 245/i });
+    fireEvent.click(getTokenSelector());
+    fireEvent.click(await screen.findByRole("button", { name: /BABAS/i }));
+    const input = screen.getByRole("textbox", { name: /amount/i }) as HTMLInputElement;
+    expect(input.value).toBe("");
+    fireEvent.change(input, { target: { value: "5" } });
+    fireEvent.click(screen.getByRole("button", { name: /^send$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /confirm and send/i }));
+
+    await waitFor(() => expect(navigate).toHaveBeenCalledTimes(1));
+    expect(navigate.mock.calls[0]?.[0].search).not.toHaveProperty("returnSwapTrackingId");
   });
 
   it("preselects the token passed via the search param", async () => {

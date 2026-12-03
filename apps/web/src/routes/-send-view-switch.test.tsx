@@ -173,10 +173,12 @@ function recipientStep() {
   return <LayoutSwitch mobile={<SendRecipientPage />} desktop={<SendDesk step="recipient" />} />;
 }
 
-function amountStep() {
+function amountStep(amount?: string) {
   return (
     <LayoutSwitch
-      mobile={<SendAmountPage token={RIV} recipient={RECIPIENT} recipientLabel="Maria" />}
+      mobile={
+        <SendAmountPage token={RIV} recipient={RECIPIENT} recipientLabel="Maria" amount={amount} />
+      }
       desktop={<SendDesk step="amount" token={RIV} />}
     />
   );
@@ -300,6 +302,20 @@ describe("Send across a phone/desktop view switch", () => {
     expect(
       (screen.getByRole("textbox", { name: /Recipient username/ }) as HTMLInputElement).value,
     ).toBe(RECIPIENT);
+  });
+
+  it("preserves the receipt's exact amount through a layout change without restoring approval", () => {
+    const amount = "0.000002";
+    const returnSwapTrackingId = "f47ac10b-58cc-4372-a567-0e02b2c3d479";
+    mocks.search = { recipient: RECIPIENT, amount, returnSwapTrackingId };
+    render(amountStep(amount));
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    expect(screen.getByRole("dialog")).toBeTruthy();
+
+    setViewport(true);
+    expect(amountBox().value).toBe(amount);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(mocks.send.mutateAsync).not.toHaveBeenCalled();
   });
 
   it("carries the recipient and amount from the desktop panel to the phone's recipient step, and on to the amount step", async () => {
