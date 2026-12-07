@@ -527,6 +527,7 @@ function report(overrides: Partial<ReportSummary> = {}): ReportSummary {
 
 beforeEach(() => {
   mocks.address = "0x1111111111111111111111111111111111111111";
+  mocks.safeSigners = [];
   mocks.profileOptions.mockClear();
   mocks.transferOptions.mockClear();
   // A signed-in visitor who is not the issuer. Ownership tests override the
@@ -1656,6 +1657,40 @@ describe("VoucherDetailPage voucher details editor", () => {
   beforeEach(() => {
     mocks.updateProfile.mockReset();
     mocks.updateProfile.mockResolvedValue(detail({ name: "Malii Fresh" }));
+  });
+
+  it("adds Holders after Activity for owners and owning Safe signers, not staff without a grant", () => {
+    mocks.detailResult.data = detail({ ownerAddress: OWNER });
+    mocks.auth.session = { address: OWNER, chainId: 42220 };
+    const page = render(<VoucherDetailPage voucherAddress={ADDRESS} />);
+    const holders = () => screen.queryByRole("region", { name: "Holders" });
+    expect(holders()?.previousElementSibling?.getAttribute("aria-labelledby")).toBe(
+      "voucher-section-activity",
+    );
+    expect(within(holders()!).getByRole("button", { name: "View holders" })).toBeTruthy();
+
+    mocks.auth.session = { address: OTHER, chainId: 42220, role: "ADMIN" };
+    page.rerender(<VoucherDetailPage voucherAddress={ADDRESS} />);
+    expect(holders()).toBeNull();
+
+    mocks.auth.session = { address: OTHER, chainId: 42220 };
+    mocks.safeSigners = [OTHER];
+    page.rerender(<VoucherDetailPage voucherAddress={ADDRESS} />);
+    expect(holders()).toBeTruthy();
+  });
+
+  it("shows an in-scope regional admin the Holders section without granting owner controls", () => {
+    mocks.auth.session = { address: OTHER, chainId: 42220, role: "REGIONAL_ADMIN" };
+    mocks.detailResult.data = detail({ ownerAddress: OWNER, canViewHolders: true });
+    const page = render(<VoucherDetailPage voucherAddress={ADDRESS} />);
+    const holders = () => screen.queryByRole("region", { name: "Holders" });
+
+    expect(within(holders()!).getByRole("button", { name: "View holders" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Edit details" })).toBeNull();
+
+    mocks.detailResult.data = detail({ ownerAddress: OWNER, canViewHolders: false });
+    page.rerender(<VoucherDetailPage voucherAddress={ADDRESS} />);
+    expect(holders()).toBeNull();
   });
 
   it("offers the continuous Info editor only to the voucher's owner", () => {

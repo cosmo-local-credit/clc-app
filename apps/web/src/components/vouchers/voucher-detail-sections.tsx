@@ -5,7 +5,7 @@ import { isAdminRole } from "@clc/core/features/users/roles";
 import { formatTokenAmount, isVoucherCreationTransfer } from "@clc/core/features/wallet/logic";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
-import { Suspense, useState, type ComponentProps, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import {
   RiArrowLeftDownLine,
   RiArrowRightUpLine,
@@ -42,6 +42,7 @@ import { openDefaultMaps } from "#/lib/default-maps";
 import { cn } from "#/lib/utils";
 import { VoucherAbout } from "./voucher-about";
 import { VoucherContractActionsPanel } from "./voucher-contract-actions-panel";
+import { voucherHolderAccess, VoucherHolders, VoucherHoldersLink } from "./voucher-holders";
 import { VoucherOfferingsPanel } from "./voucher-offerings-panel";
 import { VoucherWantsPanel } from "./voucher-wants-panel";
 
@@ -51,7 +52,8 @@ export type VoucherDetailSection =
   | "activity"
   | "info"
   | "reviews"
-  | "posts";
+  | "posts"
+  | "holders";
 
 type TxKind = "in" | "out";
 
@@ -82,6 +84,7 @@ export function VoucherDetailSections({
   voucherUoa,
   dataPending,
   privateInfo,
+  holders,
   headingLevel = 2,
   idPrefix = "voucher-section",
   className,
@@ -96,6 +99,7 @@ export function VoucherDetailSections({
   voucherValue: string | null;
   voucherUoa: string | null;
   dataPending: boolean;
+  holders: { mode: "page"; open: boolean; all: boolean } | { mode: "link" };
   privateInfo?: {
     isPending: boolean;
     isError: boolean;
@@ -111,6 +115,12 @@ export function VoucherDetailSections({
   const listing = useListingScope("voucher", address);
   const { address: walletAddress } = useConnection();
   const ownerInfo = useAssetOwnerInfo(address ?? "", detail?.ownerAddress);
+  const holderAccess = voucherHolderAccess(
+    auth,
+    detail?.chainId,
+    ownerInfo.canManage,
+    detail?.canViewHolders,
+  );
   const canEditDetails =
     auth.isAuthenticated &&
     !!detail &&
@@ -192,6 +202,26 @@ export function VoucherDetailSections({
       <VoucherSection id="activity" title={<Trans>Activity</Trans>} {...{ idPrefix, headingLevel }}>
         <VoucherActivityPanel contractAddress={address} />
       </VoucherSection>
+
+      {holderAccess ? (
+        <VoucherSection
+          id="holders"
+          title={<Trans>Holders</Trans>}
+          focus={holders.mode === "page" && holders.open}
+          {...{ idPrefix, headingLevel }}
+        >
+          {holders.mode === "page" ? (
+            <VoucherHolders
+              address={address}
+              access={holderAccess}
+              open={holders.open}
+              all={holders.all}
+            />
+          ) : (
+            <VoucherHoldersLink address={address} />
+          )}
+        </VoucherSection>
+      ) : null}
     </div>
   );
 }
@@ -280,6 +310,7 @@ function VoucherSection({
   headingLevel,
   title,
   accessibleTitle,
+  focus,
   children,
 }: {
   id: VoucherDetailSection;
@@ -287,9 +318,19 @@ function VoucherSection({
   headingLevel: 2 | 3;
   title: ReactNode;
   accessibleTitle?: string;
+  focus?: boolean;
   children: ReactNode;
 }) {
   const headingID = `${idPrefix}-${id}`;
+  useEffect(() => {
+    if (!focus) return;
+    const frame = requestAnimationFrame(() => {
+      const heading = document.getElementById(headingID);
+      heading?.focus({ preventScroll: true });
+      heading?.scrollIntoView({ block: "start" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focus, headingID]);
 
   return (
     <section aria-label={accessibleTitle} aria-labelledby={accessibleTitle ? undefined : headingID}>
