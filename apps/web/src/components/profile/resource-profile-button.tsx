@@ -1,9 +1,10 @@
 import type { ProfileResourceKind } from "@clc/api/features/public-profiles/client";
 import { resourceProfilesQueryOptions } from "@clc/api/features/public-profiles/queries";
+import type { PublicProfile } from "@clc/core/features/public-profiles/logic";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useQuery } from "@tanstack/react-query";
+import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { RiUserLine } from "react-icons/ri";
 import { Button } from "#/components/ui/button";
 import {
@@ -24,6 +25,15 @@ export function ResourceProfileButton({
   kind: ProfileResourceKind;
   resourceId: string;
 }) {
+  return (
+    <ProfileChooserButton>
+      {(close) => <ResourceProfiles kind={kind} resourceId={resourceId} onSelect={close} />}
+    </ProfileChooserButton>
+  );
+}
+
+/** Mount the identity query only after opening the chooser. */
+export function ProfileChooserButton({ children }: { children: (close: () => void) => ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -38,13 +48,7 @@ export function ResourceProfileButton({
             <DialogTitle>
               <Trans>Profiles</Trans>
             </DialogTitle>
-            {open ? (
-              <ResourceProfiles
-                kind={kind}
-                resourceId={resourceId}
-                onSelect={() => setOpen(false)}
-              />
-            ) : null}
+            {open ? children(() => setOpen(false)) : null}
           </DialogContent>
         </DialogPortal>
       </DialogRoot>
@@ -61,8 +65,20 @@ function ResourceProfiles({
   resourceId: string;
   onSelect: () => void;
 }) {
-  const { t } = useLingui();
   const query = useQuery(resourceProfilesQueryOptions(publicProfilesClient, kind, resourceId));
+  return <ProfileChoices query={query} onSelect={onSelect} />;
+}
+
+type ProfileIdentity = Pick<PublicProfile, "address" | "username" | "avatarUrl">;
+
+export function ProfileChoices({
+  query,
+  onSelect,
+}: {
+  query: UseQueryResult<ProfileIdentity[]>;
+  onSelect: () => void;
+}) {
+  const { t } = useLingui();
   const navigate = useNavigate();
   const single =
     query.isSuccess && !query.isFetching && query.data.length === 1 ? query.data[0] : undefined;

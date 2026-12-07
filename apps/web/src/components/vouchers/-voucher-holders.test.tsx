@@ -19,11 +19,14 @@ const issuer = "0xAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
 const peer = "0xBbBBBBbBBbBbbbbBBbBbbbbBBbBbbbbBbBbbBBbB";
 const external = "0x1111111111111111111111111111111111111111";
 const privatePeer = "0x2222222222222222222222222222222222222222";
+const poolAddress = "0x3333333333333333333333333333333333333333";
+const multisigAddress = "0x4444444444444444444444444444444444444444";
+const unmanagedMultisig = "0x5555555555555555555555555555555555555555";
 const access = { viewer: issuer.toLowerCase(), chainId: 100 };
 const ViewerContext = createContext(access);
 const items = [
   { address: peer, displayName: "Public name", canMessage: true, hasPublicProfile: true },
-  { address: issuer, displayName: "Issuer stock", hasPublicProfile: true },
+  { address: issuer, displayName: "Issuer stock", canMessage: true, hasPublicProfile: true },
   { address: external },
   { address: privatePeer, canMessage: true },
   ...Array.from({ length: 16 }, (_, i) => ({
@@ -80,8 +83,9 @@ async function mount({
     component: () => (mode === "link" ? <VoucherHoldersLink address={voucher} /> : null),
   });
   const profile = createRoute({ getParentRoute: () => root, path: "/profiles/$address" });
+  const pool = createRoute({ getParentRoute: () => root, path: "/pools/$poolAddress" });
   const router = createRouter({
-    routeTree: root.addChildren([detail, home, profile]),
+    routeTree: root.addChildren([detail, home, profile, pool]),
     history: createMemoryHistory({
       initialEntries: [mode === "link" ? "/?tab=market&view=map" : `/vouchers/${voucher}${search}`],
     }),
@@ -145,6 +149,7 @@ describe("voucher holders", () => {
       `/profiles/${peer}`,
     );
     const stock = within(screen.getByText("Issuer stock").closest("li")!);
+    expect(stock.getByText("This is you")).toBeTruthy();
     expect(stock.getByText("2")).toBeTruthy();
     expect(stock.getByRole("link", { name: "Profile" }).getAttribute("href")).toBe(
       `/profiles/${issuer}`,
@@ -178,6 +183,114 @@ describe("voucher holders", () => {
     act(() => router.history.forward());
     await waitFor(() => expect(screen.getAllByRole("listitem")).toHaveLength(21));
     expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("opens the Pool and resolves multisig profiles only when requested", async () => {
+    const pool = {
+      ...items[0],
+      address: poolAddress,
+      holderKind: "pool",
+      displayName: "Takaungu Market",
+    };
+    const multisig = {
+      ...items[0],
+      address: multisigAddress,
+      displayName: null,
+      holderKind: "multisig",
+      hasPublicProfile: false,
+      hasPublicSignerProfiles: true,
+    };
+    const withoutActions = {
+      ...multisig,
+      address: unmanagedMultisig,
+      hasPublicSignerProfiles: false,
+      canMessage: false,
+    };
+    const fetch = vi.fn((url: string) =>
+      Promise.resolve(
+        url.endsWith("/profiles")
+          ? reply({
+              profiles: [
+                { address: peer, username: "public-signer" },
+                { address: privatePeer, username: "another-signer" },
+              ],
+            })
+          : reply(page([pool, multisig, withoutActions], null)),
+      ),
+    );
+    vi.stubGlobal("fetch", fetch);
+    const { router } = await mount({ search: "?tab=holders" });
+    const poolRow = within((await screen.findByText("Takaungu Market")).closest("li")!);
+    expect(poolRow.getByText("Pool")).toBeTruthy();
+    const view = poolRow.getByRole("link", { name: "View" });
+    expect(view.getAttribute("href")).toBe(`/pools/${poolAddress}`);
+    expect(poolRow.getAllByRole("link")).toEqual([view]);
+
+    const safeRow = within(screen.getByTitle(multisigAddress).closest("li")!);
+    expect(safeRow.getByText("Multisig")).toBeTruthy();
+    expect(safeRow.getByRole("link", { name: "Message" }).getAttribute("href")).toContain(
+      `messageTo=${multisigAddress}`,
+    );
+    const unmanaged = within(screen.getByTitle(unmanagedMultisig).closest("li")!);
+    expect(unmanaged.getByText("Multisig")).toBeTruthy();
+    expect(unmanaged.queryByRole("link", { name: "Message" })).toBeNull();
+    expect(unmanaged.queryByRole("button", { name: "Profile" })).toBeNull();
+    expect(fetch).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(safeRow.getByRole("button", { name: "Profile" }));
+    const dialog = await screen.findByRole("dialog", { name: "Profiles" });
+    const signer = await within(dialog).findByRole("link", { name: "public-signer" });
+    expect(signer.getAttribute("href")).toBe(`/profiles/${peer}`);
+    expect(within(dialog).getAllByRole("link")).toHaveLength(2);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(fetch.mock.calls[1][0]).toContain(
+      `/vouchers/${voucher}/holders/${multisigAddress}/profiles`,
+    );
+
+    fireEvent.click(signer);
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/profiles/${peer}`));
+    act(() => router.history.back());
+    fireEvent.click(await screen.findByRole("link", { name: "View" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/pools/${poolAddress}`));
+  });
+
+  it("cancels the private signer lookup when the wallet changes, including after Retry", async () => {
+    const multisig = {
+      ...items[0],
+      address: multisigAddress,
+      holderKind: "multisig",
+      hasPublicProfile: false,
+      hasPublicSignerProfiles: true,
+    };
+    const profiles = vi.fn((_init?: RequestInit) => Promise.resolve(reply(null, 503)));
+    const fetch = vi.fn((url: string, init?: RequestInit) =>
+      url.endsWith("/profiles") ? profiles(init) : Promise.resolve(reply(page([multisig], null))),
+    );
+    vi.stubGlobal("fetch", fetch);
+    const { client, changeViewer } = await mount({ search: "?tab=holders" });
+    fireEvent.click(await screen.findByRole("button", { name: "Profile" }));
+    const dialog = await screen.findByRole("dialog", { name: "Profiles" });
+    const retry = await within(dialog).findByRole("button", { name: "Retry" });
+    expect(profiles).toHaveBeenCalledTimes(1);
+    profiles.mockImplementationOnce(
+      (init) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+        }),
+    );
+    fireEvent.click(retry);
+    await waitFor(() => expect(profiles).toHaveBeenCalledTimes(2));
+    changeViewer(peer);
+    expect(profiles.mock.calls[1]?.[0]?.signal?.aborted).toBe(true);
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Profiles" })).toBeNull());
+    await waitFor(() =>
+      expect(
+        client.getQueryState(
+          voucherKeys.holderSignerProfiles(issuer, 100, voucher, multisigAddress),
+        ),
+      ).toBeUndefined(),
+    );
+    expect(profiles).toHaveBeenCalledTimes(2);
   });
 
   it("links from the map without requesting data, then shows a true empty state on the detail page", async () => {

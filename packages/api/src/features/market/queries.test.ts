@@ -34,6 +34,7 @@ describe("voucherKeys", () => {
       voucherKeys.viewport([BOX], 500),
       voucherKeys.detail(ADDRESS),
       voucherKeys.info(ADDRESS, ADDRESS),
+      voucherKeys.holderSignerProfiles(ADDRESS, 100, ADDRESS, ADDRESS),
       voucherKeys.filtered(null, 20),
       voucherKeys.filteredPage({ perPage: 20, filter: FILTER }),
       voucherKeys.facetVocabulary(),
@@ -61,6 +62,25 @@ describe("voucherKeys", () => {
     );
     expect(voucherKeys.info(ADDRESS, viewer)).not.toEqual(voucherKeys.info(ADDRESS, ADDRESS));
     expect(voucherKeys.info(ADDRESS, viewer)).not.toEqual(voucherKeys.detail(ADDRESS));
+  });
+
+  it("scopes a holder's signer profiles to the viewer, chain, voucher and holder independently", () => {
+    const holder = `0x${"c".repeat(40)}`;
+    const viewer = `0x${"b".repeat(40)}`;
+    const key = voucherKeys.holderSignerProfiles(viewer, 100, ADDRESS, holder);
+    expect(key).toEqual(
+      voucherKeys.holderSignerProfiles(
+        viewer.toUpperCase(),
+        100,
+        ADDRESS.toUpperCase(),
+        holder.toUpperCase(),
+      ),
+    );
+    expect(key).not.toEqual(voucherKeys.holderSignerProfiles(holder, 100, ADDRESS, holder));
+    expect(key).not.toEqual(voucherKeys.holderSignerProfiles(viewer, 42220, ADDRESS, holder));
+    expect(key).not.toEqual(voucherKeys.holderSignerProfiles(viewer, 100, holder, holder));
+    expect(key).not.toEqual(voucherKeys.holderSignerProfiles(viewer, 100, ADDRESS, viewer));
+    expect(key).not.toEqual(voucherKeys.holders(viewer, 100, ADDRESS));
   });
 
   it("varies the viewport key with the boxes, since panning changes the result", () => {

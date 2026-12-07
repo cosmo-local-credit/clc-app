@@ -1,15 +1,20 @@
 import { BackendApiError } from "@clc/api/client/errors";
 import type { VoucherHolder, VoucherHoldersPage } from "@clc/api/features/market/client";
-import { voucherHoldersQueryOptions } from "@clc/api/features/market/queries";
+import {
+  voucherHolderSignerProfilesQueryOptions,
+  voucherHoldersQueryOptions,
+} from "@clc/api/features/market/queries";
 import { formatVoucherAddress } from "@clc/core/features/catalog/logic";
 import { isAdminRole, isRegionalAdminRole } from "@clc/core/features/users/roles";
 import { formatTokenAmount, formatTokenAmountFixed } from "@clc/core/features/wallet/logic";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { RiUserLine } from "react-icons/ri";
 import { MessageButton } from "#/components/messaging/message-button";
+import { ProfileChooserButton, ProfileChoices } from "#/components/profile/resource-profile-button";
+import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
 import type { AuthStatus } from "#/features/auth/hooks/use-auth-status";
@@ -159,7 +164,13 @@ function VoucherHolderBalances({
       </p>
       <ul className="divide-y divide-border border border-border bg-card">
         {holders.map((holder) => (
-          <HolderRow key={holder.address} holder={holder} voucher={first} />
+          <HolderRow
+            key={holder.address}
+            holder={holder}
+            voucher={first}
+            voucherAddress={address}
+            access={access}
+          />
         ))}
       </ul>
       {!all && (first.items.length > PREVIEW_SIZE || first.nextCursor) ? (
@@ -200,9 +211,13 @@ function VoucherHolderBalances({
 function HolderRow({
   holder,
   voucher,
+  voucherAddress,
+  access,
 }: {
   holder: VoucherHolder;
   voucher: Pick<VoucherHoldersPage, "decimals" | "symbol">;
+  voucherAddress: string;
+  access: HolderAccess;
 }) {
   const { i18n } = useLingui();
   const exact = formatTokenAmount(holder.balanceRaw, voucher.decimals, voucher.decimals);
@@ -213,10 +228,15 @@ function HolderRow({
     fractionDigits,
     i18n.locales?.[0] ?? i18n.locale,
   );
+  const isSelf = holder.address.toLowerCase() === access.viewer;
+  const isPool = holder.holderKind === "pool";
+  const isMultisig = holder.holderKind === "multisig";
+  const canMessage = holder.canMessage && !isSelf;
+  const hasProfile = isMultisig ? holder.hasPublicSignerProfiles : holder.hasPublicProfile;
   return (
     <li className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
       <div className="min-w-0 grow basis-36 [overflow-wrap:anywhere]">
-        <p className="text-sm font-semibold">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold">
           {holder.displayName ? (
             <bdi>{holder.displayName}</bdi>
           ) : (
@@ -224,6 +244,21 @@ function HolderRow({
               {formatVoucherAddress(holder.address)}
             </bdi>
           )}
+          {isSelf ? (
+            <Badge variant="muted" size="sm">
+              <Trans>This is you</Trans>
+            </Badge>
+          ) : null}
+          {isPool ? (
+            <Badge variant="muted" size="sm">
+              <Trans>Pool</Trans>
+            </Badge>
+          ) : null}
+          {isMultisig ? (
+            <Badge variant="muted" size="sm">
+              <Trans>Multisig</Trans>
+            </Badge>
+          ) : null}
         </p>
         <p className="text-sm">
           <bdi className="font-heading font-semibold tracking-tight">{balance}</bdi>{" "}
@@ -232,21 +267,63 @@ function HolderRow({
           </bdi>
         </p>
       </div>
-      {holder.canMessage || holder.hasPublicProfile ? (
+      {isPool ? (
+        <Button asChild variant="outline" tap>
+          <Link to="/pools/$poolAddress" params={{ poolAddress: holder.address }}>
+            <Trans>View</Trans>
+          </Link>
+        </Button>
+      ) : canMessage || hasProfile ? (
         <div className="flex flex-wrap gap-2">
-          {holder.canMessage ? <MessageButton recipientAddress={holder.address} /> : null}
-          {holder.hasPublicProfile ? (
-            <Button asChild variant="outline" tap>
-              <Link to="/profiles/$address" params={{ address: holder.address }}>
-                <RiUserLine aria-hidden="true" />
-                <Trans>Profile</Trans>
-              </Link>
-            </Button>
+          {canMessage ? <MessageButton recipientAddress={holder.address} /> : null}
+          {hasProfile ? (
+            isMultisig ? (
+              <ProfileChooserButton>
+                {(close) => (
+                  <HolderSignerProfiles
+                    address={voucherAddress}
+                    safeAddress={holder.address}
+                    access={access}
+                    onSelect={close}
+                  />
+                )}
+              </ProfileChooserButton>
+            ) : (
+              <Button asChild variant="outline" tap>
+                <Link to="/profiles/$address" params={{ address: holder.address }}>
+                  <RiUserLine aria-hidden="true" />
+                  <Trans>Profile</Trans>
+                </Link>
+              </Button>
+            )
           ) : null}
         </div>
       ) : null}
     </li>
   );
+}
+
+function HolderSignerProfiles({
+  address,
+  safeAddress,
+  access,
+  onSelect,
+}: {
+  address: string;
+  safeAddress: string;
+  access: HolderAccess;
+  onSelect: () => void;
+}) {
+  const query = useQuery(
+    voucherHolderSignerProfilesQueryOptions(
+      marketClient,
+      access.viewer,
+      access.chainId,
+      address,
+      safeAddress,
+    ),
+  );
+  return <ProfileChoices query={query} onSelect={onSelect} />;
 }
 
 function HoldersError({ pending, onRetry }: { pending?: boolean; onRetry: () => void }) {
