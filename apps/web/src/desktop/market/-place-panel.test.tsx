@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 const ADDRESS = "0xd524d0ed7bc970185ed9c6c9a65a8a02e8897363";
 const OWNER = "0x1111111111111111111111111111111111111111";
 const detailOverrides = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
+const ownership = vi.hoisted(() => ({ hasHolderAccess: false }));
 const activityQuery = vi.hoisted(() => vi.fn(() => ({ isPending: true })));
 
 vi.mock("wagmi", () => ({ useConnection: () => ({ address: OWNER }) }));
@@ -65,7 +66,10 @@ vi.mock("#/desktop/vouchers/detail/voucher-catalog-button", () => ({
   VoucherCatalogButton: () => <button type="button">Add to catalog</button>,
 }));
 vi.mock("#/desktop/vouchers/detail/voucher-info", () => ({
-  useCanEditVoucher: () => ({ canEdit: false }),
+  useCanEditVoucher: () => ({
+    canEdit: false,
+    holderAccess: ownership.hasHolderAccess ? { viewer: OWNER, chainId: 100 } : undefined,
+  }),
   VoucherInfoDesk: () => <p>info body</p>,
 }));
 vi.mock("#/desktop/vouchers/detail/voucher-offerings", () => ({
@@ -111,10 +115,22 @@ function renderPanel() {
 
 afterEach(() => {
   detailOverrides.current = {};
+  ownership.hasHolderAccess = false;
   activityQuery.mockClear();
 });
 
 describe("MarketPlacePanel voucher card", () => {
+  it("links to the full Holders section from Activity without mounting a private reader", async () => {
+    ownership.hasHolderAccess = true;
+    renderPanel();
+    fireEvent.click(await screen.findByRole("tab", { name: "Activity" }));
+    const link = screen.getByRole("link", { name: "View holders" });
+    const href = new URL(link.getAttribute("href")!, window.location.origin);
+    expect(href.pathname).toBe(`/vouchers/${ADDRESS}`);
+    expect(href.searchParams.get("tab")).toBe("holders");
+    expect(screen.queryByRole("list", { name: "Holders" })).toBeNull();
+  });
+
   it("places a contextual Message after Add to catalog", async () => {
     detailOverrides.current = { ownerAddress: OWNER };
     renderPanel();

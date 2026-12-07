@@ -1,5 +1,5 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { renderHook, waitFor } from "@testing-library/react";
+import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
@@ -15,7 +15,7 @@ const getMarketVoucher = vi.hoisted(() => vi.fn());
 const getVoucherInfo = vi.hoisted(() => vi.fn());
 const auth = vi.hoisted(() => ({
   isAuthenticated: false,
-  session: undefined as { address: string } | undefined,
+  session: undefined as { address: string; role?: string } | undefined,
 }));
 
 vi.mock("@clc/api/features/market/client", async (importOriginal) => {
@@ -85,6 +85,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  focusManager.setFocused(undefined);
   vi.restoreAllMocks();
 });
 
@@ -120,6 +121,41 @@ describe("useMarketVoucherDetail", () => {
     );
     expect(getVoucherInfo).toHaveBeenCalledWith(CHECKSUMMED, expect.anything());
   });
+
+  it.each(["denied", "unavailable"] as const)(
+    "refreshes staff access on focus and hides the last grant when access is %s",
+    async (outcome) => {
+      auth.isAuthenticated = true;
+      auth.session = {
+        address: "0x1111111111111111111111111111111111111111",
+        role: "REGIONAL_ADMIN",
+      };
+      getMarketVoucher.mockResolvedValue(detail({ email: null }));
+      getVoucherInfo.mockResolvedValueOnce(detail({ canViewHolders: true }));
+      if (outcome === "denied") {
+        getVoucherInfo.mockResolvedValueOnce(detail({ canViewHolders: false }));
+      } else {
+        getVoucherInfo.mockRejectedValueOnce(new Error("Could not verify access"));
+      }
+      const client = newClient();
+      const { result } = renderHook(() => useMarketVoucherDetail(CHECKSUMMED), {
+        wrapper: wrapper(client),
+      });
+      await waitFor(() => expect(result.current.data?.canViewHolders).toBe(true));
+      expect(client.getQueryData(voucherKeys.detail(CHECKSUMMED))).not.toHaveProperty(
+        "canViewHolders",
+      );
+
+      act(() => focusManager.setFocused(false));
+      act(() => focusManager.setFocused(true));
+
+      await waitFor(() => expect(result.current.data?.canViewHolders).toBe(false));
+      expect(result.current.data?.name).toBe("Priscilah Malii");
+      expect(result.current.privateInfo?.isError).toBe(outcome === "unavailable");
+      expect(getVoucherInfo).toHaveBeenCalledTimes(2);
+      expect(getMarketVoucher).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it("refreshes cached detail with a no-store owner verification on receipt mount", async () => {
     const client = newClient();

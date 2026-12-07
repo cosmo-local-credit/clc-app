@@ -36,6 +36,7 @@ export function VoucherSheetFull({
         voucherUoa={detail?.voucherUoa ?? null}
         dataPending={!detail}
         privateInfo={privateInfo}
+        holders={{ mode: "link" }}
         headingLevel={3}
         idPrefix="voucher-sheet"
       />

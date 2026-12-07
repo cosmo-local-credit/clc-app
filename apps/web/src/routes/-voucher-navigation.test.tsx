@@ -13,6 +13,10 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 const getMarketVoucher = vi.hoisted(() => vi.fn());
+const getVoucherHolders = vi.hoisted(() => vi.fn());
+const viewer = vi.hoisted(() => ({
+  session: undefined as { address: string; chainId: number } | undefined,
+}));
 
 vi.mock("@clc/api/features/market/client", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@clc/api/features/market/client")>();
@@ -34,6 +38,7 @@ vi.mock("#/features/auth/hooks/use-auth-status", () => ({
     address: "0xabc0000000000000000000000000000000000123",
     isAuthenticated: true,
     isLoading: false,
+    session: viewer.session,
   }),
 }));
 
@@ -195,7 +200,11 @@ vi.mock("#/lib/api/pools", () => ({
 // The app-owned client is the seam the code now goes through. Build it from
 // the already-mocked resource modules above so their overrides still apply.
 vi.mock("#/lib/api/market", async () => ({
-  marketClient: await import("@clc/api/features/market/client"),
+  marketClient: {
+    ...(await import("@clc/api/features/market/client")),
+    getVoucherInfo: getMarketVoucher,
+    getVoucherHolders,
+  },
 }));
 
 import { MarketPage } from "#/features/home/ui/market-page";
@@ -203,6 +212,7 @@ import { NearbyCatalog } from "#/components/nearby-catalog";
 import { VoucherDetailPage, type VoucherOrigin } from "#/features/wallet/ui";
 import { pickCatalogSearch } from "#/lib/navigation/catalog-search";
 import { parseHomeSearch } from "#/lib/navigation/home-tabs";
+import { Route as VoucherRoute } from "./_nav/vouchers/$voucherAddress";
 
 const VOUCHER_ADDRESS = "0xAbC0000000000000000000000000000000000123";
 
@@ -294,6 +304,7 @@ function renderAt(initialPath: string) {
 }
 
 beforeEach(() => {
+  viewer.session = undefined;
   getMarketVoucher.mockReset();
   getMarketVoucher.mockResolvedValue(detail());
   vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
@@ -321,6 +332,54 @@ async function openVoucherPageAfterInspectingSheet(router: ReturnType<typeof ren
 }
 
 describe("voucher navigation", () => {
+  it("opens and focuses the expanded Holders section from the mobile file route", async () => {
+    const owner = "0x1111111111111111111111111111111111111111";
+    viewer.session = { address: owner, chainId: 42220 };
+    getMarketVoucher.mockResolvedValue({ ...detail(), ownerAddress: owner });
+    getVoucherHolders.mockReset().mockResolvedValue({
+      symbol: "MALII",
+      decimals: 6,
+      items: Array.from({ length: 6 }, (_, i) => ({
+        address: `0x${(i + 2).toString(16).padStart(40, "0")}`,
+        balanceRaw: "2500000",
+        displayName: null,
+        canMessage: false,
+        hasPublicProfile: false,
+      })),
+      nextCursor: null,
+    });
+    vi.spyOn(globalThis, "fetch").mockImplementation(
+      async () => new Response(null, { status: 404 }),
+    );
+    const root = createRootRoute();
+    const route = VoucherRoute.update({
+      getParentRoute: () => root,
+      path: "vouchers/$voucherAddress",
+    } as never);
+    const router = createRouter({
+      routeTree: root.addChildren([route]),
+      history: createMemoryHistory({
+        initialEntries: [`/vouchers/${VOUCHER_ADDRESS}?tab=holders&holderView=all`],
+      }),
+    });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+
+    const holders = await screen.findByRole("region", { name: "Holders" });
+    await waitFor(() => expect(within(holders).getAllByRole("listitem")).toHaveLength(6));
+    const heading = within(holders).getByRole("heading", { name: "Holders" });
+    await waitFor(() => expect(document.activeElement).toBe(heading));
+    expect(getVoucherHolders).toHaveBeenCalledExactlyOnceWith(
+      VOUCHER_ADDRESS,
+      undefined,
+      expect.any(AbortSignal),
+    );
+  });
+
   it("opens the continuous voucher page and returns to the map in one Back", async () => {
     const router = renderAt("/");
     await waitFor(() => expect(screen.getByTestId("marker-2710")).toBeTruthy());

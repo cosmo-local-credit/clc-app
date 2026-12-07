@@ -10,6 +10,7 @@ import {
   isMarkerColor,
   isMarkerIcon,
 } from "@clc/core/features/markers/logic";
+import { z } from "zod";
 
 import type { HttpClient } from "../../client/http-client";
 import { appendMarketBounds } from "../../lib/catalog-bounds";
@@ -59,6 +60,8 @@ export type MarketVoucherDetail = {
   managerClosure?: ManagerClosure;
   /** Present only on protected management reads. */
   listingStatus?: ListingStatus;
+  /** Private staff capability, never inferred from the public detail response. */
+  canViewHolders?: boolean;
   id: string;
   chainId: number | null;
   address: HexAddress;
@@ -272,6 +275,29 @@ type BackendFilteredMarketVoucherPage = BackendMarketVoucherPage & {
 
 export type MarketClient = ReturnType<typeof createMarketClient>;
 
+const voucherHolderSchema = z.object({
+  address: z.custom<HexAddress>(
+    (value) => typeof value === "string" && /^0x[0-9a-fA-F]{40}$/.test(value),
+  ),
+  balanceRaw: z
+    .string()
+    .max(78)
+    .regex(/^[1-9][0-9]*$/),
+  displayName: z.string().nullable(),
+  canMessage: z.boolean(),
+  hasPublicProfile: z.boolean(),
+});
+
+const voucherHoldersPageSchema = z.object({
+  symbol: z.string(),
+  decimals: z.number().int().min(0).max(255),
+  items: z.array(voucherHolderSchema).max(20),
+  nextCursor: z.string().min(1).max(512).nullable(),
+});
+
+export type VoucherHolder = z.infer<typeof voucherHolderSchema>;
+export type VoucherHoldersPage = z.infer<typeof voucherHoldersPageSchema>;
+
 /**
  * Per-read overrides for the public voucher detail.
  *
@@ -360,6 +386,7 @@ export function createMarketClient(http: HttpClient, options: CreateMarketClient
       const result = await http.request<{
         voucher?: BackendMarketVoucherDetail | null;
         listingStatus?: unknown;
+        canViewHolders?: unknown;
       }>(`/api/v2/vouchers/${encodeURIComponent(address)}/info`, {
         method: "GET",
         cache: "no-store",
@@ -370,7 +397,26 @@ export function createMarketClient(http: HttpClient, options: CreateMarketClient
       const listing = listingStatusSchema.safeParse(
         result.listingStatus ?? result.voucher?.listingStatus,
       );
-      return listing.success ? { ...voucher, listingStatus: listing.data } : voucher;
+      return {
+        ...voucher,
+        ...(listing.success ? { listingStatus: listing.data } : {}),
+        ...(typeof result.canViewHolders === "boolean"
+          ? { canViewHolders: result.canViewHolders }
+          : {}),
+      };
+    },
+
+    async getVoucherHolders(
+      address: string,
+      cursor?: string,
+      signal?: AbortSignal,
+    ): Promise<VoucherHoldersPage> {
+      const query = cursor ? `?${new URLSearchParams({ cursor })}` : "";
+      const result = await http.request<unknown>(
+        `/api/v2/vouchers/${encodeURIComponent(address)}/holders${query}`,
+        { method: "GET", credentials: "include", cache: "no-store", signal },
+      );
+      return voucherHoldersPageSchema.parse(result);
     },
 
     /**

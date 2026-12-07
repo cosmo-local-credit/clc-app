@@ -17,6 +17,7 @@ import { LocationMap } from "#/components/ui/location-map.lazy";
 import { MarkdownContent } from "#/components/ui/markdown-content";
 import { SectionHeading } from "#/components/ui/section-heading";
 import { Skeleton } from "#/components/ui/skeleton";
+import { voucherHolderAccess } from "#/components/vouchers/voucher-holders";
 import { FullValue } from "#/desktop/ui/full-value";
 import { DeskKV } from "#/desktop/ui/kv";
 import { DeskPanel } from "#/desktop/ui/page";
@@ -35,7 +36,16 @@ export function useCanEditVoucher(address: string, detail: MarketVoucherDetail |
     !!detail &&
     (isAdminRole(auth.session?.role) ||
       (!!auth.session?.address && !!detail.ownerAddress && ownerInfo.canManage));
-  return { canEdit, ownerInfo: ownerInfo.info };
+  return {
+    canEdit,
+    ownerInfo: ownerInfo.info,
+    holderAccess: voucherHolderAccess(
+      auth,
+      detail?.chainId,
+      ownerInfo.canManage,
+      detail?.canViewHolders,
+    ),
+  };
 }
 
 /**

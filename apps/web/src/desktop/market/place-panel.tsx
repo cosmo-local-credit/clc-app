@@ -14,6 +14,7 @@ import { SectionHeading } from "#/components/ui/section-heading";
 import { ProgressiveImage } from "#/components/ui/progressive-image";
 import { TagBadge } from "#/components/ui/tag-badge";
 import { useMarketDistanceLabel } from "#/components/vouchers/voucher-labels";
+import { VoucherHoldersLink } from "#/components/vouchers/voucher-holders";
 import { useVoucherBalanceSummary } from "#/components/vouchers/voucher-summary";
 import { marketSeedGradient } from "#/desktop/market/market-bits";
 import { DeskTab, DeskTabPanel, DeskTabs } from "#/desktop/ui/tabs";
@@ -97,7 +98,7 @@ function VoucherPlace({
   });
   const unavailable = !detail && detailQuery.isError;
   const voucherAddress = detail?.address ?? address;
-  const { canEdit } = useCanEditVoucher(voucherAddress, detail);
+  const { canEdit, holderAccess } = useCanEditVoucher(voucherAddress, detail);
   const reportVoucher: VoucherRef | undefined = detail?.chainId
     ? { chainId: detail.chainId, address: voucherAddress as VoucherRef["address"] }
     : undefined;
@@ -261,7 +262,10 @@ function VoucherPlace({
                 privateInfo={privateInfo}
               />
             ) : (
-              <VoucherActivityDesk contractAddress={voucherAddress} layout="panel" />
+              <div className="space-y-3">
+                <VoucherActivityDesk contractAddress={voucherAddress} layout="panel" />
+                {holderAccess ? <VoucherHoldersLink address={voucherAddress} /> : null}
+              </div>
             )}
           </DeskTabPanel>
         </div>

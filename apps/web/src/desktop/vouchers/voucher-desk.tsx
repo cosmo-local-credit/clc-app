@@ -14,6 +14,7 @@ import { ResourceMessageButton } from "#/components/messaging/resource-owner-con
 import { Button } from "#/components/ui/button";
 import { SectionHeading } from "#/components/ui/section-heading";
 import { TagBadge } from "#/components/ui/tag-badge";
+import { VoucherHolders } from "#/components/vouchers/voucher-holders";
 import { useMarketDistanceLabel } from "#/components/vouchers/voucher-labels";
 import { useVoucherBalanceSummary } from "#/components/vouchers/voucher-summary";
 import { VoucherTitleLabel } from "#/components/vouchers/voucher-title-label";
@@ -60,7 +61,11 @@ export function VoucherDesk({ voucherAddress }: { voucherAddress: `0x${string}` 
   const { t } = useLingui();
   const infoHeadingId = useId();
   const sectionCounts = useVoucherSectionCounts();
-  const search = useSearch({ strict: false }) as { poolAddress?: unknown; tab?: unknown };
+  const search = useSearch({ strict: false }) as {
+    poolAddress?: unknown;
+    tab?: unknown;
+    holderView?: unknown;
+  };
   const poolAddress = typeof search.poolAddress === "string" ? search.poolAddress : undefined;
   const auth = useAuthStatus();
   const holdingsAddress = auth.isAuthenticated ? auth.session?.address : undefined;
@@ -115,7 +120,7 @@ export function VoucherDesk({ voucherAddress }: { voucherAddress: `0x${string}` 
   });
   useDeskTrailLabel(detail?.name ?? baseToken?.name);
   const privateNav = canReachPrivateRoutes(auth);
-  const { canEdit } = useCanEditVoucher(
+  const { canEdit, holderAccess } = useCanEditVoucher(
     detail?.address ?? baseToken?.contractAddress ?? voucherAddress,
     detail,
   );
@@ -258,6 +263,7 @@ export function VoucherDesk({ voucherAddress }: { voucherAddress: `0x${string}` 
             <VoucherSectionNav
               counts={sectionCounts.counts}
               target={typeof search.tab === "string" ? search.tab : undefined}
+              showHolders={!!holderAccess}
             />
             <VoucherSectionRegion id="offerings">
               <VoucherOfferingsDesk
@@ -305,6 +311,19 @@ export function VoucherDesk({ voucherAddress }: { voucherAddress: `0x${string}` 
                 onCount={sectionCounts.report.activity}
               />
             </VoucherSectionRegion>
+            {holderAccess ? (
+              <VoucherSectionRegion id="holders">
+                <SectionHeading as="h2" className="mb-3">
+                  {t`Holders`}
+                </SectionHeading>
+                <VoucherHolders
+                  address={address}
+                  access={holderAccess}
+                  open={search.tab === "holders"}
+                  all={search.holderView === "all"}
+                />
+              </VoucherSectionRegion>
+            ) : null}
           </div>
         </>
       }

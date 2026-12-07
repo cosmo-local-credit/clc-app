@@ -36,6 +36,7 @@ export type { VoucherOrigin } from "#/lib/navigation/voucher-navigation-owner";
 export function VoucherDetailPage({
   voucherAddress,
   activeTab,
+  allHolders = false,
   origin = "market",
   poolAddress,
   reportId,
@@ -44,6 +45,7 @@ export function VoucherDetailPage({
   voucherAddress: string;
   /** A legacy tab URL now identifies the section to focus on first render. */
   activeTab?: VoucherDetailSection;
+  allHolders?: boolean;
   origin?: VoucherOrigin;
   poolAddress?: string;
   reportId?: string;
@@ -125,7 +127,10 @@ export function VoucherDetailPage({
   });
 
   useEffect(() => {
-    if (!activeTab || detailQuery.isPending || supportingDataPending) return;
+    // Holders focuses once on-chain ownership information has made it visible.
+    if (!activeTab || activeTab === "holders" || detailQuery.isPending || supportingDataPending) {
+      return;
+    }
     const frame = requestAnimationFrame(() => {
       const heading = document.getElementById(`voucher-section-${activeTab}`);
       if (!heading) return;
@@ -256,6 +261,7 @@ export function VoucherDetailPage({
         voucherValue={voucherValue}
         voucherUoa={voucherUoa}
         dataPending={detailQuery.isPending || supportingDataPending}
+        holders={{ mode: "page", open: activeTab === "holders", all: allHolders }}
         privateInfo={
           detailQuery.privateInfo
             ? {
