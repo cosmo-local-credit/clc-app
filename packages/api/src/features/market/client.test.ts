@@ -630,7 +630,10 @@ describe("getMarketVoucher", () => {
   it("loads the complete authenticated voucher info without sharing the public cache", async () => {
     fetchMock.mockResolvedValue(
       new Response(
-        JSON.stringify({ ok: true, result: { voucher: DETAIL_ROW, canViewHolders: true } }),
+        JSON.stringify({
+          ok: true,
+          result: { voucher: DETAIL_ROW, listingStatus: "pending", canViewHolders: true },
+        }),
       ),
     );
     const controller = new AbortController();
@@ -641,6 +644,7 @@ describe("getMarketVoucher", () => {
       email: "issuer@example.org",
       phone: "+254700000000",
       website: "https://example.org",
+      listingStatus: "pending",
       canViewHolders: true,
     });
     expect(requestedUrl()).toBe(`https://api.test/api/v2/vouchers/${DETAIL_ROW.address}/info`);

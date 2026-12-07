@@ -4,6 +4,7 @@ import { type ReactNode, useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import type { MarketVoucher, MarketVoucherDetail } from "@clc/api/features/market/client";
+import { voucherKeys } from "@clc/api/features/market/queries";
 import type { MapSheetSnap } from "#/components/ui/map-sheet";
 
 const mocks = vi.hoisted(() => ({
@@ -13,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   close: vi.fn(),
   maps: [] as unknown[],
   authenticated: false,
+  role: undefined as string | undefined,
   authLoading: false,
   sessionAddress: "0x9999999999999999999999999999999999999999",
   balance: "0",
@@ -101,7 +103,7 @@ vi.mock("#/features/auth/hooks/use-auth-status", () => ({
   useAuthStatus: () => ({
     isAuthenticated: mocks.authenticated,
     isLoading: mocks.authLoading,
-    session: mocks.authenticated ? { address: mocks.sessionAddress } : null,
+    session: mocks.authenticated ? { address: mocks.sessionAddress, role: mocks.role } : null,
   }),
 }));
 
@@ -262,11 +264,12 @@ function Sheet({
 
 function renderSheet(props: Parameters<typeof Sheet>[0] = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
+  const view = render(
     <QueryClientProvider client={client}>
       <Sheet {...props} />
     </QueryClientProvider>,
   );
+  return { ...view, client };
 }
 
 beforeEach(() => {
@@ -276,6 +279,7 @@ beforeEach(() => {
   mocks.close.mockReset();
   mocks.maps = [];
   mocks.authenticated = false;
+  mocks.role = undefined;
   mocks.authLoading = false;
   mocks.balance = "0";
   mocks.balanceDecimals = 6;
@@ -560,6 +564,21 @@ describe("VoucherSheet continuous content", () => {
     expect(screen.getByRole("heading", { name: "Posts" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Info" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Activity" })).toBeTruthy();
+  });
+
+  it("links authorized staff to Holders without loading balances in the map sheet", async () => {
+    mocks.authenticated = true;
+    mocks.role = "REGIONAL_ADMIN";
+    mocks.detail = detail({ canViewHolders: true });
+    const { client } = renderSheet({ initialSnap: "full" });
+
+    const holders = await screen.findByRole("region", { name: "Holders" });
+    expect(within(holders).getByRole("link", { name: "View holders" }).getAttribute("href")).toBe(
+      `/vouchers/${VOUCHER}?from=market&tab=holders`,
+    );
+    expect(
+      client.getQueryState(voucherKeys.holders(mocks.sessionAddress, 100, VOUCHER)),
+    ).toBeUndefined();
   });
 
   it("does not need an escape link to a second voucher implementation", async () => {
