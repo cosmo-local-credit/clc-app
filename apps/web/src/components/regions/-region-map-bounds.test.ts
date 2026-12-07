@@ -43,4 +43,20 @@ describe("assigned region map bounds", () => {
       }),
     ).toEqual([175, -20, 184, -14]);
   });
+
+  it("fits a western region and clamps the camera at the Mercator latitude limit", () => {
+    expect(
+      regionBounds({
+        type: "Polygon",
+        coordinates: [
+          [
+            [-8, 84],
+            [-4, 84],
+            [-4, 86],
+            [-8, 84],
+          ],
+        ],
+      }),
+    ).toEqual([-8, 84, -4, 85.051129]);
+  });
 });

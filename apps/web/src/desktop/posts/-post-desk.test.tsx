@@ -1,5 +1,5 @@
 import type { ReportDetail } from "@clc/api/features/reports/client";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
@@ -107,6 +107,21 @@ beforeEach(() => {
 const WRAPS = "[overflow-wrap:anywhere]";
 
 describe("a post's detail page keeps what a reader came to verify", () => {
+  it("distinguishes a missing post from a failed read that can be retried", () => {
+    const refetch = vi.fn();
+    mocks.page.report = undefined;
+    const { rerender } = render(<PostDesk reportId="3182" />);
+    expect(screen.getByText("Post not found.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+
+    mocks.page.reportQuery = { isPending: false, isError: true, isFetching: false, refetch };
+    rerender(<PostDesk reportId="3182" />);
+    expect(screen.getByText("Couldn't load this post.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(refetch).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("link", { name: "Message" })).toBeNull();
+  });
+
   it("offers Share independently of author controls", () => {
     render(<PostDesk reportId="3182" />);
     expect(screen.getByRole("button", { name: "Share" })).toBeTruthy();

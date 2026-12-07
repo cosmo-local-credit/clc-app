@@ -111,6 +111,51 @@ it("filters and compares the exact version of a Catalog edit and keeps Pool IDs 
   );
 });
 
+it("reviews a new Want with the submitted details and a reasoned denial", async () => {
+  const want = {
+    ...review,
+    id: "21",
+    kind: "want",
+    address: "42",
+    resourceRef: "42",
+    name: "Bhutan planting request",
+    action: "newListing",
+  };
+  api.listingReviews.mockResolvedValue({ reviews: [want], next: null });
+  api.resourceListing.mockResolvedValue({
+    review: want,
+    canDecide: true,
+    selfReview: false,
+    published: { name: "Planting request", description: "Four seedlings", imageUrl: null },
+    proposed: null,
+  });
+  api.decideResourceListing.mockImplementation(async () => {
+    api.listingReviews.mockResolvedValue({ reviews: [], next: null });
+    return { resourceRef: "42" };
+  });
+  mount();
+  fireEvent.click(await screen.findByRole("button", { name: "Review listing" }));
+  expect(await screen.findByText("Four seedlings")).toBeTruthy();
+  expect(screen.queryByText("Published", { exact: true })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Show map pins" })).toBeNull();
+  fireEvent.change(screen.getByRole("combobox", { name: "Decision" }), {
+    target: { value: "denied" },
+  });
+  fireEvent.change(screen.getByRole("textbox", { name: /reason/i }), {
+    target: { value: " Clarify the pickup instructions. " },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Confirm denial" }));
+  await waitFor(() =>
+    expect(api.decideResourceListing).toHaveBeenCalledExactlyOnceWith("want", "42", {
+      version: "21",
+      status: "denied",
+      reason: "Clarify the pickup instructions.",
+      confirmSelfReview: false,
+    }),
+  );
+  await waitFor(() => expect(screen.queryByText("Bhutan planting request")).toBeNull());
+});
+
 it("filters the queue and records a reason with the versioned denial", async () => {
   api.decidePoolListing.mockImplementation(async () => {
     api.listingReviews.mockResolvedValue({ reviews: [], next: null });

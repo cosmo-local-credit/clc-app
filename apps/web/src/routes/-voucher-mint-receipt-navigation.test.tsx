@@ -82,40 +82,64 @@ afterEach(() => {
 });
 
 describe("voucher mint receipt navigation", () => {
-  it("opens a desktop deployed but pending Voucher in the private review", async () => {
-    state.supply = "1000000";
-    state.listingStatus = "pending";
-    const rootRoute = createRootRoute({ component: Outlet });
-    const receiptRoute = createRoute({
-      getParentRoute: () => rootRoute,
-      path: "/vouchers/create/receipt",
-      component: () => <VoucherReceiptDesk trackingId="deploy-1" />,
-    });
-    const detail = createRoute({
-      getParentRoute: () => rootRoute,
-      path: "/vouchers/$voucherAddress",
-      validateSearch: (search: Record<string, unknown>) => search,
-      component: () => <h1>Voucher details</h1>,
-    });
-    const router = createRouter({
-      routeTree: rootRoute.addChildren([receiptRoute, detail]),
-      history: createMemoryHistory({
-        initialEntries: ["/vouchers/create/receipt?trackingId=deploy-1"],
-      }),
-    });
-    await router.load();
-    render(
-      <QueryClientProvider client={new QueryClient()}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>,
-    );
-    expect(await screen.findByText("Pending listing approval")).toBeTruthy();
-    expect(screen.queryByText("Published")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "View voucher" }));
-    await waitFor(() =>
-      expect(router.state.location.search).toMatchObject({ from: "vouchers", review: true }),
-    );
-  });
+  it.each([
+    ["desktop", "pending", "1000000"],
+    ["desktop", undefined, "1000000"],
+    ["desktop", "pending", "0"],
+    ["phone", "pending", "0"],
+  ] as const)(
+    "handles a %s Voucher with listing status %s and supply %s",
+    async (layout, status, supply) => {
+      state.supply = supply;
+      state.listingStatus = status;
+      const rootRoute = createRootRoute({ component: Outlet });
+      const receiptRoute = createRoute({
+        getParentRoute: () => rootRoute,
+        path: "/vouchers/create/receipt",
+        component: () =>
+          layout === "desktop" ? (
+            <VoucherReceiptDesk trackingId="deploy-1" />
+          ) : (
+            <VoucherDeploymentReceiptPage trackingId="deploy-1" />
+          ),
+      });
+      const detail = createRoute({
+        getParentRoute: () => rootRoute,
+        path: "/vouchers/$voucherAddress",
+        validateSearch: (search: Record<string, unknown>) => search,
+        component: () => <h1>Voucher details</h1>,
+      });
+      const router = createRouter({
+        routeTree: rootRoute.addChildren([receiptRoute, detail]),
+        history: createMemoryHistory({
+          initialEntries: ["/vouchers/create/receipt?trackingId=deploy-1"],
+        }),
+      });
+      await router.load();
+      render(
+        <QueryClientProvider client={new QueryClient()}>
+          <RouterProvider router={router} />
+        </QueryClientProvider>,
+      );
+      expect(
+        await screen.findByText(status ? "Pending listing approval" : "Published"),
+      ).toBeTruthy();
+      if (status) expect(screen.queryByText("Published")).toBeNull();
+      if (supply === "0") {
+        expect(screen.getByText("Create the first supply for this voucher.")).toBeTruthy();
+        expect(screen.getByLabelText("Create vouchers")).toBeTruthy();
+        expect(screen.queryByRole("button", { name: "View voucher" })).toBeNull();
+        return;
+      }
+      fireEvent.click(screen.getByRole("button", { name: "View voucher" }));
+      await waitFor(() =>
+        expect(router.state.location.search).toEqual({
+          from: "vouchers",
+          ...(status ? { review: true } : {}),
+        }),
+      );
+    },
+  );
   it("keeps the supply chosen during creation when the flow lands with it in the URL", async () => {
     const rootRoute = createRootRoute({ component: Outlet });
     // The receipt sits in the navigation shell, as it does in the app.

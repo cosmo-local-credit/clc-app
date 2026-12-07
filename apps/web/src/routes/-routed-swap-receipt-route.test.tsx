@@ -300,6 +300,22 @@ describe("Routed swap receipt", () => {
     expect(screen.queryByRole("link", { name: "Redeem" })).toBeNull();
   });
 
+  it("uses the relayer transaction link while settlement is still being indexed", async () => {
+    mocks.routedSwap.mockResolvedValue(receipt(false));
+    mocks.trackRelay.mockResolvedValue({
+      ok: true,
+      result: { otx: [{ status: "SUCCESS", txHash: TX }] },
+    });
+    renderReceipt();
+
+    expect(
+      (await screen.findByRole("link", { name: "Gnosisscan" })).getAttribute("href"),
+    ).toContain(TX);
+    expect(screen.getByRole("button", { name: "Done" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Redeem" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Send CCC" })).toBeNull();
+  });
+
   it("says an exchange failed when its transaction reverted", async () => {
     const failed = receipt(false);
     mocks.routedSwap.mockResolvedValue({
@@ -312,6 +328,21 @@ describe("Routed swap receipt", () => {
     expect(screen.getByRole("button", { name: "Done" })).toBeTruthy();
     expect(within(openDetails()).getByText("Reverted")).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Redeem" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Share receipt" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ tab: "activity" }));
+  });
+
+  it("offers Done but no payment or explorer links when the relayer fails before broadcast", async () => {
+    mocks.layout = "desktop";
+    mocks.routedSwap.mockResolvedValue(receipt(false));
+    mocks.trackRelay.mockRejectedValue(new Error("The relayer could not broadcast this swap."));
+    const { router } = renderReceipt();
+
+    expect(await screen.findByRole("heading", { name: "Exchange failed" })).toBeTruthy();
+    expect(screen.getByText("The relayer could not broadcast this swap.")).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Redeem" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Gnosisscan" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Share receipt" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Done" }));
     await waitFor(() => expect(router.state.location.search).toMatchObject({ tab: "activity" }));

@@ -280,6 +280,23 @@ describe("creating a post", () => {
     expect(mocks.navigate).toHaveBeenCalledWith({ to: "/posts/mine" });
   });
 
+  it("opens the private review instead of reporting a pending first post as published", async () => {
+    mocks.createPost.mockResolvedValue(saved({ listingStatus: "pending" }));
+    renderCreateWithVoucher();
+    typeTitle("Bhutan community harvest");
+    fireEvent.click(screen.getByRole("button", { name: "Publish" }));
+
+    await waitFor(() =>
+      expect(mocks.navigate).toHaveBeenCalledExactlyOnceWith({
+        to: "/posts/$reportId",
+        params: { reportId: "4633" },
+        search: { review: true },
+        replace: true,
+      }),
+    );
+    expect(mocks.toastSuccess).not.toHaveBeenCalled();
+  });
+
   // The bytes are already stored, so a retry must not re-upload them and the
   // typed text must survive.
   it("keeps the form after a failed save", async () => {
@@ -813,6 +830,28 @@ describe("editing a post", () => {
         "Saved. Your post is awaiting approval again.",
       ),
     );
+  });
+
+  it.each([
+    { listingStatus: "pending" },
+    { listingStatus: "denied" },
+    { listingStatus: "approved", submittedEditVersion: "27" },
+  ] as const)("opens the private review for a saved post with %j", async (result) => {
+    mocks.detail.data = saved({ status: "APPROVED" });
+    mocks.updatePost.mockResolvedValue(saved({ status: "APPROVED", ...result }));
+    render(<PostEditorPage mode="edit" reportId="4633" />);
+    typeTitle("Edited title");
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+
+    await waitFor(() =>
+      expect(mocks.navigate).toHaveBeenCalledExactlyOnceWith({
+        to: "/posts/$reportId",
+        params: { reportId: "4633" },
+        search: { review: true },
+        replace: true,
+      }),
+    );
+    expect(mocks.toastSuccess).not.toHaveBeenCalled();
   });
 
   it("explains that only your own posts can be edited when the read fails", () => {

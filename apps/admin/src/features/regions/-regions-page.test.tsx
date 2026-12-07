@@ -30,6 +30,7 @@ const BHUTAN: Region = {
 };
 
 const mock = vi.hoisted(() => ({
+  sessionStatus: "authenticated",
   operatorRole: "ADMIN",
   list: vi.fn(),
   countries: vi.fn(),
@@ -44,7 +45,7 @@ const mock = vi.hoisted(() => ({
 
 vi.mock("#/features/auth/admin-session", () => ({
   useAdminSession: () => ({
-    status: "authenticated",
+    status: mock.sessionStatus,
     operator: { role: mock.operatorRole, address: VIEWER },
   }),
 }));
@@ -82,13 +83,36 @@ async function openRegion() {
   fireEvent.click(await screen.findByRole("button", { name: "Bhutan" }));
 }
 
+function lookupRegionalAdmin(address = ADDRESS) {
+  fireEvent.change(screen.getByLabelText("Assign by wallet address"), {
+    target: { value: address },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Find account" }));
+}
+
 describe("Global Regions console", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    mock.sessionStatus = "authenticated";
     mock.operatorRole = "ADMIN";
     mock.list.mockResolvedValue([BHUTAN]);
     mock.countries.mockResolvedValue([{ code: "BTN", name: "Bhutan" }]);
     mock.country.mockResolvedValue({ code: "BTN", name: "Bhutan", boundary: BHUTAN.boundary });
+  });
+
+  it("waits for an authenticated operator before loading region settings", () => {
+    mock.sessionStatus = "pending";
+    mount();
+    expect(screen.queryByRole("heading", { name: "Regions" })).toBeNull();
+    expect(mock.list).not.toHaveBeenCalled();
+  });
+
+  it("retries a failed region list without mistaking it for an empty list", async () => {
+    mock.list.mockRejectedValueOnce(new BackendApiError(403, "Region access changed"));
+    mount();
+    expect((await screen.findByRole("alert")).textContent).toContain("Couldn’t load regions.");
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByRole("button", { name: "Bhutan" })).toBeTruthy();
   });
 
   it("distinguishes an unavailable Regions endpoint from an empty list", async () => {
@@ -415,6 +439,41 @@ describe("Global Regions console", () => {
     );
   });
 
+  it("recovers the country directory and keeps a custom region name while choosing a country", async () => {
+    mock.countries.mockRejectedValueOnce(new BackendApiError(403, "Directory unavailable"));
+    mock.countries.mockResolvedValue([
+      { code: "BTN", name: "Bhutan" },
+      { code: "NPL", name: "Nepal" },
+    ]);
+    mount();
+    await screen.findByRole("button", { name: "Bhutan" });
+    fireEvent.click(screen.getByRole("button", { name: "Add region" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("Directory unavailable");
+    fireEvent.click(screen.getByRole("button", { name: "Retry countries" }));
+    const country = await screen.findByRole("combobox", { name: "Country or territory" });
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search countries" }), {
+      target: { value: " btn " },
+    });
+    expect(screen.queryByRole("option", { name: "Nepal (NPL)" })).toBeNull();
+    const name = screen.getByLabelText("Region name");
+    fireEvent.change(name, { target: { value: "Bhutan marketplace" } });
+    fireEvent.change(country, { target: { value: "BTN" } });
+    expect(await screen.findByText("Country boundary · BTN")).toBeTruthy();
+    expect(name).toHaveProperty("value", "Bhutan marketplace");
+    fireEvent.click(screen.getByRole("checkbox", { name: "I have reviewed this boundary" }));
+    const source = screen.getByRole("combobox", { name: "Boundary source" });
+    fireEvent.change(source, { target: { value: "custom" } });
+    fireEvent.change(screen.getByLabelText("Boundary file"), { target: { files: [] } });
+    fireEvent.change(source, { target: { value: "country" } });
+    expect(screen.getByRole("checkbox", { name: "I have reviewed this boundary" })).toHaveProperty(
+      "checked",
+      false,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByLabelText("Region name")).toBeNull();
+    expect(mock.create).not.toHaveBeenCalled();
+  });
+
   it("rejects an obsolete boundary upload and only saves the latest reviewed geometry", async () => {
     mock.create.mockResolvedValue({ ...BHUTAN, countryCode: null, name: "Custom region" });
     mount();
@@ -492,7 +551,8 @@ describe("Global Regions console", () => {
     mock.list.mockResolvedValue([
       { ...BHUTAN, assignedAdmins: [{ address: ADDRESS, username: "steward" }] },
     ]);
-    mock.update.mockResolvedValue({ ...BHUTAN, active: false, assignedAdmins: [] });
+    let finishSave: (region: Region) => void = () => {};
+    mock.update.mockReturnValue(new Promise<Region>((resolve) => (finishSave = resolve)));
     mount();
     await openRegion();
     fireEvent.click(screen.getByRole("button", { name: "Edit region" }));
@@ -500,8 +560,11 @@ describe("Global Regions console", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: "Active region" }));
     const save = screen.getByRole("button", { name: "Save region" });
     expect(save).toHaveProperty("disabled", true);
+    fireEvent.submit(save.closest("form")!);
+    expect(mock.update).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("checkbox", { name: /deactivating this region/i }));
     fireEvent.click(save);
+    expect(await screen.findByRole("button", { name: "Saving…" })).toHaveProperty("disabled", true);
     await waitFor(() =>
       expect(mock.update).toHaveBeenCalledWith(
         "1",
@@ -513,6 +576,7 @@ describe("Global Regions console", () => {
         }),
       ),
     );
+    await act(async () => finishSave({ ...BHUTAN, active: false, assignedAdmins: [] }));
   });
 
   it("only permits explicitly confirmed conversion of a Global Admin by a Superadmin", async () => {
@@ -566,10 +630,138 @@ describe("Global Regions console", () => {
     expect(mock.setAssignment).not.toHaveBeenCalled();
   });
 
+  it("recovers an account lookup and assigns an approved user without converting their role", async () => {
+    mock.listUsers.mockRejectedValueOnce(new BackendApiError(503, "Accounts unavailable"));
+    mock.listUsers.mockResolvedValue({
+      users: [{ ethereumAddress: ADDRESS, role: "USER", name: "New steward", status: "APPROVED" }],
+    });
+    const updated = { ...BHUTAN, assignedAdmins: [{ address: ADDRESS, username: null }] };
+    mock.setAssignment.mockImplementation(async () => {
+      mock.list.mockResolvedValue([updated]);
+      return updated;
+    });
+
+    mount();
+    await openRegion();
+    lookupRegionalAdmin();
+    expect((await screen.findByRole("alert")).textContent).toContain("Accounts unavailable");
+    expect(mock.setAssignment).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Retry lookup" }));
+    expect(await screen.findByText("New steward · USER · APPROVED")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Assign regional admin" }));
+    expect(
+      await screen.findByRole("button", { name: `Remove ${ADDRESS} from the region` }),
+    ).toBeTruthy();
+    expect(mock.setAssignment).toHaveBeenCalledExactlyOnceWith("1", ADDRESS, true, false);
+    expect(screen.getByLabelText("Assign by wallet address")).toHaveProperty("value", "");
+  });
+
+  it("does not assign an unknown, inactive, or already assigned account", async () => {
+    const other = "0x3333333333333333333333333333333333333333";
+    const assigned = { ethereumAddress: ADDRESS, role: "REGIONAL_ADMIN", status: "APPROVED" };
+    mock.list.mockResolvedValue([
+      { ...BHUTAN, assignedAdmins: [{ address: ADDRESS, username: "steward" }] },
+    ]);
+    mock.listUsers
+      .mockResolvedValueOnce({ users: [] })
+      .mockResolvedValueOnce({
+        users: [
+          {
+            ethereumAddress: other,
+            role: "USER",
+            status: "APPROVED",
+            lifecycle: "RETIRING",
+            name: "Retiring account",
+          },
+        ],
+      })
+      .mockResolvedValue({ users: [{ ...assigned, username: "steward" }] });
+    mount();
+    await openRegion();
+
+    lookupRegionalAdmin("0x4444444444444444444444444444444444444444");
+    expect(await screen.findByText("No account matches this wallet address.")).toBeTruthy();
+    lookupRegionalAdmin(other);
+    expect(await screen.findByRole("button", { name: "Assign regional admin" })).toHaveProperty(
+      "disabled",
+      true,
+    );
+    lookupRegionalAdmin();
+    expect(await screen.findByText("Already assigned to this region.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Assign regional admin" })).toHaveProperty(
+      "disabled",
+      true,
+    );
+    expect(mock.setAssignment).not.toHaveBeenCalled();
+  });
+
+  it("keeps a regional assignment until confirmed removal succeeds", async () => {
+    mock.list.mockResolvedValue([
+      { ...BHUTAN, assignedAdmins: [{ address: ADDRESS, username: "steward" }] },
+    ]);
+    mock.setAssignment
+      .mockRejectedValueOnce(new BackendApiError(409, "Assignment changed"))
+      .mockImplementationOnce(async () => {
+        mock.list.mockResolvedValue([BHUTAN]);
+        return BHUTAN;
+      });
+    mount();
+    await openRegion();
+    const remove = screen.getByRole("button", { name: "Remove steward from the region" });
+    fireEvent.click(remove);
+    fireEvent.click(screen.getByRole("button", { name: "Keep assignment" }));
+    expect(mock.setAssignment).not.toHaveBeenCalled();
+
+    fireEvent.click(remove);
+    fireEvent.click(screen.getByRole("button", { name: "Confirm removal" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("Assignment changed");
+    expect(screen.getByRole("button", { name: "Remove steward from the region" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Confirm removal" }));
+    expect(await screen.findByText(/no regional admins assigned/i)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Confirm removal" })).toBeNull();
+    expect(mock.setAssignment).toHaveBeenCalledTimes(2);
+    expect(mock.setAssignment).toHaveBeenLastCalledWith("1", ADDRESS, false, false);
+  });
+
+  it("finds an inactive custom boundary and keeps staff controls read-only", async () => {
+    mock.list.mockResolvedValue([
+      BHUTAN,
+      {
+        ...BHUTAN,
+        id: "2",
+        name: "Mountain market",
+        countryCode: null,
+        active: false,
+        assignedAdmins: [{ address: ADDRESS, username: null }],
+      },
+    ]);
+    mount();
+    await screen.findByRole("button", { name: "Mountain market" });
+    const search = screen.getByRole("searchbox", { name: "Find a region" });
+    fireEvent.change(search, { target: { value: "mismatch" } });
+    expect(screen.getByText("No regions match these filters.")).toBeTruthy();
+    fireEvent.change(search, { target: { value: "btn" } });
+    expect(screen.getByRole("button", { name: "Bhutan" })).toBeTruthy();
+    fireEvent.change(search, { target: { value: "mountain" } });
+    fireEvent.click(screen.getByText("Inactive"));
+    expect(screen.getByRole("heading", { name: "Mountain market" })).toBeTruthy();
+    expect(screen.getAllByText("Custom boundary")).toHaveLength(2);
+    expect(screen.queryByLabelText("Assign by wallet address")).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Remove .* from the region$/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Edit region" }));
+    expect(screen.getByText("Uploaded custom boundary")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Save region" })).toHaveProperty("disabled", true);
+  });
+
   it("filters the map to regions assigned to the selected staff member", async () => {
     mock.list.mockResolvedValue([
       { ...BHUTAN, assignedAdmins: [{ address: ADDRESS, username: "steward" }] },
-      { ...BHUTAN, id: "2", name: "Another region" },
+      {
+        ...BHUTAN,
+        id: "2",
+        name: "Another region",
+        assignedAdmins: [{ address: "0x3333333333333333333333333333333333333333", username: null }],
+      },
     ]);
     mount();
     await screen.findByRole("button", { name: "Another region" });
