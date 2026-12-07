@@ -72,6 +72,16 @@ export const voucherKeys = {
     ["clc", "vouchers", "info", address.toLowerCase(), viewer.toLowerCase()] as const,
   holders: (viewer: string, chainId: number, address: string) =>
     ["clc", "vouchers", "holders", viewer.toLowerCase(), chainId, address.toLowerCase()] as const,
+  holderSignerProfiles: (viewer: string, chainId: number, address: string, safeAddress: string) =>
+    [
+      "clc",
+      "vouchers",
+      "holder-signer-profiles",
+      viewer.toLowerCase(),
+      chainId,
+      address.toLowerCase(),
+      safeAddress.toLowerCase(),
+    ] as const,
 
   filtered: (
     filter: CatalogFilter | null,
@@ -268,6 +278,23 @@ export function voucherHoldersQueryOptions(
     retry: false,
     // Opening the section starts a fresh snapshot. Focus and reconnect must
     // not replay all of the pages the viewer has already loaded.
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+}
+
+export function voucherHolderSignerProfilesQueryOptions(
+  market: MarketClient,
+  viewer: string,
+  chainId: number,
+  address: string,
+  safeAddress: string,
+) {
+  return queryOptions({
+    queryKey: voucherKeys.holderSignerProfiles(viewer, chainId, address, safeAddress),
+    queryFn: ({ signal }) => market.getVoucherHolderSignerProfiles(address, safeAddress, signal),
+    gcTime: 0,
+    retry: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });

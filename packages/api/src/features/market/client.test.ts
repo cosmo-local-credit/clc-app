@@ -103,6 +103,30 @@ describe("getVoucherHolders", () => {
   });
 });
 
+describe("getVoucherHolderSignerProfiles", () => {
+  it("reads only public reference fields through the private cancellable holder route", async () => {
+    const safe = "0xAbC0000000000000000000000000000000000456";
+    const profile = { address: VALID_ROW.address, username: "public-signer", avatarUrl: null };
+    fetchMock.mockResolvedValue(
+      pageResponse({ profiles: [{ ...profile, privateField: "hidden" }] }),
+    );
+    const { signal } = new AbortController();
+
+    await expect(
+      api.getVoucherHolderSignerProfiles(VALID_ROW.address, safe, signal),
+    ).resolves.toEqual([profile]);
+    expect(new URL(requestedUrl()).pathname).toBe(
+      `/api/v2/vouchers/${VALID_ROW.address}/holders/${safe}/profiles`,
+    );
+    expect(requestedInit()).toMatchObject({
+      method: "GET",
+      credentials: "include",
+      cache: "no-store",
+      signal,
+    });
+  });
+});
+
 describe("getMarketVouchers request", () => {
   it("builds the first-page URL", async () => {
     fetchMock.mockResolvedValue(pageResponse({ vouchers: [], first: 0, last: 0 }));

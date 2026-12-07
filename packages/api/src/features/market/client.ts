@@ -1,6 +1,7 @@
 import type { ManagerClosure } from "@clc/core/features/account-retirement/logic";
 import type { CatalogFilter } from "@clc/core/features/catalog/logic";
 import type { MarketBoundingBox } from "@clc/core/features/catalog/nearby";
+import { publicProfileIdentitySchema } from "@clc/core/features/public-profiles/logic";
 import { listingStatusSchema, type ListingStatus } from "@clc/core/features/regions/logic";
 import {
   type MarketKind,
@@ -284,8 +285,10 @@ const voucherHolderSchema = z.object({
     .max(78)
     .regex(/^[1-9][0-9]*$/),
   displayName: z.string().nullable(),
+  holderKind: z.enum(["account", "pool", "multisig", "address"]).optional(),
   canMessage: z.boolean(),
   hasPublicProfile: z.boolean(),
+  hasPublicSignerProfiles: z.boolean().optional(),
 });
 
 const voucherHoldersPageSchema = z.object({
@@ -293,6 +296,10 @@ const voucherHoldersPageSchema = z.object({
   decimals: z.number().int().min(0).max(255),
   items: z.array(voucherHolderSchema).max(20),
   nextCursor: z.string().min(1).max(512).nullable(),
+});
+
+const voucherHolderSignerProfilesSchema = z.object({
+  profiles: z.array(publicProfileIdentitySchema),
 });
 
 export type VoucherHolder = z.infer<typeof voucherHolderSchema>;
@@ -417,6 +424,18 @@ export function createMarketClient(http: HttpClient, options: CreateMarketClient
         { method: "GET", credentials: "include", cache: "no-store", signal },
       );
       return voucherHoldersPageSchema.parse(result);
+    },
+
+    async getVoucherHolderSignerProfiles(
+      address: string,
+      safeAddress: string,
+      signal?: AbortSignal,
+    ) {
+      const result = await http.request<unknown>(
+        `/api/v2/vouchers/${encodeURIComponent(address)}/holders/${encodeURIComponent(safeAddress)}/profiles`,
+        { method: "GET", credentials: "include", cache: "no-store", signal },
+      );
+      return voucherHolderSignerProfilesSchema.parse(result).profiles;
     },
 
     /**
