@@ -18,15 +18,17 @@ const voucher = "0x9999999999999999999999999999999999999999";
 const issuer = "0xAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
 const peer = "0xBbBBBBbBBbBbbbbBBbBbbbbBBbBbbbbBbBbbBBbB";
 const external = "0x1111111111111111111111111111111111111111";
+const privatePeer = "0x2222222222222222222222222222222222222222";
 const access = { viewer: issuer.toLowerCase(), chainId: 100 };
 const ViewerContext = createContext(access);
 const items = [
   { address: peer, displayName: "Public name", canMessage: true, hasPublicProfile: true },
-  { address: issuer, displayName: "Issuer stock" },
+  { address: issuer, displayName: "Issuer stock", hasPublicProfile: true },
   { address: external },
-  ...Array.from({ length: 17 }, (_, i) => ({
+  { address: privatePeer, canMessage: true },
+  ...Array.from({ length: 16 }, (_, i) => ({
     address: `0x${(i + 2).toString(16).padStart(40, "0")}`,
-    displayName: `Holder ${i + 4}`,
+    displayName: `Holder ${i + 5}`,
   })),
 ].map((row, i) => ({
   displayName: null,
@@ -129,6 +131,7 @@ describe("voucher holders", () => {
     vi.stubGlobal("fetch", fetch);
     const { router } = await mount({ search: "?from=wallet" });
     const button = screen.getByRole("button", { name: "View holders" });
+    act(() => observer.hide(button));
     expect(fetch).not.toHaveBeenCalled();
     act(() => observer.reveal(button));
     const name = await screen.findByText("Public name");
@@ -143,10 +146,18 @@ describe("voucher holders", () => {
     );
     const stock = within(screen.getByText("Issuer stock").closest("li")!);
     expect(stock.getByText("2")).toBeTruthy();
-    expect(stock.queryByRole("link")).toBeNull();
+    expect(stock.getByRole("link", { name: "Profile" }).getAttribute("href")).toBe(
+      `/profiles/${issuer}`,
+    );
+    expect(stock.queryByRole("link", { name: "Message" })).toBeNull();
     const unknown = within(screen.getByTitle(external).closest("li")!);
     expect(unknown.getByText("0.0000002")).toBeTruthy();
     expect(unknown.queryByRole("link")).toBeNull();
+    const privateHolder = within(screen.getByTitle(privatePeer).closest("li")!);
+    expect(privateHolder.getByRole("link", { name: "Message" }).getAttribute("href")).toContain(
+      `messageTo=${privatePeer}`,
+    );
+    expect(privateHolder.queryByRole("link", { name: "Profile" })).toBeNull();
     expect(screen.getAllByRole("listitem")).toHaveLength(5);
 
     fireEvent.click(screen.getByRole("link", { name: "View all" }));

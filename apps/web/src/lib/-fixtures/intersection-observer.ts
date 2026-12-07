@@ -3,9 +3,8 @@ import { onTestFinished } from "vite-plus/test";
 type Registration = { callback: IntersectionObserverCallback; targets: Set<Element> };
 
 /**
- * Installs an IntersectionObserver that reports an element on screen only
- * when the test calls `reveal`, and removes it when the test finishes. jsdom
- * has none, so without this a component sees every observed element at once.
+ * Installs an IntersectionObserver driven by `reveal` and `hide` in tests.
+ * jsdom has none, so without this some components skip visibility checks.
  */
 export function stubIntersectionObserver() {
   const registrations = new Set<Registration>();
@@ -44,18 +43,24 @@ export function stubIntersectionObserver() {
     else Reflect.deleteProperty(globalThis, "IntersectionObserver");
   });
 
-  return {
-    /** Reports every observed element that contains `element` as on screen. */
-    reveal(element: Element) {
-      for (const { callback, targets } of registrations) {
-        for (const target of targets) {
-          if (!target.contains(element)) continue;
-          callback(
-            [{ target, isIntersecting: true } as unknown as IntersectionObserverEntry],
-            {} as unknown as IntersectionObserver,
-          );
-        }
+  function report(element: Element, isIntersecting: boolean) {
+    for (const { callback, targets } of registrations) {
+      for (const target of targets) {
+        if (!target.contains(element)) continue;
+        callback(
+          [{ target, isIntersecting } as unknown as IntersectionObserverEntry],
+          {} as unknown as IntersectionObserver,
+        );
       }
+    }
+  }
+
+  return {
+    reveal(element: Element) {
+      report(element, true);
+    },
+    hide(element: Element) {
+      report(element, false);
     },
   };
 }
