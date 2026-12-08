@@ -1,3 +1,4 @@
+import { BackendApiError } from "@clc/api/client/errors";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   createMemoryHistory,
@@ -7,12 +8,12 @@ import {
   Outlet,
   RouterProvider,
 } from "@tanstack/react-router";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 const OWNER = `0x${"a".repeat(40)}`;
 const mocks = vi.hoisted(() => ({
-  api: { detail: vi.fn(), members: vi.fn(), update: vi.fn() },
+  api: { detail: vi.fn(), editRecord: vi.fn(), members: vi.fn(), update: vi.fn() },
   account: { address: "" },
 }));
 vi.mock("#/lib/api/catalogs", () => ({ catalogsClient: mocks.api }));
@@ -148,6 +149,29 @@ describe("Catalog editing across phone/desktop views", () => {
       await waitFor(() => expect(screen.queryByLabelText("Name")).toBeNull());
       expect(router.state.location.pathname).toBe("/catalogs/7");
       expect(router.history.length).toBe(1);
+    },
+  );
+
+  it.each([false, true])(
+    "retries the private editor for a catalog that is not public, desktop=%s",
+    async (desktop) => {
+      mocks.api.detail.mockRejectedValue(new BackendApiError(404, "Catalog not public"));
+      mocks.api.editRecord
+        .mockRejectedValueOnce(new BackendApiError(503, "Private editor unavailable"))
+        .mockResolvedValue(CATALOG);
+      mountAt(desktop, "/catalogs/7?edit=true");
+      const editor = within(
+        await screen.findByRole(desktop ? "complementary" : "dialog", { name: "Edit catalog" }),
+      );
+      const retry = await editor.findByRole("button", { name: "Retry" });
+      expect(screen.queryByLabelText("Name")).toBeNull();
+      expect(screen.getByText("Catalog not found.")).toBeTruthy();
+      fireEvent.click(retry);
+      expect(await screen.findByLabelText("Name")).toHaveProperty("value", CATALOG.name);
+      expect(mocks.api.editRecord).toHaveBeenCalledTimes(2);
+      expect(mocks.api.editRecord).toHaveBeenLastCalledWith("7", expect.any(AbortSignal));
+      expect(screen.queryByRole("heading", { name: CATALOG.name })).toBeNull();
+      expect(mocks.api.members).not.toHaveBeenCalled();
     },
   );
 

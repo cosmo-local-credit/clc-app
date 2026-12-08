@@ -7,6 +7,9 @@ const ADDRESS = "0x2222222222222222222222222222222222222222" as const;
 const state = vi.hoisted(() => ({
   hasDetail: true,
   hasHolderAccess: false,
+  listingStatus: undefined as "pending" | undefined,
+  detailError: false,
+  retryDetail: vi.fn(),
   displaySymbol: undefined as string | null | undefined,
   legacySymbol: undefined as string | undefined,
   wants: [] as {
@@ -44,6 +47,7 @@ vi.mock("#/features/home/hooks/use-market-voucher-detail", () => ({
           chainId: 100,
           ownerAddress: "0x1111111111111111111111111111111111111111",
           active: true,
+          listingStatus: state.listingStatus,
           tags: [],
           lat: null,
           lng: null,
@@ -51,7 +55,8 @@ vi.mock("#/features/home/hooks/use-market-voucher-detail", () => ({
         }
       : undefined,
     isPending: false,
-    isError: false,
+    isError: state.detailError,
+    refetch: state.retryDetail,
   }),
 }));
 vi.mock("#/features/ownership/hooks/use-asset-owner", () => ({
@@ -65,7 +70,7 @@ vi.mock("#/components/vouchers/voucher-summary", () => ({
 }));
 vi.mock("#/components/wallet", () => ({ VoucherAvatar: () => null, WALLET_TOKEN_BY_ID: {} }));
 vi.mock("#/components/messaging/resource-owner-contact", () => ({
-  ResourceMessageButton: () => null,
+  ResourceMessageButton: () => <button type="button">Message</button>,
 }));
 vi.mock("#/desktop/vouchers/detail/voucher-actions", () => ({ VoucherActionCells: () => null }));
 vi.mock("#/desktop/vouchers/detail/voucher-catalog-button", () => ({
@@ -96,7 +101,7 @@ vi.mock("#/desktop/vouchers/detail/voucher-section-bits", async (importOriginal)
   ...(await importOriginal<typeof VoucherSectionBits>()),
   VoucherBalanceLine: () => null,
   VoucherRatingLine: () => null,
-  VoucherShareButton: () => null,
+  VoucherShareButton: () => <button type="button">Share</button>,
 }));
 vi.mock("#/features/wants/hooks/use-voucher-wants", () => ({
   useVoucherWants: () => ({
@@ -110,6 +115,9 @@ import { VoucherDesk } from "./voucher-desk";
 beforeEach(() => {
   state.hasDetail = true;
   state.hasHolderAccess = false;
+  state.listingStatus = undefined;
+  state.detailError = false;
+  state.retryDetail.mockClear();
   state.displaySymbol = undefined;
   state.legacySymbol = undefined;
   state.wants = [
@@ -131,6 +139,26 @@ afterEach(() => {
 });
 
 describe("Voucher desktop heading", () => {
+  it("hides public contact and share actions on a pending Voucher", async () => {
+    state.listingStatus = "pending";
+    await renderInShell(<VoucherDesk voucherAddress={ADDRESS} />, `/vouchers/${ADDRESS}`);
+
+    expect(screen.getByRole("heading", { level: 1, name: "Community voucher" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Message" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
+  });
+
+  it("retries a failed Voucher detail read without exposing its actions", async () => {
+    state.hasDetail = false;
+    state.detailError = true;
+    await renderInShell(<VoucherDesk voucherAddress={ADDRESS} />, `/vouchers/${ADDRESS}`);
+
+    expect(screen.getByText("Couldn't load this voucher.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Message" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(state.retryDetail).toHaveBeenCalledTimes(1);
+  });
+
   it("shows the saved display symbol beside the Voucher name", async () => {
     state.displaySymbol = "LOCAL";
     await renderInShell(<VoucherDesk voucherAddress={ADDRESS} />, `/vouchers/${ADDRESS}`);

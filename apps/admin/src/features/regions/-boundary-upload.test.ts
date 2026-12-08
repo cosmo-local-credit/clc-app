@@ -32,6 +32,41 @@ describe("Region boundary upload", () => {
     });
   });
 
+  it("preserves holes and multipolygon parts from a mixed GeoJSON collection", async () => {
+    const hole = [
+      [89, 26.5],
+      [90, 26.5],
+      [90, 27],
+      [89, 26.5],
+    ];
+    const wrapped = { type: "Feature", geometry: polygon };
+    const multi = { type: "MultiPolygon", coordinates: [[ring, hole], [ring]] };
+    await expect(
+      readRegionBoundary(file("single.geojson", JSON.stringify(wrapped))),
+    ).resolves.toEqual(polygon);
+    const source = {
+      type: "FeatureCollection",
+      features: [wrapped, { type: "Feature", geometry: multi }],
+    };
+    await expect(
+      readRegionBoundary(file("mixed.geojson", JSON.stringify(source))),
+    ).resolves.toEqual({
+      type: "MultiPolygon",
+      coordinates: [[ring], [ring, hole], [ring]],
+    });
+  });
+
+  it.each([
+    "<kml><Polygon>",
+    "<Polygon />",
+    "<kml><Polygon><outerBoundaryIs/></Polygon></kml>",
+    "<kml><Polygon><outerBoundaryIs><LinearRing><coordinates>88 92,26 92,29 88,26</coordinates></LinearRing></outerBoundaryIs></Polygon></kml>",
+  ])("rejects a malformed KML boundary (%#)", async (source) => {
+    await expect(readRegionBoundary(file("malformed.kml", source))).rejects.toThrow(
+      "closed polygon boundaries",
+    );
+  });
+
   it("rejects open rings and KML that declares external document content", async () => {
     const openRing = JSON.stringify({
       ...polygon,

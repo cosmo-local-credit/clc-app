@@ -1,7 +1,7 @@
 import { BackendApiError } from "@clc/api/client/errors";
 import { marketMapKeys } from "@clc/api/features/market-map/queries";
 import { listingReviewKeys } from "@clc/api/features/regions/queries";
-import type { ResourceListingDetail } from "@clc/core/features/regions/logic";
+import type { ListingKind, ResourceListingDetail } from "@clc/core/features/regions/logic";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
@@ -30,7 +30,7 @@ vi.mock("#/components/auth/authenticated-route", () => ({
     auth.address ? children : <p>Sign in</p>,
 }));
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children }: { children: ReactNode }) => <a href="/">{children}</a>,
+  Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
 }));
 
 const comparison = {
@@ -78,7 +78,7 @@ function mount({
 }: {
   review?: true;
   unavailable?: boolean;
-  kind?: "catalog" | "voucher" | "pool";
+  kind?: ListingKind;
   resourceRef?: string;
 } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -132,6 +132,100 @@ describe("staff listing management and protected review links", () => {
     expect(screen.queryByText("No change")).toBeNull();
     expect(screen.getByText("27.5, 89.5")).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Edit details" })).toBeNull();
+  });
+
+  it.each([
+    ["want", "17", "/wallet/wants/$wantId/edit"],
+    ["post", "18", "/posts/$reportId/edit"],
+    ["voucher", "0x0000000000000000000000000000000000000001", "/vouchers/$voucherAddress"],
+  ] as const)(
+    "links a pending %s listing to its own editor",
+    async (kind, resourceRef, editRoute) => {
+      api.resourceListing.mockResolvedValue({
+        ...detail,
+        review: { ...comparison, kind, address: resourceRef, action: "newListing" },
+        published: null,
+      });
+      mount({ kind, resourceRef, review: true });
+      expect(await screen.findByRole("link", { name: "Edit details" })).toHaveProperty(
+        "pathname",
+        editRoute,
+      );
+      expect(screen.getByRole("heading", { name: "Pending listing approval" })).toBeTruthy();
+      expect(screen.queryByText("Original")).toBeNull();
+      expect(api.resourceListing).toHaveBeenCalledWith(kind, resourceRef, expect.any(AbortSignal));
+    },
+  );
+
+  it("recovers the protected fallback without showing unauthorized edit or decision actions", async () => {
+    api.resourceListing
+      .mockRejectedValueOnce(new BackendApiError(403, "Review access changed"))
+      .mockResolvedValue({
+        ...detail,
+        review: null,
+        canRetire: false,
+        canEdit: false,
+        canDecide: false,
+      });
+    mount({ review: true });
+    expect(screen.getByRole("status").textContent).toContain("Checking listing review");
+    await screen.findByRole("alert");
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByText("No listings need review.")).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Edit details" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /approve|retire listing/i })).toBeNull();
+  });
+
+  it("uses the protected review for a first Pool listing rather than duplicating its public controls", async () => {
+    const resourceRef = "0x0000000000000000000000000000000000000001";
+    api.resourceListing.mockResolvedValue({
+      ...detail,
+      name: "Pending Bhutan pool",
+      review: { ...comparison, kind: "pool", action: "newListing", regionName: null },
+      proposed: null,
+      canRetire: false,
+      canDiscard: false,
+    });
+    const publicView = mount({ kind: "pool", resourceRef });
+    await waitFor(() => expect(publicView.client.isFetching()).toBe(0));
+    expect(screen.queryByRole("button", { name: "Approve listing" })).toBeNull();
+    mount({ kind: "pool", resourceRef, unavailable: true });
+    fireEvent.click(await screen.findByRole("button", { name: "Approve listing" }));
+    expect(screen.getByText("Publish this version of the listing?")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Confirm approval" }));
+    await waitFor(() =>
+      expect(api.decideResourceListing).toHaveBeenCalledExactlyOnceWith("pool", resourceRef, {
+        version: "8",
+        status: "approved",
+        reason: undefined,
+        confirmSelfReview: false,
+      }),
+    );
+  });
+
+  it("shows the actual published and proposed media and a reason for denied edits", async () => {
+    api.resourceListing.mockResolvedValue({
+      ...detail,
+      review: { ...comparison, status: "denied", denialReason: "Please check the gallery." },
+      published: { images: [{ url: "https://example.test/previous.png" }], tags: ["market"] },
+      proposed: {
+        images: [{ url: "https://example.test/new.png", caption: "Updated caption", note: "" }],
+        tags: [],
+        email: "contact@example.test",
+        iconUrl: "unavailable image",
+      },
+    });
+    mount({ review: true });
+    expect(await screen.findByText("Please check the gallery.")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Listing changes denied" })).toBeTruthy();
+    expect(screen.getByText("Updated caption")).toBeTruthy();
+    expect(screen.getByText("unavailable image")).toBeTruthy();
+    expect(screen.getByText("email")).toBeTruthy();
+    expect([...document.querySelectorAll("img")].map((image) => image.src)).toEqual([
+      "https://example.test/previous.png",
+      "https://example.test/new.png",
+    ]);
+    expect(screen.queryByRole("button", { name: /approve|deny changes/i })).toBeNull();
   });
 
   it("offers Edit again after the protected review discards an existing non-Pool draft", async () => {
@@ -206,6 +300,44 @@ describe("staff listing management and protected review links", () => {
     );
   });
 
+  it("blocks an open approval while scope is rechecked and after another reviewer acts", async () => {
+    const { client } = mount();
+    fireEvent.click(await screen.findByRole("button", { name: "Approve changes" }));
+    const confirm = screen.getByRole("button", { name: "Confirm approval" });
+    const form = confirm.closest("form")!;
+    let finishCheck: (listing: ResourceListingDetail) => void = () => {};
+    api.resourceListing.mockReturnValueOnce(
+      new Promise<ResourceListingDetail>((resolve) => (finishCheck = resolve)),
+    );
+    act(() => void client.invalidateQueries({ queryKey: listingReviewKeys.all }));
+    expect(await screen.findByText("Checking listing review…")).toBeTruthy();
+    expect(screen.queryByText("Updated")).toBeNull();
+    expect(confirm).toHaveProperty("disabled", true);
+    fireEvent.submit(form);
+    expect(api.decideResourceListing).not.toHaveBeenCalled();
+
+    await act(async () =>
+      finishCheck({
+        ...detail,
+        canDecide: false,
+        review: { ...comparison, status: "approved" },
+      }),
+    );
+    expect(await screen.findByText("Listing approved")).toBeTruthy();
+    fireEvent.submit(form);
+    expect(api.decideResourceListing).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("button", { name: "Approve changes" })).toBeNull();
+  });
+
+  it("preserves the public not-found state when there is no review at that address", async () => {
+    api.resourceListing.mockResolvedValue({ ...detail, review: null, canRetire: false });
+    mount({ unavailable: true });
+    expect(screen.getByRole("status").textContent).toContain("Checking listing review");
+    expect(await screen.findByText("Public resource not found")).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Edit details" })).toBeNull();
+  });
+
   it("requires a reason for denial and closes the stale form after a changed version", async () => {
     api.decideResourceListing.mockRejectedValue(new BackendApiError(409, "Review changed"));
     mount();
@@ -278,12 +410,55 @@ describe("staff listing management and protected review links", () => {
         name: "I understand that any remaining funds stay on chain.",
       }),
     );
+    const acknowledgement = screen.getByRole("checkbox", {
+      name: "I understand that any remaining funds stay on chain.",
+    });
+    expect(confirm).toHaveProperty("disabled", false);
+    fireEvent.click(acknowledgement);
+    expect(confirm).toHaveProperty("disabled", true);
+    expect(api.retireResourceListing).not.toHaveBeenCalled();
+    fireEvent.click(acknowledgement);
     fireEvent.click(confirm);
     expect(await screen.findByRole("button", { name: "Restore listing" })).toBeTruthy();
     expect(api.retireResourceListing).toHaveBeenCalledWith("voucher", resourceRef, {
       reason: "Owner requested retirement",
       acknowledgeBalances: true,
     });
+  });
+
+  it("blocks Pool retirement until a failed balance check is retried successfully", async () => {
+    const resourceRef = "0x0000000000000000000000000000000000000001";
+    api.resourceListing.mockResolvedValue({ ...detail, review: null });
+    retirement.preview
+      .mockRejectedValueOnce(new BackendApiError(503, "Chain unavailable"))
+      .mockResolvedValue({
+        resourceType: "pool",
+        active: true,
+        ownerAddress: resourceRef,
+        blockNumber: "48820",
+        amountOutsideOwnerRaw: null,
+        positiveTokenCount: 0,
+        hasPositiveBalances: false,
+      });
+    mount({ kind: "pool", resourceRef });
+    fireEvent.click(await screen.findByRole("button", { name: "Retire listing" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Reason" }), {
+      target: { value: " Review completed " },
+    });
+    expect(await screen.findByText("Could not check balances.")).toBeTruthy();
+    const confirm = screen.getByRole("button", { name: "Confirm" });
+    expect(confirm).toHaveProperty("disabled", true);
+    expect(api.retireResourceListing).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByText(/this pool holds 0 known voucher types/i)).toBeTruthy();
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    fireEvent.click(confirm);
+    await waitFor(() =>
+      expect(api.retireResourceListing).toHaveBeenCalledExactlyOnceWith("pool", resourceRef, {
+        reason: "Review completed",
+        acknowledgeBalances: false,
+      }),
+    );
   });
 
   it("restores a Voucher with a replacement symbol when the original cannot be reclaimed", async () => {

@@ -2,6 +2,7 @@ import type { RegionBoundary } from "@clc/core/features/regions/logic";
 import { act, render, screen } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vite-plus/test";
 import { RegionCoverageMap } from "./region-coverage-map";
+import { RegionMap } from "./region-map.lazy";
 
 const mock = vi.hoisted(() => ({
   unsupported: false,
@@ -102,4 +103,51 @@ it("has a non-blocking fallback if WebGL cannot initialize", () => {
   render(<RegionCoverageMap areas={areas} highlighted={[]} />);
   expect(screen.getByRole("status").textContent).toContain("Map unavailable.");
   expect(mock.setData).not.toHaveBeenCalled();
+});
+
+it("loads the optional map when areas arrive and recovers after an initial style error", async () => {
+  const local = {
+    id: "bhutan",
+    boundary: {
+      type: "Polygon",
+      coordinates: [
+        [
+          [88, 26],
+          [92, 26],
+          [92, 29],
+          [88, 26],
+        ],
+      ],
+    },
+  } satisfies { id: string; boundary: RegionBoundary };
+  const { rerender } = render(<RegionMap areas={[]} highlighted={[]} />);
+  expect(screen.queryByRole("region", { name: "Region boundaries map" })).toBeNull();
+  rerender(<RegionMap areas={[local]} highlighted={[]} />);
+  await screen.findByRole("region", { name: "Region boundaries map" });
+  act(() => mock.events.get("error")?.());
+  expect(screen.getByRole("status").textContent).toContain("Map unavailable.");
+  act(() => mock.events.get("style.load")?.());
+  expect(screen.queryByRole("status")).toBeNull();
+  expect(mock.fitBounds).toHaveBeenLastCalledWith(
+    [
+      [88, 26],
+      [92, 29],
+    ],
+    expect.any(Object),
+  );
+
+  act(() => mock.events.get("error")?.());
+  expect(screen.queryByRole("status")).toBeNull();
+  rerender(<RegionMap areas={[local]} highlighted={["removed-region"]} />);
+  expect(mock.fitBounds).toHaveBeenLastCalledWith(
+    [
+      [88, 26],
+      [92, 29],
+    ],
+    expect.any(Object),
+  );
+
+  rerender(<RegionCoverageMap areas={[]} highlighted={[]} />);
+  act(() => mock.events.get("style.load")?.());
+  expect(mock.setData).toHaveBeenLastCalledWith({ type: "FeatureCollection", features: [] });
 });
