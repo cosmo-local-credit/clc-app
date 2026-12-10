@@ -1,5 +1,6 @@
 import { catalogMemberMutationOptions } from "@clc/api/features/catalogs/queries";
-import type { Catalog, CatalogCreateIntent } from "@clc/core/features/catalogs/logic";
+import type { CatalogCreateIntent } from "@clc/core/features/catalogs/logic";
+import { isUnlisted } from "@clc/core/features/regions/logic";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -8,6 +9,12 @@ import { useAuthProfile } from "#/features/auth/hooks/use-profile";
 import { useResourceUsage } from "#/hooks/use-resource-usage";
 import { catalogsClient } from "#/lib/api/catalogs";
 import { useMyCatalog } from "./use-my-catalog";
+
+type SavedCatalog = Awaited<ReturnType<typeof catalogsClient.create>>;
+
+function needsReview(saved?: SavedCatalog): true | undefined {
+  return isUnlisted(saved?.listingStatus) || saved?.submittedEditVersion ? true : undefined;
+}
 
 /**
  * Create catalog: what it loads, the profile place the form starts from, and
@@ -18,7 +25,7 @@ export function useCatalogCreate(intent?: CatalogCreateIntent) {
   const usage = useResourceUsage();
   const profile = useAuthProfile({ enabled: mine.auth.isAuthenticated });
   const navigate = useNavigate();
-  const [saved, setSaved] = useState<Catalog | undefined>();
+  const [saved, setSaved] = useState<SavedCatalog>();
   const [failed, setFailed] = useState(false);
   const member = useMutation(
     catalogMemberMutationOptions(
@@ -28,38 +35,43 @@ export function useCatalogCreate(intent?: CatalogCreateIntent) {
     ),
   );
 
-  async function finish(current: Catalog) {
+  async function finish(current: SavedCatalog) {
     setSaved(current);
+    let review = needsReview(current);
     if (intent) {
       try {
-        await member.mutateAsync({
+        const attached = await member.mutateAsync({
           catalogId: current.id,
           kind: intent.kind,
           resourceId: intent.resourceId,
           added: true,
         });
+        if (isUnlisted(attached.listingStatus) || attached.submittedEditVersion) review = true;
       } catch {
         setFailed(true);
         return;
       }
-      if (intent.kind === "pool")
-        await navigate({
-          to: "/pools/$poolAddress",
-          params: { poolAddress: intent.address },
-          replace: true,
-        });
-      else
-        await navigate({
-          to: "/vouchers/$voucherAddress",
-          params: { voucherAddress: intent.address },
-          replace: true,
-        });
-    } else
+    }
+    if (review || !intent) {
       await navigate({
         to: "/catalogs/$catalogId",
         params: { catalogId: current.id },
+        ...(review ? { search: { review } } : {}),
         replace: true,
       });
+    } else if (intent.kind === "pool") {
+      await navigate({
+        to: "/pools/$poolAddress",
+        params: { poolAddress: intent.address },
+        replace: true,
+      });
+    } else {
+      await navigate({
+        to: "/vouchers/$voucherAddress",
+        params: { voucherAddress: intent.address },
+        replace: true,
+      });
+    }
   }
   const place =
     profile.data?.geoLat != null && profile.data.geoLng != null && profile.data.locationName
@@ -69,5 +81,15 @@ export function useCatalogCreate(intent?: CatalogCreateIntent) {
           locationName: profile.data.locationName,
         }
       : undefined;
-  return { mine, usage, profile, member, catalog: saved, failed, finish, place };
+  return {
+    mine,
+    usage,
+    profile,
+    member,
+    catalog: saved,
+    review: needsReview(saved),
+    failed,
+    finish,
+    place,
+  };
 }

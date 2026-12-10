@@ -41,29 +41,42 @@ import {
   useReportPage,
 } from "#/features/home/hooks/use-report-page";
 import { openDefaultMaps } from "#/lib/default-maps";
+import {
+  ResourceListingPanel,
+  ResourceListingUnavailable,
+} from "#/components/regions/resource-listing-panel";
+import { useListingScope } from "#/components/regions/resource-listing-scope";
 import { formatReportDate, formatReportPeriod } from "#/lib/report-display";
 
 export function ReportPage({ reportId }: { reportId: string }) {
   const { t } = useLingui();
   const { reportQuery, report, isAuthenticated, isAuthor, updated, locationLabel } =
     useReportPage(reportId);
+  const listing = useListingScope("post", reportId);
 
   if (reportQuery.isPending) return <ReportLoadingShell />;
   if (reportQuery.isError) {
     return (
-      <ReportShell message={t`Couldn't load this post.`}>
-        <Button
-          variant="outline"
-          tap
-          pending={reportQuery.isFetching}
-          onClick={() => void reportQuery.refetch()}
-        >
-          <Trans>Retry</Trans>
-        </Button>
-      </ReportShell>
+      <ResourceListingUnavailable kind="post" resourceRef={reportId}>
+        <ReportShell message={t`Couldn't load this post.`}>
+          <Button
+            variant="outline"
+            tap
+            pending={reportQuery.isFetching}
+            onClick={() => void reportQuery.refetch()}
+          >
+            <Trans>Retry</Trans>
+          </Button>
+        </ReportShell>
+      </ResourceListingUnavailable>
     );
   }
-  if (!report) return <ReportShell message={t`Post not found.`} />;
+  if (!report)
+    return (
+      <ResourceListingUnavailable kind="post" resourceRef={reportId}>
+        <ReportShell message={t`Post not found.`} />
+      </ResourceListingUnavailable>
+    );
 
   return (
     <div className="space-y-3">
@@ -79,7 +92,7 @@ export function ReportPage({ reportId }: { reportId: string }) {
               title={report.title}
               path={`/posts/${encodeURIComponent(report.id)}`}
             />
-            {isAuthor ? (
+            {isAuthor || listing?.data?.canEdit === true ? (
               <Button asChild variant="outline" tap>
                 <Link to="/posts/$reportId/edit" params={{ reportId: report.id }}>
                   <Trans>Edit</Trans>
@@ -117,6 +130,8 @@ export function ReportPage({ reportId }: { reportId: string }) {
           ) : null}
           <ResourceMessageButton context={{ kind: "post", resourceId: report.id }} />
         </header>
+
+        <ResourceListingPanel kind="post" resourceRef={report.id} />
 
         {report.images.length > 0 ? (
           <ReportGallery images={report.images} title={report.title} />

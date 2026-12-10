@@ -7,6 +7,10 @@ import { RiAddLine, RiFileCopyLine, RiShareLine } from "react-icons/ri";
 import { AuthenticatedDetailsGate } from "#/components/auth/authenticated-details-gate";
 import { CatalogRefreshError } from "#/components/catalogs/catalog-refresh-error";
 import {
+  ResourceListingPanel,
+  ResourceListingUnavailable,
+} from "#/components/regions/resource-listing-panel";
+import {
   ResourceMessageButton,
   ResourceOwnerContact,
 } from "#/components/messaging/resource-owner-contact";
@@ -35,9 +39,12 @@ import { CatalogMemberPickerDesk } from "./catalog-member-picker-desk";
  */
 export function CatalogDesk({ id, editor }: { id: string; editor?: CatalogEditor }) {
   const { t } = useLingui();
-  const { query, catalog, notFound, canEdit } = useCatalogDetail(id);
   const localEditor = useCatalogEditor();
   const { editing, open: openEditor, close: closeEditor } = editor ?? localEditor;
+  const { query, catalog, notFound, canEdit, editCatalog, editQuery } = useCatalogDetail(
+    id,
+    editing,
+  );
   useDeskTrailLabel(catalog?.name);
 
   const page = (
@@ -48,14 +55,24 @@ export function CatalogDesk({ id, editor }: { id: string; editor?: CatalogEditor
           <Skeleton className="h-40" />
         </div>
       ) : query.isError && !catalog ? (
-        <div className="grid justify-items-start gap-3">
-          <DeskTitle>
-            {notFound ? <Trans>Catalog not found.</Trans> : <Trans>Couldn't load catalogs.</Trans>}
-          </DeskTitle>
-          <Button variant="outline" pending={query.isFetching} onClick={() => void query.refetch()}>
-            <Trans>Retry</Trans>
-          </Button>
-        </div>
+        <ResourceListingUnavailable kind="catalog" resourceRef={id}>
+          <div className="grid justify-items-start gap-3">
+            <DeskTitle>
+              {notFound ? (
+                <Trans>Catalog not found.</Trans>
+              ) : (
+                <Trans>Couldn't load catalogs.</Trans>
+              )}
+            </DeskTitle>
+            <Button
+              variant="outline"
+              pending={query.isFetching}
+              onClick={() => void query.refetch()}
+            >
+              <Trans>Retry</Trans>
+            </Button>
+          </div>
+        </ResourceListingUnavailable>
       ) : catalog ? (
         <>
           <div className="flex min-w-0 items-center gap-3">
@@ -91,6 +108,7 @@ export function CatalogDesk({ id, editor }: { id: string; editor?: CatalogEditor
               }
             />
           </div>
+          <ResourceListingPanel kind="catalog" resourceRef={id} />
           {query.isError ? (
             <CatalogRefreshError retrying={query.isFetching} onRetry={() => void query.refetch()} />
           ) : null}
@@ -130,9 +148,17 @@ export function CatalogDesk({ id, editor }: { id: string; editor?: CatalogEditor
       <DeskSplit
         main={page}
         side={
-          canEdit && editing && catalog ? (
+          editing && (catalog ? canEdit : notFound && editQuery.isEnabled) ? (
             <DeskInspector title={<Trans>Edit catalog</Trans>} onClose={closeEditor} focusOnOpen>
-              <CatalogEditDesk catalog={catalog} onSaved={closeEditor} />
+              {editCatalog ? (
+                <CatalogEditDesk catalog={editCatalog} onSaved={closeEditor} />
+              ) : editQuery.isFetching ? (
+                <Skeleton className="h-40" />
+              ) : editQuery.isError ? (
+                <Button variant="outline" onClick={() => void editQuery.refetch()}>
+                  <Trans>Retry</Trans>
+                </Button>
+              ) : null}
             </DeskInspector>
           ) : null
         }

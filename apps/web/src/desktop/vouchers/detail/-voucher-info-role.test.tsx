@@ -18,26 +18,39 @@ import { useCanEditVoucher } from "./voucher-info";
 const VOUCHER = "0x3fA1000000000000000000000000000000000c92";
 const detail = {
   ownerAddress: "0x2a22f9c3b484c3629090FeED35F17Ff8F88f76F0",
+  chainId: 100,
 } as unknown as MarketVoucherDetail;
 
-function canEdit(role: string | undefined, canManage = false) {
+function getControls(role: string | undefined, canManage = false, canViewHolders?: boolean) {
   auth.current = {
     isAuthenticated: true,
     session: { address: "0x1111111111111111111111111111111111111111", role },
   };
   owner.canManage = canManage;
-  return renderHook(() => useCanEditVoucher(VOUCHER, detail)).result.current.canEdit;
+  return renderHook(() => useCanEditVoucher(VOUCHER, { ...detail, canViewHolders })).result.current;
 }
 
 describe("useCanEditVoucher", () => {
   it("lets either administrative role correct a voucher it does not own", () => {
-    expect(canEdit("ADMIN")).toBe(true);
-    expect(canEdit("SUPERADMIN")).toBe(true);
+    expect(getControls("ADMIN").canEdit).toBe(true);
+    expect(getControls("SUPERADMIN").canEdit).toBe(true);
   });
 
   it("leaves an ordinary account to the owner or a signer for the owner", () => {
-    expect(canEdit("USER")).toBe(false);
-    expect(canEdit(undefined)).toBe(false);
-    expect(canEdit("USER", true)).toBe(true);
+    expect(getControls("USER").canEdit).toBe(false);
+    expect(getControls(undefined).canEdit).toBe(false);
+    expect(getControls("USER", true).canEdit).toBe(true);
+  });
+
+  it("makes staff holder access independent of editing authority", () => {
+    const granted = getControls("REGIONAL_ADMIN", false, true);
+    expect(granted.holderAccess).toEqual({
+      viewer: "0x1111111111111111111111111111111111111111",
+      chainId: 100,
+    });
+    expect(granted.canEdit).toBe(false);
+    const adminWithoutGrant = getControls("ADMIN");
+    expect(adminWithoutGrant.canEdit).toBe(true);
+    expect(adminWithoutGrant.holderAccess).toBeUndefined();
   });
 });

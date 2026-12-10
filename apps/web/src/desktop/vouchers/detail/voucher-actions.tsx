@@ -24,7 +24,7 @@ const CELL =
 const LIVE = "hover:bg-muted";
 const DEAD = "cursor-not-allowed text-muted-foreground";
 
-type ActionKey = "send" | "redeem" | "directions" | "call" | "website";
+type ActionKey = "get" | "send" | "redeem" | "directions" | "call" | "website";
 type BalanceStatus = "hidden" | "loading" | "unavailable" | "ready";
 
 /**
@@ -47,6 +47,7 @@ export function VoucherActionCells({
   lng,
   phone,
   website,
+  listingAvailable = true,
   size = "page",
 }: {
   address: string;
@@ -60,6 +61,7 @@ export function VoucherActionCells({
   lng?: number | null;
   phone?: string | null;
   website?: string | null;
+  listingAvailable?: boolean;
   /** The page's cells are 58px; the place panel's 56px with 16px icons. */
   size?: "page" | "panel";
 }) {
@@ -108,7 +110,14 @@ export function VoucherActionCells({
 
   // A signed-in wallet gets the voucher through one pool or two; a guest, who
   // has no Credit, browses the pools that hold it.
-  const get = auth.isAuthenticated ? (
+  const get = !listingAvailable ? (
+    off(
+      "get",
+      <RiHandCoinLine className={icon} aria-hidden="true" />,
+      <Trans>Get</Trans>,
+      t`This listing is not public.`,
+    )
+  ) : auth.isAuthenticated ? (
     <Link
       key="get"
       to="/get/$voucherAddress"

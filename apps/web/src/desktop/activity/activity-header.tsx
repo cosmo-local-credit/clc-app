@@ -57,7 +57,7 @@ function ActivitySectionTabs({
   const sectionCounts: Record<ActivitySection, number> = {
     transactions: counts.transactions,
     messages: counts.messages,
-    notifications: 0,
+    notifications: counts.notifications,
     helpdesk: counts.helpdesk,
   };
   return (

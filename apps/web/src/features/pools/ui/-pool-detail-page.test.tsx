@@ -1,3 +1,10 @@
+// Listing preview has its own query lifecycle tests. These flow fixtures
+// exercise the existing form paths in an Automatic region.
+vi.mock("#/components/regions/pool-listing-preview", () => ({
+  usePoolListingPreview: mocks.listingPreview,
+  PoolListingPreviewNotice: () => null,
+}));
+
 vi.mock("#/components/retirement/retirement-control", () => ({
   RetirementControl: () => <button type="button">Request retirement</button>,
 }));
@@ -26,6 +33,7 @@ import {
   within,
 } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BackendApiError } from "@clc/api/client/errors";
 import { offeringKeys } from "@clc/api/features/offerings/queries";
 import { $getRoot, $selectAll, type LexicalEditor } from "lexical";
 import type { ReactNode } from "react";
@@ -50,6 +58,9 @@ vi.mock("#/components/reports/report-list", () => ({
 }));
 
 const mocks = vi.hoisted(() => ({
+  listingPreview: vi.fn(),
+  listingReview: vi.fn(),
+  poolWants: vi.fn(),
   search: {} as Record<string, unknown>,
   auth: {
     state: "authenticated",
@@ -124,6 +135,15 @@ vi.mock("#/features/auth/hooks/use-auth-status", () => ({
 
 vi.mock("#/features/pools/hooks/use-user-pools", () => ({
   useUserPoolByAddress: () => mocks.poolResult,
+}));
+vi.mock("#/lib/api/regions", () => ({
+  regionsClient: { poolListingReview: mocks.listingReview },
+}));
+vi.mock("#/lib/api/wants", () => ({
+  wantsClient: { pool: mocks.poolWants },
+}));
+vi.mock("#/components/regions/pool-listing-review", () => ({
+  PoolListingReview: () => <div>Private listing review</div>,
 }));
 
 vi.mock("#/features/pools/hooks/use-pool-vouchers", () => ({
@@ -257,6 +277,7 @@ vi.mock("#/components/ui/markdown-editor", async () => {
 });
 
 import { PoolDetailPage } from "./pool-detail-page";
+import { PoolProfileEditorSheet } from "./pool-profile-editor-sheet";
 
 let queryClient: QueryClient;
 
@@ -318,6 +339,8 @@ const savedProfile = {
 };
 
 beforeEach(() => {
+  mocks.listingPreview.mockReset().mockReturnValue({ ready: true, required: false, query: {} });
+  mocks.poolWants.mockReset().mockResolvedValue({ wants: [], first: 0, last: 0 });
   queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   mocks.search = {};
   mocks.vouchersResult.vouchers = [];
@@ -432,6 +455,32 @@ describe("PoolDetailPage pool details editor", () => {
     expect(screen.getByRole("tab", { name: "Activity" })).toBeTruthy();
   });
 
+  it("keeps recovery available and opens the linked Wants tab only once the Pool is approved", async () => {
+    mocks.poolResult.data = pool({ listingStatus: "pending" });
+    const screenView = () => <PoolDetailPage poolAddress={ADDRESS} activeTab="wants" />;
+    const view = render(screenView());
+    expect(screen.getByText("Private listing review")).toBeTruthy();
+    expect(screen.getByRole("tabpanel", { name: "Holdings" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Withdraw liquidity" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Swap" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Deposit" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
+    expect(screen.queryByTestId("pool-reviews-panel")).toBeNull();
+    expect(screen.queryByRole("tab", { name: "Wants" })).toBeNull();
+    expect(mocks.poolWants).not.toHaveBeenCalled();
+
+    mocks.poolResult.data = pool({ listingStatus: "approved" });
+    view.rerender(screenView());
+    expect(screen.queryByText("Private listing review")).toBeNull();
+    const wants = screen.getByRole("tabpanel", { name: "Wants" });
+    expect(await within(wants).findByText("No Wants are connected to this pool yet.")).toBeTruthy();
+    expect(mocks.poolWants).toHaveBeenCalledExactlyOnceWith(
+      ADDRESS,
+      expect.objectContaining({ perPage: 20 }),
+      expect.any(AbortSignal),
+    );
+  });
+
   it("keeps guest browsing public while hiding wallet and private pool controls", () => {
     mocks.auth.isAuthenticated = false;
     mocks.auth.session = null;
@@ -501,6 +550,14 @@ describe("PoolDetailPage pool details editor", () => {
     expect(screen.getByRole("tabpanel", { name: "Info" })).toBeTruthy();
     expect(screen.getByText("steward@example.org")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Open in Maps" })).toBeTruthy();
+  });
+
+  it("shows a private proposal without hiding published swap and deposit actions", () => {
+    mocks.poolResult.data = pool({ listingStatus: "approved", listingEditVersion: "42" });
+    render(<PoolDetailPage poolAddress={ADDRESS} activeTab="offerings" />);
+    expect(screen.getByText("Private listing review")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Swap" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Deposit" })).toBeTruthy();
   });
 
   it("keeps Pool Info unavailable until its protected read succeeds and retries failures", () => {
@@ -601,6 +658,160 @@ describe("PoolDetailPage pool details editor", () => {
       }),
     );
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("revises a private draft without losing its pin, banner or review ID", async () => {
+    mocks.poolResult.data = pool({ listingStatus: "approved", listingEditVersion: "24" });
+    mocks.listingReview.mockResolvedValue({
+      review: { id: "24", action: "edit" },
+      proposed: {
+        ...mocks.poolResult.data,
+        name: "Proposed Pool",
+        bannerUrl: "https://example.org/new-banner.webp",
+      },
+    });
+    const policy = { policyVersion: "current", editVersion: "24" };
+    mocks.listingPreview.mockReturnValue({ ready: true, required: true, query: { data: policy } });
+    mocks.updateProfile.mockResolvedValueOnce({ submittedEditVersion: "25" });
+    const cover = render(<PoolDetailPage poolAddress={ADDRESS} activeTab="offerings" />);
+    fireEvent.click(screen.getByRole("button", { name: "Edit details" }));
+    const displayName = await screen.findByLabelText("Display name");
+    expect(displayName).toHaveProperty("value", "Proposed Pool");
+    const save = screen.getByRole("button", { name: "Save changes" });
+    policy.editVersion = "25";
+    cover.rerender(<PoolDetailPage poolAddress={ADDRESS} activeTab="offerings" />);
+    await waitFor(() => expect(save).toHaveProperty("disabled", true));
+    await act(async () => fireEvent.submit((save as HTMLButtonElement).form!));
+    expect(mocks.updateProfile).not.toHaveBeenCalled();
+    policy.editVersion = "24";
+    cover.rerender(<PoolDetailPage poolAddress={ADDRESS} activeTab="offerings" />);
+    fireEvent.change(displayName, { target: { value: "Final proposal" } });
+    await waitFor(() => expect(save).toHaveProperty("disabled", false));
+    fireEvent.click(save);
+    await waitFor(() =>
+      expect(mocks.updateProfile).toHaveBeenCalledWith(
+        expect.objectContaining({
+          displayName: "Final proposal",
+          listingEditVersion: "24",
+          listingPolicyVersion: "current",
+          bannerUrl: "https://example.org/new-banner.webp",
+          geoLat: savedProfile.geoLat,
+          geoLng: savedProfile.geoLng,
+        }),
+      ),
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("keeps cleared fields in a draft and lets the owner retry a failed save", async () => {
+    mocks.poolResult.data = pool({
+      listingStatus: "approved",
+      listingEditVersion: "24",
+      bannerUrl: "https://example.org/live-banner.webp",
+    });
+    mocks.listingReview.mockResolvedValue({
+      review: { id: "24", action: "edit" },
+      proposed: {
+        name: null,
+        description: null,
+        unitOfAccount: null,
+        imageUrl: null,
+        bannerUrl: null,
+        tags: null,
+        terms: null,
+        locationName: null,
+        geoLat: null,
+        geoLng: null,
+      },
+    });
+    const refetch = vi.fn();
+    mocks.listingPreview.mockReturnValue({
+      ready: true,
+      required: true,
+      query: { data: { policyVersion: "current", editVersion: "24" }, refetch },
+    });
+    mocks.updateProfile.mockRejectedValueOnce(new Error("Network unavailable"));
+    render(<PoolDetailPage poolAddress={ADDRESS} activeTab="offerings" />);
+    fireEvent.click(screen.getByRole("button", { name: "Edit details" }));
+    const name = await screen.findByLabelText("Display name");
+    const dialog = within(screen.getByRole("dialog"));
+    expect(name).toHaveProperty("value", "Kilifi Traders");
+    expect(dialog.getByLabelText("Pool Description")).toHaveProperty("value", "");
+    expect(dialog.getByLabelText("Terms URL")).toHaveProperty("value", "");
+    expect(dialog.getByRole("button", { name: "Choose a location" })).toBeTruthy();
+    const description = dialog.getByLabelText("Pool Description");
+    fireEvent.change(description, { target: { value: "Revised draft description" } });
+    const save = dialog.getByRole("button", { name: "Save changes" });
+    await act(async () => fireEvent.click(save));
+    expect(description).toHaveProperty("value", "Revised draft description");
+    expect(refetch).not.toHaveBeenCalled();
+    fireEvent.click(save);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    const expected = expect.objectContaining({
+      description: "Revised draft description",
+      imageUrl: "",
+      bannerUrl: "",
+      unitOfAccount: "",
+      tags: [],
+      terms: "",
+      locationName: "",
+      geoLat: null,
+      geoLng: null,
+      listingEditVersion: "24",
+      listingPolicyVersion: "current",
+    });
+    expect(mocks.updateProfile.mock.calls).toEqual([[expected], [expected]]);
+  });
+
+  it("keeps the Pool edit open and refreshes the policy after a stale save", async () => {
+    const refetch = vi.fn();
+    mocks.listingPreview.mockReturnValue({
+      ready: true,
+      required: true,
+      query: { data: { policyVersion: "old-policy" }, refetch },
+    });
+    mocks.updateProfile.mockRejectedValueOnce(
+      new BackendApiError(409, "Review the rules", "LISTING_POLICY_CHANGED"),
+    );
+    render(<PoolDetailPage poolAddress={ADDRESS} activeTab="info" />);
+    fireEvent.click(screen.getByRole("button", { name: "Edit details" }));
+    const dialog = await screen.findByRole("dialog");
+    const name = within(dialog).getByLabelText("Display name");
+    fireEvent.change(name, { target: { value: "Kilifi Market Traders" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(refetch).toHaveBeenCalledOnce());
+    expect(mocks.updateProfile).toHaveBeenCalledWith(
+      expect.objectContaining({
+        listingPolicyVersion: "old-policy",
+        displayName: "Kilifi Market Traders",
+      }),
+    );
+    expect(screen.getByRole("dialog")).toBe(dialog);
+    expect(name).toHaveProperty("value", "Kilifi Market Traders");
+  });
+
+  it("keeps an unlabeled legacy pin available for policy checks after the session resolves", async () => {
+    const legacy = pool({ locationName: null });
+    const pin = { locationName: "", lat: legacy.geoLat, lng: legacy.geoLng };
+    const target = { poolAddress: ADDRESS };
+    const close = vi.fn();
+    const editor = () => <PoolProfileEditorSheet pool={legacy} open onClose={close} />;
+    const authenticated = { ...mocks.auth };
+    Object.assign(mocks.auth, {
+      state: "loading",
+      isLoading: true,
+      isAuthenticated: false,
+      session: null,
+    });
+    const view = render(editor());
+    await screen.findByRole("dialog");
+    expect(mocks.listingPreview).toHaveBeenLastCalledWith("", pin, true, target);
+
+    Object.assign(mocks.auth, authenticated);
+    view.rerender(editor());
+    expect(mocks.listingPreview).toHaveBeenLastCalledWith(OWNER, pin, true, target);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save changes" })));
+    expect(mocks.updateProfile).not.toHaveBeenCalled();
   });
 
   // The label is an override, and an ordinary metadata save must not create one.

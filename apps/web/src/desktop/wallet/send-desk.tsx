@@ -32,6 +32,7 @@ import { recentSendRecipients } from "#/features/wallet/logic/recent-send-recipi
 import { useReverseRecipientResolution } from "#/features/wallet/hooks/use-recipient-resolution";
 import { useSendDraft } from "#/features/wallet/hooks/use-send-draft";
 import { useSendPayment } from "#/features/wallet/hooks/use-send-payment";
+import { sendSwapReturnSearchSchema } from "#/features/wallet/send-receipt-search";
 import { GUEST_STORAGE_OWNER, type StorageOwner } from "#/lib/storage/owner-tier-key";
 import { cn } from "#/lib/utils";
 
@@ -40,8 +41,10 @@ function hexAddress(value: unknown): `0x${string}` | undefined {
 }
 
 function readSendLocation(search: unknown) {
-  if (typeof search !== "object" || search === null) return {};
-  const value = search as Record<string, unknown>;
+  const value =
+    typeof search === "object" && search !== null && !Array.isArray(search)
+      ? (search as Record<string, unknown>)
+      : {};
   return {
     to: hexAddress(value.to),
     token: typeof value.token === "string" ? value.token : undefined,
@@ -49,6 +52,7 @@ function readSendLocation(search: unknown) {
     recipient: hexAddress(value.recipient),
     recipientLabel: typeof value.recipientLabel === "string" ? value.recipientLabel : undefined,
     returnPool: typeof value.returnPool === "string" ? value.returnPool : undefined,
+    ...sendSwapReturnSearchSchema.parse(value),
   };
 }
 
@@ -133,6 +137,8 @@ export function SendDesk({
       recipient: seededTo,
       recipientLabel: seededLabel,
       returnPool: route.returnPool,
+      returnSwapTrackingId: route.returnSwapTrackingId,
+      returnSwapCredit: route.returnSwapCredit,
     },
     query,
     recipient,

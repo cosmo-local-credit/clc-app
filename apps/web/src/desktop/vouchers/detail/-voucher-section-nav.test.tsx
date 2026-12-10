@@ -21,22 +21,24 @@ function Reporter({
   return null;
 }
 
-/** The page as VoucherDesk lays it out: a nav, then four regions that report their counts. */
+/** A nav followed by the voucher's continuous sections. */
 function Page({
   reviews,
   offerings,
   showReviews = true,
+  showHolders = false,
   target,
 }: {
   reviews?: number;
   offerings?: number;
   showReviews?: boolean;
+  showHolders?: boolean;
   target?: string;
 }) {
   const { counts, report } = useVoucherSectionCounts();
   return (
     <div>
-      <VoucherSectionNav counts={counts} target={target} />
+      <VoucherSectionNav counts={counts} target={target} showHolders={showHolders} />
       {SECTIONS.map((id) => (
         <VoucherSectionRegion key={id} id={id}>
           <h2>{id}</h2>
@@ -46,6 +48,7 @@ function Page({
           {id === "offerings" ? <Reporter onCount={report.offerings} count={offerings} /> : null}
         </VoucherSectionRegion>
       ))}
+      {showHolders ? <VoucherSectionRegion id="holders">Holders</VoucherSectionRegion> : null}
     </div>
   );
 }
@@ -165,5 +168,27 @@ describe("VoucherSectionNav", () => {
     expect(
       within(nav()).getByRole("link", { name: "Posts" }).getAttribute("aria-current"),
     ).toBeNull();
+  });
+
+  it("marks the last accessible section current at the bottom of the page", async () => {
+    const scroller = document.scrollingElement ?? document.documentElement;
+    vi.spyOn(scroller, "scrollTop", "get").mockReturnValue(800);
+    vi.spyOn(scroller, "clientHeight", "get").mockReturnValue(400);
+    vi.spyOn(scroller, "scrollHeight", "get").mockReturnValue(1200);
+    const page = render(<Page showHolders />);
+
+    await waitFor(() => {
+      expect(
+        within(nav()).getByRole("link", { name: "Holders" }).getAttribute("aria-current"),
+      ).toBe("location");
+    });
+
+    page.rerender(<Page />);
+    expect(within(nav()).queryByRole("link", { name: "Holders" })).toBeNull();
+    await waitFor(() => {
+      expect(
+        within(nav()).getByRole("link", { name: "Activity" }).getAttribute("aria-current"),
+      ).toBe("location");
+    });
   });
 });

@@ -1,8 +1,10 @@
 import { GUEST_STORAGE_OWNER } from "#/lib/storage/owner-tier-key";
+import { isUnlisted } from "@clc/core/features/regions/logic";
 import { useLingui } from "@lingui/react/macro";
 import { useEffect, type ReactNode } from "react";
 
 import { ManagerClosureNotice } from "#/components/closure/manager-closure-notice";
+import { ResourceListingUnavailable } from "#/components/regions/resource-listing-panel";
 import { Button } from "#/components/ui/button";
 import { BackChevron, WALLET_TOKEN_BY_ID, type WalletToken } from "#/components/wallet";
 import {
@@ -34,6 +36,7 @@ export type { VoucherOrigin } from "#/lib/navigation/voucher-navigation-owner";
 export function VoucherDetailPage({
   voucherAddress,
   activeTab,
+  allHolders = false,
   origin = "market",
   poolAddress,
   reportId,
@@ -42,6 +45,7 @@ export function VoucherDetailPage({
   voucherAddress: string;
   /** A legacy tab URL now identifies the section to focus on first render. */
   activeTab?: VoucherDetailSection;
+  allHolders?: boolean;
   origin?: VoucherOrigin;
   poolAddress?: string;
   reportId?: string;
@@ -123,7 +127,10 @@ export function VoucherDetailPage({
   });
 
   useEffect(() => {
-    if (!activeTab || detailQuery.isPending || supportingDataPending) return;
+    // Holders focuses once on-chain ownership information has made it visible.
+    if (!activeTab || activeTab === "holders" || detailQuery.isPending || supportingDataPending) {
+      return;
+    }
     const frame = requestAnimationFrame(() => {
       const heading = document.getElementById(`voucher-section-${activeTab}`);
       if (!heading) return;
@@ -145,16 +152,20 @@ export function VoucherDetailPage({
   }
   if (!baseToken && !detail && detailQuery.isError) {
     return (
-      <VoucherShell back={back} message={t`Couldn't load this voucher.`}>
-        <Button
-          variant="outline"
-          tap
-          pending={detailQuery.isFetching}
-          onClick={() => void detailQuery.refetch()}
-        >
-          {t`Retry`}
-        </Button>
-      </VoucherShell>
+      <div className="px-6 pt-[calc(env(safe-area-inset-top)+0.875rem)]">
+        <ResourceListingUnavailable kind="voucher" resourceRef={voucherAddress}>
+          <VoucherShell back={back} message={t`Couldn't load this voucher.`}>
+            <Button
+              variant="outline"
+              tap
+              pending={detailQuery.isFetching}
+              onClick={() => void detailQuery.refetch()}
+            >
+              {t`Retry`}
+            </Button>
+          </VoucherShell>
+        </ResourceListingUnavailable>
+      </div>
     );
   }
 
@@ -199,6 +210,7 @@ export function VoucherDetailPage({
         balance={balance}
         place={distanceLabel ?? locationName}
         tags={detail?.tags}
+        listingAvailable={!isUnlisted(detail?.listingStatus)}
         ownerAddress={detail?.ownerAddress}
         locationName={locationName}
         lat={lat}
@@ -216,12 +228,14 @@ export function VoucherDetailPage({
           </h1>
         }
         headerActions={
-          <ShareVoucherButton
-            name={token.name}
-            address={address}
-            destination="detail"
-            className="-me-3 -mt-2"
-          />
+          isUnlisted(detail?.listingStatus) ? null : (
+            <ShareVoucherButton
+              name={token.name}
+              address={address}
+              destination="detail"
+              className="-me-3 -mt-2"
+            />
+          )
         }
       />
 
@@ -247,6 +261,7 @@ export function VoucherDetailPage({
         voucherValue={voucherValue}
         voucherUoa={voucherUoa}
         dataPending={detailQuery.isPending || supportingDataPending}
+        holders={{ mode: "page", open: activeTab === "holders", all: allHolders }}
         privateInfo={
           detailQuery.privateInfo
             ? {

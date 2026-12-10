@@ -1,4 +1,5 @@
 import { voucherInfoQueryOptions, voucherQueryOptions } from "@clc/api/features/market/queries";
+import { isAdminRole, isRegionalAdminRole } from "@clc/core/features/users/roles";
 import { useQuery } from "@tanstack/react-query";
 
 import { MARKET_QUERY_FRESHNESS } from "./use-market-vouchers";
@@ -23,14 +24,24 @@ export function useMarketVoucherDetail(address: string | undefined) {
     ...MARKET_QUERY_FRESHNESS,
   });
   const viewer = auth.isAuthenticated ? auth.session?.address : undefined;
+  const role = auth.session?.role;
+  const staff = !!viewer && (isAdminRole(role) || isRegionalAdminRole(role));
   const infoQuery = useQuery({
     ...voucherInfoQueryOptions(marketClient, address, viewer),
     retry: false,
+    // Assignments and controller locations can change while the tab is away.
+    refetchOnWindowFocus: staff ? "always" : false,
   });
+  const detail = infoQuery.data ?? publicQuery.data;
 
   return {
     ...publicQuery,
-    data: infoQuery.data ?? publicQuery.data,
+    // Retain the existing details during transient errors, but never keep a
+    // staff entitlement from a failed scope revalidation.
+    data:
+      detail?.canViewHolders && !infoQuery.isSuccess
+        ? { ...detail, canViewHolders: false }
+        : detail,
     privateInfo: viewer
       ? {
           isPending: infoQuery.isPending,

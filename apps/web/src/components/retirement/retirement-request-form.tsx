@@ -1,9 +1,10 @@
 import type { RetirementResourceType } from "@clc/api/features/retirement/client";
 import { retirementPreviewQueryOptions } from "@clc/api/features/retirement/queries";
-import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
-import { formatUnits } from "viem";
+
+import { RetirementBalanceSummary } from "./retirement-balance-summary";
 
 import { Button } from "#/components/ui/button";
 import { Field } from "#/components/ui/field";
@@ -28,12 +29,6 @@ export function RetirementRequestForm({
   const preview = useQuery(retirementPreviewQueryOptions(retirementClient, type, address, viewer));
   const request = useRequestRetirement(type, address);
   const checked = preview.data;
-  const amount =
-    checked?.amountOutsideOwnerRaw !== null && checked?.amountOutsideOwnerRaw !== undefined
-      ? formatUnits(BigInt(checked.amountOutsideOwnerRaw), checked.decimals)
-      : null;
-  const symbol = checked?.symbol ?? "";
-  const count = checked?.positiveTokenCount ?? 0;
   const canSubmit =
     !!checked?.active && !preview.isError && !preview.isFetching && reason.trim().length > 0;
 
@@ -66,39 +61,7 @@ export function RetirementRequestForm({
           </Button>
         </div>
       ) : checked ? (
-        <div className="space-y-2 border border-border bg-muted p-3 text-sm" role="status">
-          {type === "voucher" ? (
-            <p>
-              <Trans>
-                Other accounts hold{" "}
-                <strong>
-                  {amount} {symbol}
-                </strong>{" "}
-                of your voucher.
-              </Trans>
-            </p>
-          ) : (
-            <p>
-              <Plural
-                value={count}
-                one="Your pool holds # known voucher type with a positive balance."
-                other="Your pool holds # known voucher types with positive balances."
-              />
-            </p>
-          )}
-          {type === "pool" ? (
-            <p className="text-xs text-muted-foreground">
-              <Trans>
-                This check includes known pool holdings. Tokens not yet tracked may be missing.
-              </Trans>
-            </p>
-          ) : null}
-          {!checked.active ? (
-            <p>
-              <Trans>This resource is already retired.</Trans>
-            </p>
-          ) : null}
-        </div>
+        <RetirementBalanceSummary preview={checked} owner />
       ) : null}
 
       <p className="text-sm">

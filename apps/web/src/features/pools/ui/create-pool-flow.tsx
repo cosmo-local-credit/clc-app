@@ -1,3 +1,4 @@
+import { PoolListingPreviewNotice } from "#/components/regions/pool-listing-preview";
 import type { PoolPrefill } from "@clc/core/features/pools/prefill";
 import {
   hasPoolOracleBaseCurrency,
@@ -74,6 +75,7 @@ export function CreatePoolFlow({
     syncFeeFields,
     goToPlace,
     goToReview,
+    listing,
   } = useCreatePoolForm({
     step,
     prefill,
@@ -646,6 +648,7 @@ export function CreatePoolFlow({
             <h1 className="font-heading text-[1.75rem] font-bold leading-tight">
               <Trans>Confirm &amp; publish</Trans>
             </h1>
+            <PoolListingPreviewNotice listing={listing} />
 
             <form.Subscribe selector={(state) => state.values}>
               {(values) => (
@@ -691,7 +694,11 @@ export function CreatePoolFlow({
                       tap
                       className="w-full"
                       disabled={
-                        !acceptedTerms || usage.isError || !usage.data?.pools.canCreate || logoBusy
+                        !acceptedTerms ||
+                        usage.isError ||
+                        !usage.data?.pools.canCreate ||
+                        logoBusy ||
+                        !listing.ready
                       }
                       pending={isSubmitting || inFlight}
                     >

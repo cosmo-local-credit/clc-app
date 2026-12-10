@@ -20,7 +20,8 @@ export function useCatalogMembers(catalogId: string, kind: CatalogKind) {
   );
   const removeItem = async (resourceId: string) => {
     try {
-      await remove.mutateAsync({ catalogId, kind, resourceId, added: false });
+      const saved = await remove.mutateAsync({ catalogId, kind, resourceId, added: false });
+      if (saved.submittedEditVersion) toast.success(t`Listing changes awaiting approval`);
     } catch {
       toast.error(t`Couldn't update the catalog. Try again.`);
     }

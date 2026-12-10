@@ -7,6 +7,7 @@ import {
   type CatalogKind,
   type CatalogWrite,
 } from "@clc/core/features/catalogs/logic";
+import { listingStatusSchema } from "@clc/core/features/regions/logic";
 import { z } from "zod";
 import { BackendApiError, NO_HTTP_STATUS } from "../../client/errors";
 import type { HttpClient } from "../../client/http-client";
@@ -26,8 +27,14 @@ const memberPageSchema = z.object({
   nextCursor: z.string().nullable(),
 });
 const savedSchema = z.object({ catalog: catalogSchema });
+const savedListingFields = {
+  listingStatus: listingStatusSchema.optional(),
+  submittedEditVersion: z.string().optional(),
+};
+const savedCatalogSchema = savedSchema.extend(savedListingFields);
 const deletedSchema = z.object({ catalogId: catalogIdSchema });
 const membershipSchema = z.object({ added: z.boolean() });
+const savedMembershipSchema = membershipSchema.extend(savedListingFields);
 export type CatalogsClient = ReturnType<typeof createCatalogsClient>;
 
 export function createCatalogsClient(http: HttpClient) {
@@ -112,6 +119,15 @@ export function createCatalogsClient(http: HttpClient) {
         })
       ).catalog;
     },
+    async editRecord(id: string, signal?: AbortSignal) {
+      return (
+        await read(savedSchema, `/api/v2/catalogs/${catalogIdSchema.parse(id)}/edit`, {
+          method: "GET",
+          credentials: "include",
+          signal,
+        })
+      ).catalog;
+    },
     members(id: string, kind: CatalogKind, cursor?: string, signal?: AbortSignal) {
       const query = new URLSearchParams({ perPage: "20" });
       if (cursor) query.set("cursor", cursor);
@@ -122,22 +138,24 @@ export function createCatalogsClient(http: HttpClient) {
       );
     },
     async create(input: CatalogWrite, signal?: AbortSignal) {
-      return (
-        await read(savedSchema, "/api/v2/catalogs", {
-          method: "POST",
-          body: JSON.stringify(catalogWriteSchema.parse(input)),
-          signal,
-        })
-      ).catalog;
+      const { catalog, ...listing } = await read(savedCatalogSchema, "/api/v2/catalogs", {
+        method: "POST",
+        body: JSON.stringify(catalogWriteSchema.parse(input)),
+        signal,
+      });
+      return { ...catalog, ...listing };
     },
     async update(id: string, input: CatalogWrite, signal?: AbortSignal) {
-      return (
-        await read(savedSchema, `/api/v2/catalogs/${catalogIdSchema.parse(id)}`, {
+      const { catalog, ...listing } = await read(
+        savedCatalogSchema,
+        `/api/v2/catalogs/${catalogIdSchema.parse(id)}`,
+        {
           method: "PUT",
           body: JSON.stringify(catalogWriteSchema.parse(input)),
           signal,
-        })
-      ).catalog;
+        },
+      );
+      return { ...catalog, ...listing };
     },
     async remove(id: string, signal?: AbortSignal) {
       return (
@@ -159,7 +177,7 @@ export function createCatalogsClient(http: HttpClient) {
       );
     },
     setMember(id: string, kind: CatalogKind, resourceId: string, added: boolean) {
-      return read(membershipSchema, memberPath(id, kind, resourceId), {
+      return read(savedMembershipSchema, memberPath(id, kind, resourceId), {
         method: added ? "PUT" : "DELETE",
       });
     },

@@ -1,4 +1,5 @@
 import type { VoucherRef } from "@clc/core/features/catalog/logic";
+import { isUnlisted } from "@clc/core/features/regions/logic";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
 import { useId, useState, type ReactNode } from "react";
@@ -6,11 +7,14 @@ import { RiArrowLeftSLine } from "react-icons/ri";
 
 import { ManagerClosureNotice } from "#/components/closure/manager-closure-notice";
 import { ResourceMessageButton } from "#/components/messaging/resource-owner-contact";
+import { ResourceListingPanel } from "#/components/regions/resource-listing-panel";
+import { StaffListingScope } from "#/components/regions/resource-listing-scope";
 import { Button } from "#/components/ui/button";
 import { SectionHeading } from "#/components/ui/section-heading";
 import { ProgressiveImage } from "#/components/ui/progressive-image";
 import { TagBadge } from "#/components/ui/tag-badge";
 import { useMarketDistanceLabel } from "#/components/vouchers/voucher-labels";
+import { VoucherHoldersLink } from "#/components/vouchers/voucher-holders";
 import { useVoucherBalanceSummary } from "#/components/vouchers/voucher-summary";
 import { marketSeedGradient } from "#/desktop/market/market-bits";
 import { DeskTab, DeskTabPanel, DeskTabs } from "#/desktop/ui/tabs";
@@ -40,12 +44,9 @@ export function MarketPlacePanel({ realFix }: { realFix: Coordinates | null }) {
   const want = useWantSheetSelection();
   if (voucher.voucher) {
     return (
-      <VoucherPlace
-        key={voucher.voucher}
-        address={voucher.voucher}
-        realFix={realFix}
-        onClose={voucher.close}
-      />
+      <StaffListingScope key={voucher.voucher} kind="voucher" resourceRef={voucher.voucher}>
+        <VoucherPlace address={voucher.voucher} realFix={realFix} onClose={voucher.close} />
+      </StaffListingScope>
     );
   }
   if (want.want) {
@@ -81,6 +82,7 @@ function VoucherPlace({
   const tabId = (id: Section) => `${tabsId}-tab-${id}`;
   const detailQuery = useMarketVoucherDetail(address);
   const detail = detailQuery.data;
+  const listingAvailable = !isUnlisted(detail?.listingStatus);
   const name = detail?.name ?? "";
   const symbol = detail?.symbol ?? "";
   const lat = detail?.lat ?? null;
@@ -96,7 +98,7 @@ function VoucherPlace({
   });
   const unavailable = !detail && detailQuery.isError;
   const voucherAddress = detail?.address ?? address;
-  const { canEdit } = useCanEditVoucher(voucherAddress, detail);
+  const { canEdit, holderAccess } = useCanEditVoucher(voucherAddress, detail);
   const reportVoucher: VoucherRef | undefined = detail?.chainId
     ? { chainId: detail.chainId, address: voucherAddress as VoucherRef["address"] }
     : undefined;
@@ -190,6 +192,7 @@ function VoucherPlace({
             resource="voucher"
             active={detail?.active}
           />
+          <ResourceListingPanel kind="voucher" resourceRef={voucherAddress} />
           <VoucherActionCells
             address={voucherAddress}
             name={name}
@@ -200,14 +203,17 @@ function VoucherPlace({
             lng={lng}
             phone={detail?.phone}
             website={detail?.website}
+            listingAvailable={listingAvailable}
             size="panel"
           />
-          <div className="flex flex-wrap gap-2">
-            {detail ? (
-              <VoucherCatalogButton resourceId={detail.id} address={detail.address} />
-            ) : null}
-            <ResourceMessageButton context={{ kind: "voucher", resourceId: voucherAddress }} />
-          </div>
+          {listingAvailable ? (
+            <div className="flex flex-wrap gap-2">
+              {detail ? (
+                <VoucherCatalogButton resourceId={detail.id} address={detail.address} />
+              ) : null}
+              <ResourceMessageButton context={{ kind: "voucher", resourceId: voucherAddress }} />
+            </div>
+          ) : null}
           {/* Local content tabs: the tablist pattern, not route links. */}
           <DeskTabs label={t`Voucher`} kind="tabs" tight className="sticky top-0 z-10 bg-card">
             {SECTIONS.map((entry) => (
@@ -256,7 +262,10 @@ function VoucherPlace({
                 privateInfo={privateInfo}
               />
             ) : (
-              <VoucherActivityDesk contractAddress={voucherAddress} layout="panel" />
+              <div className="space-y-3">
+                <VoucherActivityDesk contractAddress={voucherAddress} layout="panel" />
+                {holderAccess ? <VoucherHoldersLink address={voucherAddress} /> : null}
+              </div>
             )}
           </DeskTabPanel>
         </div>

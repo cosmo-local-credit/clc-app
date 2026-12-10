@@ -1,3 +1,6 @@
+import { PoolEditDraft } from "#/components/regions/pool-edit-draft";
+import { isUnlisted, type PoolListingSnapshot } from "@clc/core/features/regions/logic";
+import { PoolListingPreviewNotice } from "#/components/regions/pool-listing-preview";
 import type { UserPool } from "@clc/api/features/pools/client";
 import { Trans } from "@lingui/react/macro";
 
@@ -37,13 +40,25 @@ export function PoolProfileSide({
       </PoolSidePanel>
     );
   }
-  return <PoolProfileForm pool={pool} onClose={onClose} />;
+  return (
+    <PoolEditDraft pool={pool} close={onClose}>
+      {(proposed) => <PoolProfileForm pool={pool} proposed={proposed} onClose={onClose} />}
+    </PoolEditDraft>
+  );
 }
 
 /** Mounted once the record is read: TanStack Form takes its defaults once. */
-function PoolProfileForm({ pool, onClose }: { pool: UserPool; onClose: () => void }) {
-  const profile = usePoolProfileForm({ pool, onClose });
-  const { form, inFlight, imageBusy } = profile;
+function PoolProfileForm({
+  pool,
+  proposed,
+  onClose,
+}: {
+  pool: UserPool;
+  proposed?: PoolListingSnapshot;
+  onClose: () => void;
+}) {
+  const profile = usePoolProfileForm({ pool, proposed, onClose });
+  const { form, inFlight, imageBusy, listing } = profile;
   return (
     <PoolSidePanel
       title={<Trans>Edit pool details</Trans>}
@@ -54,7 +69,7 @@ function PoolProfileForm({ pool, onClose }: { pool: UserPool; onClose: () => voi
           <Button type="button" variant="outline" disabled={inFlight} onClick={onClose}>
             <Trans>Cancel</Trans>
           </Button>
-          <Button type="submit" pending={inFlight || imageBusy}>
+          <Button type="submit" pending={inFlight || imageBusy} disabled={!listing.ready}>
             {imageBusy ? (
               <Trans>Uploading…</Trans>
             ) : inFlight ? (
@@ -66,6 +81,11 @@ function PoolProfileForm({ pool, onClose }: { pool: UserPool; onClose: () => voi
         </div>
       }
     >
+      <PoolListingPreviewNotice
+        listing={listing}
+        edit
+        keepsListingLive={pool.active !== false && !isUnlisted(pool.listingStatus)}
+      />
       <PoolProfileFields pool={pool} profile={profile} />
     </PoolSidePanel>
   );

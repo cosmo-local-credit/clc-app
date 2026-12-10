@@ -14,6 +14,29 @@ msgstr ""
 "Plural-Forms: \n"
 "POT-Creation-Date: \n"
 
+#: apps/web/src/components/vouchers/voucher-holders.tsx:149
+msgid "Balances may lag behind the blockchain."
+msgstr "Prikazana stanja mogu kasniti za podacima na blokčejnu."
+
+#: apps/web/src/components/vouchers/voucher-holders.tsx:246
+msgid "Couldn't load voucher holders."
+msgstr "Nije moguće učitati vlasnike vaučera."
+
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:204
+#: apps/web/src/desktop/vouchers/detail/voucher-section-nav.tsx:38
+#: apps/web/src/desktop/vouchers/voucher-desk.tsx:317
+msgid "Holders"
+msgstr "Vlasnici"
+
+#: apps/web/src/components/vouchers/voucher-holders.tsx:142
+msgid "No indexed holder balances yet."
+msgstr "Još nema indeksiranih stanja vlasnika."
+
+#: apps/web/src/components/vouchers/voucher-holders.tsx:43
+#: apps/web/src/components/vouchers/voucher-holders.tsx:87
+msgid "View holders"
+msgstr "Prikaži vlasnike"
+
 #. js-lingui-explicit-id
 #: apps/web/src/features/pools/ui/pools-page.tsx:144
 msgid "{count, plural, one {# pool} other {# pools}}"
@@ -93,6 +116,20 @@ msgstr "{0, plural, one {# захтев за повлачење из употр�
 "преглед.} other {# захтева за повлачење из употребе још чека на "
 "преглед.}}"
 
+#. placeholder {0}: positiveTokenCount ?? 0
+#: apps/web/src/components/retirement/retirement-balance-summary.tsx:48
+msgid "{0, plural, one {This pool holds # known voucher type with a positive "
+"balance.} other {This pool holds # known voucher types with positive "
+"balances.}}"
+msgstr "{0, plural, one {Ова тржница држи # познату врсту ваучера са позитивним стањем.} few {Ова тржница држи # познате врсте ваучера са позитивним стањем.} other {Ова тржница држи # познатих врста ваучера са позитивним стањем.}}"
+
+#. placeholder {0}: positiveTokenCount ?? 0
+#: apps/web/src/components/retirement/retirement-balance-summary.tsx:42
+msgid "{0, plural, one {Your pool holds # known voucher type with a positive "
+"balance.} other {Your pool holds # known voucher types with positive "
+"balances.}}"
+msgstr "{0, plural, one {Ваша тржница држи # познату врсту ваучера са позитивним стањем.} few {Ваша тржница држи # познате врсте ваучера са позитивним стањем.} other {Ваша тржница држи # познатих врста ваучера са позитивним стањем.}}"
+
 #. placeholder {0}: selected.symbol
 #. placeholder {1}: pool.name
 #: apps/web/src/features/pools/hooks/use-pool-voucher-editor.tsx:513
@@ -109,6 +146,12 @@ msgstr "Расположиви кредит за {0}"
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:465
 #~ msgid "{0} can be held, sent and redeemed."
 #~ msgstr "{0} се може чувати, слати и искористити."
+
+#. placeholder {0}: contract.symbol
+#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:100
+#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:93
+msgid "{0} deployed"
+msgstr "{0} је постављен"
 
 #. placeholder {0}: voucher.name
 #: apps/web/src/components/vouchers/voucher-contract-actions-panel.tsx:460
@@ -134,16 +177,15 @@ msgstr "Накнаде за {0} су наплаћене."
 
 #. placeholder {0}: contract.name
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:148
-#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:124
+#: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:265
+#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:125
+#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:242
 msgid "{0} is deployed"
 msgstr "{0} је постављен"
 
 #. placeholder {0}: contract.name
-#. placeholder {0}: contract.symbol
-#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:99
-#: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:256
-#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:92
-#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:233
+#: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:267
+#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:244
 msgid "{0} is live"
 msgstr "{0} је активан"
 
@@ -296,13 +338,13 @@ msgstr "{count, plural, one {# ново} few {# нова} other {# нових}}"
 #~ "transfera.} other {Prikazano je # transfera.}}"
 
 #: apps/web/src/components/retirement/retirement-request-form.tsx:82
-msgid "{count, plural, one {Your pool holds # known voucher type with a "
-"positive balance.} other {Your pool holds # known voucher types with "
-"positive balances.}}"
-msgstr "{count, plural, one {Ваша тржница садржи # познату врсту ваучера са "
-"позитивним салдом.} few {Ваша тржница садржи # познате врсте ваучера са "
-"позитивним салдом.} other {Ваша тржница садржи # познатих врста ваучера "
-"са позитивним салдом.}}"
+#~ msgid "{count, plural, one {Your pool holds # known voucher type with a "
+#~ "positive balance.} other {Your pool holds # known voucher types with "
+#~ "positive balances.}}"
+#~ msgstr "{count, plural, one {Ваша тржница садржи # познату врсту ваучера са "
+#~ "позитивним салдом.} few {Ваша тржница садржи # познате врсте ваучера са "
+#~ "позитивним салдом.} other {Ваша тржница садржи # познатих врста ваучера "
+#~ "са позитивним салдом.}}"
 
 #: apps/web/src/desktop/account/multisig-settings-desk.tsx:275
 #: apps/web/src/features/home/ui/multisig-settings-section.tsx:251
@@ -401,6 +443,23 @@ msgstr "Доступно: {withdrawable} {0}. Накнаде задржане з
 #: apps/web/src/components/messaging/resource-owner-contact.tsx:209
 msgid "+{0} more"
 msgstr "+{0} još"
+
+#: apps/web/src/components/regions/listing-notifications.tsx:120
+msgid "<0>{username}</0> proposed changes to <1>{name}</1> in {regionName}."
+msgstr "Корисник <0>{username}</0> предлаже измене за <1>{name}</1> у региону {regionName}."
+
+#: apps/web/src/components/regions/listing-notifications.tsx:125
+msgid "<0>{username}</0> proposed changes to <1>{name}</1>."
+msgstr "Корисник <0>{username}</0> предлаже измене за <1>{name}</1>."
+
+#: apps/web/src/components/regions/listing-notifications.tsx:143
+msgid "<0>{username}</0> requested approval to list <1>{name}</1> in "
+"{regionName}."
+msgstr "Корисник <0>{username}</0> тражи одобрење за објављивање огласа за <1>{name}</1> у региону {regionName}."
+
+#: apps/web/src/components/regions/listing-notifications.tsx:149
+msgid "<0>{username}</0> requested approval to list <1>{name}</1>."
+msgstr "Корисник <0>{username}</0> тражи одобрење за објављивање огласа за <1>{name}</1>."
 
 #: apps/web/src/components/auth/authenticated-details-gate.tsx:66
 msgid "<0>Sign in</0> for more information."
@@ -733,7 +792,7 @@ msgid "Add a message or choose profile details"
 msgstr "Додајте поруку или изаберите податке профила"
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:110
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:396
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:408
 msgid "Add a message or place an order"
 msgstr "Додајте поруку или пошаљите поруџбину"
 
@@ -755,7 +814,7 @@ msgid "Add a pool"
 msgstr "Додај тржницу"
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:112
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:398
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:410
 msgid "Add a private message"
 msgstr "Додајте приватну поруку"
 
@@ -863,15 +922,15 @@ msgstr "Додато у каталог"
 
 #: apps/web/src/components/wallet/transfer-details-sheet.tsx:221
 #: apps/web/src/components/wallet/transfer-details-sheet.tsx:226
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:287
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:298
 #: apps/web/src/features/wallet/ui/recent-recipient-row.tsx:28
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:256
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:268
 #: apps/web/src/features/wallet/ui/send-recipient-page.tsx:176
 msgid "Address"
 msgstr "Адреса"
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:569
-#: apps/web/src/desktop/wallet/send-desk.tsx:574
+#: apps/web/src/desktop/wallet/send-desk.tsx:580
+#: apps/web/src/desktop/wallet/send-desk.tsx:585
 #: apps/web/src/features/wallet/ui/address-book-sheet.tsx:42
 #: apps/web/src/features/wallet/ui/send-recipient-page.tsx:170
 msgid "Address book"
@@ -884,8 +943,8 @@ msgstr "Адресар"
 #: apps/web/src/desktop/wallet/cash-desk.tsx:31
 #: apps/web/src/desktop/wallet/receive-desk.tsx:47
 #: apps/web/src/desktop/wallet/receive-desk.tsx:99
-#: apps/web/src/desktop/wallet/send-desk.tsx:332
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:187
+#: apps/web/src/desktop/wallet/send-desk.tsx:336
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:198
 #: apps/web/src/desktop/wallet/send-review-dialog.tsx:90
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:273
 #: apps/web/src/features/home/ui/settings-page.tsx:213
@@ -962,6 +1021,10 @@ msgstr "Сав акумулирани <0>{symbol}</0>"
 msgid "All pools"
 msgstr "Све тржнице"
 
+#: apps/web/src/components/regions/listing-notifications.tsx:292
+msgid "All resources"
+msgstr "Сви ресурси"
+
 #: apps/web/src/components/reviews/voucher-reviews-panel.tsx:198
 #~ msgid "All reviews · newest first"
 #~ msgstr "Све рецензије · најновије прво"
@@ -1018,10 +1081,10 @@ msgstr "Пре слања увек проверите да ли се токен 
 #: apps/web/src/desktop/safe/safe-pending-desk.tsx:179
 #: apps/web/src/desktop/safe/safe-pending-desk.tsx:188
 #: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:113
-#: apps/web/src/desktop/wallet/send-desk.tsx:217
-#: apps/web/src/desktop/wallet/send-desk.tsx:224
-#: apps/web/src/desktop/wallet/send-desk.tsx:341
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:164
+#: apps/web/src/desktop/wallet/send-desk.tsx:221
+#: apps/web/src/desktop/wallet/send-desk.tsx:228
+#: apps/web/src/desktop/wallet/send-desk.tsx:345
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:175
 #: apps/web/src/desktop/wallet/send-review-dialog.tsx:69
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:264
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:267
@@ -1034,10 +1097,10 @@ msgstr "Пре слања увек проверите да ли се токен 
 #: apps/web/src/features/pools/ui/pool-controls-panel.tsx:405
 #: apps/web/src/features/safe/ui/safe-pending-sheet.tsx:183
 #: apps/web/src/features/safe/ui/safe-pending-sheet.tsx:193
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:87
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:176
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:318
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:200
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:92
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:186
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:344
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:212
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:239
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:491
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:599
@@ -1051,9 +1114,9 @@ msgid "Amount exceeds your balance"
 msgstr "Износ премашује ваше стање"
 
 #: apps/web/src/desktop/pools/pool-swap-column.tsx:349
-#: apps/web/src/desktop/wallet/send-desk.tsx:287
+#: apps/web/src/desktop/wallet/send-desk.tsx:291
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:188
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:227
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:237
 msgid "Amount exceeds your balance"
 msgstr "Износ премашује ваше стање"
 
@@ -1170,6 +1233,20 @@ msgstr "Потребна одобрења"
 msgid "Approve {0}"
 msgstr "Одобри {0}"
 
+#: apps/web/src/components/regions/pool-listing-review.tsx:132
+#: apps/web/src/components/regions/resource-listing-panel.tsx:287
+msgid "Approve changes"
+msgstr "Одобри измене"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:132
+#: apps/web/src/components/regions/resource-listing-panel.tsx:287
+msgid "Approve listing"
+msgstr "Одобри оглас"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:184
+msgid "Approve this Pool’s listing?"
+msgstr "Одобрити оглас за ову тржницу?"
+
 #: apps/web/src/components/messaging/resource-context-card.tsx:215
 #: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:699
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:62
@@ -1217,6 +1294,10 @@ msgstr "Питајте Support било шта."
 msgid "Ask to talk again"
 msgstr "Затражи поновни разговор"
 
+#: apps/web/src/components/regions/my-regions.tsx:72
+msgid "Assigned regions"
+msgstr "Dodeljeni regioni"
+
 #. placeholder {0}: symbolOf(labels, output)
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:348
 #~ msgid "At least <0>{maxOut} {0}</0>"
@@ -1225,6 +1306,10 @@ msgstr "Затражи поновни разговор"
 #: apps/web/src/features/credit/ui/credit-route-capacity.tsx:56
 msgid "At least <0>{maxOut} {outSymbol}</0>"
 msgstr "Најмање <0>{maxOut} {outSymbol}</0>"
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:505
+msgid "Attachments"
+msgstr "Прилози"
 
 #: apps/web/src/features/home/ui/report-page.tsx:528
 #~ msgid "Author"
@@ -1301,8 +1386,8 @@ msgstr "Назад на подршку"
 msgid "Back to market"
 msgstr "Назад на тржиште"
 
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:296
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:267
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:307
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:279
 msgid "Back to pool"
 msgstr "Назад на тржницу"
 
@@ -1321,14 +1406,14 @@ msgstr "Џак"
 #: apps/web/src/desktop/credit/get-desk.tsx:274
 #: apps/web/src/desktop/pools/pool-swap-column.tsx:168
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:101
-#: apps/web/src/desktop/wallet/send-desk.tsx:311
+#: apps/web/src/desktop/wallet/send-desk.tsx:315
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:226
 #: apps/web/src/features/key-rotation/ui/rotation-labels.ts:16
 msgid "Balance"
 msgstr "Стање"
 
 #. placeholder {0}: payment.maxAmount
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:133
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:143
 msgid "Balance {0}"
 msgstr "Стање {0}"
 
@@ -1339,13 +1424,18 @@ msgid "Balance {tokenBalance}"
 msgstr "Стање {tokenBalance}"
 
 #. placeholder {0}: selectedToken.amount
-#: apps/web/src/desktop/wallet/send-desk.tsx:247
+#: apps/web/src/desktop/wallet/send-desk.tsx:251
 msgid "Balance <0>{0}</0>"
 msgstr "Stanje <0>{0}</0>"
 
 #: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:141
 msgid "Balance unavailable"
 msgstr "Стање није доступно"
+
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:29
+#: apps/web/src/components/regions/resource-listing-panel.tsx:501
+msgid "Banner"
+msgstr "Банер"
 
 #: apps/web/src/components/profile/public-profile-fields.tsx:23
 #: apps/web/src/desktop/account/profile-desk.tsx:255
@@ -1371,7 +1461,7 @@ msgstr "Биодиверзитет"
 msgid "Block"
 msgstr "Блокирај"
 
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:183
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:269
 msgid "Block number"
 msgstr "Број блока"
 
@@ -1460,37 +1550,40 @@ msgstr "Приступ камери је одбијен."
 #: apps/web/src/components/auth/sign-in-panel.tsx:167
 #: apps/web/src/components/auth/sign-in-panel.tsx:280
 #: apps/web/src/components/nfc-card-prompt.tsx:117
+#: apps/web/src/components/regions/pool-listing-review.tsx:207
+#: apps/web/src/components/regions/pool-listing-review.tsx:245
+#: apps/web/src/components/regions/resource-listing-panel.tsx:459
 #: apps/web/src/components/reviews/review-editor.tsx:148
 #: apps/web/src/components/ui/photo-source-picker.tsx:128
 #: apps/web/src/components/vouchers/offering-editor-sheet.tsx:263
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:434
+#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:459
 #: apps/web/src/desktop/account/profile-desk.tsx:457
-#: apps/web/src/desktop/account/settings-desk.tsx:189
-#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:185
+#: apps/web/src/desktop/account/settings-desk.tsx:203
+#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:183
 #: apps/web/src/desktop/credit/review-dialog.tsx:154
 #: apps/web/src/desktop/messaging/thread-menu-desk.tsx:208
 #: apps/web/src/desktop/onboarding/sign-in-desk.tsx:365
 #: apps/web/src/desktop/onboarding/sign-in-desk.tsx:434
 #: apps/web/src/desktop/onboarding/sign-in-desk.tsx:465
-#: apps/web/src/desktop/pools/detail/pool-profile-desk.tsx:55
+#: apps/web/src/desktop/pools/detail/pool-profile-desk.tsx:70
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:97
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:247
 #: apps/web/src/desktop/pools/pool-swap-column.tsx:142
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:640
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:400
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:468
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:541
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:884
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:401
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:469
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:542
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:908
 #: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:606
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:489
-#: apps/web/src/desktop/wallet/send-review-dialog.tsx:118
+#: apps/web/src/desktop/wallet/send-review-dialog.tsx:146
 #: apps/web/src/desktop/wants/want-form-desk.tsx:402
 #: apps/web/src/features/auth/ui/profile-username-section.tsx:175
 #: apps/web/src/features/catalogs/ui/catalog-form.tsx:181
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:734
-#: apps/web/src/features/home/ui/settings-page.tsx:167
+#: apps/web/src/features/home/ui/settings-page.tsx:177
 #: apps/web/src/features/messaging/ui/thread-menu-sheet.tsx:239
-#: apps/web/src/features/pools/ui/pool-profile-editor-sheet.tsx:120
+#: apps/web/src/features/pools/ui/pool-profile-editor-sheet.tsx:144
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:380
 #: apps/web/src/features/pools/ui/pool-voucher-sheet.tsx:288
 #: apps/web/src/features/pools/ui/pool-voucher-sheet.tsx:530
@@ -1498,9 +1591,9 @@ msgstr "Приступ камери је одбијен."
 #: apps/web/src/features/safe/ui/safe-rejection-control.tsx:85
 #: apps/web/src/features/wallet/ui/address-book-sheet.tsx:73
 #: apps/web/src/features/wallet/ui/collect-page.tsx:231
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:357
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:396
 #: apps/web/src/features/wallet/ui/token-picker-sheet.tsx:88
-#: apps/web/src/routes/__root.tsx:386
+#: apps/web/src/routes/__root.tsx:385
 msgid "Cancel"
 msgstr "Откажи"
 
@@ -1560,10 +1653,11 @@ msgstr "Готовина"
 msgid "Cash services aren't available on {0}."
 msgstr "Услуге готовине нису доступне на мрежи {0}."
 
-#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:234
+#: apps/web/src/components/regions/listing-notifications.tsx:107
+#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:206
 #: apps/web/src/desktop/market/market-bits.tsx:76
 #: apps/web/src/desktop/shell/command-palette.tsx:87
-#: apps/web/src/features/home/ui/marketplace-page.tsx:431
+#: apps/web/src/features/home/ui/marketplace-page.tsx:445
 msgid "Catalog"
 msgstr "Каталог"
 
@@ -1575,6 +1669,10 @@ msgstr "Каталог је избрисан."
 msgid "Catalog limit reached. Ask an administrator to increase your allowance."
 msgstr "Dostignuto je ograničenje broja kataloga. Zatražite od administratora "
 "da poveća vaš limit."
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:512
+msgid "Catalog members"
+msgstr "Ставке каталога"
 
 #: apps/web/src/desktop/catalogs/catalog-desk.tsx:53
 #: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:43
@@ -1598,13 +1696,14 @@ msgstr "Каталог:"
 #: apps/web/src/components/account-retirement/retire-account-section.tsx:166
 #: apps/web/src/components/market-bar.tsx:190
 #: apps/web/src/components/market-bar.tsx:269
-#: apps/web/src/components/profile/public-profile-content.tsx:44
+#: apps/web/src/components/profile/public-profile-content.tsx:97
 #: apps/web/src/components/profile/public-profile-fields.tsx:36
+#: apps/web/src/components/regions/listing-notifications.tsx:253
 #: apps/web/src/components/resource-usage.tsx:116
 #: apps/web/src/desktop/market/market-layers.tsx:37
 #: apps/web/src/desktop/shell/crumbs.tsx:30
 #: apps/web/src/desktop/shell/sidebar.tsx:209
-#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:36
+#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:43
 #: apps/web/src/features/catalogs/ui/catalogs-page.tsx:30
 msgid "Catalogs"
 msgstr "Каталози"
@@ -1658,6 +1757,19 @@ msgstr "Промијени корисничко име"
 #: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:191
 #~ msgid "Changes how the voucher is shown. The deployed contract keeps its name."
 #~ msgstr "Мења како се ваучер приказује. Постављени уговор задржава своје име."
+
+#: apps/web/src/features/pools/hooks/use-pool-profile-form.ts:126
+msgid "Changes submitted for listing review."
+msgstr "Измене су послате на преглед."
+
+#: apps/web/src/components/regions/pool-listing-preview.tsx:109
+msgid "Changes to this Pool’s public listing may need approval."
+msgstr "Измене јавног огласа ове тржнице можда захтевају одобрење."
+
+#: apps/web/src/components/regions/pool-listing-preview.tsx:104
+msgid "Changes to this Pool’s public listing may need approval. The current "
+"listing stays visible during review."
+msgstr "Измене јавног огласа ове тржнице можда захтевају одобрење. Тренутни оглас остаје видљив током прегледа."
 
 #: apps/web/src/features/wallet/ui/collect-page.tsx:227
 msgid "Charge this card {amountText}"
@@ -1733,7 +1845,8 @@ msgstr "Провјера доступности…"
 msgid "Checking balance…"
 msgstr "Провера стања…"
 
-#: apps/web/src/components/retirement/retirement-request-form.tsx:51
+#: apps/web/src/components/regions/resource-listing-panel.tsx:403
+#: apps/web/src/components/retirement/retirement-request-form.tsx:46
 msgid "Checking balances…"
 msgstr "Провера салда…"
 
@@ -1757,8 +1870,19 @@ msgstr "Провјера да ли разговор већ постоји…"
 msgid "Checking how this pool prices vouchers…"
 msgstr "Провјера начина на који ова тржница одређује цијене ваучера…"
 
+#: apps/web/src/components/regions/pool-listing-preview.tsx:93
+msgid "Checking listing requirements…"
+msgstr "Провера услова за објављивање…"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:75
+#: apps/web/src/components/regions/resource-listing-panel.tsx:71
+#: apps/web/src/components/regions/resource-listing-panel.tsx:279
+#: apps/web/src/components/regions/resource-listing-route.tsx:63
+msgid "Checking listing review…"
+msgstr "Провера статуса прегледа…"
+
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:42
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:317
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:329
 msgid "Checking message availability…"
 msgstr "Провјера доступности порука…"
 
@@ -1771,7 +1895,7 @@ msgstr "Провјера доступности порука…"
 #~ msgstr "Провјера подршке за обавјештења на овом уређају."
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:88
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:364
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:376
 msgid "Checking order availability…"
 msgstr "Провјера доступности наручивања…"
 
@@ -1829,6 +1953,10 @@ msgstr "Провера ваше сесије…"
 #: apps/web/src/features/home/ui/settings-page.tsx:272
 msgid "Checking…"
 msgstr "Провјера…"
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:419
+msgid "Choose a different voucher symbol"
+msgstr "Изаберите други симбол ваучера"
 
 #. js-lingui-explicit-id
 #: apps/web/src/lib/validation-i18n.ts:325
@@ -1897,6 +2025,8 @@ msgid "Choose a unit of account"
 msgstr "Изаберите обрачунску јединицу"
 
 #. js-lingui-explicit-id
+#: apps/web/src/desktop/pools/pool-swap-column.tsx:523
+#: apps/web/src/features/pools/ui/pool-swap-page.tsx:495
 #: apps/web/src/lib/validation-i18n.ts:315
 msgid "Choose a voucher"
 msgstr "Изаберите ваучер"
@@ -2050,24 +2180,25 @@ msgid "Clear search"
 msgstr "Обриши претрагу"
 
 #: apps/web/src/components/introduction/introduction.tsx:179
+#: apps/web/src/components/regions/pool-edit-draft.tsx:68
 #: apps/web/src/components/ui/dialog.tsx:76
 #: apps/web/src/components/ui/dialog.tsx:77
 #: apps/web/src/components/ui/sheet.tsx:93
 #: apps/web/src/components/ui/sheet.tsx:94
-#: apps/web/src/components/vouchers/voucher-sheet.tsx:118
-#: apps/web/src/components/vouchers/voucher-sheet.tsx:264
-#: apps/web/src/components/wants/want-sheet.tsx:73
-#: apps/web/src/components/wants/want-sheet.tsx:104
-#: apps/web/src/components/wants/want-sheet.tsx:116
+#: apps/web/src/components/vouchers/voucher-sheet.tsx:119
+#: apps/web/src/components/vouchers/voucher-sheet.tsx:266
+#: apps/web/src/components/wants/want-sheet.tsx:75
+#: apps/web/src/components/wants/want-sheet.tsx:106
+#: apps/web/src/components/wants/want-sheet.tsx:118
 #: apps/web/src/desktop/account/multisig-settings-desk.tsx:126
 #: apps/web/src/desktop/catalogs/catalog-member-picker-desk.tsx:66
 #: apps/web/src/desktop/pools/detail/pool-side-panel.tsx:103
-#: apps/web/src/desktop/posts/post-desk.tsx:514
+#: apps/web/src/desktop/posts/post-desk.tsx:524
 #: apps/web/src/desktop/safe/safe-pending-desk.tsx:56
 #: apps/web/src/desktop/ui/inspector.tsx:107
 #: apps/web/src/desktop/vouchers/detail/voucher-dialog.tsx:56
-#: apps/web/src/desktop/wants/want-place-desk.tsx:61
-#: apps/web/src/features/home/ui/report-page.tsx:292
+#: apps/web/src/desktop/wants/want-place-desk.tsx:66
+#: apps/web/src/features/home/ui/report-page.tsx:299
 #: apps/web/src/features/safe/ui/safe-pending-sheet.tsx:141
 msgid "Close"
 msgstr "Затвори"
@@ -2183,6 +2314,10 @@ msgstr "Заједнички простори"
 #~ msgid "Community vouchers and their details."
 #~ msgstr "Ваучери заједнице и њихови детаљи."
 
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:44
+msgid "Compare map pins"
+msgstr "Упореди ознаке на мапи"
+
 #. placeholder {0}: info.signers.length
 #: apps/web/src/components/safe/recipient-owner-notice.tsx:33
 msgid "Compatible multisig, {0} signers"
@@ -2214,6 +2349,7 @@ msgstr "Довршите захтјев на телефону."
 msgid "Complete your profile"
 msgstr "Допуни свој профил"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:446
 #: apps/web/src/desktop/credit/review-dialog.tsx:161
 #: apps/web/src/desktop/safe/safe-pending-desk.tsx:282
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:725
@@ -2247,9 +2383,29 @@ msgid "Confirm and publish"
 msgstr "Потврди и објави"
 
 #: apps/web/src/desktop/wallet/send-review-dialog.tsx:110
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:348
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:387
 msgid "Confirm and send"
 msgstr "Потврди и пошаљи"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:193
+#: apps/web/src/components/regions/resource-listing-panel.tsx:440
+msgid "Confirm approval"
+msgstr "Потврди одобрење"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:177
+#: apps/web/src/components/regions/resource-listing-panel.tsx:414
+msgid "Confirm approval of my own listing"
+msgstr "Потврди одобрење сопственог огласа"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:191
+#: apps/web/src/components/regions/resource-listing-panel.tsx:442
+msgid "Confirm denial"
+msgstr "Потврди одбијање"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:237
+#: apps/web/src/components/regions/resource-listing-panel.tsx:444
+msgid "Confirm discard"
+msgstr "Потврди одбацивање"
 
 #: apps/web/src/desktop/credit/review-dialog.tsx:56
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:691
@@ -2270,7 +2426,7 @@ msgid "Confirm retirement"
 msgstr "Потврди повлачење из употребе"
 
 #: apps/web/src/desktop/wallet/send-review-dialog.tsx:62
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:310
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:326
 msgid "Confirm send"
 msgstr "Потврдите слање"
 
@@ -2288,6 +2444,7 @@ msgstr "Потврдите приступним кључем. Ваша стар�
 "пријаву ни на једном уређају."
 
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:67
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:287
 #: apps/web/src/components/wallet/transfer-details-sheet.tsx:75
 #: apps/web/src/desktop/activity/transactions-desk.tsx:340
 #: apps/web/src/desktop/activity/transactions-desk.tsx:761
@@ -2296,14 +2453,13 @@ msgstr "Потврдите приступним кључем. Ваша стар�
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:280
 #: apps/web/src/desktop/safe/safe-pending-desk.tsx:262
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:361
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:105
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:202
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:107
 #: apps/web/src/features/pools/hooks/use-pool-deployment-receipt.ts:46
 #: apps/web/src/features/pools/ui/pool-activity-details-sheet.tsx:72
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:257
 #: apps/web/src/features/safe/ui/safe-pending-sheet.tsx:261
 #: apps/web/src/features/wallet/ui/collect-page.tsx:435
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:232
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:244
 msgid "Confirmed"
 msgstr "Потврђено"
 
@@ -2462,6 +2618,10 @@ msgstr "Веб-сајт за контакт"
 msgid "Contact Website"
 msgstr "Веб-сајт за контакт"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:495
+msgid "Content"
+msgstr "Садржај"
+
 #: apps/web/src/desktop/account/sign-in-card-settings-desk.tsx:55
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:515
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:870
@@ -2520,11 +2680,13 @@ msgstr "Ugovor"
 
 #: apps/web/src/components/vouchers/voucher-about.tsx:66
 #: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:99
-#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:109
+#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:117
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:101
-#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:113
+#: apps/web/src/desktop/wallet/send-review-dialog.tsx:98
+#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:119
 #: apps/web/src/features/pools/ui/pool-info-panel.tsx:45
-#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:91
+#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:92
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:354
 msgid "Contract address"
 msgstr "Адреса уговора"
 
@@ -2634,8 +2796,8 @@ msgid "Copy receipt"
 msgstr "Копирај признаницу"
 
 #: apps/web/src/desktop/pools/detail/pool-activity-detail-desk.tsx:163
-#: apps/web/src/desktop/wallet/send-desk.tsx:331
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:186
+#: apps/web/src/desktop/wallet/send-desk.tsx:335
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:197
 #: apps/web/src/desktop/wallet/send-review-dialog.tsx:89
 msgid "Copy recipient address"
 msgstr "Копирај адресу примаоца"
@@ -2649,22 +2811,22 @@ msgstr "Копирај адресу пошиљаоца"
 msgid "Copy supply creation transaction hash"
 msgstr "Копирајте хеш трансакције издавања"
 
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:189
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:274
 msgid "Copy tracking ID"
 msgstr "Копирај ИД праћења"
 
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:106
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:265
 #: apps/web/src/desktop/activity/transactions-desk.tsx:717
 #: apps/web/src/desktop/pools/detail/pool-activity-detail-desk.tsx:178
 #: apps/web/src/desktop/pools/pool-receipt-desk.tsx:125
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:255
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:201
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:212
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:669
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:177
 #: apps/web/src/features/pools/ui/pool-activity-details-sheet.tsx:169
 #: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:126
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:244
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:215
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:227
 msgid "Copy transaction hash"
 msgstr "Копирај хеш трансакције"
 
@@ -2700,6 +2862,10 @@ msgstr "Cosmo-Local Credit помаже људима и организација
 #: apps/web/src/features/key-rotation/ui/rotation-labels.ts:22
 msgid "Could not be moved"
 msgstr "Није могуће пренијети"
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:372
+msgid "Could not check balances."
+msgstr "Није могуће проверити стања."
 
 #: apps/web/src/components/retirement/retirement-request-form.tsx:56
 msgid "Could not check balances. Try again before submitting your request."
@@ -2772,18 +2938,27 @@ msgid "Couldn't check for a conversation."
 msgstr "Није било могуће провјерити да ли разговор већ постоји."
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:60
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:326
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:338
 msgid "Couldn't check message availability."
 msgstr "Није могуће провјерити доступност порука."
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:134
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:374
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:386
 msgid "Couldn't check order availability."
 msgstr "Није могуће провјерити доступност наручивања."
+
+#: apps/web/src/components/regions/pool-listing-preview.tsx:75
+msgid "Couldn’t check the listing requirement."
+msgstr "Није могуће проверити услов за објављивање."
 
 #: apps/web/src/features/safe/hooks/use-report-write-error.ts:58
 msgid "Couldn't check the multisig queue. Try again."
 msgstr "Није могуће проверити ред мултисиг трансакција. Покушајте поново."
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:63
+#: apps/web/src/components/regions/resource-listing-route.tsx:68
+msgid "Couldn’t check this listing’s review."
+msgstr "Није могуће проверити статус прегледа овог огласа."
 
 #: apps/web/src/desktop/market/market-notices.tsx:173
 #: apps/web/src/features/pools/ui/pools-page.tsx:252
@@ -2827,8 +3002,8 @@ msgstr "Није могуће копирати"
 #: apps/web/src/desktop/wallet/receive-desk.tsx:42
 #: apps/web/src/desktop/wallet/receive-desk.tsx:49
 #: apps/web/src/desktop/wallet/receive-desk.tsx:100
-#: apps/web/src/desktop/wallet/send-desk.tsx:333
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:188
+#: apps/web/src/desktop/wallet/send-desk.tsx:337
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:199
 #: apps/web/src/desktop/wallet/send-review-dialog.tsx:91
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:268
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:274
@@ -2917,15 +3092,15 @@ msgstr "Није могуће копирати хеш трансакције и�
 #: apps/web/src/desktop/pools/pool-receipt-desk.tsx:130
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:168
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:174
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:203
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:214
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:671
 #: apps/web/src/features/pools/hooks/use-pool-activity-details.ts:55
 #: apps/web/src/features/pools/hooks/use-pool-activity-details.ts:61
 #: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:128
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:179
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:185
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:138
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:144
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:150
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:156
 msgid "Couldn't copy transaction hash"
 msgstr "Хеш трансакције није могуће копирати"
 
@@ -2988,7 +3163,7 @@ msgstr "Слика није могла да се увезе"
 #: apps/web/src/desktop/activity/transactions-desk.tsx:647
 #: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:1081
 #: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:153
-#: apps/web/src/desktop/wallet/send-desk.tsx:542
+#: apps/web/src/desktop/wallet/send-desk.tsx:553
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:483
 #: apps/web/src/features/home/ui/activity-page.tsx:219
 #: apps/web/src/features/pools/ui/pool-activity-panel.tsx:85
@@ -3007,12 +3182,13 @@ msgstr "Није могуће учитати све резултате у ово
 msgid "Couldn't load catalog items."
 msgstr "Није могуће учитати ставке каталога."
 
+#: apps/web/src/components/catalogs/catalog-refresh-error.tsx:14
 #: apps/web/src/components/catalogs/my-catalog-section.tsx:58
 #: apps/web/src/desktop/catalogs/catalog-create-desk.tsx:47
-#: apps/web/src/desktop/catalogs/catalog-desk.tsx:55
-#: apps/web/src/desktop/wallet/wallet-catalogs.tsx:46
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:64
+#: apps/web/src/desktop/wallet/wallet-catalogs.tsx:44
 #: apps/web/src/features/catalogs/ui/catalog-create-page.tsx:32
-#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:45
+#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:53
 #: apps/web/src/features/catalogs/ui/catalogs-page.tsx:117
 msgid "Couldn't load catalogs."
 msgstr "Није могуће учитати каталоге."
@@ -3041,6 +3217,10 @@ msgstr "Учитавање кредитних лимита није успело
 #~ msgid "Couldn't load holdings."
 #~ msgstr "Учитавање стања није успело."
 
+#: apps/web/src/components/regions/listing-notifications.tsx:270
+msgid "Couldn’t load listing reviews."
+msgstr "Није могуће учитати прегледе огласа."
+
 #: apps/web/src/desktop/market/market-list-desk.tsx:99
 #: apps/web/src/features/home/ui/marketplace-page.tsx:167
 #: apps/web/src/features/home/ui/marketplace-page.tsx:228
@@ -3059,6 +3239,7 @@ msgstr "Поруке није могуће учитати."
 msgid "Couldn't load more"
 msgstr "Није могуће учитати још резултата"
 
+#: apps/web/src/features/safe/ui/safe-pending-overlay.tsx:51
 #: apps/web/src/features/safe/ui/safe-queue-notice.tsx:25
 msgid "Couldn't load multisig proposals."
 msgstr "Није могуће учитати мултисиг предлоге."
@@ -3138,6 +3319,10 @@ msgstr "Primaoci nisu mogli da se učitaju."
 msgid "Couldn't load resource limits."
 msgstr "Nije moguće učitati ograničenja resursa."
 
+#: apps/web/src/components/regions/listing-notifications.tsx:196
+msgid "Couldn’t load retired resources."
+msgstr "Није могуће учитати ресурсе повучене из употребе."
+
 #: apps/web/src/components/reviews/voucher-reviews-panel.tsx:69
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:123
 msgid "Couldn't load reviews."
@@ -3164,6 +3349,10 @@ msgstr "Хелпдеск није могуће учитати."
 #: apps/web/src/desktop/activity/transactions-desk.tsx:913
 msgid "Couldn't load the private attachment."
 msgstr "Приватни прилог није могуће учитати."
+
+#: apps/web/src/components/regions/pool-edit-draft.tsx:44
+msgid "Couldn’t load the proposed listing."
+msgstr "Није могуће учитати предложени оглас."
 
 #: apps/web/src/desktop/wants/want-form-desk.tsx:86
 #: apps/web/src/features/wants/ui/want-form-page.tsx:35
@@ -3214,8 +3403,8 @@ msgstr "Овај ваучер није могуће учитати."
 msgid "Couldn't load this Want."
 msgstr "Ова потреба није могла да се учита."
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:266
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:141
+#: apps/web/src/desktop/wallet/send-desk.tsx:270
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:151
 msgid "Couldn't load tokens"
 msgstr "Токене није могуће учитати"
 
@@ -3247,14 +3436,15 @@ msgstr "Ваучере није могуће учитати"
 
 #: apps/web/src/components/account-retirement/recovery-page.tsx:152
 #: apps/web/src/components/account-retirement/recovery-page.tsx:194
-#: apps/web/src/components/wants/want-detail.tsx:230
+#: apps/web/src/components/wants/want-detail.tsx:233
 #: apps/web/src/desktop/pools/detail/pool-manage-desk.tsx:253
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:156
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:175
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:324
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:430
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:544
-#: apps/web/src/desktop/wants/want-place-desk.tsx:292
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:331
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:445
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:559
+#: apps/web/src/desktop/wants/want-place-desk.tsx:303
 #: apps/web/src/features/home/ui/wallet-page.tsx:191
 #: apps/web/src/features/home/ui/wallet-page.tsx:209
 #: apps/web/src/features/pools/ui/pool-controls-panel.tsx:298
@@ -3387,6 +3577,11 @@ msgstr "Није могуће сачувати податке о тржници.
 msgid "Couldn't save the voucher details."
 msgstr "Није могуће сачувати податке о ваучеру."
 
+#: apps/web/src/components/regions/pool-listing-review.tsx:265
+#: apps/web/src/components/regions/resource-listing-panel.tsx:467
+msgid "Couldn’t save this listing decision. Refresh the review and try again."
+msgstr "Одлука о огласу није сачувана. Освежите преглед и покушајте поново."
+
 #: apps/web/src/features/wants/hooks/use-want-form.ts:234
 #: apps/web/src/features/wants/hooks/use-want-form.ts:288
 msgid "Couldn't save this Want. Try again."
@@ -3449,7 +3644,7 @@ msgid "Couldn't send. Your message is kept; send it again."
 msgstr "Слање није успјело. Ваша порука је сачувана; пошаљите је поново."
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:197
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:494
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:506
 msgid "Couldn't share this message."
 msgstr "Није могуће подијелити ову поруку."
 
@@ -3593,6 +3788,11 @@ msgstr "Креирај тржницу"
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:218
 msgid "Create supply"
 msgstr "Издајте количину"
+
+#: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:172
+#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:134
+msgid "Create the first supply for this voucher."
+msgstr "Направите почетну количину овог ваучера."
 
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:171
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:132
@@ -3913,6 +4113,16 @@ msgstr "Избриши потребу"
 msgid "Deleting…"
 msgstr "Брисање…"
 
+#: apps/web/src/components/regions/pool-listing-review.tsx:141
+#: apps/web/src/components/regions/resource-listing-panel.tsx:290
+msgid "Deny changes"
+msgstr "Одбиј измене"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:141
+#: apps/web/src/components/regions/resource-listing-panel.tsx:290
+msgid "Deny listing"
+msgstr "Одбиј оглас"
+
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:163
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:146
 msgid "Deployed"
@@ -3921,6 +4131,11 @@ msgstr "Постављено"
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:273
 msgid "Deployment"
 msgstr "Postavljanje"
+
+#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:105
+#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:99
+msgid "Deployment confirmed"
+msgstr "Постављање је потврђено"
 
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:253
 msgid "Deployment transaction"
@@ -3970,17 +4185,19 @@ msgid "Describe your pool"
 msgstr "Опишите своју тржницу"
 
 #: apps/web/src/components/paper-wallet/paper-wallet-customizer.tsx:52
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:22
+#: apps/web/src/components/regions/resource-listing-panel.tsx:494
 #: apps/web/src/components/vouchers/offering-editor-sheet.tsx:146
-#: apps/web/src/components/wants/want-detail.tsx:124
-#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:81
+#: apps/web/src/components/wants/want-detail.tsx:127
+#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:79
 #: apps/web/src/desktop/onboarding/paper-wallet-desk.tsx:119
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:313
 #: apps/web/src/desktop/pools/create/pool-step-desk.tsx:138
 #: apps/web/src/desktop/vouchers/create/details-step.tsx:138
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:56
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:57
 #: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:520
 #: apps/web/src/desktop/wants/want-form-desk.tsx:142
-#: apps/web/src/desktop/wants/want-place-desk.tsx:183
+#: apps/web/src/desktop/wants/want-place-desk.tsx:194
 #: apps/web/src/features/catalogs/ui/catalog-form.tsx:70
 #: apps/web/src/features/pools/ui/pool-details-rows.tsx:33
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:44
@@ -4004,9 +4221,9 @@ msgstr "Уништи ваучере"
 msgid "Destroying vouchers…"
 msgstr "Уништавање ваучера…"
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:211
 #: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:94
 #: apps/web/src/desktop/ui/inspector.tsx:210
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:121
 msgid "Details"
 msgstr "Detalji"
 
@@ -4021,6 +4238,16 @@ msgstr "Упутства за пут"
 msgid "Discard changes"
 msgstr "Одбаци измјене"
 
+#: apps/web/src/components/regions/pool-listing-review.tsx:258
+#: apps/web/src/components/regions/resource-listing-panel.tsx:307
+msgid "Discard proposed changes"
+msgstr "Одбаци предложене измене"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:228
+#: apps/web/src/components/regions/resource-listing-panel.tsx:354
+msgid "Discard these proposed changes? The current listing stays as it is."
+msgstr "Одбацити предложене измене? Тренутни оглас остаје непромењен."
+
 #: apps/web/src/components/ui/toaster.tsx:65
 #: apps/web/src/desktop/wallet/wallet-profile-action.tsx:39
 #: apps/web/src/features/app-updates/ui/app-update-banner.tsx:131
@@ -4028,8 +4255,9 @@ msgstr "Одбаци измјене"
 msgid "Dismiss"
 msgstr "Одбаци"
 
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:102
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:578
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:21
+#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:109
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:585
 #: apps/web/src/features/pools/ui/pool-profile-fields.tsx:45
 msgid "Display name"
 msgstr "Ime za prikaz"
@@ -4049,13 +4277,13 @@ msgstr "Име за приказ мора имати највише 120 знак
 #~ msgstr "Удаљеност"
 
 #: apps/web/src/components/introduction/introduction.tsx:185
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:173
 #: apps/web/src/desktop/onboarding/guide-dialog.tsx:39
 #: apps/web/src/desktop/onboarding/paper-wallet-desk.tsx:98
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:1091
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:351
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:408
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:296
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:219
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:307
 #: apps/web/src/features/key-rotation/ui/new-card-step.tsx:108
 #: apps/web/src/features/key-rotation/ui/passkeys-step.tsx:74
 #: apps/web/src/features/onboarding/ui/onboarding-wallet-step.tsx:240
@@ -4063,8 +4291,8 @@ msgstr "Име за приказ мора имати највише 120 знак
 #: apps/web/src/features/pools/ui/pool-receive-sheet.tsx:80
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:341
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:391
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:267
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:636
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:279
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:648
 msgid "Done"
 msgstr "Готово"
 
@@ -4149,7 +4377,7 @@ msgstr "Еко-село"
 #: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:359
 #: apps/web/src/features/home/ui/report-page.tsx:85
 #: apps/web/src/features/posts/ui/my-posts-page.tsx:117
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:115
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:118
 msgid "Edit"
 msgstr "Измијени"
 
@@ -4160,9 +4388,10 @@ msgstr "Измијени"
 msgid "Edit catalog"
 msgstr "Уреди каталог"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:90
 #: apps/web/src/components/vouchers/voucher-contract-actions-panel.tsx:89
 #: apps/web/src/desktop/pools/detail/pool-manage-desk.tsx:101
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:105
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:106
 #: apps/web/src/features/pools/ui/pool-controls-panel.tsx:94
 msgid "Edit details"
 msgstr "Уреди податке"
@@ -4262,7 +4491,7 @@ msgstr "Старији"
 #: apps/web/src/features/pools/ui/pool-details-rows.tsx:69
 #: apps/web/src/features/pools/ui/pool-info-panel.tsx:64
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:55
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:442
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:454
 msgid "Email"
 msgstr "Имејл"
 
@@ -4292,6 +4521,11 @@ msgstr "Омогућавање обавјештења"
 #: apps/web/src/features/home/ui/notification-settings-section.tsx:55
 msgid "Enabling notifications…"
 msgstr "Омогућавање обавјештења…"
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:509
+#: apps/web/src/components/regions/resource-listing-panel.tsx:511
+msgid "End date"
+msgstr "Датум завршетка"
 
 #: apps/web/src/lib/category-label.ts:12
 msgid "Endowments"
@@ -4522,7 +4756,7 @@ msgstr "Svaki nalog dobija papirni novčanik. Povezivanje {providerLabel} dodaje
 "još jedan način prijave."
 
 #: apps/web/src/components/activity/routed-swap-activity.tsx:15
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:88
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:36
 msgid "Exchange failed"
 msgstr "Размјена није успјела"
 
@@ -4535,6 +4769,7 @@ msgstr "Курс размјене"
 #~ msgid "Exchange rate relative to the default voucher ({unitSymbol})"
 #~ msgstr "Курс размјене у односу на подразумијевани ваучер ({unitSymbol})"
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:38
 #: apps/web/src/features/credit/ui/credit-failure-notice.tsx:60
 msgid "Exchange unavailable"
 msgstr "Размјена није доступна"
@@ -4549,7 +4784,7 @@ msgid "Exchange would fail: {0}"
 msgstr "Размјена не би успјела: {0}"
 
 #: apps/web/src/components/activity/routed-swap-activity.tsx:13
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:90
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:40
 msgid "Exchanged"
 msgstr "Размијењено"
 
@@ -4557,7 +4792,7 @@ msgstr "Размијењено"
 msgid "Exchanging"
 msgstr "Размјена у току"
 
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:92
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:42
 msgid "Exchanging…"
 msgstr "Размјена у току…"
 
@@ -4942,11 +5177,12 @@ msgstr "Стање за гас"
 msgid "Gathering"
 msgstr "Окупљање"
 
-#: apps/web/src/components/vouchers/voucher-summary.tsx:332
-#: apps/web/src/components/vouchers/voucher-summary.tsx:337
-#: apps/web/src/desktop/credit/get-desk.tsx:98
-#: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:119
-#: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:129
+#: apps/web/src/components/vouchers/voucher-summary.tsx:342
+#: apps/web/src/components/vouchers/voucher-summary.tsx:347
+#: apps/web/src/desktop/credit/get-desk.tsx:104
+#: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:117
+#: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:128
+#: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:138
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:121
 msgid "Get"
 msgstr "Набави"
@@ -5036,12 +5272,13 @@ msgstr "Здравље"
 #: apps/web/src/components/messaging/activity-section-tabs.tsx:28
 #: apps/web/src/components/messaging/helpdesk-section.tsx:42
 #: apps/web/src/components/messaging/operator-helpdesk-section.tsx:81
-#: apps/web/src/desktop/account/settings-desk.tsx:77
-#: apps/web/src/desktop/account/settings-desk.tsx:82
+#: apps/web/src/components/regions/pool-listing-review.tsx:119
+#: apps/web/src/desktop/account/settings-desk.tsx:78
+#: apps/web/src/desktop/account/settings-desk.tsx:83
 #: apps/web/src/desktop/activity/activity-header.tsx:55
 #: apps/web/src/desktop/messaging/operator-helpdesk-desk.tsx:58
 #: apps/web/src/desktop/shell/sidebar.tsx:127
-#: apps/web/src/features/home/ui/settings-page.tsx:63
+#: apps/web/src/features/home/ui/settings-page.tsx:66
 #: apps/web/src/features/messaging/ui/thread-page.tsx:50
 msgid "Helpdesk"
 msgstr "Хелпдеск"
@@ -5061,6 +5298,10 @@ msgstr "Скривено до враћања"
 #: apps/web/src/desktop/ui/full-value.tsx:93
 msgid "Hide full"
 msgstr "Скрати приказ"
+
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:44
+msgid "Hide map pins"
+msgstr "Сакриј ознаке на мапи"
 
 #: apps/web/src/components/ui/password-input.tsx:24
 msgid "Hide password"
@@ -5200,6 +5441,7 @@ msgid "I have saved this key. If lost, my wallet cannot be recovered."
 msgstr "Сачувао/ла сам овај кључ. Ако се изгуби, мој новчаник се не може "
 "опоравити."
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:157
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:315
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:292
 msgid "I made a swap."
@@ -5233,16 +5475,16 @@ msgid "I sent {amountLabel} to {0}."
 msgstr "Послао сам {amountLabel} примаоцу {0}."
 
 #: apps/web/src/components/wallet/transfer-details-sheet.tsx:218
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:254
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:266
 msgid "I sent {amountLabel} to {recipientLabel}."
 msgstr "Послао сам {amountLabel} примаоцу {recipientLabel}."
 
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:284
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:295
 msgid "I sent {amountLabel} to {shareRecipient}."
 msgstr "Послао сам {amountLabel} примаоцу {shareRecipient}."
 
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:285
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:255
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:296
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:267
 msgid "I sent a payment."
 msgstr "Послао сам плаћање."
 
@@ -5251,10 +5493,15 @@ msgstr "Послао сам плаћање."
 msgid "I swapped {sentLabel} for {amountLabel} in {poolName}."
 msgstr "Размијенио сам {sentLabel} за {amountLabel} у {poolName}."
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:156
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:314
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:291
 msgid "I swapped {sentLabel} for {amountLabel}."
 msgstr "Размијенио сам {sentLabel} за {amountLabel}."
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:397
+msgid "I understand that any remaining funds stay on chain."
+msgstr "Разумем да сва преостала средства остају на блокчејну."
 
 #: apps/web/src/components/account-retirement/retire-account-section.tsx:209
 msgid "I understand the closing date, the content that will be hidden, the "
@@ -5272,6 +5519,15 @@ msgstr "Одређивање локације…"
 msgid "If shown, keep Open as Web App switched on, then tap Add."
 msgstr "Ако је приказана опција „Отвори као веб апликацију“ (Open as Web App), "
 "оставите је укљученом, па додирните „Додај“."
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:499
+#: apps/web/src/components/regions/resource-listing-panel.tsx:500
+msgid "Image"
+msgstr "Слика"
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:502
+msgid "Images"
+msgstr "Слике"
 
 #: apps/web/src/routes/__root.tsx:329
 #~ msgid "Import paper wallet?"
@@ -5477,9 +5733,9 @@ msgstr "Оставите празно да би се приказала озна
 msgid "Leave without saving?"
 msgstr "Изаћи без чувања?"
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:259
 #: apps/web/src/desktop/credit/review-dialog.tsx:129
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:837
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:169
 msgid "Left in your wallet"
 msgstr "Остало у вашем новчанику"
 
@@ -5690,6 +5946,39 @@ msgstr "Likvidnost"
 msgid "List"
 msgstr "Списак"
 
+#: apps/web/src/components/regions/pool-listing-review.tsx:104
+#: apps/web/src/components/regions/resource-listing-panel.tsx:260
+msgid "Listing approved"
+msgstr "Оглас је одобрен"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:97
+#: apps/web/src/components/regions/resource-listing-panel.tsx:247
+#: apps/web/src/features/catalogs/hooks/use-add-to-catalog.ts:48
+#: apps/web/src/features/catalogs/hooks/use-catalog-member-picker.tsx:78
+#: apps/web/src/features/catalogs/hooks/use-catalog-members.ts:24
+#: apps/web/src/features/vouchers/hooks/use-voucher-profile-form.ts:127
+msgid "Listing changes awaiting approval"
+msgstr "Измене огласа чекају одобрење"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:95
+#: apps/web/src/components/regions/resource-listing-panel.tsx:253
+msgid "Listing changes denied"
+msgstr "Измене огласа су одбијене"
+
+#: apps/web/src/components/regions/listing-notifications.tsx:103
+msgid "Listing creator"
+msgstr "Аутор огласа"
+
+#: apps/web/src/components/regions/listing-notifications.tsx:303
+msgid "Listing decisions"
+msgstr "Одлуке о огласима"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:102
+#: apps/web/src/components/regions/resource-listing-panel.tsx:255
+#: apps/web/src/features/vouchers/hooks/use-voucher-deployment-receipt.ts:278
+msgid "Listing denied"
+msgstr "Оглас је одбијен"
+
 #: apps/web/src/features/vouchers/hooks/use-offering-form.ts:38
 msgid "Litre"
 msgstr "Литар"
@@ -5706,30 +5995,32 @@ msgstr "Учитај раније поруке"
 #: apps/web/src/components/messaging/operator-helpdesk-section.tsx:96
 #: apps/web/src/components/messaging/post-requests-section.tsx:117
 #: apps/web/src/components/offerings/offerings-panel.tsx:246
-#: apps/web/src/components/profile/public-profile-content.tsx:178
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:393
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:528
+#: apps/web/src/components/profile/public-profile-content.tsx:275
+#: apps/web/src/components/regions/listing-notifications.tsx:236
+#: apps/web/src/components/regions/listing-notifications.tsx:329
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:397
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:532
 #: apps/web/src/components/vouchers/voucher-wants-panel.tsx:46
-#: apps/web/src/components/wants/want-detail.tsx:308
+#: apps/web/src/components/wants/want-detail.tsx:311
 #: apps/web/src/desktop/activity/transactions-desk.tsx:563
-#: apps/web/src/desktop/catalogs/catalog-desk.tsx:276
-#: apps/web/src/desktop/credit/get-desk.tsx:341
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:308
+#: apps/web/src/desktop/credit/get-desk.tsx:361
 #: apps/web/src/desktop/market/market-list-states.tsx:100
-#: apps/web/src/desktop/market/market-map-desk.tsx:253
+#: apps/web/src/desktop/market/market-map-desk.tsx:250
 #: apps/web/src/desktop/market/market-search-field.tsx:450
 #: apps/web/src/desktop/messaging/conversation-list-desk.tsx:115
 #: apps/web/src/desktop/messaging/operator-helpdesk-desk.tsx:119
 #: apps/web/src/desktop/pools/detail/pool-posts.tsx:128
-#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:93
-#: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:193
+#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:94
+#: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:197
 #: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:188
 #: apps/web/src/desktop/vouchers/detail/voucher-posts.tsx:169
 #: apps/web/src/desktop/vouchers/detail/voucher-wants.tsx:85
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:206
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:246
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:668
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:742
-#: apps/web/src/desktop/wants/want-place-desk.tsx:403
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:683
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:757
+#: apps/web/src/desktop/wants/want-place-desk.tsx:414
 #: apps/web/src/features/catalogs/ui/catalog-members.tsx:110
 #: apps/web/src/features/catalogs/ui/catalogs-page.tsx:157
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:223
@@ -5757,7 +6048,7 @@ msgstr "Учитавање"
 #: apps/web/src/desktop/pools/detail/pool-activity-detail-desk.tsx:223
 #: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:1077
 #: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:145
-#: apps/web/src/desktop/wallet/send-desk.tsx:536
+#: apps/web/src/desktop/wallet/send-desk.tsx:547
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:480
 #: apps/web/src/features/home/ui/activity-page.tsx:214
 #: apps/web/src/features/home/ui/activity-page.tsx:263
@@ -5766,7 +6057,7 @@ msgstr "Учитавање"
 msgid "Loading activity…"
 msgstr "Учитавање активности…"
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:579
+#: apps/web/src/desktop/wallet/send-desk.tsx:590
 #: apps/web/src/features/wallet/ui/address-book-sheet.tsx:48
 msgid "Loading address book…"
 msgstr "Учитавање адресара…"
@@ -5811,6 +6102,10 @@ msgstr "Учитавање хелпдеска…"
 msgid "Loading holdings…"
 msgstr "Учитавање стања…"
 
+#: apps/web/src/components/regions/listing-notifications.tsx:309
+msgid "Loading listing reviews…"
+msgstr "Учитавање прегледа огласа…"
+
 #: apps/web/src/components/ui/location-picker.tsx:132
 #: apps/web/src/components/ui/location-picker.tsx:151
 #: apps/web/src/components/wants/want-detail.tsx:97
@@ -5819,6 +6114,10 @@ msgstr "Учитавање стања…"
 #: apps/web/src/desktop/wants/want-place-desk.tsx:131
 msgid "Loading location map"
 msgstr "Учитавање мапе локације"
+
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:61
+msgid "Loading map…"
+msgstr "Учитавање мапе…"
 
 #: apps/web/src/desktop/market/market-list-desk.tsx:287
 #: apps/web/src/desktop/market/market-map-desk.tsx:175
@@ -5904,7 +6203,11 @@ msgstr "Учитавање извора цијена…"
 msgid "Loading private attachment…"
 msgstr "Учитавање приватног прилога…"
 
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:211
+#: apps/web/src/components/regions/pool-edit-draft.tsx:55
+msgid "Loading proposed listing…"
+msgstr "Учитавање предложеног огласа…"
+
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:78
 msgid "Loading receipt…"
 msgstr "Учитавање признанице…"
 
@@ -5939,8 +6242,8 @@ msgstr "Учитавање ознака…"
 msgid "Loading the editor…"
 msgstr "Учитавање уређивача…"
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:264
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:147
+#: apps/web/src/desktop/wallet/send-desk.tsx:268
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:157
 msgid "Loading tokens…"
 msgstr "Учитавање токена…"
 
@@ -6005,18 +6308,21 @@ msgstr "Учитавање вашег профила…"
 #: apps/web/src/components/market-search.tsx:302
 #: apps/web/src/components/nearby-catalog.tsx:126
 #: apps/web/src/components/offerings/offerings-panel.tsx:246
-#: apps/web/src/components/profile/public-profile-content.tsx:280
-#: apps/web/src/components/profile/public-profile-content.tsx:283
+#: apps/web/src/components/profile/public-profile-content.tsx:377
+#: apps/web/src/components/profile/public-profile-content.tsx:380
+#: apps/web/src/components/regions/listing-notifications.tsx:208
+#: apps/web/src/components/regions/my-regions.tsx:53
 #: apps/web/src/components/resource-usage.tsx:64
 #: apps/web/src/components/resource-usage.tsx:141
 #: apps/web/src/components/reviews/voucher-reviews-panel.tsx:272
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:393
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:528
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:397
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:532
 #: apps/web/src/components/vouchers/voucher-summary.tsx:143
-#: apps/web/src/components/wants/want-detail.tsx:292
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:188
+#: apps/web/src/components/wants/want-detail.tsx:295
 #: apps/web/src/desktop/catalogs/catalog-create-desk.tsx:37
-#: apps/web/src/desktop/catalogs/catalog-desk.tsx:45
-#: apps/web/src/desktop/catalogs/catalog-desk.tsx:276
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:53
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:308
 #: apps/web/src/desktop/catalogs/catalog-member-picker-desk.tsx:76
 #: apps/web/src/desktop/catalogs/catalog-member-picker-desk.tsx:295
 #: apps/web/src/desktop/market/market-search-field.tsx:358
@@ -6026,25 +6332,28 @@ msgstr "Учитавање вашег профила…"
 #: apps/web/src/desktop/safe/safe-pending-desk.tsx:82
 #: apps/web/src/desktop/shell/desk-loading.tsx:19
 #: apps/web/src/desktop/vouchers/create-voucher-desk.tsx:157
-#: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:193
+#: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:197
 #: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:188
 #: apps/web/src/desktop/vouchers/detail/voucher-posts.tsx:169
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:277
 #: apps/web/src/desktop/vouchers/detail/voucher-section-bits.tsx:34
 #: apps/web/src/desktop/vouchers/detail/voucher-section-bits.tsx:63
-#: apps/web/src/desktop/wallet/wallet-catalogs.tsx:43
-#: apps/web/src/desktop/wants/want-place-desk.tsx:383
+#: apps/web/src/desktop/wallet/wallet-catalogs.tsx:41
+#: apps/web/src/desktop/wants/want-place-desk.tsx:394
 #: apps/web/src/features/catalogs/ui/catalog-create-page.tsx:27
-#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:38
+#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:45
+#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:135
 #: apps/web/src/features/catalogs/ui/catalog-member-picker.tsx:61
 #: apps/web/src/features/catalogs/ui/catalog-member-picker.tsx:309
 #: apps/web/src/features/catalogs/ui/catalog-members.tsx:38
 #: apps/web/src/features/catalogs/ui/catalog-members.tsx:110
 #: apps/web/src/features/catalogs/ui/catalogs-page.tsx:112
 #: apps/web/src/features/catalogs/ui/catalogs-page.tsx:157
+#: apps/web/src/features/home/ui/market-map.tsx:1370
 #: apps/web/src/features/pools/ui/pool-voucher-sheet.tsx:1069
+#: apps/web/src/features/safe/ui/safe-pending-overlay.tsx:56
 #: apps/web/src/features/safe/ui/safe-pending-sheet.tsx:82
-#: apps/web/src/features/wallet/hooks/use-send-payment.ts:129
+#: apps/web/src/features/wallet/hooks/use-send-payment.ts:131
 #: apps/web/src/features/wallet/ui/all-vouchers-page.tsx:245
 msgid "Loading…"
 msgstr "Учитавање…"
@@ -6055,6 +6364,8 @@ msgid "Local money and M-Pesa"
 msgstr "Локални новац и M-Pesa"
 
 #: apps/web/src/components/profile/public-profile-fields.tsx:29
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:25
+#: apps/web/src/components/regions/resource-listing-panel.tsx:496
 #: apps/web/src/components/ui/location-picker.tsx:68
 #: apps/web/src/components/wallet/transfer-details-sheet.tsx:313
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:121
@@ -6063,18 +6374,18 @@ msgstr "Локални новац и M-Pesa"
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:348
 #: apps/web/src/desktop/pools/create/place-step-desk.tsx:65
 #: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:177
-#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:392
-#: apps/web/src/desktop/posts/post-desk.tsx:198
+#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:393
+#: apps/web/src/desktop/posts/post-desk.tsx:208
 #: apps/web/src/desktop/vouchers/create/desk-location-field.tsx:46
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:58
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:59
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:282
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:96
-#: apps/web/src/desktop/wants/want-place-desk.tsx:148
-#: apps/web/src/features/home/ui/report-page.tsx:538
+#: apps/web/src/desktop/wants/want-place-desk.tsx:159
+#: apps/web/src/features/home/ui/report-page.tsx:545
 #: apps/web/src/features/onboarding/ui/onboarding-profile-form.tsx:70
 #: apps/web/src/features/pools/ui/pool-details-rows.tsx:65
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:45
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:466
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:478
 msgid "Location"
 msgstr "Локација"
 
@@ -6100,15 +6411,16 @@ msgid "Location unavailable"
 msgstr "Локација није доступна"
 
 #: apps/web/src/components/paper-wallet/paper-wallet-customizer.tsx:67
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:181
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:28
+#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:206
 #: apps/web/src/desktop/onboarding/paper-wallet-desk.tsx:130
 #: apps/web/src/desktop/pools/create/place-step-desk.tsx:42
 #: apps/web/src/desktop/vouchers/create/desk-logo-field.tsx:100
 #: apps/web/src/desktop/vouchers/create/place-step.tsx:47
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:656
-#: apps/web/src/features/pools/ui/create-pool-flow.tsx:406
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:680
+#: apps/web/src/features/pools/ui/create-pool-flow.tsx:408
 #: apps/web/src/features/pools/ui/pool-profile-fields.tsx:108
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:412
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:425
 msgid "Logo"
 msgstr "Лого"
 
@@ -6137,6 +6449,10 @@ msgstr "Upravljaj"
 msgid "Manage {0}"
 msgstr "Управљај: {0}"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:262
+msgid "Manage listing"
+msgstr "Управљај огласом"
+
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:62
 #: apps/web/src/features/pools/ui/pool-voucher-sheet.tsx:87
 #: apps/web/src/features/safe/ui/safe-proposal-labels.tsx:55
@@ -6162,10 +6478,17 @@ msgstr "Мапа"
 #~ msgid "Map marker"
 #~ msgstr "Ознака на мапи"
 
+#. placeholder {0}: region.name
+#: apps/web/src/components/regions/region-map.tsx:126
+msgid "Map of {0}"
+msgstr "Mapa regiona {0}"
+
 #: apps/web/src/components/profile/public-profile-fields.tsx:30
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:26
+#: apps/web/src/components/regions/resource-listing-panel.tsx:497
 #: apps/web/src/components/vouchers/marker-style-picker.tsx:172
 #: apps/web/src/desktop/vouchers/create/place-step.tsx:95
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:62
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:63
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:46
 msgid "Map pin"
 msgstr "Ознака на мапи"
@@ -6233,7 +6556,7 @@ msgstr "Пронађени примаоци"
 #: apps/web/src/desktop/credit/get-desk.tsx:308
 #: apps/web/src/desktop/credit/route-details.tsx:212
 #: apps/web/src/desktop/pools/detail/pool-manage-desk.tsx:449
-#: apps/web/src/desktop/wallet/send-desk.tsx:252
+#: apps/web/src/desktop/wallet/send-desk.tsx:256
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:440
 #: apps/web/src/features/pools/ui/pool-controls-panel.tsx:430
 #: apps/web/src/features/wallet/ui/withdraw-sheet.tsx:168
@@ -6264,7 +6587,7 @@ msgstr "Медијски садржај мора бити отпремљена h
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:140
 #: apps/web/src/features/messaging/ui/message-composer.tsx:98
 #: apps/web/src/features/wallet/hooks/use-send-share-form.ts:91
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:412
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:424
 msgid "Message"
 msgstr "Порука"
 
@@ -6274,7 +6597,7 @@ msgid "Message must be 500 characters or fewer"
 msgstr "Порука мора имати највише 500 знакова"
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:78
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:353
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:365
 msgid "Message or order shared."
 msgstr "Порука или поруџбина је подијељена."
 
@@ -6284,7 +6607,7 @@ msgid "Message requests"
 msgstr "Захтјеви за поруке"
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:80
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:355
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:367
 msgid "Message shared."
 msgstr "Порука је подијељена."
 
@@ -6296,7 +6619,7 @@ msgid "Messages"
 msgstr "Поруке"
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:67
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:344
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:356
 msgid "Messages are available only for registered Cosmo users."
 msgstr "Поруке су доступне само регистрованим Cosmo корисницима."
 
@@ -6304,9 +6627,10 @@ msgstr "Поруке су доступне само регистрованим C
 msgid "Metre"
 msgstr "Метар"
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:67
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:253
 #: apps/web/src/desktop/credit/review-dialog.tsx:73
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:785
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:163
 msgid "Minimum received"
 msgstr "Минимално примљено"
 
@@ -6467,6 +6791,7 @@ msgstr "У власништву мултисига · {0} потписника"
 #: apps/web/src/desktop/account/multisig-settings-desk.tsx:72
 #: apps/web/src/desktop/safe/safe-pending-desk.tsx:54
 #: apps/web/src/features/home/ui/multisig-settings-section.tsx:93
+#: apps/web/src/features/safe/ui/safe-pending-overlay.tsx:47
 #: apps/web/src/features/safe/ui/safe-pending-sheet.tsx:55
 msgid "Multisig transactions"
 msgstr "Мултисиг трансакције"
@@ -6509,6 +6834,14 @@ msgstr "Моје тржнице"
 msgid "My posts"
 msgstr "Моје објаве"
 
+#: apps/web/src/desktop/account/my-regions-desk.tsx:14
+#: apps/web/src/desktop/account/settings-desk.tsx:90
+#: apps/web/src/desktop/account/settings-desk.tsx:95
+#: apps/web/src/features/home/ui/settings-page.tsx:72
+#: apps/web/src/routes/_nav/settings/regions.tsx:43
+msgid "My regions"
+msgstr "Moji regioni"
+
 #: apps/web/src/components/account-retirement/recovery-page.tsx:186
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:212
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:224
@@ -6538,13 +6871,14 @@ msgid "My Wants"
 msgstr "Моје потребе"
 
 #: apps/web/src/components/profile/public-profile-fields.tsx:22
+#: apps/web/src/components/regions/resource-listing-panel.tsx:492
 #: apps/web/src/desktop/account/profile-desk.tsx:150
 #: apps/web/src/desktop/account/profile-desk.tsx:161
-#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:62
+#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:60
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:325
 #: apps/web/src/desktop/pools/create/pool-step-desk.tsx:90
 #: apps/web/src/desktop/vouchers/create/details-step.tsx:62
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:50
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:51
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:96
 #: apps/web/src/desktop/wants/want-form-desk.tsx:133
 #: apps/web/src/features/auth/ui/profile-edit-page.tsx:113
@@ -6552,7 +6886,7 @@ msgstr "Моје потребе"
 #: apps/web/src/features/catalogs/ui/catalog-form.tsx:51
 #: apps/web/src/features/onboarding/ui/onboarding-profile-form.tsx:151
 #: apps/web/src/features/onboarding/ui/onboarding-profile-form.tsx:165
-#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:79
+#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:80
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:27
 #: apps/web/src/features/wants/ui/want-form-page.tsx:113
 msgid "Name"
@@ -6603,16 +6937,16 @@ msgstr "Нико од вас не може слати поруке. Само в�
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:1063
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:1064
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:261
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:214
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:225
 #: apps/web/src/features/onboarding/ui/onboarding-wallet-step.tsx:318
 #: apps/web/src/features/onboarding/ui/onboarding-wallet-step.tsx:319
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:247
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:218
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:621
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:230
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:633
 msgid "Network"
 msgstr "Мрежа"
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:364
+#: apps/web/src/desktop/wallet/send-desk.tsx:368
 msgid "Network fee"
 msgstr "Mrežna naknada"
 
@@ -6745,6 +7079,10 @@ msgstr "Још нема наплаћених накнада за {0}."
 #: apps/web/src/features/pools/ui/pool-holdings-panel.tsx:73
 msgid "No accepted vouchers in this Pool yet."
 msgstr "У овом пулу још нема прихваћених ваучера."
+
+#: apps/web/src/components/regions/my-regions.tsx:61
+msgid "No active regions are assigned to you."
+msgstr "Nemate dodeljenih aktivnih regiona."
 
 #: apps/web/src/desktop/activity/transactions-desk.tsx:529
 #: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:1093
@@ -6906,6 +7244,11 @@ msgstr "Издавалац није наведен"
 #~ msgid "No items yet. Add pools or vouchers from their detail pages."
 #~ msgstr "Још нема ставки. Додајте тржнице или ваучере са њихових страница са "
 #~ "детаљима."
+
+#: apps/web/src/components/regions/listing-notifications.tsx:319
+#: apps/web/src/components/regions/resource-listing-route.tsx:92
+msgid "No listings need review."
+msgstr "Нема огласа за преглед."
 
 #: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:194
 msgid "No location listed"
@@ -7099,6 +7442,10 @@ msgstr "Нема решених разговора са подршком."
 msgid "No resources to show."
 msgstr "Нема ресурса за приказ."
 
+#: apps/web/src/components/regions/listing-notifications.tsx:216
+msgid "No retired resources."
+msgstr "Нема ресурса повучених из употребе."
+
 #: apps/web/src/components/reviews/voucher-reviews-panel.tsx:214
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:217
 msgid "No reviews with this rating."
@@ -7115,7 +7462,7 @@ msgstr "Још нема рецензија."
 #~ msgid "No route from your vouchers reaches {targetSymbol}."
 #~ msgstr "Ниједна рута од ваших ваучера не води до {targetSymbol}."
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:583
+#: apps/web/src/desktop/wallet/send-desk.tsx:594
 #: apps/web/src/features/wallet/ui/address-book-sheet.tsx:53
 msgid "No saved recipients yet."
 msgstr "Још нема сачуваних прималаца."
@@ -7130,8 +7477,8 @@ msgstr "Нема доступних предлога."
 msgid "No tags found."
 msgstr "Ниједна ознака није пронађена."
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:270
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:145
+#: apps/web/src/desktop/wallet/send-desk.tsx:274
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:155
 msgid "No tokens available"
 msgstr "Нема доступних токена"
 
@@ -7537,6 +7884,7 @@ msgstr "Отвори у мапама"
 #: apps/web/src/components/safe/multisig-owner-notice.tsx:30
 #: apps/web/src/desktop/safe/safe-pending-desk.tsx:133
 #: apps/web/src/features/safe/hooks/use-report-write-error.ts:44
+#: apps/web/src/features/safe/ui/safe-pending-overlay.tsx:67
 #: apps/web/src/features/safe/ui/safe-pending-sheet.tsx:136
 msgid "Open in Safe"
 msgstr "Отвори у Safe"
@@ -7645,7 +7993,7 @@ msgid "Optional"
 msgstr "Опционо"
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:148
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:420
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:432
 msgid "Optional message"
 msgstr "Необавезна порука"
 
@@ -7687,7 +8035,11 @@ msgstr "Укупно за поруџбину"
 msgid "Other"
 msgstr "Остало"
 
-#: apps/web/src/components/retirement/retirement-request-form.tsx:72
+#: apps/web/src/components/retirement/retirement-balance-summary.tsx:29
+msgid "Other accounts hold <0>{amount} {symbol}</0> of this voucher."
+msgstr "Други налози имају <0>{amount} {symbol}</0> овог ваучера."
+
+#: apps/web/src/components/retirement/retirement-balance-summary.tsx:21
 msgid "Other accounts hold <0>{amount} {symbol}</0> of your voucher."
 msgstr "На другим рачунима се налази <0>{amount} {symbol}</0> вашег ваучера."
 
@@ -7929,8 +8281,8 @@ msgstr "QR код за плаћање"
 
 #: apps/web/src/components/wallet/transfer-details-sheet.tsx:213
 #: apps/web/src/desktop/activity/transactions-desk.tsx:790
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:281
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:251
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:292
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:263
 msgid "Payment receipt"
 msgstr "Признаница о плаћању"
 
@@ -7940,6 +8292,7 @@ msgstr "Статус плаћања непознат"
 
 #: apps/web/src/components/messaging/conversation-row.tsx:43
 #: apps/web/src/components/messaging/post-requests-section.tsx:85
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:287
 #: apps/web/src/desktop/messaging/conversation-list-desk.tsx:182
 #: apps/web/src/desktop/messaging/thread-desk.tsx:67
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:1095
@@ -7948,18 +8301,17 @@ msgstr "Статус плаћања непознат"
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:85
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:160
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:384
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:109
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:207
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:227
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:111
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:218
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:238
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:675
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:202
 #: apps/web/src/features/onboarding/ui/onboarding-wallet-step.tsx:367
 #: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:73
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:156
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:70
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:143
 #: apps/web/src/features/wallet/ui/collect-page.tsx:444
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:157
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:169
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:417
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:523
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:657
@@ -7970,6 +8322,14 @@ msgstr "На чекању"
 #: apps/web/src/features/pools/ui/pool-holdings-panel.tsx:241
 msgid "Pending approval"
 msgstr "Одобрење на чекању"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:100
+#: apps/web/src/components/regions/resource-listing-panel.tsx:249
+#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:105
+#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:99
+#: apps/web/src/features/vouchers/hooks/use-voucher-deployment-receipt.ts:278
+msgid "Pending listing approval"
+msgstr "Оглас чека одобрење"
 
 #: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:759
 #: apps/web/src/features/pools/ui/pool-holdings-panel.tsx:93
@@ -8028,7 +8388,7 @@ msgstr "Пермакултура"
 #: apps/web/src/features/pools/ui/pool-details-rows.tsx:75
 #: apps/web/src/features/pools/ui/pool-info-panel.tsx:86
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:61
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:454
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:466
 msgid "Phone"
 msgstr "Телефон"
 
@@ -8115,32 +8475,33 @@ msgstr "Расадник"
 #: apps/web/src/components/account-retirement/retire-account-section.tsx:151
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:89
 #: apps/web/src/components/market-search.tsx:334
+#: apps/web/src/components/regions/listing-notifications.tsx:111
 #: apps/web/src/components/wallet/recipient-address-input.tsx:211
 #: apps/web/src/desktop/activity/transactions-desk.tsx:873
 #: apps/web/src/desktop/credit/fallback-pools.tsx:42
-#: apps/web/src/desktop/credit/route-details.tsx:88
-#: apps/web/src/desktop/credit/route-details.tsx:171
+#: apps/web/src/desktop/credit/route-details.tsx:89
+#: apps/web/src/desktop/credit/route-details.tsx:176
 #: apps/web/src/desktop/market/market-bits.tsx:72
 #: apps/web/src/desktop/market/market-search-field.tsx:428
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:308
-#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:159
+#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:167
 #: apps/web/src/desktop/pools/pool-swap-column.tsx:124
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:243
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:392
 #: apps/web/src/desktop/shell/command-palette.tsx:85
 #: apps/web/src/desktop/wallet/send-recipient-field.tsx:187
 #: apps/web/src/features/home/ui/activity-page.tsx:453
-#: apps/web/src/features/home/ui/marketplace-page.tsx:429
+#: apps/web/src/features/home/ui/marketplace-page.tsx:443
 #: apps/web/src/features/key-rotation/ui/rotation-labels.ts:11
-#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:109
+#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:115
 #: apps/web/src/features/pools/ui/pool-details-rows.tsx:30
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:61
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:359
-#: apps/web/src/features/pools/ui/pool-swap-page.tsx:693
+#: apps/web/src/features/pools/ui/pool-swap-page.tsx:697
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:236
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:382
-#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:60
-#: apps/web/src/features/wants/ui/want-detail-page.tsx:25
+#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:63
+#: apps/web/src/features/wants/ui/want-detail-page.tsx:26
 msgid "Pool"
 msgstr "Тржница"
 
@@ -8204,6 +8565,7 @@ msgstr "Опис тржнице мора имати највише 500 знак�
 msgid "Pool details updated."
 msgstr "Подаци о тржници су ажурирани."
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:233
 #: apps/web/src/desktop/credit/review-dialog.tsx:110
 #: apps/web/src/desktop/credit/route-details.tsx:110
 #: apps/web/src/desktop/pools/detail/pool-activity-detail-desk.tsx:100
@@ -8214,7 +8576,6 @@ msgstr "Подаци о тржници су ажурирани."
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:321
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:476
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:825
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:143
 #: apps/web/src/features/pools/ui/pool-activity-details-sheet.tsx:89
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:113
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:332
@@ -8352,11 +8713,13 @@ msgstr "Тржница:"
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:89
 #: apps/web/src/components/market-bar.tsx:189
 #: apps/web/src/components/market-bar.tsx:268
-#: apps/web/src/components/profile/public-profile-content.tsx:42
+#: apps/web/src/components/profile/public-profile-content.tsx:95
 #: apps/web/src/components/profile/public-profile-fields.tsx:34
+#: apps/web/src/components/regions/listing-notifications.tsx:257
+#: apps/web/src/components/regions/resource-listing-panel.tsx:507
 #: apps/web/src/components/resource-usage.tsx:118
 #: apps/web/src/desktop/activity/transactions-desk.tsx:873
-#: apps/web/src/desktop/catalogs/catalog-desk.tsx:173
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:199
 #: apps/web/src/desktop/market/market-layers.tsx:36
 #: apps/web/src/desktop/market/market-search-field.tsx:349
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:75
@@ -8366,9 +8729,9 @@ msgstr "Тржница:"
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:220
 #: apps/web/src/features/catalogs/ui/catalog-members.tsx:29
 #: apps/web/src/features/home/ui/report-filter-ui.tsx:171
-#: apps/web/src/features/pools/ui/create-pool-flow.tsx:92
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:135
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:506
+#: apps/web/src/features/pools/ui/create-pool-flow.tsx:94
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:152
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:534
 #: apps/web/src/features/pools/ui/pools-page.tsx:167
 #: apps/web/src/features/posts/ui/post-pool-picker.tsx:125
 msgid "Pools"
@@ -8396,11 +8759,12 @@ msgstr "Тржнице које имају {targetSymbol}"
 msgid "Position your photo"
 msgstr "Поставите фотографију"
 
+#: apps/web/src/components/regions/listing-notifications.tsx:110
 #: apps/web/src/components/vouchers/marker-style-picker.tsx:159
 #: apps/web/src/desktop/market/market-bits.tsx:78
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:167
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:249
-#: apps/web/src/features/home/ui/marketplace-page.tsx:430
+#: apps/web/src/features/home/ui/marketplace-page.tsx:444
 msgid "Post"
 msgstr "Објава"
 
@@ -8457,12 +8821,13 @@ msgstr "Објава: {0}"
 #: apps/web/src/components/market-bar.tsx:192
 #: apps/web/src/components/market-bar.tsx:334
 #: apps/web/src/components/navigation/bottom-navigation.tsx:68
-#: apps/web/src/components/profile/public-profile-content.tsx:43
+#: apps/web/src/components/profile/public-profile-content.tsx:96
 #: apps/web/src/components/profile/public-profile-fields.tsx:35
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:162
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:369
+#: apps/web/src/components/regions/listing-notifications.tsx:256
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:166
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:373
 #: apps/web/src/desktop/market/market-layers.tsx:38
-#: apps/web/src/desktop/market/place-panel.tsx:64
+#: apps/web/src/desktop/market/place-panel.tsx:63
 #: apps/web/src/desktop/pools/detail/pool-posts.tsx:118
 #: apps/web/src/desktop/posts/posts-desk.tsx:104
 #: apps/web/src/desktop/posts/posts-desk.tsx:224
@@ -8471,13 +8836,13 @@ msgstr "Објава: {0}"
 #: apps/web/src/desktop/vouchers/detail/voucher-posts.tsx:184
 #: apps/web/src/desktop/vouchers/detail/voucher-section-nav.tsx:35
 #: apps/web/src/features/home/ui/posts-page.tsx:77
-#: apps/web/src/features/home/ui/report-page.tsx:70
-#: apps/web/src/features/home/ui/report-page.tsx:574
-#: apps/web/src/features/home/ui/report-page.tsx:593
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:430
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:437
+#: apps/web/src/features/home/ui/report-page.tsx:75
+#: apps/web/src/features/home/ui/report-page.tsx:581
+#: apps/web/src/features/home/ui/report-page.tsx:600
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:458
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:465
 #: apps/web/src/features/posts/ui/my-posts-page.tsx:27
-#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:62
+#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:65
 msgid "Posts"
 msgstr "Објаве"
 
@@ -8753,6 +9118,15 @@ msgstr "Предложи"
 msgid "Propose a voucher"
 msgstr "Предложи ваучер"
 
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:55
+#: apps/web/src/components/regions/resource-listing-panel.tsx:533
+msgid "Proposed"
+msgstr "Предложено"
+
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:34
+msgid "Proposed listing changes"
+msgstr "Предложене измене огласа"
+
 #: apps/web/src/components/messaging/resource-context-card.tsx:121
 msgid "Proposed voucher"
 msgstr "Предложени ваучер"
@@ -8797,6 +9171,7 @@ msgstr "картица за пријаву је заштићен. Чувајте
 
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:83
 #: apps/web/src/components/activity/swap-activity.tsx:51
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:238
 #: apps/web/src/desktop/activity/transactions-desk.tsx:853
 #: apps/web/src/desktop/credit/review-dialog.tsx:112
 #: apps/web/src/desktop/credit/route-details.tsx:127
@@ -8807,7 +9182,6 @@ msgstr "картица за пријаву је заштићен. Чувајте
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:321
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:482
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:830
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:148
 #: apps/web/src/features/pools/ui/pool-activity-details-sheet.tsx:104
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:126
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:341
@@ -8840,10 +9214,18 @@ msgstr "Објави"
 msgid "Publish offering"
 msgstr "Објави понуду"
 
-#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:100
-#: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:257
-#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:95
-#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:236
+#: apps/web/src/components/regions/pool-listing-review.tsx:182
+msgid "Publish these Pool listing changes?"
+msgstr "Објавити ове измене огласа за тржницу?"
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:349
+msgid "Publish this version of the listing?"
+msgstr "Објавити ову верзију огласа?"
+
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:55
+#: apps/web/src/components/regions/resource-listing-panel.tsx:525
+#: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:272
+#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:250
 msgid "Published"
 msgstr "Објављено"
 
@@ -8985,8 +9367,14 @@ msgid "Ready to collect {amountText}"
 msgstr "Спремно за наплату {amountText}"
 
 #: apps/web/src/components/account-retirement/retire-account-section.tsx:186
+#: apps/web/src/components/regions/resource-listing-panel.tsx:359
 msgid "Reason"
 msgstr "Разлог"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:162
+#: apps/web/src/components/regions/resource-listing-panel.tsx:359
+msgid "Reason for denial"
+msgstr "Разлог одбијања"
 
 #: apps/web/src/components/reviews/review-editor.tsx:102
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:440
@@ -9041,13 +9429,13 @@ msgstr "Прими ваучере"
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:76
 #: apps/web/src/components/activity/activity-filter-sheet.tsx:33
 #: apps/web/src/components/vouchers/voucher-detail-sections.tsx:484
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:243
 #: apps/web/src/desktop/activity/transactions-desk.tsx:203
 #: apps/web/src/desktop/activity/transactions-desk.tsx:606
 #: apps/web/src/desktop/activity/transactions-desk.tsx:740
 #: apps/web/src/desktop/activity/transactions-desk.tsx:846
 #: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:957
 #: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:76
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:153
 #: apps/web/src/features/home/ui/activity-page.tsx:500
 msgid "Received"
 msgstr "Примљено"
@@ -9068,7 +9456,7 @@ msgstr "Недавно"
 msgid "Recent collections"
 msgstr "Недавне наплате"
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:525
+#: apps/web/src/desktop/wallet/send-desk.tsx:536
 #: apps/web/src/features/wallet/ui/send-recipient-page.tsx:223
 msgid "Recent recipients"
 msgstr "Недавни примаоци"
@@ -9086,17 +9474,17 @@ msgstr "Недавни примаоци"
 #: apps/web/src/desktop/safe/safe-pending-desk.tsx:185
 #: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:377
 #: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:389
-#: apps/web/src/desktop/wallet/send-desk.tsx:321
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:174
+#: apps/web/src/desktop/wallet/send-desk.tsx:325
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:185
 #: apps/web/src/desktop/wallet/send-review-dialog.tsx:82
 #: apps/web/src/features/pools/ui/pool-controls-panel.tsx:353
 #: apps/web/src/features/pools/ui/pool-controls-panel.tsx:369
 #: apps/web/src/features/pools/ui/pool-controls-panel.tsx:490
 #: apps/web/src/features/safe/ui/safe-pending-sheet.tsx:180
 #: apps/web/src/features/safe/ui/safe-pending-sheet.tsx:190
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:327
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:205
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:613
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:366
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:217
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:625
 msgid "Recipient"
 msgstr "Прималац"
 
@@ -9104,7 +9492,7 @@ msgstr "Прималац"
 #~ msgid "Recipient ENS, phone or address"
 #~ msgstr "ENS, телефон или адреса примаоца"
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:199
+#: apps/web/src/desktop/wallet/send-desk.tsx:203
 #: apps/web/src/features/wallet/ui/send-recipient-page.tsx:144
 msgid "Recipient username, pool name, phone or address"
 msgstr "Корисничко име, назив тржнице, телефон или адреса примаоца"
@@ -9126,6 +9514,8 @@ msgstr "Поново повежите новчаник којим је овај 
 #~ "количину."
 
 #: apps/web/src/components/vouchers/voucher-summary.tsx:356
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:129
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:135
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:332
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:337
 #: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:163
@@ -9146,6 +9536,10 @@ msgid "Redeem this voucher to leave a review within seven days."
 msgstr "Искористите овај ваучер да бисте оставили рецензију у року од седам "
 "дана."
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:190
+msgid "Redeem unavailable."
+msgstr "Ваучер није могуће искористити."
+
 #: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:376
 #: apps/web/src/desktop/vouchers/create/place-step.tsx:258
 #: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:842
@@ -9160,6 +9554,11 @@ msgstr "Понови"
 #: apps/web/src/features/safe/ui/safe-queue-notice.tsx:43
 msgid "Refresh"
 msgstr "Освежи"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:275
+#: apps/web/src/components/regions/resource-listing-panel.tsx:478
+msgid "Refresh review"
+msgstr "Освежи преглед"
 
 #: apps/web/src/features/pools/ui/pools-page.tsx:328
 #~ msgid "Refreshing creditable pools…"
@@ -9511,6 +9910,11 @@ msgstr "Решено"
 msgid "Resource shared"
 msgstr "Ресурс је подељен"
 
+#: apps/web/src/components/regions/listing-notifications.tsx:286
+msgid "Resource type"
+msgstr "Врста ресурса"
+
+#: apps/web/src/components/regions/listing-notifications.tsx:283
 #: apps/web/src/desktop/market/market-layers.tsx:49
 msgid "Resources"
 msgstr "Ресурси"
@@ -9528,9 +9932,22 @@ msgstr "Ресурси приказани на мапи"
 msgid "Restore account"
 msgstr "Врати налог"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:317
+msgid "Restore listing"
+msgstr "Врати оглас у употребу"
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:344
+msgid "Restore this listing?"
+msgstr "Вратити овај оглас у употребу?"
+
 #: apps/web/src/components/account-retirement/recovery-page.tsx:87
 msgid "Restoring…"
 msgstr "Враћање…"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:221
+#: apps/web/src/components/regions/resource-listing-panel.tsx:302
+msgid "Resubmit for approval"
+msgstr "Поново пошаљи на одобрење"
 
 #: apps/web/src/desktop/shell/command-palette.tsx:304
 msgid "Results"
@@ -9549,6 +9966,14 @@ msgstr "Резултати нису доступни"
 #: apps/web/src/components/account-retirement/retire-account-section.tsx:34
 msgid "Retire account"
 msgstr "Повуци налог из употребе"
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:312
+msgid "Retire listing"
+msgstr "Повуци оглас из употребе"
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:339
+msgid "Retire this listing and hide it from public discovery?"
+msgstr "Повући овај оглас из употребе и сакрити га из јавне претраге?"
 
 #: apps/web/src/components/vouchers/voucher-contract-actions-panel.tsx:133
 #: apps/web/src/components/vouchers/voucher-contract-actions-panel.tsx:475
@@ -9570,10 +9995,18 @@ msgstr "Повући ваш налог из употребе?"
 msgid "Retired — withdrawals available"
 msgstr "Повучено из употребе — исплате су доступне"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:258
+msgid "Retired listing"
+msgstr "Оглас повучен из употребе"
+
 #: apps/web/src/desktop/pools/pool-main.tsx:268
 #: apps/web/src/features/pools/ui/pool-detail-page.tsx:171
 msgid "Retired pool"
 msgstr "Тржница је повучена из употребе"
+
+#: apps/web/src/components/regions/listing-notifications.tsx:183
+msgid "Retired resources"
+msgstr "Ресурси повучени из употребе"
 
 #: apps/web/src/components/retirement/retirement-request-list.tsx:14
 #: apps/web/src/desktop/wallet/wallet-retirements.tsx:20
@@ -9623,6 +10056,7 @@ msgstr "Повлачење и одмор"
 #: apps/web/src/components/activity/swap-pool-owner-contacts.tsx:63
 #: apps/web/src/components/auth/authenticated-details-gate.tsx:58
 #: apps/web/src/components/catalogs/add-to-catalog-button.tsx:38
+#: apps/web/src/components/catalogs/catalog-refresh-error.tsx:17
 #: apps/web/src/components/catalogs/my-catalog-section.tsx:66
 #: apps/web/src/components/creditable-browse-control.tsx:123
 #: apps/web/src/components/messaging/conversation-lookup-state.tsx:24
@@ -9636,73 +10070,83 @@ msgstr "Повлачење и одмор"
 #: apps/web/src/components/messaging/voucher-proposal-picker.tsx:161
 #: apps/web/src/components/messaging/voucher-proposal-picker.tsx:181
 #: apps/web/src/components/messaging/voucher-proposal-picker.tsx:199
-#: apps/web/src/components/profile/public-profile-content.tsx:296
+#: apps/web/src/components/profile/public-profile-content.tsx:393
+#: apps/web/src/components/regions/listing-notifications.tsx:199
+#: apps/web/src/components/regions/listing-notifications.tsx:273
+#: apps/web/src/components/regions/pool-edit-draft.tsx:47
+#: apps/web/src/components/regions/pool-listing-preview.tsx:78
+#: apps/web/src/components/regions/pool-listing-review.tsx:66
+#: apps/web/src/components/regions/resource-listing-panel.tsx:381
+#: apps/web/src/components/regions/resource-listing-route.tsx:76
 #: apps/web/src/components/resource-usage.tsx:134
 #: apps/web/src/components/retirement/my-retirement-requests.tsx:29
 #: apps/web/src/components/retirement/retirement-control.tsx:80
-#: apps/web/src/components/retirement/retirement-request-form.tsx:65
+#: apps/web/src/components/retirement/retirement-request-form.tsx:60
 #: apps/web/src/components/ui/unit-of-account-combobox.tsx:61
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:238
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:243
-#: apps/web/src/components/vouchers/voucher-sheet.tsx:127
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:242
+#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:268
+#: apps/web/src/components/vouchers/voucher-sheet.tsx:128
 #: apps/web/src/components/vouchers/voucher-summary.tsx:157
 #: apps/web/src/components/vouchers/voucher-wants-panel.tsx:23
-#: apps/web/src/components/wants/want-detail.tsx:173
-#: apps/web/src/components/wants/want-detail.tsx:298
-#: apps/web/src/components/wants/want-sheet.tsx:81
+#: apps/web/src/components/wants/want-detail.tsx:176
+#: apps/web/src/components/wants/want-detail.tsx:301
+#: apps/web/src/components/wants/want-sheet.tsx:83
 #: apps/web/src/desktop/auth/auth-gate-desk.tsx:103
 #: apps/web/src/desktop/catalogs/catalog-create-desk.tsx:57
-#: apps/web/src/desktop/catalogs/catalog-desk.tsx:59
-#: apps/web/src/desktop/catalogs/catalog-desk.tsx:198
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:72
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:159
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:225
 #: apps/web/src/desktop/catalogs/catalog-member-picker-desk.tsx:90
 #: apps/web/src/desktop/catalogs/catalog-member-picker-desk.tsx:229
 #: apps/web/src/desktop/catalogs/catalog-member-picker-desk.tsx:277
 #: apps/web/src/desktop/market/market-list-states.tsx:91
-#: apps/web/src/desktop/market/market-map-desk.tsx:220
-#: apps/web/src/desktop/market/market-map-desk.tsx:253
+#: apps/web/src/desktop/market/market-map-desk.tsx:217
+#: apps/web/src/desktop/market/market-map-desk.tsx:250
 #: apps/web/src/desktop/market/market-notices.tsx:114
 #: apps/web/src/desktop/market/market-notices.tsx:169
-#: apps/web/src/desktop/market/place-panel.tsx:143
+#: apps/web/src/desktop/market/place-panel.tsx:142
 #: apps/web/src/desktop/messaging/new-message-dialog.tsx:213
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:61
 #: apps/web/src/desktop/pools/create/place-step-desk.tsx:99
 #: apps/web/src/desktop/pools/create/unit-combobox-desk.tsx:132
 #: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:51
 #: apps/web/src/desktop/pools/detail/pool-manage-desk.tsx:717
-#: apps/web/src/desktop/pools/detail/pool-profile-desk.tsx:33
+#: apps/web/src/desktop/pools/detail/pool-profile-desk.tsx:36
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:135
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:174
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:740
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:823
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:840
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:878
-#: apps/web/src/desktop/pools/pool-desk.tsx:149
+#: apps/web/src/desktop/pools/pool-desk.tsx:152
 #: apps/web/src/desktop/pools/pool-swap-column.tsx:86
 #: apps/web/src/desktop/posts/my-posts-desk.tsx:99
-#: apps/web/src/desktop/posts/post-desk.tsx:79
+#: apps/web/src/desktop/posts/post-desk.tsx:86
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:105
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:573
 #: apps/web/src/desktop/shell/command-palette.tsx:407
 #: apps/web/src/desktop/vouchers/create-voucher-desk.tsx:147
-#: apps/web/src/desktop/vouchers/create/details-step.tsx:302
+#: apps/web/src/desktop/vouchers/create/details-step.tsx:304
 #: apps/web/src/desktop/vouchers/create/place-step.tsx:128
 #: apps/web/src/desktop/vouchers/detail/voucher-catalog-button.tsx:29
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:286
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:714
-#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:121
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:287
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:738
+#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:123
 #: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:101
 #: apps/web/src/desktop/vouchers/detail/voucher-section-bits.tsx:70
 #: apps/web/src/desktop/vouchers/detail/voucher-wants.tsx:36
-#: apps/web/src/desktop/vouchers/voucher-desk.tsx:136
+#: apps/web/src/desktop/vouchers/voucher-desk.tsx:141
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:56
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:130
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:386
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:339
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:401
 #: apps/web/src/desktop/wants/want-form-desk.tsx:89
-#: apps/web/src/desktop/wants/want-place-desk.tsx:76
-#: apps/web/src/desktop/wants/want-place-desk.tsx:238
-#: apps/web/src/desktop/wants/want-place-desk.tsx:392
+#: apps/web/src/desktop/wants/want-place-desk.tsx:83
+#: apps/web/src/desktop/wants/want-place-desk.tsx:249
+#: apps/web/src/desktop/wants/want-place-desk.tsx:403
 #: apps/web/src/features/catalogs/ui/catalog-create-page.tsx:42
-#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:54
+#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:62
+#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:138
 #: apps/web/src/features/catalogs/ui/catalog-member-picker.tsx:76
 #: apps/web/src/features/catalogs/ui/catalog-member-picker.tsx:258
 #: apps/web/src/features/catalogs/ui/catalog-member-picker.tsx:323
@@ -9711,14 +10155,14 @@ msgstr "Повлачење и одмор"
 #: apps/web/src/features/catalogs/ui/catalogs-page.tsx:125
 #: apps/web/src/features/home/ui/market-filter-ui.tsx:53
 #: apps/web/src/features/home/ui/market-filter-ui.tsx:69
-#: apps/web/src/features/home/ui/market-map.tsx:1232
+#: apps/web/src/features/home/ui/market-map.tsx:1353
 #: apps/web/src/features/home/ui/marketplace-page.tsx:175
 #: apps/web/src/features/home/ui/marketplace-page.tsx:236
-#: apps/web/src/features/home/ui/report-page.tsx:61
+#: apps/web/src/features/home/ui/report-page.tsx:65
 #: apps/web/src/features/home/ui/wallet-page.tsx:161
-#: apps/web/src/features/pools/ui/create-pool-flow.tsx:463
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:493
-#: apps/web/src/features/pools/ui/pool-profile-editor-sheet.tsx:73
+#: apps/web/src/features/pools/ui/create-pool-flow.tsx:465
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:521
+#: apps/web/src/features/pools/ui/pool-profile-editor-sheet.tsx:76
 #: apps/web/src/features/pools/ui/pool-profile-fields.tsx:159
 #: apps/web/src/features/pools/ui/pool-voucher-sheet.tsx:218
 #: apps/web/src/features/pools/ui/pool-voucher-sheet.tsx:276
@@ -9735,11 +10179,11 @@ msgstr "Повлачење и одмор"
 #: apps/web/src/features/posts/ui/post-pool-picker.tsx:162
 #: apps/web/src/features/posts/ui/post-voucher-picker.tsx:213
 #: apps/web/src/features/safe/ui/safe-queue-notice.tsx:30
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:493
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:335
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:389
-#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:154
-#: apps/web/src/features/wants/ui/want-detail-page.tsx:47
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:506
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:347
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:401
+#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:159
+#: apps/web/src/features/wants/ui/want-detail-page.tsx:49
 #: apps/web/src/features/wants/ui/want-form-page.tsx:38
 #: apps/web/src/features/wants/ui/wants-page.tsx:121
 msgid "Retry"
@@ -9759,19 +10203,19 @@ msgstr "Поново покушај повезивање"
 msgid "Reverse swap direction"
 msgstr "Обрни смер размене"
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:287
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:157
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:91
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:107
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:202
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:93
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:109
 #: apps/web/src/features/pools/hooks/use-pool-deployment-receipt.ts:49
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:168
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:167
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:172
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:179
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:184
 msgid "Reverted"
 msgstr "Поништено"
 
 #: apps/web/src/desktop/credit/get-desk.tsx:212
-#: apps/web/src/desktop/wallet/send-desk.tsx:387
+#: apps/web/src/desktop/wallet/send-desk.tsx:391
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:259
 msgid "Review"
 msgstr "Преглед"
@@ -9783,6 +10227,7 @@ msgstr "Прегледајте ову трансакцију у свом мул�
 
 #: apps/web/src/components/account-retirement/retire-account-section.tsx:168
 #: apps/web/src/components/vouchers/voucher-detail-sections.tsx:158
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:99
 #: apps/web/src/desktop/market/place-panel.tsx:63
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:303
 #: apps/web/src/desktop/vouchers/detail/voucher-section-nav.tsx:34
@@ -10257,8 +10702,8 @@ msgstr "Погледај све резултате за „{deferred}”"
 msgid "Select {name}"
 msgstr "Изаберите {name}"
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:268
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:143
+#: apps/web/src/desktop/wallet/send-desk.tsx:272
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:153
 #: apps/web/src/features/wallet/ui/token-picker-sheet.tsx:46
 msgid "Select a token"
 msgstr "Изаберите токен"
@@ -10328,22 +10773,26 @@ msgstr "Продајте на банковни рачун"
 
 #: apps/web/src/components/account-retirement/recovery-page.tsx:131
 #: apps/web/src/components/vouchers/voucher-summary.tsx:345
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:148
 #: apps/web/src/desktop/messaging/composer-desk.tsx:143
 #: apps/web/src/desktop/shell/command-palette.tsx:101
 #: apps/web/src/desktop/shell/crumbs.tsx:32
 #: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:148
 #: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:151
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:317
-#: apps/web/src/desktop/wallet/send-desk.tsx:185
+#: apps/web/src/desktop/wallet/send-desk.tsx:189
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:348
 #: apps/web/src/features/home/ui/wallet-page.tsx:76
 #: apps/web/src/features/messaging/ui/message-composer.tsx:141
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:84
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:243
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:89
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:253
 msgid "Send"
 msgstr "Пошаљи"
 
 #. placeholder {0}: details.receiveSymbol
+#. placeholder {0}: receipt.voucherSymbol
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:142
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:148
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:345
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:330
 msgid "Send {0}"
@@ -10399,34 +10848,34 @@ msgstr "Пошаљи примаоцу {label}"
 msgid "Send xDAI as instructed."
 msgstr "Пошаљите xDAI према упутству."
 
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:93
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:152
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:95
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:164
 msgid "Sending"
 msgstr "Слање"
 
 #: apps/web/src/components/messaging/operator-helpdesk-composer.tsx:123
 #: apps/web/src/desktop/messaging/composer-desk.tsx:143
-#: apps/web/src/desktop/wallet/send-desk.tsx:387
+#: apps/web/src/desktop/wallet/send-desk.tsx:391
 #: apps/web/src/desktop/wallet/send-review-dialog.tsx:110
 #: apps/web/src/features/messaging/ui/message-composer.tsx:141
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:243
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:348
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:253
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:387
 msgid "Sending…"
 msgstr "Слање…"
 
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:70
 #: apps/web/src/components/activity/activity-filter-sheet.tsx:32
 #: apps/web/src/components/vouchers/voucher-detail-sections.tsx:486
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:228
 #: apps/web/src/desktop/activity/transactions-desk.tsx:202
 #: apps/web/src/desktop/activity/transactions-desk.tsx:608
 #: apps/web/src/desktop/activity/transactions-desk.tsx:742
 #: apps/web/src/desktop/activity/transactions-desk.tsx:840
 #: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:956
 #: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:78
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:89
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:138
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:91
 #: apps/web/src/features/home/ui/activity-page.tsx:502
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:193
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:205
 msgid "Sent"
 msgstr "Послато"
 
@@ -10480,18 +10929,21 @@ msgid "Setting up your wallet…"
 msgstr "Подешавање вашег новчаника…"
 
 #: apps/web/src/components/navigation/bottom-navigation.tsx:76
-#: apps/web/src/desktop/account/settings-desk.tsx:70
+#: apps/web/src/desktop/account/my-regions-desk.tsx:12
+#: apps/web/src/desktop/account/settings-desk.tsx:71
 #: apps/web/src/desktop/shell/command-palette.tsx:145
 #: apps/web/src/desktop/shell/crumbs.tsx:20
 #: apps/web/src/desktop/shell/sidebar.tsx:121
 #: apps/web/src/features/auth/ui/profile-edit-page.tsx:32
-#: apps/web/src/features/home/ui/settings-page.tsx:56
+#: apps/web/src/features/home/ui/settings-page.tsx:59
 #: apps/web/src/features/install/ui/install-page.tsx:64
 #: apps/web/src/features/key-rotation/ui/key-rotation-page.tsx:130
+#: apps/web/src/routes/_nav/settings/regions.tsx:41
 msgid "Settings"
 msgstr "Подешавања"
 
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:157
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:186
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:247
 msgid "Settling…"
 msgstr "Обрађује се…"
 
@@ -10504,7 +10956,7 @@ msgstr "Обрађује се…"
 #: apps/web/src/desktop/wants/want-place-desk.tsx:119
 #: apps/web/src/features/wallet/ui/receive-page.tsx:142
 #: apps/web/src/features/wallet/ui/receive-poster-sheet.tsx:246
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:519
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:531
 #: apps/web/src/hooks/use-share-link.ts:40
 msgid "Share"
 msgstr "Подијели"
@@ -10556,7 +11008,7 @@ msgid "Shared by {0}"
 msgstr "Подијелио/ла је {0}"
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:221
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:519
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:531
 msgid "Sharing…"
 msgstr "Дијељење…"
 
@@ -10942,6 +11394,11 @@ msgstr "Застарио"
 msgid "Standard"
 msgstr "Стандардни"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:508
+#: apps/web/src/components/regions/resource-listing-panel.tsx:510
+msgid "Start date"
+msgstr "Датум почетка"
+
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:301
 #: apps/web/src/features/posts/ui/post-editor-page.tsx:155
 msgid "Start over"
@@ -10974,6 +11431,7 @@ msgid "Starts {starts}"
 msgstr "Počinje {starts}"
 
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:65
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:284
 #: apps/web/src/components/wallet/transfer-details-sheet.tsx:137
 #: apps/web/src/desktop/activity/transactions-desk.tsx:330
 #: apps/web/src/desktop/activity/transactions-desk.tsx:753
@@ -10983,14 +11441,13 @@ msgstr "Počinje {starts}"
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:279
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:399
 #: apps/web/src/desktop/posts/my-posts-desk.tsx:29
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:234
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:245
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:524
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:614
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:199
 #: apps/web/src/features/pools/ui/pool-activity-details-sheet.tsx:70
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:437
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:230
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:626
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:242
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:638
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:483
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:591
 msgid "Status"
@@ -11012,9 +11469,9 @@ msgstr "Кораци"
 msgid "Storytelling"
 msgstr "Приповедање"
 
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:220
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:231
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:251
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:222
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:234
 msgid "Submitted"
 msgstr "Послато"
 
@@ -11167,6 +11624,8 @@ msgid "Swap in this pool to leave a review within seven days."
 msgstr "Извршите размјену у овој тржници да бисте оставили рецензију у року од "
 "седам дана."
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:122
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:153
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:309
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:286
 msgid "Swap receipt"
@@ -11236,15 +11695,17 @@ msgstr "Промијенити новчаник?"
 msgid "Switching to your passkey…"
 msgstr "Прелазак на ваш приступни кључ…"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:503
+#: apps/web/src/components/vouchers/voucher-display-symbol-field.tsx:40
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:309
 #: apps/web/src/desktop/pools/create/pool-step-desk.tsx:199
-#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:164
+#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:172
 #: apps/web/src/desktop/vouchers/create/details-step.tsx:193
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:51
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:52
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:97
-#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:110
+#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:116
 #: apps/web/src/features/pools/ui/pool-details-rows.tsx:31
-#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:80
+#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:81
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:28
 msgid "Symbol"
 msgstr "Ознака"
@@ -11257,19 +11718,21 @@ msgstr "Симбол је заузет, уместо њега се корист�
 
 #: apps/web/src/components/market-search.tsx:224
 #: apps/web/src/components/offerings/offering-tags-field.tsx:20
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:224
-#: apps/web/src/desktop/catalogs/catalog-desk.tsx:105
-#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:113
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:27
+#: apps/web/src/components/regions/resource-listing-panel.tsx:498
+#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:249
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:123
+#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:111
 #: apps/web/src/desktop/market/market-toolbar.tsx:266
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:351
 #: apps/web/src/desktop/pools/create/place-step-desk.tsx:81
-#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:402
+#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:403
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:547
 #: apps/web/src/desktop/vouchers/create/place-step.tsx:110
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:68
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:696
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:69
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:720
 #: apps/web/src/desktop/wants/want-form-desk.tsx:154
-#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:84
+#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:97
 #: apps/web/src/features/catalogs/ui/catalog-form.tsx:102
 #: apps/web/src/features/catalogs/ui/catalogs-page.tsx:87
 #: apps/web/src/features/home/ui/marketplace-page.tsx:128
@@ -11277,7 +11740,7 @@ msgstr "Симбол је заузет, уместо њега се корист�
 #: apps/web/src/features/pools/ui/pool-details-rows.tsx:66
 #: apps/web/src/features/pools/ui/pool-profile-fields.tsx:140
 #: apps/web/src/features/posts/ui/post-editor-page.tsx:362
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:474
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:487
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:52
 #: apps/web/src/features/wants/ui/want-form-page.tsx:131
 #: apps/web/src/features/wants/ui/wants-page.tsx:79
@@ -11355,28 +11818,30 @@ msgstr "Реците људима нешто о себи"
 msgid "Tell people about your business..."
 msgstr "Опишите људима своје пословање..."
 
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:23
+#: apps/web/src/components/regions/resource-listing-panel.tsx:504
 #: apps/web/src/components/vouchers/voucher-about.tsx:124
 #: apps/web/src/components/vouchers/voucher-about.tsx:157
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:332
+#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:357
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:358
 #: apps/web/src/desktop/pools/create/place-step-desk.tsx:190
-#: apps/web/src/desktop/pools/create/review-step-desk.tsx:41
+#: apps/web/src/desktop/pools/create/review-step-desk.tsx:43
 #: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:152
 #: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:168
 #: apps/web/src/desktop/vouchers/create/place-step.tsx:227
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:73
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:87
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:802
-#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:215
-#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:249
-#: apps/web/src/features/pools/ui/create-pool-flow.tsx:555
-#: apps/web/src/features/pools/ui/create-pool-flow.tsx:659
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:74
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:88
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:826
+#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:217
+#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:251
+#: apps/web/src/features/pools/ui/create-pool-flow.tsx:557
+#: apps/web/src/features/pools/ui/create-pool-flow.tsx:662
 #: apps/web/src/features/pools/ui/pool-details-rows.tsx:78
 #: apps/web/src/features/pools/ui/pool-info-panel.tsx:96
 #: apps/web/src/features/pools/ui/pool-info-panel.tsx:112
 #: apps/web/src/features/pools/ui/pool-profile-fields.tsx:248
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:595
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:713
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:608
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:726
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:64
 msgid "Terms"
 msgstr "Услови"
@@ -11450,8 +11915,10 @@ msgstr "То име тржнице је већ заузето"
 msgid "That pool name was taken while you were filling this in."
 msgstr "То име тржнице је заузето док сте попуњавали ово."
 
-#: apps/web/src/features/pools/hooks/use-create-pool-form.ts:244
-#: apps/web/src/features/vouchers/hooks/use-create-voucher-form.ts:232
+#: apps/web/src/components/vouchers/voucher-display-symbol-field.tsx:37
+#: apps/web/src/features/pools/hooks/use-create-pool-form.ts:246
+#: apps/web/src/features/vouchers/hooks/use-create-voucher-form.ts:187
+#: apps/web/src/features/vouchers/hooks/use-voucher-profile-form.ts:131
 msgid "That symbol is already in use."
 msgstr "Тај симбол се већ користи."
 
@@ -11544,6 +12011,10 @@ msgstr "Кредитни лимит је достигнут. У ову тржн�
 #~ msgid "The currency used to describe value in this pool"
 #~ msgstr "Валута којом се исказује вредност у овој тржници"
 
+#: apps/web/src/components/regions/pool-listing-review.tsx:114
+msgid "The current Pool listing stays visible and available for swaps."
+msgstr "Тренутни оглас за тржницу остаје видљив и доступан за размене."
+
 #. js-lingui-explicit-id
 #: apps/web/src/lib/validation-i18n.ts:390
 msgid "The end of the period must not be before its start"
@@ -11560,7 +12031,14 @@ msgstr "Тачна локација ће бити јавна. Изаберите
 msgid "The last move is still settling. Check again in a minute."
 msgstr "Посљедњи пренос се још обрађује. Провјерите поново за минут."
 
-#: apps/web/src/features/home/ui/market-map.tsx:1225
+#: apps/web/src/features/pools/hooks/use-create-pool-form.ts:270
+#: apps/web/src/features/vouchers/hooks/use-create-voucher-form.ts:276
+msgid "The listing requirement changed. Review it and try again."
+msgstr "Услов за објављивање се променио. Проверите га и покушајте поново."
+
+#: apps/web/src/components/regions/my-regions.tsx:99
+#: apps/web/src/components/regions/region-map.tsx:118
+#: apps/web/src/features/home/ui/market-map.tsx:1346
 msgid "The map could not be loaded."
 msgstr "Mapa nije mogla da se učita."
 
@@ -11640,6 +12118,12 @@ msgstr "Тржница није могла бити објављена."
 #: apps/web/src/features/pools/hooks/use-pool-control-forms.ts:148
 msgid "The pool doesn't hold that much {0}."
 msgstr "Тржница нема толико {0}."
+
+#: apps/web/src/components/regions/pool-edit-draft.tsx:63
+#: apps/web/src/components/regions/pool-listing-preview.tsx:86
+msgid "The proposal changed. Close and reopen the editor to see the latest "
+"version."
+msgstr "Предлог је измењен. Затворите екран за уређивање и поново га отворите да бисте видели најновију верзију."
 
 #: apps/web/src/features/pools/hooks/use-pool-swap-form.ts:329
 msgid "The quote changed. Review the updated amounts before confirming."
@@ -11770,7 +12254,7 @@ msgstr "Посљедње плаћање овом картицом се још п
 msgid "This card's wallet key is damaged and can't be used."
 msgstr "Кључ новчаника на овој картици је оштећен и не може се користити."
 
-#: apps/web/src/components/retirement/retirement-request-form.tsx:91
+#: apps/web/src/components/retirement/retirement-balance-summary.tsx:56
 msgid "This check includes known pool holdings. Tokens not yet tracked may be "
 "missing."
 msgstr "Ова провера обухвата позната средства тржнице. Токени који се још не "
@@ -11842,6 +12326,10 @@ msgstr "Овај уређај нема кључ вашег картица за �
 msgid "This is a different sign-in card."
 msgstr "Ово је друга картица за пријаву."
 
+#: apps/web/src/components/vouchers/voucher-holders.tsx:249
+msgid "This is you"
+msgstr "Ovo ste vi"
+
 #: apps/web/src/components/creditable-browse-control.tsx:73
 #: apps/web/src/desktop/market/market-notices.tsx:80
 #~ msgid "This link contains an invalid Credit filter."
@@ -11871,6 +12359,10 @@ msgstr "Ова веза садржи неисправан филтер вауч�
 #: apps/web/src/features/pools/ui/pool-filter-ui.tsx:55
 msgid "This link has too many filters ({0}, maximum {1})."
 msgstr "Овај линк има превише филтера ({0}, највише {1})."
+
+#: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:118
+msgid "This listing is not public."
+msgstr "Овај оглас није јаван."
 
 #: apps/web/src/components/vouchers/offering-editor-sheet.tsx:116
 #: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:492
@@ -11988,11 +12480,23 @@ msgstr "Ова тржница је скривена из претраге и н�
 "уплате у CLC-у. И даље можете да повучете средства и прегледате њену "
 "историју."
 
+#: apps/web/src/components/regions/pool-listing-review.tsx:116
+msgid "This Pool is private while its listing is not approved."
+msgstr "Ова тржница није јавна док њен оглас не буде одобрен."
+
 #: apps/web/src/desktop/pools/pool-swap-column.tsx:95
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:54
 msgid "This pool is retired. New swaps and deposits are not available."
 msgstr "Ова тржница је повучена из употребе. Нове размене и уплате нису "
 "доступне."
+
+#: apps/web/src/components/regions/pool-listing-preview.tsx:120
+msgid "This Pool needs approval before it appears publicly."
+msgstr "Ова тржница мора да добије одобрење да би била јавно видљива."
+
+#: apps/web/src/components/regions/pool-listing-preview.tsx:118
+msgid "This Pool needs approval under the regional rules for {region}."
+msgstr "Ова тржница мора да добије одобрење према правилима за регион {region}."
 
 #. placeholder {0}: swap.availableAmountOut
 #. placeholder {1}: selectedTo?.token.symbol
@@ -12053,7 +12557,7 @@ msgstr "Овај QR кôд је картица за пријаву. Скенир
 msgid "This request was declined."
 msgstr "Овај захтјев је одбијен."
 
-#: apps/web/src/components/retirement/retirement-request-form.tsx:98
+#: apps/web/src/components/retirement/retirement-balance-summary.tsx:64
 msgid "This resource is already retired."
 msgstr "Овај ресурс је већ повучен из употребе."
 
@@ -12078,6 +12582,14 @@ msgstr "Ова верзија више није подржана."
 msgid "This voucher is already approved."
 msgstr "Овај ваучер је већ одобрен."
 
+#: apps/web/src/components/regions/pool-listing-preview.tsx:115
+msgid "This Voucher needs approval before it appears publicly."
+msgstr "Овај ваучер мора да добије одобрење да би био јавно видљив."
+
+#: apps/web/src/components/regions/pool-listing-preview.tsx:113
+msgid "This Voucher needs approval under the regional rules for {region}."
+msgstr "Овај ваучер мора да добије одобрење према правилима за регион {region}."
+
 #: apps/web/src/features/pools/hooks/use-pool-voucher-editor.tsx:268
 #: apps/web/src/features/pools/hooks/use-pool-voucher-editor.tsx:460
 msgid "This voucher's decimals are unknown, so a limit can't be set."
@@ -12091,6 +12603,7 @@ msgstr "Децимале овог ваучера нису познате, па �
 msgid "Time"
 msgstr "Време"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:493
 #: apps/web/src/desktop/posts/my-posts-desk.tsx:22
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:325
 #: apps/web/src/features/posts/ui/post-editor-page.tsx:171
@@ -12108,16 +12621,16 @@ msgstr "Наслов мора имати 200 знакова или мање"
 #: apps/web/src/desktop/activity/transactions-desk.tsx:780
 #: apps/web/src/desktop/pools/detail/pool-activity-detail-desk.tsx:159
 #: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:86
-#: apps/web/src/desktop/wallet/send-desk.tsx:189
+#: apps/web/src/desktop/wallet/send-desk.tsx:193
 #: apps/web/src/features/home/ui/activity-page.tsx:520
 #: apps/web/src/features/pools/ui/pool-activity-details-sheet.tsx:157
 #: apps/web/src/features/pools/ui/pool-activity-panel.tsx:218
 #: apps/web/src/features/wallet/ui/collect-page.tsx:138
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:93
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:98
 msgid "To"
 msgstr "За"
 
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:143
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:154
 msgid "to <0>{shareRecipient}</0>"
 msgstr "za <0>{shareRecipient}</0>"
 
@@ -12170,7 +12683,7 @@ msgstr "Укупне накнаде"
 msgid "Total value"
 msgstr "Ukupna vrednost"
 
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:185
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:271
 msgid "Tracking ID"
 msgstr "ИД праћења"
 
@@ -12179,16 +12692,16 @@ msgid "Training"
 msgstr "Обука"
 
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:103
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:264
 #: apps/web/src/desktop/activity/transactions-desk.tsx:781
 #: apps/web/src/desktop/activity/transactions-desk.tsx:891
 #: apps/web/src/desktop/pools/detail/pool-activity-detail-desk.tsx:174
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:251
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:196
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:207
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:664
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:174
 #: apps/web/src/features/pools/ui/pool-activity-details-sheet.tsx:166
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:243
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:214
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:226
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:517
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:651
 msgid "Transaction"
@@ -12212,12 +12725,12 @@ msgstr "Хеш трансакције"
 #: apps/web/src/desktop/activity/transactions-desk.tsx:700
 #: apps/web/src/desktop/pools/pool-receipt-desk.tsx:129
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:173
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:202
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:213
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:670
 #: apps/web/src/features/pools/hooks/use-pool-activity-details.ts:60
 #: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:128
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:184
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:143
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:155
 msgid "Transaction hash copied"
 msgstr "Хеш трансакције је копиран"
 
@@ -12279,24 +12792,25 @@ msgstr "Вожња"
 #: apps/web/src/components/market-search.tsx:306
 #: apps/web/src/components/messaging/helpdesk-section.tsx:37
 #: apps/web/src/components/messaging/messages-section.tsx:52
-#: apps/web/src/components/messaging/notifications-section.tsx:33
+#: apps/web/src/components/messaging/notifications-section.tsx:38
 #: apps/web/src/components/messaging/operator-helpdesk-section.tsx:65
 #: apps/web/src/components/messaging/operator-helpdesk-section.tsx:183
 #: apps/web/src/components/nfc-card-prompt.tsx:112
 #: apps/web/src/components/offerings/offerings-panel.tsx:187
+#: apps/web/src/components/regions/my-regions.tsx:37
 #: apps/web/src/components/reviews/redemption-review-prompt.tsx:42
 #: apps/web/src/components/reviews/voucher-reviews-panel.tsx:77
 #: apps/web/src/components/reviews/voucher-reviews-panel.tsx:149
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:358
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:436
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:362
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:440
 #: apps/web/src/desktop/account/multisig-settings-desk.tsx:65
 #: apps/web/src/desktop/account/profile-desk.tsx:55
-#: apps/web/src/desktop/account/settings-desk.tsx:558
+#: apps/web/src/desktop/account/settings-desk.tsx:572
 #: apps/web/src/desktop/activity/transactions-desk.tsx:513
 #: apps/web/src/desktop/market/market-search-field.tsx:442
 #: apps/web/src/desktop/messaging/conversation-list-desk.tsx:71
 #: apps/web/src/desktop/messaging/helpdesk-desk.tsx:55
-#: apps/web/src/desktop/messaging/notifications-desk.tsx:36
+#: apps/web/src/desktop/messaging/notifications-desk.tsx:41
 #: apps/web/src/desktop/messaging/operator-helpdesk-desk.tsx:88
 #: apps/web/src/desktop/messaging/operator-helpdesk-desk.tsx:221
 #: apps/web/src/desktop/messaging/operator-helpdesk-desk.tsx:240
@@ -12305,24 +12819,24 @@ msgstr "Вожња"
 #: apps/web/src/desktop/pools/detail/pool-activity-detail-desk.tsx:199
 #: apps/web/src/desktop/pools/detail/pool-manage-desk.tsx:256
 #: apps/web/src/desktop/pools/detail/pool-posts.tsx:48
-#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:82
-#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:61
+#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:83
+#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:62
 #: apps/web/src/desktop/pools/pool-swap-column.tsx:315
 #: apps/web/src/desktop/pools/pool-swap-column.tsx:342
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:300
 #: apps/web/src/desktop/pools/swap-review-desk.tsx:34
 #: apps/web/src/desktop/posts/post-facets.tsx:419
-#: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:160
+#: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:164
 #: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:134
 #: apps/web/src/desktop/vouchers/detail/voucher-posts.tsx:78
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:92
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:130
-#: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:241
+#: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:248
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:164
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:183
 #: apps/web/src/desktop/wallet/receive-poster-dialog.tsx:184
-#: apps/web/src/desktop/wallet/send-desk.tsx:282
-#: apps/web/src/desktop/wallet/send-desk.tsx:545
+#: apps/web/src/desktop/wallet/send-desk.tsx:288
+#: apps/web/src/desktop/wallet/send-desk.tsx:558
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:306
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:396
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:576
@@ -12345,15 +12859,15 @@ msgstr "Вожња"
 #: apps/web/src/features/pools/ui/pool-activity-details-sheet.tsx:192
 #: apps/web/src/features/pools/ui/pool-activity-panel.tsx:93
 #: apps/web/src/features/pools/ui/pool-controls-panel.tsx:301
-#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:56
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:423
+#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:57
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:451
 #: apps/web/src/features/pools/ui/pool-filter-ui.tsx:83
 #: apps/web/src/features/pools/ui/pool-holding-list.tsx:59
-#: apps/web/src/features/pools/ui/pool-holdings-panel.tsx:63
+#: apps/web/src/features/pools/ui/pool-holdings-panel.tsx:64
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:162
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:183
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:276
-#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:216
+#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:224
 #: apps/web/src/features/wallet/ui/all-vouchers-page.tsx:182
 #: apps/web/src/features/wallet/ui/all-vouchers-page.tsx:199
 #: apps/web/src/features/wallet/ui/receive-poster-sheet.tsx:216
@@ -12425,7 +12939,7 @@ msgstr "Језик није могуће учитати. Враћено је н�
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:162
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:372
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:216
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:71
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:73
 #: apps/web/src/features/catalogs/ui/catalog-member-picker.tsx:314
 #: apps/web/src/features/home/hooks/use-notification-settings.tsx:206
 #: apps/web/src/features/home/hooks/use-notification-settings.tsx:215
@@ -12441,7 +12955,7 @@ msgstr "Језик није могуће учитати. Враћено је н�
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:48
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:145
 #: apps/web/src/features/wallet/hooks/use-send-payment.ts:130
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:112
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:115
 msgid "Unavailable"
 msgstr "Недоступно"
 
@@ -12476,6 +12990,7 @@ msgstr "Јединица"
 msgid "Unit must be 32 characters or fewer"
 msgstr "Јединица може имати највише 32 знака"
 
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:24
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:310
 #: apps/web/src/desktop/pools/create/pool-step-desk.tsx:115
 #: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:107
@@ -12683,7 +13198,7 @@ msgid "Use letters and numbers, for example KES"
 msgstr "Користите слова и бројеве, на примјер KES"
 
 #. placeholder {0}: payment.maxAmount
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:222
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:232
 msgid "Use max · {0}"
 msgstr "Користи максимум · {0}"
 
@@ -12771,7 +13286,7 @@ msgstr "Korisničko ime, adresa ili broj telefona"
 msgid "Uses voucher rates set for this pool"
 msgstr "Користи курсеве ваучера подешене за ову тржницу"
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:351
+#: apps/web/src/desktop/wallet/send-desk.tsx:355
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:243
 msgid "Value"
 msgstr "Вредност"
@@ -12843,6 +13358,10 @@ msgstr "Прикажи све"
 msgid "View image full screen"
 msgstr "Прикажи слику преко целог екрана"
 
+#: apps/web/src/components/regions/resource-listing-route.tsx:58
+msgid "View listing"
+msgstr "Погледај оглас"
+
 #: apps/web/src/components/profile/public-profile-fields.tsx:78
 msgid "View my public profile"
 msgstr "Погледај мој јавни профил"
@@ -12904,29 +13423,32 @@ msgstr "vaučer"
 
 #: apps/web/src/components/account-retirement/retire-account-section.tsx:149
 #: apps/web/src/components/messaging/notification-context-links.tsx:84
+#: apps/web/src/components/regions/listing-notifications.tsx:109
 #: apps/web/src/components/vouchers/voucher-labels.ts:17
 #: apps/web/src/components/vouchers/voucher-labels.ts:57
 #: apps/web/src/desktop/activity/transactions-desk.tsx:388
-#: apps/web/src/desktop/credit/get-desk.tsx:66
-#: apps/web/src/desktop/credit/get-desk.tsx:259
+#: apps/web/src/desktop/credit/get-desk.tsx:72
+#: apps/web/src/desktop/credit/get-desk.tsx:266
 #: apps/web/src/desktop/market/market-bits.tsx:82
-#: apps/web/src/desktop/market/place-panel.tsx:214
+#: apps/web/src/desktop/market/place-panel.tsx:217
 #: apps/web/src/desktop/pools/detail/pool-activity-detail-desk.tsx:130
-#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:565
-#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:651
-#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:819
+#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:566
+#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:652
+#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:820
 #: apps/web/src/desktop/shell/command-palette.tsx:83
 #: apps/web/src/desktop/vouchers/create/voucher-preview.tsx:110
 #: apps/web/src/desktop/vouchers/create/wizard-steps.tsx:12
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:82
-#: apps/web/src/desktop/wallet/send-desk.tsx:298
-#: apps/web/src/desktop/wallet/send-desk.tsx:428
+#: apps/web/src/desktop/wallet/send-desk.tsx:304
+#: apps/web/src/desktop/wallet/send-desk.tsx:436
+#: apps/web/src/desktop/wallet/send-review-dialog.tsx:75
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:201
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:96
-#: apps/web/src/features/home/ui/marketplace-page.tsx:428
+#: apps/web/src/features/home/ui/marketplace-page.tsx:442
 #: apps/web/src/features/key-rotation/ui/rotation-labels.ts:13
 #: apps/web/src/features/pools/ui/pool-activity-details-sheet.tsx:135
 #: apps/web/src/features/posts/hooks/use-post-editor.ts:149
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:335
 msgid "Voucher"
 msgstr "Ваучер"
 
@@ -13081,28 +13603,30 @@ msgstr "Vaučer: bilo koji"
 #: apps/web/src/components/catalog-filter-controls.tsx:256
 #: apps/web/src/components/market-bar.tsx:187
 #: apps/web/src/components/market-bar.tsx:267
-#: apps/web/src/components/profile/public-profile-content.tsx:39
+#: apps/web/src/components/profile/public-profile-content.tsx:92
 #: apps/web/src/components/profile/public-profile-fields.tsx:31
+#: apps/web/src/components/regions/listing-notifications.tsx:255
+#: apps/web/src/components/regions/resource-listing-panel.tsx:506
 #: apps/web/src/components/resource-usage.tsx:115
-#: apps/web/src/components/wants/want-detail.tsx:222
-#: apps/web/src/desktop/catalogs/catalog-desk.tsx:173
+#: apps/web/src/components/wants/want-detail.tsx:225
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:199
 #: apps/web/src/desktop/market/market-layers.tsx:34
 #: apps/web/src/desktop/market/market-search-field.tsx:348
 #: apps/web/src/desktop/pools/detail/pool-manage-desk.tsx:326
-#: apps/web/src/desktop/pools/pool-main.tsx:404
+#: apps/web/src/desktop/pools/pool-main.tsx:427
 #: apps/web/src/desktop/posts/post-facets.tsx:115
 #: apps/web/src/desktop/shell/crumbs.tsx:26
 #: apps/web/src/desktop/shell/sidebar.tsx:206
 #: apps/web/src/desktop/vouchers/create-voucher-desk.tsx:122
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:262
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:400
-#: apps/web/src/desktop/wants/want-place-desk.tsx:288
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:415
+#: apps/web/src/desktop/wants/want-place-desk.tsx:299
 #: apps/web/src/features/catalogs/ui/catalog-members.tsx:29
 #: apps/web/src/features/home/ui/market-list-page.tsx:126
 #: apps/web/src/features/posts/ui/post-voucher-picker.tsx:173
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:104
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:116
-#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:68
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:113
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:125
+#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:71
 msgid "Vouchers"
 msgstr "Ваучери"
 
@@ -13156,9 +13680,9 @@ msgid "Waiting for earlier multisig transactions to execute."
 msgstr "Чека се извршавање ранијих трансакција са више потписа."
 
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:143
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:153
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:164
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:154
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:154
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:166
 msgid "Waiting for on-chain confirmation"
 msgstr "Чекање потврде на ланцу"
 
@@ -13219,15 +13743,16 @@ msgstr "Радње новчаника"
 msgid "Wallet session"
 msgstr "Сесија новчаника"
 
+#: apps/web/src/components/regions/listing-notifications.tsx:108
 #: apps/web/src/desktop/market/market-bits.tsx:74
-#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:378
+#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:379
 #: apps/web/src/desktop/shell/command-palette.tsx:81
 #: apps/web/src/desktop/wants/want-form-desk.tsx:438
 #: apps/web/src/desktop/wants/want-outline.tsx:11
-#: apps/web/src/desktop/wants/want-place-desk.tsx:59
-#: apps/web/src/features/home/ui/marketplace-page.tsx:427
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:135
-#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:64
+#: apps/web/src/desktop/wants/want-place-desk.tsx:64
+#: apps/web/src/features/home/ui/marketplace-page.tsx:441
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:152
+#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:67
 msgid "Want"
 msgstr "Потреба"
 
@@ -13253,20 +13778,21 @@ msgstr "Потреба:"
 #: apps/web/src/components/account-retirement/retire-account-section.tsx:165
 #: apps/web/src/components/market-bar.tsx:188
 #: apps/web/src/components/market-bar.tsx:266
-#: apps/web/src/components/profile/public-profile-content.tsx:41
+#: apps/web/src/components/profile/public-profile-content.tsx:94
 #: apps/web/src/components/profile/public-profile-fields.tsx:33
+#: apps/web/src/components/regions/listing-notifications.tsx:254
 #: apps/web/src/components/resource-usage.tsx:119
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:154
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:158
 #: apps/web/src/desktop/market/market-layers.tsx:35
-#: apps/web/src/desktop/market/place-panel.tsx:62
-#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:429
-#: apps/web/src/desktop/pools/pool-main.tsx:437
+#: apps/web/src/desktop/market/place-panel.tsx:61
+#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:430
+#: apps/web/src/desktop/pools/pool-main.tsx:460
 #: apps/web/src/desktop/shell/crumbs.tsx:24
 #: apps/web/src/desktop/shell/sidebar.tsx:204
 #: apps/web/src/desktop/vouchers/detail/voucher-section-nav.tsx:33
 #: apps/web/src/desktop/vouchers/detail/voucher-wants.tsx:91
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:45
-#: apps/web/src/features/wants/ui/want-detail-page.tsx:28
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:52
+#: apps/web/src/features/wants/ui/want-detail-page.tsx:29
 #: apps/web/src/features/wants/ui/wants-page.tsx:55
 msgid "Wants"
 msgstr "Потребе"
@@ -13299,6 +13825,10 @@ msgstr "Нисмо могли да учитамо број телефона са
 msgid "We couldn't load your profile."
 msgstr "Нисмо могли да учитамо ваш профил."
 
+#: apps/web/src/components/regions/my-regions.tsx:29
+msgid "We couldn't load your regions."
+msgstr "Nismo mogli da učitamo vaše regione."
+
 #: apps/web/src/features/pools/hooks/use-pool-voucher-editor.tsx:660
 msgid "We couldn't tell how this pool prices vouchers, so it can't be changed "
 "here."
@@ -13309,6 +13839,11 @@ msgstr "Нисмо могли утврдити како ова тржница о
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:131
 msgid "We couldn't verify whether this voucher already has supply."
 msgstr "Није могуће потврдити да ли овај ваучер већ има количину."
+
+#: apps/web/src/components/regions/pool-listing-preview.tsx:124
+msgid "We’ll notify you when a decision is made. Contact Helpdesk if you have "
+"questions."
+msgstr "Обавестићемо вас када се донесе одлука. Ако имате питања, обратите се подршци."
 
 #: apps/web/src/components/paper-wallet/paper-wallet-customizer.tsx:39
 #: apps/web/src/components/profile/public-profile-fields.tsx:24
@@ -13640,7 +14175,7 @@ msgstr "Још нисте написали ниједну објаву."
 msgid "You receive"
 msgstr "Примате"
 
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:114
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:65
 msgid "You received"
 msgstr "Примили сте"
 
@@ -13665,7 +14200,7 @@ msgstr "Потписали сте одбијање"
 msgid "You spend"
 msgstr "Трошите"
 
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:113
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:59
 msgid "You spent"
 msgstr "Потрошили сте"
 
@@ -13742,6 +14277,22 @@ msgid "Your current username stops working as soon as you save, and someone "
 "else can then take it."
 msgstr "Ваше тренутно корисничко име престаје да ради чим сачувате, а неко "
 "други га тада може узети."
+
+#: apps/web/src/components/regions/listing-notifications.tsx:131
+msgid "Your listing changes for <0>{name}</0> were approved."
+msgstr "Ваше измене огласа за <0>{name}</0> су одобрене."
+
+#: apps/web/src/components/regions/listing-notifications.tsx:136
+msgid "Your listing changes for <0>{name}</0> were denied."
+msgstr "Ваше измене огласа за <0>{name}</0> су одбијене."
+
+#: apps/web/src/components/regions/listing-notifications.tsx:155
+msgid "Your listing for <0>{name}</0> was approved."
+msgstr "Ваш оглас за <0>{name}</0> је одобрен."
+
+#: apps/web/src/components/regions/listing-notifications.tsx:159
+msgid "Your listing for <0>{name}</0> was denied."
+msgstr "Ваш оглас за <0>{name}</0> је одбијен."
 
 #: apps/web/src/features/wallet/hooks/use-pretium-cash.ts:309
 msgid "Your MPESA payout will arrive shortly."

@@ -1,4 +1,9 @@
 import type { VoucherRef } from "@clc/core/features/catalog/logic";
+import { isUnlisted } from "@clc/core/features/regions/logic";
+import {
+  ResourceListingPanel,
+  ResourceListingUnavailable,
+} from "#/components/regions/resource-listing-panel";
 import { useLingui } from "@lingui/react/macro";
 import { useSearch } from "@tanstack/react-router";
 import { useId } from "react";
@@ -9,6 +14,7 @@ import { ResourceMessageButton } from "#/components/messaging/resource-owner-con
 import { Button } from "#/components/ui/button";
 import { SectionHeading } from "#/components/ui/section-heading";
 import { TagBadge } from "#/components/ui/tag-badge";
+import { VoucherHolders } from "#/components/vouchers/voucher-holders";
 import { useMarketDistanceLabel } from "#/components/vouchers/voucher-labels";
 import { useVoucherBalanceSummary } from "#/components/vouchers/voucher-summary";
 import { VoucherTitleLabel } from "#/components/vouchers/voucher-title-label";
@@ -55,7 +61,11 @@ export function VoucherDesk({ voucherAddress }: { voucherAddress: `0x${string}` 
   const { t } = useLingui();
   const infoHeadingId = useId();
   const sectionCounts = useVoucherSectionCounts();
-  const search = useSearch({ strict: false }) as { poolAddress?: unknown; tab?: unknown };
+  const search = useSearch({ strict: false }) as {
+    poolAddress?: unknown;
+    tab?: unknown;
+    holderView?: unknown;
+  };
   const poolAddress = typeof search.poolAddress === "string" ? search.poolAddress : undefined;
   const auth = useAuthStatus();
   const holdingsAddress = auth.isAuthenticated ? auth.session?.address : undefined;
@@ -110,7 +120,7 @@ export function VoucherDesk({ voucherAddress }: { voucherAddress: `0x${string}` 
   });
   useDeskTrailLabel(detail?.name ?? baseToken?.name);
   const privateNav = canReachPrivateRoutes(auth);
-  const { canEdit } = useCanEditVoucher(
+  const { canEdit, holderAccess } = useCanEditVoucher(
     detail?.address ?? baseToken?.contractAddress ?? voucherAddress,
     detail,
   );
@@ -125,15 +135,17 @@ export function VoucherDesk({ voucherAddress }: { voucherAddress: `0x${string}` 
   if (!baseToken && !detail && detailQuery.isError) {
     return (
       <DeskCanvas width="read" className="space-y-3">
-        <p className="text-sm text-muted-foreground">{t`Couldn't load this voucher.`}</p>
-        <Button
-          variant="outline"
-          tap
-          pending={detailQuery.isFetching}
-          onClick={() => void detailQuery.refetch()}
-        >
-          {t`Retry`}
-        </Button>
+        <ResourceListingUnavailable kind="voucher" resourceRef={voucherAddress}>
+          <p className="text-sm text-muted-foreground">{t`Couldn't load this voucher.`}</p>
+          <Button
+            variant="outline"
+            tap
+            pending={detailQuery.isFetching}
+            onClick={() => void detailQuery.refetch()}
+          >
+            {t`Retry`}
+          </Button>
+        </ResourceListingUnavailable>
       </DeskCanvas>
     );
   }
@@ -172,6 +184,7 @@ export function VoucherDesk({ voucherAddress }: { voucherAddress: `0x${string}` 
     ? { ...detailQuery.privateInfo, retry: () => void detailQuery.privateInfo?.refetch() }
     : undefined;
   const place = distanceLabel ?? locationName;
+  const listingAvailable = !isUnlisted(detail?.listingStatus);
 
   return (
     <DeskDetail
@@ -202,8 +215,10 @@ export function VoucherDesk({ voucherAddress }: { voucherAddress: `0x${string}` 
                         <span aria-hidden="true">·</span>
                       </>
                     )}
-                    <VoucherRatingLine address={address} place={place} stars={false} wrapPlace />
-                    <CreditHopsBadge kind="voucher" address={address} />
+                    {listingAvailable ? (
+                      <VoucherRatingLine address={address} place={place} stars={false} wrapPlace />
+                    ) : null}
+                    {listingAvailable ? <CreditHopsBadge kind="voucher" address={address} /> : null}
                     {detail?.tags?.length
                       ? detail.tags
                           .slice(0, 3)
@@ -212,13 +227,15 @@ export function VoucherDesk({ voucherAddress }: { voucherAddress: `0x${string}` 
                   </div>
                 }
                 actions={
-                  <>
-                    {detail?.id && detail.address ? (
-                      <VoucherCatalogButton resourceId={detail.id} address={detail.address} />
-                    ) : null}
-                    <ResourceMessageButton context={{ kind: "voucher", resourceId: address }} />
-                    <VoucherShareButton name={token.name} address={address} />
-                  </>
+                  listingAvailable ? (
+                    <>
+                      {detail?.id && detail.address ? (
+                        <VoucherCatalogButton resourceId={detail.id} address={detail.address} />
+                      ) : null}
+                      <ResourceMessageButton context={{ kind: "voucher", resourceId: address }} />
+                      <VoucherShareButton name={token.name} address={address} />
+                    </>
+                  ) : null
                 }
               />
             </div>
@@ -227,6 +244,7 @@ export function VoucherDesk({ voucherAddress }: { voucherAddress: `0x${string}` 
               resource="voucher"
               active={detail?.active}
             />
+            <ResourceListingPanel kind="voucher" resourceRef={address} />
             <VoucherActionCells
               address={address}
               name={token.name}
@@ -238,12 +256,14 @@ export function VoucherDesk({ voucherAddress }: { voucherAddress: `0x${string}` 
               lng={lng}
               phone={detail?.phone ?? token.phone}
               website={detail?.website}
+              listingAvailable={listingAvailable}
             />
           </div>
           <div className="flex min-w-0 flex-col gap-6 [&_:focus-visible]:scroll-mt-16">
             <VoucherSectionNav
               counts={sectionCounts.counts}
               target={typeof search.tab === "string" ? search.tab : undefined}
+              showHolders={!!holderAccess}
             />
             <VoucherSectionRegion id="offerings">
               <VoucherOfferingsDesk
@@ -291,6 +311,19 @@ export function VoucherDesk({ voucherAddress }: { voucherAddress: `0x${string}` 
                 onCount={sectionCounts.report.activity}
               />
             </VoucherSectionRegion>
+            {holderAccess ? (
+              <VoucherSectionRegion id="holders">
+                <SectionHeading as="h2" className="mb-3">
+                  {t`Holders`}
+                </SectionHeading>
+                <VoucherHolders
+                  address={address}
+                  access={holderAccess}
+                  open={search.tab === "holders"}
+                  all={search.holderView === "all"}
+                />
+              </VoucherSectionRegion>
+            ) : null}
           </div>
         </>
       }

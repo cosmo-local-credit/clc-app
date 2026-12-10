@@ -1,3 +1,4 @@
+import { isUnlisted } from "@clc/core/features/regions/logic";
 import type { PoolVoucher, UserPool } from "@clc/api/features/pools/client";
 import { POOL_PRICE_INDEX_DECIMALS } from "@clc/core/features/pool-admin/logic";
 import { formatTokenAmount, formatTokenAmountFixed } from "@clc/core/features/wallet/logic";
@@ -32,7 +33,7 @@ export function PoolHoldingsPanel({
 }) {
   const { t } = useLingui();
   const state = usePoolHoldingGroups(pool, catalog);
-  const canAct = canManageOnChain && pool.active !== false;
+  const canAct = canManageOnChain && pool.active !== false && !isUnlisted(pool.listingStatus);
 
   return (
     <div
@@ -82,7 +83,7 @@ export function PoolHoldingsPanel({
                       unit={state.unit}
                       feed={state.feeds?.get(holding.tokenAddress)}
                       isLast={index === state.accepted.length - 1}
-                      canAct={pool.active !== false}
+                      canAct={pool.active !== false && !isUnlisted(pool.listingStatus)}
                       canManage={canAct}
                       onManage={() => onManage(voucher)}
                     />

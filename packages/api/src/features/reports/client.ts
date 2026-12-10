@@ -3,6 +3,7 @@ import {
   type VoucherRef,
   serializeVoucherRef,
 } from "@clc/core/features/catalog/logic";
+import { listingStatusSchema, type ListingStatus } from "@clc/core/features/regions/logic";
 import {
   DEFAULT_POST_TIMING,
   type PostTiming,
@@ -135,6 +136,8 @@ export type ManagedReportSummary = ReportSummary & {
 export type ManagedReportDetail = ReportDetail & {
   status: ReportStatus;
   authorAddress: HexAddress;
+  listingStatus?: ListingStatus;
+  submittedEditVersion?: string;
 };
 
 export type ReportCursor = {
@@ -344,14 +347,25 @@ export type ReportsClient = ReturnType<typeof createReportsClient>;
 export function createReportsClient(http: HttpClient) {
   /** A mutation's read-back. A 2xx with no usable post is a contract violation. */
   async function managedItem(path: string, init: RequestInit): Promise<ManagedReportDetail> {
-    const result = await http.request<{ report?: BackendReport | null }>(path, init);
+    const result = await http.request<{
+      report?: BackendReport | null;
+      listingStatus?: unknown;
+      submittedEditVersion?: unknown;
+    }>(path, init);
     const report = normalizeManagedReportDetail(result.report);
     if (!report) {
       throw new BackendApiError(NO_HTTP_STATUS, "The server returned no usable post", undefined, {
         kind: "protocol",
       });
     }
-    return report;
+    const status = listingStatusSchema.safeParse(result.listingStatus);
+    return {
+      ...report,
+      ...(status.success ? { listingStatus: status.data } : {}),
+      ...(typeof result.submittedEditVersion === "string"
+        ? { submittedEditVersion: result.submittedEditVersion }
+        : {}),
+    };
   }
 
   async function managedPage(path: string, signal?: AbortSignal): Promise<ManagedReportPage> {

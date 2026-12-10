@@ -7,6 +7,7 @@ import {
 } from "@clc/api/features/catalogs/queries";
 import { catalogWriteSchema, type Catalog } from "@clc/core/features/catalogs/logic";
 import type { LocationInput } from "@clc/core/features/location/logic";
+import { isUnlisted } from "@clc/core/features/regions/logic";
 import { isHttpUrl } from "@clc/core/lib/contact";
 import { useForm } from "@clc/core/lib/forms";
 import { useLingui } from "@lingui/react/macro";
@@ -123,7 +124,18 @@ export function useCatalogForm({
           tags: value.tags,
         });
         viewDraft.clear();
-        await onSaved(saved);
+        // A creation from Add to catalog still has to attach the chosen item.
+        // The create flow opens review after handling that second write.
+        if (catalog && (isUnlisted(saved.listingStatus) || saved.submittedEditVersion)) {
+          await navigate({
+            to: "/catalogs/$catalogId",
+            params: { catalogId: saved.id },
+            search: { review: true },
+            replace: true,
+          });
+        } else {
+          await onSaved(saved);
+        }
       } catch (cause) {
         setError(
           cause instanceof BackendApiError && cause.code === "E11"

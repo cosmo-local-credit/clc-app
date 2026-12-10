@@ -130,6 +130,30 @@ describe("catalog cache", () => {
     expect(queryClient.getQueryData(catalogKeys.detail("1"))).toEqual(catalog);
     expect(invalidate).toHaveBeenCalled();
   });
+  it("keeps pending creation and replacement responses out of the public detail cache", async () => {
+    const queryClient = new QueryClient();
+    const options = saveCatalogMutationOptions({} as CatalogsClient, queryClient);
+    const draft = { id: "1", name: "Private draft" } as Awaited<
+      ReturnType<CatalogsClient["create"]>
+    >;
+    await options.onSuccess?.(
+      { ...draft, listingStatus: "pending" },
+      {} as never,
+      undefined,
+      {} as never,
+    );
+    expect(queryClient.getQueryData(catalogKeys.detail("1"))).toBeUndefined();
+
+    const published = { ...draft, name: "Published" };
+    queryClient.setQueryData(catalogKeys.detail("1"), published);
+    await options.onSuccess?.(
+      { ...draft, submittedEditVersion: "9" },
+      {} as never,
+      undefined,
+      {} as never,
+    );
+    expect(queryClient.getQueryData(catalogKeys.detail("1"))).toEqual(published);
+  });
   it("invalidates catalog, Marketplace, map and quota projections after deletion", async () => {
     const queryClient = new QueryClient();
     const invalidate = vi.spyOn(queryClient, "invalidateQueries");

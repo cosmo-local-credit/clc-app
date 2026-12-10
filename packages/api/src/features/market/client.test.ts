@@ -51,6 +51,82 @@ function requestedInit(call = 0): RequestInit {
   return (fetchMock.mock.calls[call]?.[1] ?? {}) as RequestInit;
 }
 
+describe("getVoucherHolders", () => {
+  it("reads a private page with credentials, cancellation and exact raw amounts", async () => {
+    const page = {
+      symbol: "VOUCHER",
+      decimals: 6,
+      items: [
+        {
+          address: VALID_ROW.address,
+          balanceRaw: "184467440737095516170",
+          displayName: "Priscilah",
+          canMessage: true,
+          hasPublicProfile: true,
+        },
+      ],
+      nextCursor: "next-page",
+    };
+    fetchMock.mockResolvedValue(pageResponse(page));
+    const { signal } = new AbortController();
+
+    await expect(api.getVoucherHolders(VALID_ROW.address, undefined, signal)).resolves.toEqual(
+      page,
+    );
+    expect(new URL(requestedUrl()).pathname).toBe(`/api/v2/vouchers/${VALID_ROW.address}/holders`);
+    expect(new URL(requestedUrl()).search).toBe("");
+    expect(requestedInit()).toMatchObject({ credentials: "include", cache: "no-store", signal });
+
+    await api.getVoucherHolders(VALID_ROW.address, "opaque/+?", signal);
+    expect(new URL(requestedUrl(1)).searchParams.get("cursor")).toBe("opaque/+?");
+  });
+
+  it("rejects an incomplete or nonpositive holder payload", async () => {
+    fetchMock.mockResolvedValue(
+      pageResponse({
+        symbol: "VOUCHER",
+        decimals: 6,
+        items: [
+          {
+            address: VALID_ROW.address,
+            balanceRaw: "0",
+            displayName: null,
+            canMessage: false,
+            hasPublicProfile: false,
+          },
+        ],
+        nextCursor: null,
+      }),
+    );
+
+    await expect(api.getVoucherHolders(VALID_ROW.address)).rejects.toThrow();
+  });
+});
+
+describe("getVoucherHolderSignerProfiles", () => {
+  it("reads only public reference fields through the private cancellable holder route", async () => {
+    const safe = "0xAbC0000000000000000000000000000000000456";
+    const profile = { address: VALID_ROW.address, username: "public-signer", avatarUrl: null };
+    fetchMock.mockResolvedValue(
+      pageResponse({ profiles: [{ ...profile, privateField: "hidden" }] }),
+    );
+    const { signal } = new AbortController();
+
+    await expect(
+      api.getVoucherHolderSignerProfiles(VALID_ROW.address, safe, signal),
+    ).resolves.toEqual([profile]);
+    expect(new URL(requestedUrl()).pathname).toBe(
+      `/api/v2/vouchers/${VALID_ROW.address}/holders/${safe}/profiles`,
+    );
+    expect(requestedInit()).toMatchObject({
+      method: "GET",
+      credentials: "include",
+      cache: "no-store",
+      signal,
+    });
+  });
+});
+
 describe("getMarketVouchers request", () => {
   it("builds the first-page URL", async () => {
     fetchMock.mockResolvedValue(pageResponse({ vouchers: [], first: 0, last: 0 }));
@@ -542,8 +618,15 @@ describe("getMarketVoucher", () => {
     expect(requestedInit(1).credentials).toBe("omit");
   });
 
-  it("strips legacy contact fields from the public voucher response", async () => {
-    fetchMock.mockResolvedValue(detailResponse(DETAIL_ROW));
+  it("strips contact fields and private capabilities from the public voucher response", async () => {
+    fetchMock.mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          ok: true,
+          result: { voucher: { ...DETAIL_ROW, canViewHolders: true }, canViewHolders: true },
+        }),
+      ),
+    );
 
     const voucher = await api.getMarketVoucher(DETAIL_ROW.address);
 
@@ -565,10 +648,18 @@ describe("getMarketVoucher", () => {
       lng: 38.235115,
       kind: "goods",
     });
+    expect(voucher).not.toHaveProperty("canViewHolders");
   });
 
   it("loads the complete authenticated voucher info without sharing the public cache", async () => {
-    fetchMock.mockResolvedValue(detailResponse(DETAIL_ROW));
+    fetchMock.mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          ok: true,
+          result: { voucher: DETAIL_ROW, listingStatus: "pending", canViewHolders: true },
+        }),
+      ),
+    );
     const controller = new AbortController();
 
     const voucher = await api.getVoucherInfo(DETAIL_ROW.address, controller.signal);
@@ -577,6 +668,8 @@ describe("getMarketVoucher", () => {
       email: "issuer@example.org",
       phone: "+254700000000",
       website: "https://example.org",
+      listingStatus: "pending",
+      canViewHolders: true,
     });
     expect(requestedUrl()).toBe(`https://api.test/api/v2/vouchers/${DETAIL_ROW.address}/info`);
     expect(requestedInit()).toMatchObject({
@@ -584,6 +677,26 @@ describe("getMarketVoucher", () => {
       credentials: "include",
       signal: controller.signal,
     });
+  });
+
+  it("preserves a private denial and leaves the capability absent on older responses", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          ok: true,
+          result: { voucher: DETAIL_ROW, canViewHolders: false },
+        }),
+      ),
+    );
+    fetchMock.mockResolvedValueOnce(detailResponse(DETAIL_ROW));
+
+    await expect(api.getVoucherInfo(DETAIL_ROW.address)).resolves.toHaveProperty(
+      "canViewHolders",
+      false,
+    );
+    await expect(api.getVoucherInfo(DETAIL_ROW.address)).resolves.not.toHaveProperty(
+      "canViewHolders",
+    );
   });
 
   it("rejects authenticated voucher info without a usable address", async () => {

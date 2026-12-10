@@ -1,6 +1,8 @@
 import type { ManagerClosure } from "@clc/core/features/account-retirement/logic";
 import type { CatalogFilter } from "@clc/core/features/catalog/logic";
 import type { MarketBoundingBox } from "@clc/core/features/catalog/nearby";
+import { publicProfileIdentitySchema } from "@clc/core/features/public-profiles/logic";
+import { listingStatusSchema, type ListingStatus } from "@clc/core/features/regions/logic";
 import {
   type MarketKind,
   type MarkerColor,
@@ -9,6 +11,7 @@ import {
   isMarkerColor,
   isMarkerIcon,
 } from "@clc/core/features/markers/logic";
+import { z } from "zod";
 
 import type { HttpClient } from "../../client/http-client";
 import { appendMarketBounds } from "../../lib/catalog-bounds";
@@ -56,6 +59,10 @@ export type MarketVoucher = {
 export type MarketVoucherDetail = {
   /** Set while the managing account is scheduled to close, or has closed. */
   managerClosure?: ManagerClosure;
+  /** Present only on protected management reads. */
+  listingStatus?: ListingStatus;
+  /** Private staff capability, never inferred from the public detail response. */
+  canViewHolders?: boolean;
   id: string;
   chainId: number | null;
   address: HexAddress;
@@ -171,6 +178,7 @@ export type BackendMarketVoucherDetail = BackendMarketVoucher &
     bannerUrl: string | null;
     tags: unknown;
     active: boolean | null;
+    listingStatus: unknown;
   }>;
 
 /**
@@ -268,6 +276,35 @@ type BackendFilteredMarketVoucherPage = BackendMarketVoucherPage & {
 
 export type MarketClient = ReturnType<typeof createMarketClient>;
 
+const voucherHolderSchema = z.object({
+  address: z.custom<HexAddress>(
+    (value) => typeof value === "string" && /^0x[0-9a-fA-F]{40}$/.test(value),
+  ),
+  balanceRaw: z
+    .string()
+    .max(78)
+    .regex(/^[1-9][0-9]*$/),
+  displayName: z.string().nullable(),
+  holderKind: z.enum(["account", "pool", "multisig", "address"]).optional(),
+  canMessage: z.boolean(),
+  hasPublicProfile: z.boolean(),
+  hasPublicSignerProfiles: z.boolean().optional(),
+});
+
+const voucherHoldersPageSchema = z.object({
+  symbol: z.string(),
+  decimals: z.number().int().min(0).max(255),
+  items: z.array(voucherHolderSchema).max(20),
+  nextCursor: z.string().min(1).max(512).nullable(),
+});
+
+const voucherHolderSignerProfilesSchema = z.object({
+  profiles: z.array(publicProfileIdentitySchema),
+});
+
+export type VoucherHolder = z.infer<typeof voucherHolderSchema>;
+export type VoucherHoldersPage = z.infer<typeof voucherHoldersPageSchema>;
+
 /**
  * Per-read overrides for the public voucher detail.
  *
@@ -353,13 +390,52 @@ export function createMarketClient(http: HttpClient, options: CreateMarketClient
     },
 
     async getVoucherInfo(address: string, signal?: AbortSignal): Promise<MarketVoucherDetail> {
-      const result = await http.request<{ voucher?: BackendMarketVoucherDetail | null }>(
-        `/api/v2/vouchers/${encodeURIComponent(address)}/info`,
-        { method: "GET", cache: "no-store", signal },
-      );
+      const result = await http.request<{
+        voucher?: BackendMarketVoucherDetail | null;
+        listingStatus?: unknown;
+        canViewHolders?: unknown;
+      }>(`/api/v2/vouchers/${encodeURIComponent(address)}/info`, {
+        method: "GET",
+        cache: "no-store",
+        signal,
+      });
       const voucher = normalizeMarketVoucherDetail(result.voucher);
       if (!voucher) throw new Error("Voucher info response did not include a valid address.");
-      return voucher;
+      const listing = listingStatusSchema.safeParse(
+        result.listingStatus ?? result.voucher?.listingStatus,
+      );
+      return {
+        ...voucher,
+        ...(listing.success ? { listingStatus: listing.data } : {}),
+        ...(typeof result.canViewHolders === "boolean"
+          ? { canViewHolders: result.canViewHolders }
+          : {}),
+      };
+    },
+
+    async getVoucherHolders(
+      address: string,
+      cursor?: string,
+      signal?: AbortSignal,
+    ): Promise<VoucherHoldersPage> {
+      const query = cursor ? `?${new URLSearchParams({ cursor })}` : "";
+      const result = await http.request<unknown>(
+        `/api/v2/vouchers/${encodeURIComponent(address)}/holders${query}`,
+        { method: "GET", credentials: "include", cache: "no-store", signal },
+      );
+      return voucherHoldersPageSchema.parse(result);
+    },
+
+    async getVoucherHolderSignerProfiles(
+      address: string,
+      safeAddress: string,
+      signal?: AbortSignal,
+    ) {
+      const result = await http.request<unknown>(
+        `/api/v2/vouchers/${encodeURIComponent(address)}/holders/${encodeURIComponent(safeAddress)}/profiles`,
+        { method: "GET", credentials: "include", cache: "no-store", signal },
+      );
+      return voucherHolderSignerProfilesSchema.parse(result).profiles;
     },
 
     /**
@@ -370,19 +446,29 @@ export function createMarketClient(http: HttpClient, options: CreateMarketClient
       address: string,
       profile: VoucherProfileUpdate,
       signal?: AbortSignal,
-    ): Promise<MarketVoucherDetail> {
-      const result = await http.request<{ voucher?: BackendMarketVoucherDetail | null }>(
-        `/api/v2/vouchers/${encodeURIComponent(address)}/profile`,
-        {
-          method: "PUT",
-          cache: "no-store",
-          signal,
-          body: JSON.stringify(serializeVoucherProfileUpdate(profile)),
-        },
-      );
+    ): Promise<MarketVoucherDetail & { submittedEditVersion?: string }> {
+      const result = await http.request<{
+        voucher?: BackendMarketVoucherDetail | null;
+        listingStatus?: unknown;
+        submittedEditVersion?: unknown;
+      }>(`/api/v2/vouchers/${encodeURIComponent(address)}/profile`, {
+        method: "PUT",
+        cache: "no-store",
+        signal,
+        body: JSON.stringify(serializeVoucherProfileUpdate(profile)),
+      });
       const voucher = normalizeMarketVoucherDetail(result.voucher);
       if (!voucher) throw new Error("Voucher update response did not include a valid address.");
-      return voucher;
+      const listing = listingStatusSchema.safeParse(
+        result.listingStatus ?? result.voucher?.listingStatus,
+      );
+      return {
+        ...voucher,
+        ...(listing.success ? { listingStatus: listing.data } : {}),
+        ...(typeof result.submittedEditVersion === "string"
+          ? { submittedEditVersion: result.submittedEditVersion }
+          : {}),
+      };
     },
 
     async getFilteredMarketVouchers(

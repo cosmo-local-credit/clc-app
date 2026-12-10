@@ -1,9 +1,11 @@
 import { viewportToBoundingBoxes } from "@clc/api/features/market/client";
 import { withCredit } from "#/lib/navigation/pool-search";
 import { wantDetailQueryOptions } from "@clc/api/features/wants/queries";
+import { myRegionOverlayQueryOptions } from "@clc/api/features/regions/queries";
 import { canonicalMarketBounds } from "@clc/core/features/catalog/nearby";
 import { EMPTY_CATALOG_FILTER } from "@clc/core/features/catalog/logic";
 import type { MarketMapKind } from "@clc/core/features/market-map/logic";
+import { isRegionalAdminRole } from "@clc/core/features/users/roles";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -15,8 +17,10 @@ import { MarketEmptyMessage } from "#/components/market-empty-message";
 import { Button } from "#/components/ui/button";
 import type { MapSheetSnap } from "#/components/ui/map-sheet";
 import { useVoucherSheetSnap } from "#/components/vouchers/voucher-sheet";
+import { useAuthStatus } from "#/features/auth/hooks/use-auth-status";
 import { useAuthProfile } from "#/features/auth/hooks/use-profile";
 import { useStorageOwner } from "#/features/auth/hooks/use-storage-owner";
+import { regionsClient } from "#/lib/api/regions";
 import {
   CAMERA_RANK,
   REAL_FIX_ZOOM,
@@ -83,6 +87,14 @@ export function useMarketScreen({
   alsoClear?: () => void;
 }) {
   const { t } = useLingui();
+  const { isAuthenticated: signedIn, session } = useAuthStatus();
+  const regionViewer =
+    signedIn &&
+    session &&
+    isRegionalAdminRole(session.role) &&
+    (session.accountLifecycle ?? "ACTIVE") === "ACTIVE"
+      ? session.address
+      : "";
   const {
     camera: automaticCamera,
     realFix,
@@ -170,6 +182,9 @@ export function useMarketScreen({
     !savedCamera &&
     !automaticCamera &&
     isResolvingInitialCamera;
+  const regionOverlay = useQuery(
+    myRegionOverlayQueryOptions(regionsClient, cameraBootstrapPending ? "" : regionViewer),
+  );
 
   // A link that names an output voucher is explicit: a remembered tag set must not join it.
   const storageOwner = useStorageOwner();
@@ -452,6 +467,7 @@ export function useMarketScreen({
     realFix,
     userLocation,
     locationOwner,
+    assignedRegions: regionViewer && !regionOverlay.isError ? regionOverlay.data : undefined,
     locations,
     activeKinds,
     exactBounds: area?.boxes ?? [],

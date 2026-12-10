@@ -20,6 +20,7 @@ import type { ResolvedRecipientAddress } from "#/components/wallet/recipient-add
 import { BackChevron } from "#/components/wallet/wallet-kit";
 import { useSendDraft } from "#/features/wallet/hooks/use-send-draft";
 import { useSendPayment } from "#/features/wallet/hooks/use-send-payment";
+import type { SendSwapReturn } from "#/features/wallet/send-receipt-search";
 import { cn } from "#/lib/utils";
 import { TokenPickerSheet } from "./token-picker-sheet";
 
@@ -29,7 +30,9 @@ export function SendAmountPage({
   recipientLabel: recipientLabelProp,
   amount: seededAmount,
   returnPool,
-}: {
+  returnSwapTrackingId,
+  returnSwapCredit,
+}: SendSwapReturn & {
   token?: string;
   recipient?: string;
   recipientLabel?: string;
@@ -63,6 +66,8 @@ export function SendAmountPage({
       recipient: recipientProp,
       recipientLabel: recipientLabelProp,
       returnPool,
+      returnSwapTrackingId,
+      returnSwapCredit,
     },
     query: recipient?.address ?? "",
     recipient,
@@ -101,9 +106,7 @@ export function SendAmountPage({
               <RecipientIdentityLabel address={recipientAddress} />
             )}
           </div>
-          {/* Changing the recipient leaves the deposit: `returnPool` is not
-              carried, because a send to someone else should end on the wallet
-              rather than on a pool it never reached. */}
+          {/* Changing the recipient leaves the original deposit or redemption. */}
           <Button
             variant="link"
             tap

@@ -12,6 +12,7 @@ import {
 } from "react-icons/ri";
 import { AuthenticatedDetailsGate } from "#/components/auth/authenticated-details-gate";
 import { ResourceOwnerContact } from "#/components/messaging/resource-owner-contact";
+import { ResourceListingPanel } from "#/components/regions/resource-listing-panel";
 import { Button } from "#/components/ui/button";
 import { LocationMap } from "#/components/ui/location-map.lazy";
 import { TagBadge } from "#/components/ui/tag-badge";
@@ -59,6 +60,8 @@ export function WantDetail({
           </div>
         </header>
       ) : null}
+
+      <ResourceListingPanel kind="want" resourceRef={want.id} />
 
       {want.tags.length ? (
         <div className="flex flex-wrap gap-1.5">

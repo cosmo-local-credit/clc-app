@@ -18,6 +18,14 @@ const mocks = vi.hoisted(() => ({
   account: { address: undefined as string | undefined },
 }));
 
+// Listing preview has its own query lifecycle tests. These flow fixtures
+// exercise the existing form paths in an Automatic region.
+vi.mock("#/components/regions/pool-listing-preview", () => ({
+  usePoolListingPreview: () => ({ ready: true, required: false, query: {} }),
+  useVoucherListingPreview: () => ({ ready: true, required: false, query: {} }),
+  PoolListingPreviewNotice: () => null,
+}));
+
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
   useCanGoBack: () => false,

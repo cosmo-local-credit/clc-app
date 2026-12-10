@@ -9,6 +9,7 @@ const VIEWER = "0x2a986F40d29fc7e1Bded626542d4b8f1Ca0A82f6";
 const mocks = vi.hoisted(() => ({
   unread: vi.fn(),
   adminCounts: vi.fn(),
+  listingReviewCount: vi.fn(),
   enabled: { value: true },
   auth: {
     isAuthenticated: true,
@@ -30,6 +31,9 @@ vi.mock("#/lib/api/messaging", () => ({
 vi.mock("#/features/wallet/hooks/use-activity-unseen", () => ({
   useActivityUnseen: () => ({ count: 2 }),
 }));
+vi.mock("#/lib/api/regions", () => ({
+  regionsClient: { listingReviewCount: mocks.listingReviewCount },
+}));
 
 import { useActivityCounts } from "./use-activity-counts";
 
@@ -46,6 +50,7 @@ beforeEach(() => {
   mocks.enabled.value = true;
   mocks.auth = { isAuthenticated: true, address: VIEWER, session: undefined };
   mocks.unread.mockResolvedValue({ direct: 3, requests: 1, helpdesk: 2 });
+  mocks.listingReviewCount.mockResolvedValue(0);
 });
 
 describe("useActivityCounts", () => {
@@ -53,7 +58,14 @@ describe("useActivityCounts", () => {
     mocks.unread.mockResolvedValue({ direct: 3, requests: 1, helpdesk: 2 });
     const { result } = render();
     await waitFor(() => expect(result.current.total).toBe(8));
-    expect(result.current).toEqual({ transactions: 2, messages: 4, helpdesk: 2, total: 8 });
+    expect(result.current).toEqual({
+      transactions: 2,
+      messages: 4,
+      notifications: 0,
+      helpdesk: 2,
+      total: 8,
+    });
+    expect(mocks.listingReviewCount).not.toHaveBeenCalled();
   });
 
   it("counts only transactions while the unread read is pending or failed", async () => {
@@ -66,7 +78,9 @@ describe("useActivityCounts", () => {
 
   it("reads nothing with messaging off or for a guest", () => {
     mocks.enabled.value = false;
+    mocks.auth.session = { address: VIEWER, role: "REGIONAL_ADMIN" };
     expect(render().result.current.total).toBe(2);
+    expect(mocks.listingReviewCount).not.toHaveBeenCalled();
     mocks.enabled.value = true;
     mocks.auth = { isAuthenticated: false, address: undefined, session: undefined };
     expect(render().result.current.total).toBe(2);
@@ -84,7 +98,26 @@ describe("useActivityCounts", () => {
     const { result } = render(true);
 
     await waitFor(() => expect(result.current.helpdesk).toBe(5));
-    expect(result.current).toEqual({ transactions: 2, messages: 4, helpdesk: 5, total: 11 });
+    expect(result.current).toEqual({
+      transactions: 2,
+      messages: 4,
+      notifications: 0,
+      helpdesk: 5,
+      total: 11,
+    });
     expect(mocks.unread).toHaveBeenCalledTimes(1);
+  });
+
+  it("includes the scoped actionable review count and drops it when reviewer status is lost", async () => {
+    mocks.auth.session = { address: VIEWER, role: "REGIONAL_ADMIN" };
+    mocks.listingReviewCount.mockResolvedValue(6);
+    const { result, rerender } = render();
+    await waitFor(() => expect(result.current.total).toBe(14));
+    expect(result.current.notifications).toBe(6);
+    expect(mocks.listingReviewCount).toHaveBeenCalledExactlyOnceWith(expect.any(AbortSignal));
+    mocks.auth.session = { address: VIEWER, role: "USER" };
+    rerender();
+    expect(result.current.notifications).toBe(0);
+    expect(result.current.total).toBe(8);
   });
 });

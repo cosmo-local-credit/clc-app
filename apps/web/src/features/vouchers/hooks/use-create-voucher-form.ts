@@ -22,6 +22,7 @@ import { toast } from "sonner";
 import { getAddress } from "viem";
 import { useConnection } from "wagmi";
 
+import { useVoucherListingPreview } from "#/components/regions/pool-listing-preview";
 import { useAuthProfile } from "#/features/auth/hooks/use-profile";
 import { type PendingImageImport, useImageImport } from "#/features/images/use-image-import";
 import {
@@ -211,6 +212,7 @@ export function useCreateVoucherForm({
   // prefilled form differs from it from its first render, so a layout switch
   // after Next has dropped the params still carries it.
   const [baseline] = useState(() => (linked ? VOUCHER_FORM_DEFAULTS : pristine));
+  const review = useRef<ReturnType<typeof useVoucherListingPreview> | null>(null);
   const form = useForm({
     // A draft carried over a view swap is newer than a retry snapshot: it holds
     // what was typed since, so it goes on top.
@@ -236,6 +238,8 @@ export function useCreateVoucherForm({
         toast.error(t`Connect your wallet before publishing.`);
         return;
       }
+      const currentListing = review.current;
+      if (currentListing?.required && !currentListing.ready) return;
       const check = await suggestedSymbol.confirm(value.name, value.symbol.trim());
       if (!check.ok) {
         reportSymbolConflict();
@@ -253,10 +257,12 @@ export function useCreateVoucherForm({
         decimals: "6",
       });
       setDraft(parsed);
+      const listingPolicyVersion = currentListing?.query.data?.policyVersion;
       try {
         const result = await deployVoucher.mutateAsync({
           ...toVoucherDeployPayload(parsed, getAddress(address)),
           displaySymbol: parsed.symbol,
+          ...(listingPolicyVersion ? { listingPolicyVersion } : {}),
         });
         viewDraft.clear();
         // The opening supply rides along in the URL so the receipt can mint it
@@ -266,6 +272,11 @@ export function useCreateVoucherForm({
           destination: `/vouchers/create/receipt?trackingId=${encodeURIComponent(result.trackingId)}&mintAmount=${encodeURIComponent(parsed.supply.trim())}`,
         });
       } catch (error) {
+        if (error instanceof BackendApiError && error.code === "LISTING_POLICY_CHANGED") {
+          toast.info(t`The listing requirement changed. Review it and try again.`);
+          void currentListing?.query.refetch();
+          return;
+        }
         // The availability check is advisory, so a name free when the user left
         // step 1 can be taken by the time they publish. Say which field is
         // wrong and put them back in front of it rather than leaving a raw
@@ -294,6 +305,9 @@ export function useCreateVoucherForm({
       }
     },
   });
+  const listingPlace = useStore(form.store, (state) => state.values.location);
+  const listing = useVoucherListingPreview(address ?? "", listingPlace, step === "review");
+  review.current = listing;
 
   // Everything the issuer already told us about themselves during onboarding is
   // the same thing this form asks for again, so it starts filled in. Only an
@@ -487,6 +501,7 @@ export function useCreateVoucherForm({
 
   return {
     form,
+    listing,
     usage,
     /** The issuer may not create another voucher, or usage could not be read. */
     blocked: usage.isError || !usage.data?.vouchers.canCreate,

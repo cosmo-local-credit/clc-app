@@ -29,6 +29,7 @@ export function MarketPage({
     cameraBootstrapPending,
     realFix,
     userLocation,
+    assignedRegions,
     locations,
     isFetching,
     tagFacets,
@@ -77,6 +78,7 @@ export function MarketPage({
             fitBounds={null}
             cameraScope={locationOwner}
             userLocation={userLocation}
+            assignedRegions={assignedRegions}
             onSelectLocation={handleSelectLocation}
             onDeselect={closeSelection}
             onUserPan={handleUserPan}

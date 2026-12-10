@@ -2,6 +2,7 @@ import { infiniteQueryOptions, mutationOptions, queryOptions } from "@tanstack/r
 import type { QueryClient } from "@tanstack/react-query";
 import { marketplaceKeys } from "../marketplace/queries";
 import { resourceLimitKeys } from "../resource-limits/queries";
+import { listingReviewKeys } from "../regions/queries";
 import type { WantWrite } from "@clc/core/features/wants/logic";
 import type { WantsClient, WantsParams } from "./client";
 import { creditScopeKey } from "../credit-router/queries";
@@ -174,6 +175,9 @@ export function saveWantMutationOptions(
         queryClient.invalidateQueries({ queryKey: marketplaceKeys.all }),
         queryClient.invalidateQueries({ queryKey: resourceLimitKeys.all }),
       ]);
+      if (want.listingStatus === "pending" || want.submittedEditVersion) {
+        void queryClient.invalidateQueries({ queryKey: listingReviewKeys.all });
+      }
     },
   });
 }

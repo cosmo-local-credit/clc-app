@@ -1,5 +1,6 @@
 import { createRelayerClient } from "@clc/api/features/relayer/client";
 import { formatOfferingDisplayPrice } from "@clc/core/features/market/logic";
+import { isUnlisted } from "@clc/core/features/regions/logic";
 import { voucherMintAmountSchema } from "@clc/core/features/vouchers/logic";
 import { formatTokenAmount, parseTokenAmount } from "@clc/core/features/wallet/logic";
 import { useLingui } from "@lingui/react/macro";
@@ -56,8 +57,10 @@ export function useVoucherDeploymentReceipt({
   );
   const contract = contractQuery.data;
   const confirmed = contract?.status === "CONFIRMED" && contract.address !== null;
+  const unlisted = isUnlisted(contract?.listingStatus);
+  const awaitingReview = contract?.listingStatus === "pending";
   const voucherDetail = useMarketVoucherDetail(
-    confirmed && !draft ? (contract?.address ?? undefined) : undefined,
+    confirmed && !draft && !unlisted ? (contract?.address ?? undefined) : undefined,
   );
 
   const [supply, setSupplyValue] = useState(mintAmount ?? "");
@@ -269,6 +272,11 @@ export function useVoucherDeploymentReceipt({
     phase,
     failureMessage,
     contract,
+    listing: {
+      unlisted,
+      tone: awaitingReview ? ("pending" as const) : ("error" as const),
+      label: awaitingReview ? t`Pending listing approval` : t`Listing denied`,
+    },
     draft,
     voucherDetail: voucherDetail.data,
     decimals,
@@ -297,7 +305,11 @@ export function useVoucherDeploymentReceipt({
     primaryAction,
     publishedSupply,
     publishedSupplyValue,
-    exit,
+    viewVoucher: () => {
+      if (contract?.address) {
+        exit(`/vouchers/${contract.address}?from=vouchers${unlisted ? "&review=true" : ""}`);
+      }
+    },
     copyValue,
   };
 }

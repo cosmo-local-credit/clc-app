@@ -14,6 +14,29 @@ msgstr ""
 "Plural-Forms: \n"
 "POT-Creation-Date: \n"
 
+#: apps/web/src/components/vouchers/voucher-holders.tsx:149
+msgid "Balances may lag behind the blockchain."
+msgstr "De getoonde saldi kunnen achterlopen op de blockchain."
+
+#: apps/web/src/components/vouchers/voucher-holders.tsx:246
+msgid "Couldn't load voucher holders."
+msgstr "De voucherhouders konden niet worden geladen."
+
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:204
+#: apps/web/src/desktop/vouchers/detail/voucher-section-nav.tsx:38
+#: apps/web/src/desktop/vouchers/voucher-desk.tsx:317
+msgid "Holders"
+msgstr "Houders"
+
+#: apps/web/src/components/vouchers/voucher-holders.tsx:142
+msgid "No indexed holder balances yet."
+msgstr "Er zijn nog geen saldi van houders geïndexeerd."
+
+#: apps/web/src/components/vouchers/voucher-holders.tsx:43
+#: apps/web/src/components/vouchers/voucher-holders.tsx:87
+msgid "View holders"
+msgstr "Houders bekijken"
+
 #. js-lingui-explicit-id
 #: apps/web/src/features/pools/ui/pools-page.tsx:144
 msgid "{count, plural, one {# pool} other {# pools}}"
@@ -93,6 +116,20 @@ msgstr "{0, plural, one {# verzoek voor buitengebruikstelling wacht nog op "
 "beoordeling.} other {# verzoeken voor buitengebruikstelling wachten nog "
 "op beoordeling.}}"
 
+#. placeholder {0}: positiveTokenCount ?? 0
+#: apps/web/src/components/retirement/retirement-balance-summary.tsx:48
+msgid "{0, plural, one {This pool holds # known voucher type with a positive "
+"balance.} other {This pool holds # known voucher types with positive "
+"balances.}}"
+msgstr "{0, plural, one {Dit fonds bevat # bekend type waardebon met een positief saldo.} other {Dit fonds bevat # bekende typen waardebonnen met een positief saldo.}}"
+
+#. placeholder {0}: positiveTokenCount ?? 0
+#: apps/web/src/components/retirement/retirement-balance-summary.tsx:42
+msgid "{0, plural, one {Your pool holds # known voucher type with a positive "
+"balance.} other {Your pool holds # known voucher types with positive "
+"balances.}}"
+msgstr "{0, plural, one {Uw fonds bevat # bekend type waardebon met een positief saldo.} other {Uw fonds bevat # bekende typen waardebonnen met een positief saldo.}}"
+
 #. placeholder {0}: selected.symbol
 #. placeholder {1}: pool.name
 #: apps/web/src/features/pools/hooks/use-pool-voucher-editor.tsx:513
@@ -109,6 +146,12 @@ msgstr "{0} beschikbaar krediet"
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:465
 #~ msgid "{0} can be held, sent and redeemed."
 #~ msgstr "{0} kan worden bewaard, verzonden en ingewisseld."
+
+#. placeholder {0}: contract.symbol
+#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:100
+#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:93
+msgid "{0} deployed"
+msgstr "{0} is geïmplementeerd"
 
 #. placeholder {0}: voucher.name
 #: apps/web/src/components/vouchers/voucher-contract-actions-panel.tsx:460
@@ -135,16 +178,15 @@ msgstr "Kosten in {0} geïnd."
 
 #. placeholder {0}: contract.name
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:148
-#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:124
+#: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:265
+#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:125
+#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:242
 msgid "{0} is deployed"
 msgstr "{0} is geïmplementeerd"
 
 #. placeholder {0}: contract.name
-#. placeholder {0}: contract.symbol
-#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:99
-#: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:256
-#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:92
-#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:233
+#: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:267
+#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:244
 msgid "{0} is live"
 msgstr "{0} is actief"
 
@@ -297,12 +339,12 @@ msgstr "{count, plural, one {# nieuw} other {# nieuw}}"
 #~ "weergegeven.}}"
 
 #: apps/web/src/components/retirement/retirement-request-form.tsx:82
-msgid "{count, plural, one {Your pool holds # known voucher type with a "
-"positive balance.} other {Your pool holds # known voucher types with "
-"positive balances.}}"
-msgstr "{count, plural, one {Uw fonds bevat # bekend type waardebon met een "
-"positief saldo.} other {Uw fonds bevat # bekende typen waardebonnen met "
-"positieve saldi.}}"
+#~ msgid "{count, plural, one {Your pool holds # known voucher type with a "
+#~ "positive balance.} other {Your pool holds # known voucher types with "
+#~ "positive balances.}}"
+#~ msgstr "{count, plural, one {Uw fonds bevat # bekend type waardebon met een "
+#~ "positief saldo.} other {Uw fonds bevat # bekende typen waardebonnen met "
+#~ "positieve saldi.}}"
 
 #: apps/web/src/desktop/account/multisig-settings-desk.tsx:275
 #: apps/web/src/features/home/ui/multisig-settings-section.tsx:251
@@ -400,6 +442,23 @@ msgstr "{withdrawable} {0} beschikbaar. Kosten die voor inning worden "
 #: apps/web/src/components/messaging/resource-owner-contact.tsx:209
 msgid "+{0} more"
 msgstr "+{0} meer"
+
+#: apps/web/src/components/regions/listing-notifications.tsx:120
+msgid "<0>{username}</0> proposed changes to <1>{name}</1> in {regionName}."
+msgstr "<0>{username}</0> heeft wijzigingen voorgesteld voor <1>{name}</1> in {regionName}."
+
+#: apps/web/src/components/regions/listing-notifications.tsx:125
+msgid "<0>{username}</0> proposed changes to <1>{name}</1>."
+msgstr "<0>{username}</0> heeft wijzigingen voorgesteld voor <1>{name}</1>."
+
+#: apps/web/src/components/regions/listing-notifications.tsx:143
+msgid "<0>{username}</0> requested approval to list <1>{name}</1> in "
+"{regionName}."
+msgstr "<0>{username}</0> heeft goedkeuring aangevraagd om <1>{name}</1> in {regionName} te publiceren."
+
+#: apps/web/src/components/regions/listing-notifications.tsx:149
+msgid "<0>{username}</0> requested approval to list <1>{name}</1>."
+msgstr "<0>{username}</0> heeft goedkeuring aangevraagd om <1>{name}</1> te publiceren."
 
 #: apps/web/src/components/auth/authenticated-details-gate.tsx:66
 msgid "<0>Sign in</0> for more information."
@@ -739,7 +798,7 @@ msgid "Add a message or choose profile details"
 msgstr "Voeg een bericht toe of kies profielgegevens"
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:110
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:396
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:408
 msgid "Add a message or place an order"
 msgstr "Een bericht toevoegen of een bestelling plaatsen"
 
@@ -761,7 +820,7 @@ msgid "Add a pool"
 msgstr "Een fonds toevoegen"
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:112
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:398
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:410
 msgid "Add a private message"
 msgstr "Een privébericht toevoegen"
 
@@ -870,15 +929,15 @@ msgstr "Toegevoegd aan catalogus"
 
 #: apps/web/src/components/wallet/transfer-details-sheet.tsx:221
 #: apps/web/src/components/wallet/transfer-details-sheet.tsx:226
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:287
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:298
 #: apps/web/src/features/wallet/ui/recent-recipient-row.tsx:28
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:256
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:268
 #: apps/web/src/features/wallet/ui/send-recipient-page.tsx:176
 msgid "Address"
 msgstr "Adres"
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:569
-#: apps/web/src/desktop/wallet/send-desk.tsx:574
+#: apps/web/src/desktop/wallet/send-desk.tsx:580
+#: apps/web/src/desktop/wallet/send-desk.tsx:585
 #: apps/web/src/features/wallet/ui/address-book-sheet.tsx:42
 #: apps/web/src/features/wallet/ui/send-recipient-page.tsx:170
 msgid "Address book"
@@ -891,8 +950,8 @@ msgstr "Adresboek"
 #: apps/web/src/desktop/wallet/cash-desk.tsx:31
 #: apps/web/src/desktop/wallet/receive-desk.tsx:47
 #: apps/web/src/desktop/wallet/receive-desk.tsx:99
-#: apps/web/src/desktop/wallet/send-desk.tsx:332
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:187
+#: apps/web/src/desktop/wallet/send-desk.tsx:336
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:198
 #: apps/web/src/desktop/wallet/send-review-dialog.tsx:90
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:273
 #: apps/web/src/features/home/ui/settings-page.tsx:213
@@ -970,6 +1029,10 @@ msgstr "Alle opgebouwde <0>{symbol}</0>"
 msgid "All pools"
 msgstr "Alle fondsen"
 
+#: apps/web/src/components/regions/listing-notifications.tsx:292
+msgid "All resources"
+msgstr "Alle bronnen"
+
 #: apps/web/src/components/reviews/voucher-reviews-panel.tsx:198
 #~ msgid "All reviews · newest first"
 #~ msgstr "Alle beoordelingen · nieuwste eerst"
@@ -1027,10 +1090,10 @@ msgstr "Controleer vóór het verzenden altijd of de token en het netwerk "
 #: apps/web/src/desktop/safe/safe-pending-desk.tsx:179
 #: apps/web/src/desktop/safe/safe-pending-desk.tsx:188
 #: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:113
-#: apps/web/src/desktop/wallet/send-desk.tsx:217
-#: apps/web/src/desktop/wallet/send-desk.tsx:224
-#: apps/web/src/desktop/wallet/send-desk.tsx:341
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:164
+#: apps/web/src/desktop/wallet/send-desk.tsx:221
+#: apps/web/src/desktop/wallet/send-desk.tsx:228
+#: apps/web/src/desktop/wallet/send-desk.tsx:345
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:175
 #: apps/web/src/desktop/wallet/send-review-dialog.tsx:69
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:264
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:267
@@ -1043,10 +1106,10 @@ msgstr "Controleer vóór het verzenden altijd of de token en het netwerk "
 #: apps/web/src/features/pools/ui/pool-controls-panel.tsx:405
 #: apps/web/src/features/safe/ui/safe-pending-sheet.tsx:183
 #: apps/web/src/features/safe/ui/safe-pending-sheet.tsx:193
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:87
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:176
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:318
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:200
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:92
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:186
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:344
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:212
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:239
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:491
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:599
@@ -1060,9 +1123,9 @@ msgid "Amount exceeds your balance"
 msgstr "Het bedrag is hoger dan uw saldo"
 
 #: apps/web/src/desktop/pools/pool-swap-column.tsx:349
-#: apps/web/src/desktop/wallet/send-desk.tsx:287
+#: apps/web/src/desktop/wallet/send-desk.tsx:291
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:188
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:227
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:237
 msgid "Amount exceeds your balance"
 msgstr "Het bedrag is hoger dan uw saldo"
 
@@ -1179,6 +1242,20 @@ msgstr "Vereiste goedkeuringen"
 msgid "Approve {0}"
 msgstr "{0} goedkeuren"
 
+#: apps/web/src/components/regions/pool-listing-review.tsx:132
+#: apps/web/src/components/regions/resource-listing-panel.tsx:287
+msgid "Approve changes"
+msgstr "Wijzigingen goedkeuren"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:132
+#: apps/web/src/components/regions/resource-listing-panel.tsx:287
+msgid "Approve listing"
+msgstr "Vermelding goedkeuren"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:184
+msgid "Approve this Pool’s listing?"
+msgstr "De vermelding van dit fonds goedkeuren?"
+
 #: apps/web/src/components/messaging/resource-context-card.tsx:215
 #: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:699
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:62
@@ -1224,6 +1301,10 @@ msgstr "Stel Support al uw vragen."
 msgid "Ask to talk again"
 msgstr "Vragen om weer te praten"
 
+#: apps/web/src/components/regions/my-regions.tsx:72
+msgid "Assigned regions"
+msgstr "Toegewezen regio’s"
+
 #. placeholder {0}: symbolOf(labels, output)
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:348
 #~ msgid "At least <0>{maxOut} {0}</0>"
@@ -1232,6 +1313,10 @@ msgstr "Vragen om weer te praten"
 #: apps/web/src/features/credit/ui/credit-route-capacity.tsx:56
 msgid "At least <0>{maxOut} {outSymbol}</0>"
 msgstr "Ten minste <0>{maxOut} {outSymbol}</0>"
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:505
+msgid "Attachments"
+msgstr "Bijlagen"
 
 #: apps/web/src/features/home/ui/report-page.tsx:528
 #~ msgid "Author"
@@ -1309,8 +1394,8 @@ msgstr "Terug naar de helpdesk"
 msgid "Back to market"
 msgstr "Terug naar de markt"
 
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:296
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:267
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:307
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:279
 msgid "Back to pool"
 msgstr "Terug naar het fonds"
 
@@ -1329,14 +1414,14 @@ msgstr "Tas"
 #: apps/web/src/desktop/credit/get-desk.tsx:274
 #: apps/web/src/desktop/pools/pool-swap-column.tsx:168
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:101
-#: apps/web/src/desktop/wallet/send-desk.tsx:311
+#: apps/web/src/desktop/wallet/send-desk.tsx:315
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:226
 #: apps/web/src/features/key-rotation/ui/rotation-labels.ts:16
 msgid "Balance"
 msgstr "Saldo"
 
 #. placeholder {0}: payment.maxAmount
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:133
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:143
 msgid "Balance {0}"
 msgstr "Saldo {0}"
 
@@ -1347,13 +1432,18 @@ msgid "Balance {tokenBalance}"
 msgstr "Saldo {tokenBalance}"
 
 #. placeholder {0}: selectedToken.amount
-#: apps/web/src/desktop/wallet/send-desk.tsx:247
+#: apps/web/src/desktop/wallet/send-desk.tsx:251
 msgid "Balance <0>{0}</0>"
 msgstr "Saldo <0>{0}</0>"
 
 #: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:141
 msgid "Balance unavailable"
 msgstr "Saldo niet beschikbaar"
+
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:29
+#: apps/web/src/components/regions/resource-listing-panel.tsx:501
+msgid "Banner"
+msgstr "Banner"
 
 #: apps/web/src/components/profile/public-profile-fields.tsx:23
 #: apps/web/src/desktop/account/profile-desk.tsx:255
@@ -1379,7 +1469,7 @@ msgstr "Biodiversiteit"
 msgid "Block"
 msgstr "Blokkeren"
 
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:183
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:269
 msgid "Block number"
 msgstr "Bloknummer"
 
@@ -1468,37 +1558,40 @@ msgstr "Toegang tot de camera geweigerd."
 #: apps/web/src/components/auth/sign-in-panel.tsx:167
 #: apps/web/src/components/auth/sign-in-panel.tsx:280
 #: apps/web/src/components/nfc-card-prompt.tsx:117
+#: apps/web/src/components/regions/pool-listing-review.tsx:207
+#: apps/web/src/components/regions/pool-listing-review.tsx:245
+#: apps/web/src/components/regions/resource-listing-panel.tsx:459
 #: apps/web/src/components/reviews/review-editor.tsx:148
 #: apps/web/src/components/ui/photo-source-picker.tsx:128
 #: apps/web/src/components/vouchers/offering-editor-sheet.tsx:263
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:434
+#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:459
 #: apps/web/src/desktop/account/profile-desk.tsx:457
-#: apps/web/src/desktop/account/settings-desk.tsx:189
-#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:185
+#: apps/web/src/desktop/account/settings-desk.tsx:203
+#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:183
 #: apps/web/src/desktop/credit/review-dialog.tsx:154
 #: apps/web/src/desktop/messaging/thread-menu-desk.tsx:208
 #: apps/web/src/desktop/onboarding/sign-in-desk.tsx:365
 #: apps/web/src/desktop/onboarding/sign-in-desk.tsx:434
 #: apps/web/src/desktop/onboarding/sign-in-desk.tsx:465
-#: apps/web/src/desktop/pools/detail/pool-profile-desk.tsx:55
+#: apps/web/src/desktop/pools/detail/pool-profile-desk.tsx:70
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:97
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:247
 #: apps/web/src/desktop/pools/pool-swap-column.tsx:142
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:640
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:400
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:468
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:541
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:884
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:401
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:469
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:542
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:908
 #: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:606
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:489
-#: apps/web/src/desktop/wallet/send-review-dialog.tsx:118
+#: apps/web/src/desktop/wallet/send-review-dialog.tsx:146
 #: apps/web/src/desktop/wants/want-form-desk.tsx:402
 #: apps/web/src/features/auth/ui/profile-username-section.tsx:175
 #: apps/web/src/features/catalogs/ui/catalog-form.tsx:181
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:734
-#: apps/web/src/features/home/ui/settings-page.tsx:167
+#: apps/web/src/features/home/ui/settings-page.tsx:177
 #: apps/web/src/features/messaging/ui/thread-menu-sheet.tsx:239
-#: apps/web/src/features/pools/ui/pool-profile-editor-sheet.tsx:120
+#: apps/web/src/features/pools/ui/pool-profile-editor-sheet.tsx:144
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:380
 #: apps/web/src/features/pools/ui/pool-voucher-sheet.tsx:288
 #: apps/web/src/features/pools/ui/pool-voucher-sheet.tsx:530
@@ -1506,9 +1599,9 @@ msgstr "Toegang tot de camera geweigerd."
 #: apps/web/src/features/safe/ui/safe-rejection-control.tsx:85
 #: apps/web/src/features/wallet/ui/address-book-sheet.tsx:73
 #: apps/web/src/features/wallet/ui/collect-page.tsx:231
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:357
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:396
 #: apps/web/src/features/wallet/ui/token-picker-sheet.tsx:88
-#: apps/web/src/routes/__root.tsx:386
+#: apps/web/src/routes/__root.tsx:385
 msgid "Cancel"
 msgstr "Annuleren"
 
@@ -1568,10 +1661,11 @@ msgstr "Contant geld"
 msgid "Cash services aren't available on {0}."
 msgstr "Contante diensten zijn niet beschikbaar op {0}."
 
-#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:234
+#: apps/web/src/components/regions/listing-notifications.tsx:107
+#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:206
 #: apps/web/src/desktop/market/market-bits.tsx:76
 #: apps/web/src/desktop/shell/command-palette.tsx:87
-#: apps/web/src/features/home/ui/marketplace-page.tsx:431
+#: apps/web/src/features/home/ui/marketplace-page.tsx:445
 msgid "Catalog"
 msgstr "Catalogus"
 
@@ -1582,6 +1676,10 @@ msgstr "Catalogus verwijderd."
 #: apps/web/src/features/catalogs/hooks/use-catalog-form.ts:130
 msgid "Catalog limit reached. Ask an administrator to increase your allowance."
 msgstr "Cataloguslimiet bereikt. Vraag een beheerder om je limiet te verhogen."
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:512
+msgid "Catalog members"
+msgstr "Catalogusinhoud"
 
 #: apps/web/src/desktop/catalogs/catalog-desk.tsx:53
 #: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:43
@@ -1606,13 +1704,14 @@ msgstr "Catalogus:"
 #: apps/web/src/components/account-retirement/retire-account-section.tsx:166
 #: apps/web/src/components/market-bar.tsx:190
 #: apps/web/src/components/market-bar.tsx:269
-#: apps/web/src/components/profile/public-profile-content.tsx:44
+#: apps/web/src/components/profile/public-profile-content.tsx:97
 #: apps/web/src/components/profile/public-profile-fields.tsx:36
+#: apps/web/src/components/regions/listing-notifications.tsx:253
 #: apps/web/src/components/resource-usage.tsx:116
 #: apps/web/src/desktop/market/market-layers.tsx:37
 #: apps/web/src/desktop/shell/crumbs.tsx:30
 #: apps/web/src/desktop/shell/sidebar.tsx:209
-#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:36
+#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:43
 #: apps/web/src/features/catalogs/ui/catalogs-page.tsx:30
 msgid "Catalogs"
 msgstr "Catalogi"
@@ -1668,6 +1767,19 @@ msgstr "Gebruikersnaam wijzigen"
 #~ msgid "Changes how the voucher is shown. The deployed contract keeps its name."
 #~ msgstr "Wijzigt hoe de waardebon wordt weergegeven. Het geïmplementeerde "
 #~ "contract behoudt zijn naam."
+
+#: apps/web/src/features/pools/hooks/use-pool-profile-form.ts:126
+msgid "Changes submitted for listing review."
+msgstr "Wijzigingen ter beoordeling ingediend."
+
+#: apps/web/src/components/regions/pool-listing-preview.tsx:109
+msgid "Changes to this Pool’s public listing may need approval."
+msgstr "Wijzigingen aan de openbare vermelding van dit fonds hebben mogelijk goedkeuring nodig."
+
+#: apps/web/src/components/regions/pool-listing-preview.tsx:104
+msgid "Changes to this Pool’s public listing may need approval. The current "
+"listing stays visible during review."
+msgstr "Wijzigingen aan de openbare vermelding van dit fonds hebben mogelijk goedkeuring nodig. De huidige vermelding blijft tijdens de beoordeling zichtbaar."
 
 #: apps/web/src/features/wallet/ui/collect-page.tsx:227
 msgid "Charge this card {amountText}"
@@ -1743,7 +1855,8 @@ msgstr "Beschikbaarheid controleren…"
 msgid "Checking balance…"
 msgstr "Saldo controleren…"
 
-#: apps/web/src/components/retirement/retirement-request-form.tsx:51
+#: apps/web/src/components/regions/resource-listing-panel.tsx:403
+#: apps/web/src/components/retirement/retirement-request-form.tsx:46
 msgid "Checking balances…"
 msgstr "Saldi controleren…"
 
@@ -1767,8 +1880,19 @@ msgstr "Controleren of er al een gesprek is…"
 msgid "Checking how this pool prices vouchers…"
 msgstr "Controleren hoe dit fonds waardebonnen waardeert…"
 
+#: apps/web/src/components/regions/pool-listing-preview.tsx:93
+msgid "Checking listing requirements…"
+msgstr "Vermeldingsvereisten nagaan…"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:75
+#: apps/web/src/components/regions/resource-listing-panel.tsx:71
+#: apps/web/src/components/regions/resource-listing-panel.tsx:279
+#: apps/web/src/components/regions/resource-listing-route.tsx:63
+msgid "Checking listing review…"
+msgstr "Status van de beoordeling controleren…"
+
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:42
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:317
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:329
 msgid "Checking message availability…"
 msgstr "Beschikbaarheid van berichten controleren…"
 
@@ -1781,7 +1905,7 @@ msgstr "Beschikbaarheid van berichten controleren…"
 #~ msgstr "Controleren of dit apparaat meldingen ondersteunt."
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:88
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:364
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:376
 msgid "Checking order availability…"
 msgstr "Beschikbaarheid van bestellingen controleren…"
 
@@ -1839,6 +1963,10 @@ msgstr "Uw sessie wordt gecontroleerd…"
 #: apps/web/src/features/home/ui/settings-page.tsx:272
 msgid "Checking…"
 msgstr "Controleren…"
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:419
+msgid "Choose a different voucher symbol"
+msgstr "Kies een ander waardebonsymbool"
 
 #. js-lingui-explicit-id
 #: apps/web/src/lib/validation-i18n.ts:325
@@ -1908,6 +2036,8 @@ msgid "Choose a unit of account"
 msgstr "Kies een rekeneenheid"
 
 #. js-lingui-explicit-id
+#: apps/web/src/desktop/pools/pool-swap-column.tsx:523
+#: apps/web/src/features/pools/ui/pool-swap-page.tsx:495
 #: apps/web/src/lib/validation-i18n.ts:315
 msgid "Choose a voucher"
 msgstr "Kies een waardebon"
@@ -2061,24 +2191,25 @@ msgid "Clear search"
 msgstr "Zoekopdracht wissen"
 
 #: apps/web/src/components/introduction/introduction.tsx:179
+#: apps/web/src/components/regions/pool-edit-draft.tsx:68
 #: apps/web/src/components/ui/dialog.tsx:76
 #: apps/web/src/components/ui/dialog.tsx:77
 #: apps/web/src/components/ui/sheet.tsx:93
 #: apps/web/src/components/ui/sheet.tsx:94
-#: apps/web/src/components/vouchers/voucher-sheet.tsx:118
-#: apps/web/src/components/vouchers/voucher-sheet.tsx:264
-#: apps/web/src/components/wants/want-sheet.tsx:73
-#: apps/web/src/components/wants/want-sheet.tsx:104
-#: apps/web/src/components/wants/want-sheet.tsx:116
+#: apps/web/src/components/vouchers/voucher-sheet.tsx:119
+#: apps/web/src/components/vouchers/voucher-sheet.tsx:266
+#: apps/web/src/components/wants/want-sheet.tsx:75
+#: apps/web/src/components/wants/want-sheet.tsx:106
+#: apps/web/src/components/wants/want-sheet.tsx:118
 #: apps/web/src/desktop/account/multisig-settings-desk.tsx:126
 #: apps/web/src/desktop/catalogs/catalog-member-picker-desk.tsx:66
 #: apps/web/src/desktop/pools/detail/pool-side-panel.tsx:103
-#: apps/web/src/desktop/posts/post-desk.tsx:514
+#: apps/web/src/desktop/posts/post-desk.tsx:524
 #: apps/web/src/desktop/safe/safe-pending-desk.tsx:56
 #: apps/web/src/desktop/ui/inspector.tsx:107
 #: apps/web/src/desktop/vouchers/detail/voucher-dialog.tsx:56
-#: apps/web/src/desktop/wants/want-place-desk.tsx:61
-#: apps/web/src/features/home/ui/report-page.tsx:292
+#: apps/web/src/desktop/wants/want-place-desk.tsx:66
+#: apps/web/src/features/home/ui/report-page.tsx:299
 #: apps/web/src/features/safe/ui/safe-pending-sheet.tsx:141
 msgid "Close"
 msgstr "Sluiten"
@@ -2195,6 +2326,10 @@ msgstr "Gemeenschappelijke ruimtes"
 #~ msgid "Community vouchers and their details."
 #~ msgstr "Gemeenschapswaardebonnen en hun gegevens."
 
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:44
+msgid "Compare map pins"
+msgstr "Kaartmarkeringen vergelijken"
+
 #. placeholder {0}: info.signers.length
 #: apps/web/src/components/safe/recipient-owner-notice.tsx:33
 msgid "Compatible multisig, {0} signers"
@@ -2227,6 +2362,7 @@ msgstr "Rond de melding op uw telefoon af."
 msgid "Complete your profile"
 msgstr "Voltooi uw profiel"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:446
 #: apps/web/src/desktop/credit/review-dialog.tsx:161
 #: apps/web/src/desktop/safe/safe-pending-desk.tsx:282
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:725
@@ -2260,9 +2396,29 @@ msgid "Confirm and publish"
 msgstr "Bevestigen en publiceren"
 
 #: apps/web/src/desktop/wallet/send-review-dialog.tsx:110
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:348
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:387
 msgid "Confirm and send"
 msgstr "Bevestigen en verzenden"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:193
+#: apps/web/src/components/regions/resource-listing-panel.tsx:440
+msgid "Confirm approval"
+msgstr "Goedkeuring bevestigen"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:177
+#: apps/web/src/components/regions/resource-listing-panel.tsx:414
+msgid "Confirm approval of my own listing"
+msgstr "Goedkeuring van mijn eigen vermelding bevestigen"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:191
+#: apps/web/src/components/regions/resource-listing-panel.tsx:442
+msgid "Confirm denial"
+msgstr "Afwijzing bevestigen"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:237
+#: apps/web/src/components/regions/resource-listing-panel.tsx:444
+msgid "Confirm discard"
+msgstr "Verwerpen bevestigen"
 
 #: apps/web/src/desktop/credit/review-dialog.tsx:56
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:691
@@ -2283,7 +2439,7 @@ msgid "Confirm retirement"
 msgstr "Buitengebruikstelling bevestigen"
 
 #: apps/web/src/desktop/wallet/send-review-dialog.tsx:62
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:310
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:326
 msgid "Confirm send"
 msgstr "Verzending bevestigen"
 
@@ -2301,6 +2457,7 @@ msgstr "Bevestig met uw passkey. Uw oude kaart werkt daarna op geen enkel "
 "apparaat meer om aan te melden."
 
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:67
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:287
 #: apps/web/src/components/wallet/transfer-details-sheet.tsx:75
 #: apps/web/src/desktop/activity/transactions-desk.tsx:340
 #: apps/web/src/desktop/activity/transactions-desk.tsx:761
@@ -2309,14 +2466,13 @@ msgstr "Bevestig met uw passkey. Uw oude kaart werkt daarna op geen enkel "
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:280
 #: apps/web/src/desktop/safe/safe-pending-desk.tsx:262
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:361
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:105
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:202
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:107
 #: apps/web/src/features/pools/hooks/use-pool-deployment-receipt.ts:46
 #: apps/web/src/features/pools/ui/pool-activity-details-sheet.tsx:72
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:257
 #: apps/web/src/features/safe/ui/safe-pending-sheet.tsx:261
 #: apps/web/src/features/wallet/ui/collect-page.tsx:435
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:232
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:244
 msgid "Confirmed"
 msgstr "Bevestigd"
 
@@ -2477,6 +2633,10 @@ msgstr "Website voor contact"
 msgid "Contact Website"
 msgstr "Website voor contact"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:495
+msgid "Content"
+msgstr "Inhoud"
+
 #: apps/web/src/desktop/account/sign-in-card-settings-desk.tsx:55
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:515
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:870
@@ -2535,11 +2695,13 @@ msgstr "Contract"
 
 #: apps/web/src/components/vouchers/voucher-about.tsx:66
 #: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:99
-#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:109
+#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:117
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:101
-#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:113
+#: apps/web/src/desktop/wallet/send-review-dialog.tsx:98
+#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:119
 #: apps/web/src/features/pools/ui/pool-info-panel.tsx:45
-#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:91
+#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:92
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:354
 msgid "Contract address"
 msgstr "Contractadres"
 
@@ -2649,8 +2811,8 @@ msgid "Copy receipt"
 msgstr "Ontvangstbewijs kopiëren"
 
 #: apps/web/src/desktop/pools/detail/pool-activity-detail-desk.tsx:163
-#: apps/web/src/desktop/wallet/send-desk.tsx:331
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:186
+#: apps/web/src/desktop/wallet/send-desk.tsx:335
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:197
 #: apps/web/src/desktop/wallet/send-review-dialog.tsx:89
 msgid "Copy recipient address"
 msgstr "Adres van ontvanger kopiëren"
@@ -2664,22 +2826,22 @@ msgstr "Adres van afzender kopiëren"
 msgid "Copy supply creation transaction hash"
 msgstr "Hash van voorraadaanmaaktransactie kopiëren"
 
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:189
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:274
 msgid "Copy tracking ID"
 msgstr "Tracking-ID kopiëren"
 
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:106
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:265
 #: apps/web/src/desktop/activity/transactions-desk.tsx:717
 #: apps/web/src/desktop/pools/detail/pool-activity-detail-desk.tsx:178
 #: apps/web/src/desktop/pools/pool-receipt-desk.tsx:125
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:255
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:201
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:212
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:669
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:177
 #: apps/web/src/features/pools/ui/pool-activity-details-sheet.tsx:169
 #: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:126
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:244
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:215
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:227
 msgid "Copy transaction hash"
 msgstr "Transactiehash kopiëren"
 
@@ -2715,6 +2877,10 @@ msgstr "Cosmo-Local Credit helpt mensen en organisaties om goederen en diensten 
 #: apps/web/src/features/key-rotation/ui/rotation-labels.ts:22
 msgid "Could not be moved"
 msgstr "Kon niet worden overgezet"
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:372
+msgid "Could not check balances."
+msgstr "De saldi konden niet worden nagegaan."
 
 #: apps/web/src/components/retirement/retirement-request-form.tsx:56
 msgid "Could not check balances. Try again before submitting your request."
@@ -2791,18 +2957,27 @@ msgid "Couldn't check for a conversation."
 msgstr "Er kon niet worden gecontroleerd of er al een gesprek is."
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:60
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:326
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:338
 msgid "Couldn't check message availability."
 msgstr "De beschikbaarheid van berichten kon niet worden gecontroleerd."
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:134
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:374
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:386
 msgid "Couldn't check order availability."
 msgstr "De beschikbaarheid van bestellingen kon niet worden gecontroleerd."
+
+#: apps/web/src/components/regions/pool-listing-preview.tsx:75
+msgid "Couldn’t check the listing requirement."
+msgstr "De vermeldingsvereiste kon niet worden gecontroleerd."
 
 #: apps/web/src/features/safe/hooks/use-report-write-error.ts:58
 msgid "Couldn't check the multisig queue. Try again."
 msgstr "De multisigwachtrij kon niet worden gecontroleerd. Probeer het opnieuw."
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:63
+#: apps/web/src/components/regions/resource-listing-route.tsx:68
+msgid "Couldn’t check this listing’s review."
+msgstr "De status van deze beoordeling kon niet worden gecontroleerd."
 
 #: apps/web/src/desktop/market/market-notices.tsx:173
 #: apps/web/src/features/pools/ui/pools-page.tsx:252
@@ -2849,8 +3024,8 @@ msgstr "Kopiëren mislukt"
 #: apps/web/src/desktop/wallet/receive-desk.tsx:42
 #: apps/web/src/desktop/wallet/receive-desk.tsx:49
 #: apps/web/src/desktop/wallet/receive-desk.tsx:100
-#: apps/web/src/desktop/wallet/send-desk.tsx:333
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:188
+#: apps/web/src/desktop/wallet/send-desk.tsx:337
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:199
 #: apps/web/src/desktop/wallet/send-review-dialog.tsx:91
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:268
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:274
@@ -2939,15 +3114,15 @@ msgstr "Hash van voorraadaanmaaktransactie kon niet worden gekopieerd"
 #: apps/web/src/desktop/pools/pool-receipt-desk.tsx:130
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:168
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:174
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:203
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:214
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:671
 #: apps/web/src/features/pools/hooks/use-pool-activity-details.ts:55
 #: apps/web/src/features/pools/hooks/use-pool-activity-details.ts:61
 #: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:128
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:179
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:185
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:138
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:144
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:150
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:156
 msgid "Couldn't copy transaction hash"
 msgstr "Transactiehash kon niet worden gekopieerd"
 
@@ -3009,7 +3184,7 @@ msgstr "De afbeelding kon niet worden geïmporteerd"
 #: apps/web/src/desktop/activity/transactions-desk.tsx:647
 #: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:1081
 #: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:153
-#: apps/web/src/desktop/wallet/send-desk.tsx:542
+#: apps/web/src/desktop/wallet/send-desk.tsx:553
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:483
 #: apps/web/src/features/home/ui/activity-page.tsx:219
 #: apps/web/src/features/pools/ui/pool-activity-panel.tsx:85
@@ -3028,12 +3203,13 @@ msgstr "Niet alle resultaten in dit gebied konden worden geladen."
 msgid "Couldn't load catalog items."
 msgstr "Catalogusitems konden niet worden geladen."
 
+#: apps/web/src/components/catalogs/catalog-refresh-error.tsx:14
 #: apps/web/src/components/catalogs/my-catalog-section.tsx:58
 #: apps/web/src/desktop/catalogs/catalog-create-desk.tsx:47
-#: apps/web/src/desktop/catalogs/catalog-desk.tsx:55
-#: apps/web/src/desktop/wallet/wallet-catalogs.tsx:46
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:64
+#: apps/web/src/desktop/wallet/wallet-catalogs.tsx:44
 #: apps/web/src/features/catalogs/ui/catalog-create-page.tsx:32
-#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:45
+#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:53
 #: apps/web/src/features/catalogs/ui/catalogs-page.tsx:117
 msgid "Couldn't load catalogs."
 msgstr "Catalogi konden niet worden geladen."
@@ -3062,6 +3238,10 @@ msgstr "De kredietlimieten konden niet worden geladen."
 #~ msgid "Couldn't load holdings."
 #~ msgstr "De tegoeden konden niet worden geladen."
 
+#: apps/web/src/components/regions/listing-notifications.tsx:270
+msgid "Couldn’t load listing reviews."
+msgstr "De beoordelingen konden niet worden geladen."
+
 #: apps/web/src/desktop/market/market-list-desk.tsx:99
 #: apps/web/src/features/home/ui/marketplace-page.tsx:167
 #: apps/web/src/features/home/ui/marketplace-page.tsx:228
@@ -3080,6 +3260,7 @@ msgstr "De berichten konden niet worden geladen."
 msgid "Couldn't load more"
 msgstr "Meer resultaten konden niet worden geladen"
 
+#: apps/web/src/features/safe/ui/safe-pending-overlay.tsx:51
 #: apps/web/src/features/safe/ui/safe-queue-notice.tsx:25
 msgid "Couldn't load multisig proposals."
 msgstr "De multisigvoorstellen konden niet worden geladen."
@@ -3159,6 +3340,10 @@ msgstr "Ontvangers konden niet worden geladen."
 msgid "Couldn't load resource limits."
 msgstr "Resourcelimieten konden niet worden geladen."
 
+#: apps/web/src/components/regions/listing-notifications.tsx:196
+msgid "Couldn’t load retired resources."
+msgstr "De buiten gebruik gestelde bronnen konden niet worden geladen."
+
 #: apps/web/src/components/reviews/voucher-reviews-panel.tsx:69
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:123
 msgid "Couldn't load reviews."
@@ -3185,6 +3370,10 @@ msgstr "De helpdesk kon niet worden geladen."
 #: apps/web/src/desktop/activity/transactions-desk.tsx:913
 msgid "Couldn't load the private attachment."
 msgstr "De privébijlage kon niet worden geladen."
+
+#: apps/web/src/components/regions/pool-edit-draft.tsx:44
+msgid "Couldn’t load the proposed listing."
+msgstr "De voorgestelde vermelding kon niet worden geladen."
 
 #: apps/web/src/desktop/wants/want-form-desk.tsx:86
 #: apps/web/src/features/wants/ui/want-form-page.tsx:35
@@ -3235,8 +3424,8 @@ msgstr "Deze waardebon kon niet worden geladen."
 msgid "Couldn't load this Want."
 msgstr "Dit verzoek kon niet worden geladen."
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:266
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:141
+#: apps/web/src/desktop/wallet/send-desk.tsx:270
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:151
 msgid "Couldn't load tokens"
 msgstr "De tokens konden niet worden geladen"
 
@@ -3268,14 +3457,15 @@ msgstr "Waardebonnen konden niet worden geladen"
 
 #: apps/web/src/components/account-retirement/recovery-page.tsx:152
 #: apps/web/src/components/account-retirement/recovery-page.tsx:194
-#: apps/web/src/components/wants/want-detail.tsx:230
+#: apps/web/src/components/wants/want-detail.tsx:233
 #: apps/web/src/desktop/pools/detail/pool-manage-desk.tsx:253
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:156
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:175
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:324
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:430
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:544
-#: apps/web/src/desktop/wants/want-place-desk.tsx:292
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:331
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:445
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:559
+#: apps/web/src/desktop/wants/want-place-desk.tsx:303
 #: apps/web/src/features/home/ui/wallet-page.tsx:191
 #: apps/web/src/features/home/ui/wallet-page.tsx:209
 #: apps/web/src/features/pools/ui/pool-controls-panel.tsx:298
@@ -3409,6 +3599,11 @@ msgstr "De fondsgegevens konden niet worden opgeslagen."
 msgid "Couldn't save the voucher details."
 msgstr "De gegevens van de waardebon konden niet worden opgeslagen."
 
+#: apps/web/src/components/regions/pool-listing-review.tsx:265
+#: apps/web/src/components/regions/resource-listing-panel.tsx:467
+msgid "Couldn’t save this listing decision. Refresh the review and try again."
+msgstr "De beslissing kon niet worden opgeslagen. Vernieuw de beoordeling en probeer het opnieuw."
+
 #: apps/web/src/features/wants/hooks/use-want-form.ts:234
 #: apps/web/src/features/wants/hooks/use-want-form.ts:288
 msgid "Couldn't save this Want. Try again."
@@ -3471,7 +3666,7 @@ msgid "Couldn't send. Your message is kept; send it again."
 msgstr "Verzenden mislukt. Uw bericht is bewaard; verzend het opnieuw."
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:197
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:494
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:506
 msgid "Couldn't share this message."
 msgstr "Dit bericht kon niet worden gedeeld."
 
@@ -3615,6 +3810,11 @@ msgstr "Fonds aanmaken"
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:218
 msgid "Create supply"
 msgstr "Voorraad aanmaken"
+
+#: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:172
+#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:134
+msgid "Create the first supply for this voucher."
+msgstr "Maak de eerste voorraad van deze waardebon aan."
 
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:171
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:132
@@ -3936,6 +4136,16 @@ msgstr "Verzoek verwijderen"
 msgid "Deleting…"
 msgstr "Verwijderen…"
 
+#: apps/web/src/components/regions/pool-listing-review.tsx:141
+#: apps/web/src/components/regions/resource-listing-panel.tsx:290
+msgid "Deny changes"
+msgstr "Wijzigingen afwijzen"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:141
+#: apps/web/src/components/regions/resource-listing-panel.tsx:290
+msgid "Deny listing"
+msgstr "Vermelding afwijzen"
+
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:163
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:146
 msgid "Deployed"
@@ -3944,6 +4154,11 @@ msgstr "Geïmplementeerd"
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:273
 msgid "Deployment"
 msgstr "Uitrol"
+
+#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:105
+#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:99
+msgid "Deployment confirmed"
+msgstr "Uitrol bevestigd"
 
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:253
 msgid "Deployment transaction"
@@ -3993,17 +4208,19 @@ msgid "Describe your pool"
 msgstr "Beschrijf uw fonds"
 
 #: apps/web/src/components/paper-wallet/paper-wallet-customizer.tsx:52
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:22
+#: apps/web/src/components/regions/resource-listing-panel.tsx:494
 #: apps/web/src/components/vouchers/offering-editor-sheet.tsx:146
-#: apps/web/src/components/wants/want-detail.tsx:124
-#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:81
+#: apps/web/src/components/wants/want-detail.tsx:127
+#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:79
 #: apps/web/src/desktop/onboarding/paper-wallet-desk.tsx:119
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:313
 #: apps/web/src/desktop/pools/create/pool-step-desk.tsx:138
 #: apps/web/src/desktop/vouchers/create/details-step.tsx:138
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:56
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:57
 #: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:520
 #: apps/web/src/desktop/wants/want-form-desk.tsx:142
-#: apps/web/src/desktop/wants/want-place-desk.tsx:183
+#: apps/web/src/desktop/wants/want-place-desk.tsx:194
 #: apps/web/src/features/catalogs/ui/catalog-form.tsx:70
 #: apps/web/src/features/pools/ui/pool-details-rows.tsx:33
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:44
@@ -4027,9 +4244,9 @@ msgstr "Waardebonnen vernietigen"
 msgid "Destroying vouchers…"
 msgstr "Waardebonnen vernietigen…"
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:211
 #: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:94
 #: apps/web/src/desktop/ui/inspector.tsx:210
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:121
 msgid "Details"
 msgstr "Details"
 
@@ -4044,6 +4261,16 @@ msgstr "Routebeschrijving"
 msgid "Discard changes"
 msgstr "Wijzigingen verwerpen"
 
+#: apps/web/src/components/regions/pool-listing-review.tsx:258
+#: apps/web/src/components/regions/resource-listing-panel.tsx:307
+msgid "Discard proposed changes"
+msgstr "Voorgestelde wijzigingen verwerpen"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:228
+#: apps/web/src/components/regions/resource-listing-panel.tsx:354
+msgid "Discard these proposed changes? The current listing stays as it is."
+msgstr "Deze voorgestelde wijzigingen verwerpen? De huidige vermelding blijft ongewijzigd."
+
 #: apps/web/src/components/ui/toaster.tsx:65
 #: apps/web/src/desktop/wallet/wallet-profile-action.tsx:39
 #: apps/web/src/features/app-updates/ui/app-update-banner.tsx:131
@@ -4051,8 +4278,9 @@ msgstr "Wijzigingen verwerpen"
 msgid "Dismiss"
 msgstr "Negeren"
 
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:102
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:578
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:21
+#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:109
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:585
 #: apps/web/src/features/pools/ui/pool-profile-fields.tsx:45
 msgid "Display name"
 msgstr "Weergavenaam"
@@ -4072,13 +4300,13 @@ msgstr "De weergavenaam mag maximaal 120 tekens bevatten"
 #~ msgstr "Afstand"
 
 #: apps/web/src/components/introduction/introduction.tsx:185
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:173
 #: apps/web/src/desktop/onboarding/guide-dialog.tsx:39
 #: apps/web/src/desktop/onboarding/paper-wallet-desk.tsx:98
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:1091
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:351
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:408
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:296
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:219
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:307
 #: apps/web/src/features/key-rotation/ui/new-card-step.tsx:108
 #: apps/web/src/features/key-rotation/ui/passkeys-step.tsx:74
 #: apps/web/src/features/onboarding/ui/onboarding-wallet-step.tsx:240
@@ -4086,8 +4314,8 @@ msgstr "De weergavenaam mag maximaal 120 tekens bevatten"
 #: apps/web/src/features/pools/ui/pool-receive-sheet.tsx:80
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:341
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:391
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:267
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:636
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:279
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:648
 msgid "Done"
 msgstr "Gereed"
 
@@ -4173,7 +4401,7 @@ msgstr "Ecodorp"
 #: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:359
 #: apps/web/src/features/home/ui/report-page.tsx:85
 #: apps/web/src/features/posts/ui/my-posts-page.tsx:117
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:115
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:118
 msgid "Edit"
 msgstr "Bewerken"
 
@@ -4184,9 +4412,10 @@ msgstr "Bewerken"
 msgid "Edit catalog"
 msgstr "Catalogus bewerken"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:90
 #: apps/web/src/components/vouchers/voucher-contract-actions-panel.tsx:89
 #: apps/web/src/desktop/pools/detail/pool-manage-desk.tsx:101
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:105
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:106
 #: apps/web/src/features/pools/ui/pool-controls-panel.tsx:94
 msgid "Edit details"
 msgstr "Gegevens bewerken"
@@ -4286,7 +4515,7 @@ msgstr "Ouderen"
 #: apps/web/src/features/pools/ui/pool-details-rows.tsx:69
 #: apps/web/src/features/pools/ui/pool-info-panel.tsx:64
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:55
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:442
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:454
 msgid "Email"
 msgstr "E-mail"
 
@@ -4316,6 +4545,11 @@ msgstr "Meldingen inschakelen"
 #: apps/web/src/features/home/ui/notification-settings-section.tsx:55
 msgid "Enabling notifications…"
 msgstr "Meldingen inschakelen…"
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:509
+#: apps/web/src/components/regions/resource-listing-panel.tsx:511
+msgid "End date"
+msgstr "Einddatum"
 
 #: apps/web/src/lib/category-label.ts:12
 msgid "Endowments"
@@ -4546,7 +4780,7 @@ msgstr "Elk account krijgt een aanmeldkaart. Door {providerLabel} te koppelen, "
 "voegt u een andere manier toe om u aan te melden."
 
 #: apps/web/src/components/activity/routed-swap-activity.tsx:15
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:88
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:36
 msgid "Exchange failed"
 msgstr "Omwisseling mislukt"
 
@@ -4559,6 +4793,7 @@ msgstr "Wisselkoers"
 #~ msgid "Exchange rate relative to the default voucher ({unitSymbol})"
 #~ msgstr "Wisselkoers ten opzichte van de standaardwaardebon ({unitSymbol})"
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:38
 #: apps/web/src/features/credit/ui/credit-failure-notice.tsx:60
 msgid "Exchange unavailable"
 msgstr "Omwisselen niet beschikbaar"
@@ -4573,7 +4808,7 @@ msgid "Exchange would fail: {0}"
 msgstr "Omwisseling zou mislukken: {0}"
 
 #: apps/web/src/components/activity/routed-swap-activity.tsx:13
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:90
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:40
 msgid "Exchanged"
 msgstr "Omgewisseld"
 
@@ -4581,7 +4816,7 @@ msgstr "Omgewisseld"
 msgid "Exchanging"
 msgstr "Bezig met omwisselen"
 
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:92
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:42
 msgid "Exchanging…"
 msgstr "Bezig met omwisselen…"
 
@@ -4966,11 +5201,12 @@ msgstr "Gassaldo"
 msgid "Gathering"
 msgstr "Bijeenkomst"
 
-#: apps/web/src/components/vouchers/voucher-summary.tsx:332
-#: apps/web/src/components/vouchers/voucher-summary.tsx:337
-#: apps/web/src/desktop/credit/get-desk.tsx:98
-#: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:119
-#: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:129
+#: apps/web/src/components/vouchers/voucher-summary.tsx:342
+#: apps/web/src/components/vouchers/voucher-summary.tsx:347
+#: apps/web/src/desktop/credit/get-desk.tsx:104
+#: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:117
+#: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:128
+#: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:138
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:121
 msgid "Get"
 msgstr "Verkrijgen"
@@ -5060,12 +5296,13 @@ msgstr "Gezondheid"
 #: apps/web/src/components/messaging/activity-section-tabs.tsx:28
 #: apps/web/src/components/messaging/helpdesk-section.tsx:42
 #: apps/web/src/components/messaging/operator-helpdesk-section.tsx:81
-#: apps/web/src/desktop/account/settings-desk.tsx:77
-#: apps/web/src/desktop/account/settings-desk.tsx:82
+#: apps/web/src/components/regions/pool-listing-review.tsx:119
+#: apps/web/src/desktop/account/settings-desk.tsx:78
+#: apps/web/src/desktop/account/settings-desk.tsx:83
 #: apps/web/src/desktop/activity/activity-header.tsx:55
 #: apps/web/src/desktop/messaging/operator-helpdesk-desk.tsx:58
 #: apps/web/src/desktop/shell/sidebar.tsx:127
-#: apps/web/src/features/home/ui/settings-page.tsx:63
+#: apps/web/src/features/home/ui/settings-page.tsx:66
 #: apps/web/src/features/messaging/ui/thread-page.tsx:50
 msgid "Helpdesk"
 msgstr "Helpdesk"
@@ -5085,6 +5322,10 @@ msgstr "Verborgen tot herstel"
 #: apps/web/src/desktop/ui/full-value.tsx:93
 msgid "Hide full"
 msgstr "Ingekort weergeven"
+
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:44
+msgid "Hide map pins"
+msgstr "Kaartmarkeringen verbergen"
 
 #: apps/web/src/components/ui/password-input.tsx:24
 msgid "Hide password"
@@ -5225,6 +5466,7 @@ msgid "I have saved this key. If lost, my wallet cannot be recovered."
 msgstr "Ik heb deze sleutel opgeslagen. Als ik deze verlies, kan mijn "
 "portefeuille niet worden hersteld."
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:157
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:315
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:292
 msgid "I made a swap."
@@ -5258,16 +5500,16 @@ msgid "I sent {amountLabel} to {0}."
 msgstr "Ik heb {amountLabel} naar {0} verzonden."
 
 #: apps/web/src/components/wallet/transfer-details-sheet.tsx:218
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:254
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:266
 msgid "I sent {amountLabel} to {recipientLabel}."
 msgstr "Ik heb {amountLabel} naar {recipientLabel} verzonden."
 
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:284
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:295
 msgid "I sent {amountLabel} to {shareRecipient}."
 msgstr "Ik heb {amountLabel} naar {shareRecipient} verzonden."
 
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:285
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:255
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:296
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:267
 msgid "I sent a payment."
 msgstr "Ik heb een betaling verzonden."
 
@@ -5276,10 +5518,15 @@ msgstr "Ik heb een betaling verzonden."
 msgid "I swapped {sentLabel} for {amountLabel} in {poolName}."
 msgstr "Ik heb in {poolName} {sentLabel} omgewisseld voor {amountLabel}."
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:156
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:314
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:291
 msgid "I swapped {sentLabel} for {amountLabel}."
 msgstr "Ik heb {sentLabel} omgewisseld voor {amountLabel}."
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:397
+msgid "I understand that any remaining funds stay on chain."
+msgstr "Ik begrijp dat eventuele resterende tegoeden op de blockchain blijven staan."
 
 #: apps/web/src/components/account-retirement/retire-account-section.tsx:209
 msgid "I understand the closing date, the content that will be hidden, the "
@@ -5297,6 +5544,15 @@ msgstr "Locatie bepalen…"
 msgid "If shown, keep Open as Web App switched on, then tap Add."
 msgstr "Laat, indien weergegeven, 'Openen als webapp' ingeschakeld en tik "
 "vervolgens op 'Toevoegen'."
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:499
+#: apps/web/src/components/regions/resource-listing-panel.tsx:500
+msgid "Image"
+msgstr "Afbeelding"
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:502
+msgid "Images"
+msgstr "Afbeeldingen"
 
 #: apps/web/src/routes/__root.tsx:329
 #~ msgid "Import paper wallet?"
@@ -5503,9 +5759,9 @@ msgstr "Laat leeg om de marker van de vraag te tonen."
 msgid "Leave without saving?"
 msgstr "Vertrekken zonder op te slaan?"
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:259
 #: apps/web/src/desktop/credit/review-dialog.tsx:129
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:837
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:169
 msgid "Left in your wallet"
 msgstr "Resterend in uw portefeuille"
 
@@ -5714,6 +5970,39 @@ msgstr "Liquiditeit"
 msgid "List"
 msgstr "Lijst"
 
+#: apps/web/src/components/regions/pool-listing-review.tsx:104
+#: apps/web/src/components/regions/resource-listing-panel.tsx:260
+msgid "Listing approved"
+msgstr "Vermelding goedgekeurd"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:97
+#: apps/web/src/components/regions/resource-listing-panel.tsx:247
+#: apps/web/src/features/catalogs/hooks/use-add-to-catalog.ts:48
+#: apps/web/src/features/catalogs/hooks/use-catalog-member-picker.tsx:78
+#: apps/web/src/features/catalogs/hooks/use-catalog-members.ts:24
+#: apps/web/src/features/vouchers/hooks/use-voucher-profile-form.ts:127
+msgid "Listing changes awaiting approval"
+msgstr "Wijzigingen wachten op goedkeuring"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:95
+#: apps/web/src/components/regions/resource-listing-panel.tsx:253
+msgid "Listing changes denied"
+msgstr "Wijzigingen aan de vermelding afgewezen"
+
+#: apps/web/src/components/regions/listing-notifications.tsx:103
+msgid "Listing creator"
+msgstr "Aanmaker van de vermelding"
+
+#: apps/web/src/components/regions/listing-notifications.tsx:303
+msgid "Listing decisions"
+msgstr "Beslissingen over vermeldingen"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:102
+#: apps/web/src/components/regions/resource-listing-panel.tsx:255
+#: apps/web/src/features/vouchers/hooks/use-voucher-deployment-receipt.ts:278
+msgid "Listing denied"
+msgstr "Vermelding afgewezen"
+
 #: apps/web/src/features/vouchers/hooks/use-offering-form.ts:38
 msgid "Litre"
 msgstr "Liter"
@@ -5730,30 +6019,32 @@ msgstr "Eerdere berichten laden"
 #: apps/web/src/components/messaging/operator-helpdesk-section.tsx:96
 #: apps/web/src/components/messaging/post-requests-section.tsx:117
 #: apps/web/src/components/offerings/offerings-panel.tsx:246
-#: apps/web/src/components/profile/public-profile-content.tsx:178
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:393
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:528
+#: apps/web/src/components/profile/public-profile-content.tsx:275
+#: apps/web/src/components/regions/listing-notifications.tsx:236
+#: apps/web/src/components/regions/listing-notifications.tsx:329
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:397
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:532
 #: apps/web/src/components/vouchers/voucher-wants-panel.tsx:46
-#: apps/web/src/components/wants/want-detail.tsx:308
+#: apps/web/src/components/wants/want-detail.tsx:311
 #: apps/web/src/desktop/activity/transactions-desk.tsx:563
-#: apps/web/src/desktop/catalogs/catalog-desk.tsx:276
-#: apps/web/src/desktop/credit/get-desk.tsx:341
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:308
+#: apps/web/src/desktop/credit/get-desk.tsx:361
 #: apps/web/src/desktop/market/market-list-states.tsx:100
-#: apps/web/src/desktop/market/market-map-desk.tsx:253
+#: apps/web/src/desktop/market/market-map-desk.tsx:250
 #: apps/web/src/desktop/market/market-search-field.tsx:450
 #: apps/web/src/desktop/messaging/conversation-list-desk.tsx:115
 #: apps/web/src/desktop/messaging/operator-helpdesk-desk.tsx:119
 #: apps/web/src/desktop/pools/detail/pool-posts.tsx:128
-#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:93
-#: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:193
+#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:94
+#: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:197
 #: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:188
 #: apps/web/src/desktop/vouchers/detail/voucher-posts.tsx:169
 #: apps/web/src/desktop/vouchers/detail/voucher-wants.tsx:85
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:206
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:246
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:668
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:742
-#: apps/web/src/desktop/wants/want-place-desk.tsx:403
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:683
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:757
+#: apps/web/src/desktop/wants/want-place-desk.tsx:414
 #: apps/web/src/features/catalogs/ui/catalog-members.tsx:110
 #: apps/web/src/features/catalogs/ui/catalogs-page.tsx:157
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:223
@@ -5781,7 +6072,7 @@ msgstr "Laden"
 #: apps/web/src/desktop/pools/detail/pool-activity-detail-desk.tsx:223
 #: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:1077
 #: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:145
-#: apps/web/src/desktop/wallet/send-desk.tsx:536
+#: apps/web/src/desktop/wallet/send-desk.tsx:547
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:480
 #: apps/web/src/features/home/ui/activity-page.tsx:214
 #: apps/web/src/features/home/ui/activity-page.tsx:263
@@ -5790,7 +6081,7 @@ msgstr "Laden"
 msgid "Loading activity…"
 msgstr "Activiteit laden…"
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:579
+#: apps/web/src/desktop/wallet/send-desk.tsx:590
 #: apps/web/src/features/wallet/ui/address-book-sheet.tsx:48
 msgid "Loading address book…"
 msgstr "Adresboek laden…"
@@ -5835,6 +6126,10 @@ msgstr "Helpdesk laden…"
 msgid "Loading holdings…"
 msgstr "Tegoeden laden…"
 
+#: apps/web/src/components/regions/listing-notifications.tsx:309
+msgid "Loading listing reviews…"
+msgstr "Beoordelingen laden…"
+
 #: apps/web/src/components/ui/location-picker.tsx:132
 #: apps/web/src/components/ui/location-picker.tsx:151
 #: apps/web/src/components/wants/want-detail.tsx:97
@@ -5843,6 +6138,10 @@ msgstr "Tegoeden laden…"
 #: apps/web/src/desktop/wants/want-place-desk.tsx:131
 msgid "Loading location map"
 msgstr "Locatiekaart laden"
+
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:61
+msgid "Loading map…"
+msgstr "Kaart laden…"
 
 #: apps/web/src/desktop/market/market-list-desk.tsx:287
 #: apps/web/src/desktop/market/market-map-desk.tsx:175
@@ -5928,7 +6227,11 @@ msgstr "Prijsfeeds laden…"
 msgid "Loading private attachment…"
 msgstr "Privébijlage laden…"
 
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:211
+#: apps/web/src/components/regions/pool-edit-draft.tsx:55
+msgid "Loading proposed listing…"
+msgstr "Voorgestelde vermelding laden…"
+
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:78
 msgid "Loading receipt…"
 msgstr "Ontvangstbewijs laden…"
 
@@ -5963,8 +6266,8 @@ msgstr "Tags laden…"
 msgid "Loading the editor…"
 msgstr "Editor laden…"
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:264
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:147
+#: apps/web/src/desktop/wallet/send-desk.tsx:268
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:157
 msgid "Loading tokens…"
 msgstr "Tokens laden…"
 
@@ -6029,18 +6332,21 @@ msgstr "Uw profiel laden…"
 #: apps/web/src/components/market-search.tsx:302
 #: apps/web/src/components/nearby-catalog.tsx:126
 #: apps/web/src/components/offerings/offerings-panel.tsx:246
-#: apps/web/src/components/profile/public-profile-content.tsx:280
-#: apps/web/src/components/profile/public-profile-content.tsx:283
+#: apps/web/src/components/profile/public-profile-content.tsx:377
+#: apps/web/src/components/profile/public-profile-content.tsx:380
+#: apps/web/src/components/regions/listing-notifications.tsx:208
+#: apps/web/src/components/regions/my-regions.tsx:53
 #: apps/web/src/components/resource-usage.tsx:64
 #: apps/web/src/components/resource-usage.tsx:141
 #: apps/web/src/components/reviews/voucher-reviews-panel.tsx:272
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:393
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:528
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:397
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:532
 #: apps/web/src/components/vouchers/voucher-summary.tsx:143
-#: apps/web/src/components/wants/want-detail.tsx:292
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:188
+#: apps/web/src/components/wants/want-detail.tsx:295
 #: apps/web/src/desktop/catalogs/catalog-create-desk.tsx:37
-#: apps/web/src/desktop/catalogs/catalog-desk.tsx:45
-#: apps/web/src/desktop/catalogs/catalog-desk.tsx:276
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:53
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:308
 #: apps/web/src/desktop/catalogs/catalog-member-picker-desk.tsx:76
 #: apps/web/src/desktop/catalogs/catalog-member-picker-desk.tsx:295
 #: apps/web/src/desktop/market/market-search-field.tsx:358
@@ -6050,25 +6356,28 @@ msgstr "Uw profiel laden…"
 #: apps/web/src/desktop/safe/safe-pending-desk.tsx:82
 #: apps/web/src/desktop/shell/desk-loading.tsx:19
 #: apps/web/src/desktop/vouchers/create-voucher-desk.tsx:157
-#: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:193
+#: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:197
 #: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:188
 #: apps/web/src/desktop/vouchers/detail/voucher-posts.tsx:169
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:277
 #: apps/web/src/desktop/vouchers/detail/voucher-section-bits.tsx:34
 #: apps/web/src/desktop/vouchers/detail/voucher-section-bits.tsx:63
-#: apps/web/src/desktop/wallet/wallet-catalogs.tsx:43
-#: apps/web/src/desktop/wants/want-place-desk.tsx:383
+#: apps/web/src/desktop/wallet/wallet-catalogs.tsx:41
+#: apps/web/src/desktop/wants/want-place-desk.tsx:394
 #: apps/web/src/features/catalogs/ui/catalog-create-page.tsx:27
-#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:38
+#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:45
+#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:135
 #: apps/web/src/features/catalogs/ui/catalog-member-picker.tsx:61
 #: apps/web/src/features/catalogs/ui/catalog-member-picker.tsx:309
 #: apps/web/src/features/catalogs/ui/catalog-members.tsx:38
 #: apps/web/src/features/catalogs/ui/catalog-members.tsx:110
 #: apps/web/src/features/catalogs/ui/catalogs-page.tsx:112
 #: apps/web/src/features/catalogs/ui/catalogs-page.tsx:157
+#: apps/web/src/features/home/ui/market-map.tsx:1370
 #: apps/web/src/features/pools/ui/pool-voucher-sheet.tsx:1069
+#: apps/web/src/features/safe/ui/safe-pending-overlay.tsx:56
 #: apps/web/src/features/safe/ui/safe-pending-sheet.tsx:82
-#: apps/web/src/features/wallet/hooks/use-send-payment.ts:129
+#: apps/web/src/features/wallet/hooks/use-send-payment.ts:131
 #: apps/web/src/features/wallet/ui/all-vouchers-page.tsx:245
 msgid "Loading…"
 msgstr "Laden…"
@@ -6079,6 +6388,8 @@ msgid "Local money and M-Pesa"
 msgstr "Lokaal geld en M-Pesa"
 
 #: apps/web/src/components/profile/public-profile-fields.tsx:29
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:25
+#: apps/web/src/components/regions/resource-listing-panel.tsx:496
 #: apps/web/src/components/ui/location-picker.tsx:68
 #: apps/web/src/components/wallet/transfer-details-sheet.tsx:313
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:121
@@ -6087,18 +6398,18 @@ msgstr "Lokaal geld en M-Pesa"
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:348
 #: apps/web/src/desktop/pools/create/place-step-desk.tsx:65
 #: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:177
-#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:392
-#: apps/web/src/desktop/posts/post-desk.tsx:198
+#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:393
+#: apps/web/src/desktop/posts/post-desk.tsx:208
 #: apps/web/src/desktop/vouchers/create/desk-location-field.tsx:46
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:58
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:59
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:282
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:96
-#: apps/web/src/desktop/wants/want-place-desk.tsx:148
-#: apps/web/src/features/home/ui/report-page.tsx:538
+#: apps/web/src/desktop/wants/want-place-desk.tsx:159
+#: apps/web/src/features/home/ui/report-page.tsx:545
 #: apps/web/src/features/onboarding/ui/onboarding-profile-form.tsx:70
 #: apps/web/src/features/pools/ui/pool-details-rows.tsx:65
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:45
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:466
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:478
 msgid "Location"
 msgstr "Locatie"
 
@@ -6124,15 +6435,16 @@ msgid "Location unavailable"
 msgstr "Locatie niet beschikbaar"
 
 #: apps/web/src/components/paper-wallet/paper-wallet-customizer.tsx:67
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:181
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:28
+#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:206
 #: apps/web/src/desktop/onboarding/paper-wallet-desk.tsx:130
 #: apps/web/src/desktop/pools/create/place-step-desk.tsx:42
 #: apps/web/src/desktop/vouchers/create/desk-logo-field.tsx:100
 #: apps/web/src/desktop/vouchers/create/place-step.tsx:47
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:656
-#: apps/web/src/features/pools/ui/create-pool-flow.tsx:406
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:680
+#: apps/web/src/features/pools/ui/create-pool-flow.tsx:408
 #: apps/web/src/features/pools/ui/pool-profile-fields.tsx:108
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:412
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:425
 msgid "Logo"
 msgstr "Logo"
 
@@ -6161,6 +6473,10 @@ msgstr "Beheren"
 msgid "Manage {0}"
 msgstr "{0} beheren"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:262
+msgid "Manage listing"
+msgstr "Vermelding beheren"
+
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:62
 #: apps/web/src/features/pools/ui/pool-voucher-sheet.tsx:87
 #: apps/web/src/features/safe/ui/safe-proposal-labels.tsx:55
@@ -6186,10 +6502,17 @@ msgstr "Kaart"
 #~ msgid "Map marker"
 #~ msgstr "Kaartmarkering"
 
+#. placeholder {0}: region.name
+#: apps/web/src/components/regions/region-map.tsx:126
+msgid "Map of {0}"
+msgstr "Kaart van {0}"
+
 #: apps/web/src/components/profile/public-profile-fields.tsx:30
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:26
+#: apps/web/src/components/regions/resource-listing-panel.tsx:497
 #: apps/web/src/components/vouchers/marker-style-picker.tsx:172
 #: apps/web/src/desktop/vouchers/create/place-step.tsx:95
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:62
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:63
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:46
 msgid "Map pin"
 msgstr "Kaartspeld"
@@ -6257,7 +6580,7 @@ msgstr "Overeenkomende ontvangers"
 #: apps/web/src/desktop/credit/get-desk.tsx:308
 #: apps/web/src/desktop/credit/route-details.tsx:212
 #: apps/web/src/desktop/pools/detail/pool-manage-desk.tsx:449
-#: apps/web/src/desktop/wallet/send-desk.tsx:252
+#: apps/web/src/desktop/wallet/send-desk.tsx:256
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:440
 #: apps/web/src/features/pools/ui/pool-controls-panel.tsx:430
 #: apps/web/src/features/wallet/ui/withdraw-sheet.tsx:168
@@ -6288,7 +6611,7 @@ msgstr "Media moeten een geüploade http(s)-URL zijn"
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:140
 #: apps/web/src/features/messaging/ui/message-composer.tsx:98
 #: apps/web/src/features/wallet/hooks/use-send-share-form.ts:91
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:412
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:424
 msgid "Message"
 msgstr "Bericht"
 
@@ -6298,7 +6621,7 @@ msgid "Message must be 500 characters or fewer"
 msgstr "Het bericht mag maximaal 500 tekens bevatten"
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:78
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:353
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:365
 msgid "Message or order shared."
 msgstr "Bericht of bestelling gedeeld."
 
@@ -6308,7 +6631,7 @@ msgid "Message requests"
 msgstr "Berichtverzoeken"
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:80
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:355
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:367
 msgid "Message shared."
 msgstr "Bericht gedeeld."
 
@@ -6320,7 +6643,7 @@ msgid "Messages"
 msgstr "Berichten"
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:67
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:344
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:356
 msgid "Messages are available only for registered Cosmo users."
 msgstr "Berichten zijn alleen beschikbaar voor geregistreerde Cosmo-gebruikers."
 
@@ -6328,9 +6651,10 @@ msgstr "Berichten zijn alleen beschikbaar voor geregistreerde Cosmo-gebruikers."
 msgid "Metre"
 msgstr "Meter"
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:67
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:253
 #: apps/web/src/desktop/credit/review-dialog.tsx:73
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:785
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:163
 msgid "Minimum received"
 msgstr "Minimaal ontvangen"
 
@@ -6492,6 +6816,7 @@ msgstr "In bezit van een multisig · {0} ondertekenaars"
 #: apps/web/src/desktop/account/multisig-settings-desk.tsx:72
 #: apps/web/src/desktop/safe/safe-pending-desk.tsx:54
 #: apps/web/src/features/home/ui/multisig-settings-section.tsx:93
+#: apps/web/src/features/safe/ui/safe-pending-overlay.tsx:47
 #: apps/web/src/features/safe/ui/safe-pending-sheet.tsx:55
 msgid "Multisig transactions"
 msgstr "Multisigtransacties"
@@ -6534,6 +6859,14 @@ msgstr "Mijn fondsen"
 msgid "My posts"
 msgstr "Mijn berichten"
 
+#: apps/web/src/desktop/account/my-regions-desk.tsx:14
+#: apps/web/src/desktop/account/settings-desk.tsx:90
+#: apps/web/src/desktop/account/settings-desk.tsx:95
+#: apps/web/src/features/home/ui/settings-page.tsx:72
+#: apps/web/src/routes/_nav/settings/regions.tsx:43
+msgid "My regions"
+msgstr "Mijn regio’s"
+
 #: apps/web/src/components/account-retirement/recovery-page.tsx:186
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:212
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:224
@@ -6563,13 +6896,14 @@ msgid "My Wants"
 msgstr "Mijn verzoeken"
 
 #: apps/web/src/components/profile/public-profile-fields.tsx:22
+#: apps/web/src/components/regions/resource-listing-panel.tsx:492
 #: apps/web/src/desktop/account/profile-desk.tsx:150
 #: apps/web/src/desktop/account/profile-desk.tsx:161
-#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:62
+#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:60
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:325
 #: apps/web/src/desktop/pools/create/pool-step-desk.tsx:90
 #: apps/web/src/desktop/vouchers/create/details-step.tsx:62
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:50
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:51
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:96
 #: apps/web/src/desktop/wants/want-form-desk.tsx:133
 #: apps/web/src/features/auth/ui/profile-edit-page.tsx:113
@@ -6577,7 +6911,7 @@ msgstr "Mijn verzoeken"
 #: apps/web/src/features/catalogs/ui/catalog-form.tsx:51
 #: apps/web/src/features/onboarding/ui/onboarding-profile-form.tsx:151
 #: apps/web/src/features/onboarding/ui/onboarding-profile-form.tsx:165
-#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:79
+#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:80
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:27
 #: apps/web/src/features/wants/ui/want-form-page.tsx:113
 msgid "Name"
@@ -6628,16 +6962,16 @@ msgstr "Geen van beiden kan berichten sturen. Alleen u kunt vragen om weer te "
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:1063
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:1064
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:261
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:214
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:225
 #: apps/web/src/features/onboarding/ui/onboarding-wallet-step.tsx:318
 #: apps/web/src/features/onboarding/ui/onboarding-wallet-step.tsx:319
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:247
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:218
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:621
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:230
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:633
 msgid "Network"
 msgstr "Netwerk"
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:364
+#: apps/web/src/desktop/wallet/send-desk.tsx:368
 msgid "Network fee"
 msgstr "Netwerkkosten"
 
@@ -6770,6 +7104,10 @@ msgstr "Er zijn nog geen kosten voor {0} opgebouwd."
 #: apps/web/src/features/pools/ui/pool-holdings-panel.tsx:73
 msgid "No accepted vouchers in this Pool yet."
 msgstr "Nog geen geaccepteerde waardebonnen in dit fonds."
+
+#: apps/web/src/components/regions/my-regions.tsx:61
+msgid "No active regions are assigned to you."
+msgstr "Er zijn geen actieve regio’s aan je toegewezen."
 
 #: apps/web/src/desktop/activity/transactions-desk.tsx:529
 #: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:1093
@@ -6931,6 +7269,11 @@ msgstr "Geen uitgever vermeld"
 #: apps/web/src/features/catalogs/ui/catalog-members.tsx:55
 #~ msgid "No items yet. Add pools or vouchers from their detail pages."
 #~ msgstr "Nog geen items. Voeg pools of vouchers toe vanaf hun detailpagina’s."
+
+#: apps/web/src/components/regions/listing-notifications.tsx:319
+#: apps/web/src/components/regions/resource-listing-route.tsx:92
+msgid "No listings need review."
+msgstr "Er zijn geen vermeldingen die beoordeeld moeten worden."
 
 #: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:194
 msgid "No location listed"
@@ -7124,6 +7467,10 @@ msgstr "Geen opgeloste helpdeskgesprekken."
 msgid "No resources to show."
 msgstr "Geen bronnen om te tonen."
 
+#: apps/web/src/components/regions/listing-notifications.tsx:216
+msgid "No retired resources."
+msgstr "Geen buiten gebruik gestelde bronnen."
+
 #: apps/web/src/components/reviews/voucher-reviews-panel.tsx:214
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:217
 msgid "No reviews with this rating."
@@ -7140,7 +7487,7 @@ msgstr "Nog geen beoordelingen."
 #~ msgid "No route from your vouchers reaches {targetSymbol}."
 #~ msgstr "Er is geen route van uw waardebonnen naar {targetSymbol}."
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:583
+#: apps/web/src/desktop/wallet/send-desk.tsx:594
 #: apps/web/src/features/wallet/ui/address-book-sheet.tsx:53
 msgid "No saved recipients yet."
 msgstr "Nog geen opgeslagen ontvangers."
@@ -7155,8 +7502,8 @@ msgstr "Geen suggesties beschikbaar."
 msgid "No tags found."
 msgstr "Geen tags gevonden."
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:270
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:145
+#: apps/web/src/desktop/wallet/send-desk.tsx:274
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:155
 msgid "No tokens available"
 msgstr "Geen tokens beschikbaar"
 
@@ -7563,6 +7910,7 @@ msgstr "Openen in Kaarten"
 #: apps/web/src/components/safe/multisig-owner-notice.tsx:30
 #: apps/web/src/desktop/safe/safe-pending-desk.tsx:133
 #: apps/web/src/features/safe/hooks/use-report-write-error.ts:44
+#: apps/web/src/features/safe/ui/safe-pending-overlay.tsx:67
 #: apps/web/src/features/safe/ui/safe-pending-sheet.tsx:136
 msgid "Open in Safe"
 msgstr "Openen in Safe"
@@ -7671,7 +8019,7 @@ msgid "Optional"
 msgstr "Optioneel"
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:148
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:420
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:432
 msgid "Optional message"
 msgstr "Optioneel bericht"
 
@@ -7713,7 +8061,11 @@ msgstr "Totaal van bestelling"
 msgid "Other"
 msgstr "Overig"
 
-#: apps/web/src/components/retirement/retirement-request-form.tsx:72
+#: apps/web/src/components/retirement/retirement-balance-summary.tsx:29
+msgid "Other accounts hold <0>{amount} {symbol}</0> of this voucher."
+msgstr "Andere accounts houden <0>{amount} {symbol}</0> van deze waardebon aan."
+
+#: apps/web/src/components/retirement/retirement-balance-summary.tsx:21
 msgid "Other accounts hold <0>{amount} {symbol}</0> of your voucher."
 msgstr "Andere rekeningen bezitten <0>{amount} {symbol}</0> van uw waardebon."
 
@@ -7957,8 +8309,8 @@ msgstr "Betaal-QR-code"
 
 #: apps/web/src/components/wallet/transfer-details-sheet.tsx:213
 #: apps/web/src/desktop/activity/transactions-desk.tsx:790
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:281
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:251
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:292
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:263
 msgid "Payment receipt"
 msgstr "Betalingsbewijs"
 
@@ -7968,6 +8320,7 @@ msgstr "Betalingsstatus onbekend"
 
 #: apps/web/src/components/messaging/conversation-row.tsx:43
 #: apps/web/src/components/messaging/post-requests-section.tsx:85
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:287
 #: apps/web/src/desktop/messaging/conversation-list-desk.tsx:182
 #: apps/web/src/desktop/messaging/thread-desk.tsx:67
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:1095
@@ -7976,18 +8329,17 @@ msgstr "Betalingsstatus onbekend"
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:85
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:160
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:384
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:109
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:207
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:227
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:111
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:218
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:238
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:675
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:202
 #: apps/web/src/features/onboarding/ui/onboarding-wallet-step.tsx:367
 #: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:73
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:156
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:70
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:143
 #: apps/web/src/features/wallet/ui/collect-page.tsx:444
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:157
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:169
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:417
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:523
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:657
@@ -7998,6 +8350,14 @@ msgstr "In behandeling"
 #: apps/web/src/features/pools/ui/pool-holdings-panel.tsx:241
 msgid "Pending approval"
 msgstr "Goedkeuring in behandeling"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:100
+#: apps/web/src/components/regions/resource-listing-panel.tsx:249
+#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:105
+#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:99
+#: apps/web/src/features/vouchers/hooks/use-voucher-deployment-receipt.ts:278
+msgid "Pending listing approval"
+msgstr "Vermelding wacht op goedkeuring"
 
 #: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:759
 #: apps/web/src/features/pools/ui/pool-holdings-panel.tsx:93
@@ -8057,7 +8417,7 @@ msgstr "Permacultuur"
 #: apps/web/src/features/pools/ui/pool-details-rows.tsx:75
 #: apps/web/src/features/pools/ui/pool-info-panel.tsx:86
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:61
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:454
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:466
 msgid "Phone"
 msgstr "Telefoon"
 
@@ -8144,32 +8504,33 @@ msgstr "Plantenkwekerij"
 #: apps/web/src/components/account-retirement/retire-account-section.tsx:151
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:89
 #: apps/web/src/components/market-search.tsx:334
+#: apps/web/src/components/regions/listing-notifications.tsx:111
 #: apps/web/src/components/wallet/recipient-address-input.tsx:211
 #: apps/web/src/desktop/activity/transactions-desk.tsx:873
 #: apps/web/src/desktop/credit/fallback-pools.tsx:42
-#: apps/web/src/desktop/credit/route-details.tsx:88
-#: apps/web/src/desktop/credit/route-details.tsx:171
+#: apps/web/src/desktop/credit/route-details.tsx:89
+#: apps/web/src/desktop/credit/route-details.tsx:176
 #: apps/web/src/desktop/market/market-bits.tsx:72
 #: apps/web/src/desktop/market/market-search-field.tsx:428
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:308
-#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:159
+#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:167
 #: apps/web/src/desktop/pools/pool-swap-column.tsx:124
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:243
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:392
 #: apps/web/src/desktop/shell/command-palette.tsx:85
 #: apps/web/src/desktop/wallet/send-recipient-field.tsx:187
 #: apps/web/src/features/home/ui/activity-page.tsx:453
-#: apps/web/src/features/home/ui/marketplace-page.tsx:429
+#: apps/web/src/features/home/ui/marketplace-page.tsx:443
 #: apps/web/src/features/key-rotation/ui/rotation-labels.ts:11
-#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:109
+#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:115
 #: apps/web/src/features/pools/ui/pool-details-rows.tsx:30
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:61
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:359
-#: apps/web/src/features/pools/ui/pool-swap-page.tsx:693
+#: apps/web/src/features/pools/ui/pool-swap-page.tsx:697
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:236
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:382
-#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:60
-#: apps/web/src/features/wants/ui/want-detail-page.tsx:25
+#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:63
+#: apps/web/src/features/wants/ui/want-detail-page.tsx:26
 msgid "Pool"
 msgstr "Fonds"
 
@@ -8233,6 +8594,7 @@ msgstr "De fondsbeschrijving mag maximaal 500 tekens bevatten"
 msgid "Pool details updated."
 msgstr "Fondsgegevens bijgewerkt."
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:233
 #: apps/web/src/desktop/credit/review-dialog.tsx:110
 #: apps/web/src/desktop/credit/route-details.tsx:110
 #: apps/web/src/desktop/pools/detail/pool-activity-detail-desk.tsx:100
@@ -8243,7 +8605,6 @@ msgstr "Fondsgegevens bijgewerkt."
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:321
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:476
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:825
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:143
 #: apps/web/src/features/pools/ui/pool-activity-details-sheet.tsx:89
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:113
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:332
@@ -8381,11 +8742,13 @@ msgstr "Fonds:"
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:89
 #: apps/web/src/components/market-bar.tsx:189
 #: apps/web/src/components/market-bar.tsx:268
-#: apps/web/src/components/profile/public-profile-content.tsx:42
+#: apps/web/src/components/profile/public-profile-content.tsx:95
 #: apps/web/src/components/profile/public-profile-fields.tsx:34
+#: apps/web/src/components/regions/listing-notifications.tsx:257
+#: apps/web/src/components/regions/resource-listing-panel.tsx:507
 #: apps/web/src/components/resource-usage.tsx:118
 #: apps/web/src/desktop/activity/transactions-desk.tsx:873
-#: apps/web/src/desktop/catalogs/catalog-desk.tsx:173
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:199
 #: apps/web/src/desktop/market/market-layers.tsx:36
 #: apps/web/src/desktop/market/market-search-field.tsx:349
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:75
@@ -8395,9 +8758,9 @@ msgstr "Fonds:"
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:220
 #: apps/web/src/features/catalogs/ui/catalog-members.tsx:29
 #: apps/web/src/features/home/ui/report-filter-ui.tsx:171
-#: apps/web/src/features/pools/ui/create-pool-flow.tsx:92
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:135
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:506
+#: apps/web/src/features/pools/ui/create-pool-flow.tsx:94
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:152
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:534
 #: apps/web/src/features/pools/ui/pools-page.tsx:167
 #: apps/web/src/features/posts/ui/post-pool-picker.tsx:125
 msgid "Pools"
@@ -8425,11 +8788,12 @@ msgstr "Fondsen die {targetSymbol} bezitten"
 msgid "Position your photo"
 msgstr "Positioneer uw foto"
 
+#: apps/web/src/components/regions/listing-notifications.tsx:110
 #: apps/web/src/components/vouchers/marker-style-picker.tsx:159
 #: apps/web/src/desktop/market/market-bits.tsx:78
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:167
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:249
-#: apps/web/src/features/home/ui/marketplace-page.tsx:430
+#: apps/web/src/features/home/ui/marketplace-page.tsx:444
 msgid "Post"
 msgstr "Bericht"
 
@@ -8486,12 +8850,13 @@ msgstr "Bericht: {0}"
 #: apps/web/src/components/market-bar.tsx:192
 #: apps/web/src/components/market-bar.tsx:334
 #: apps/web/src/components/navigation/bottom-navigation.tsx:68
-#: apps/web/src/components/profile/public-profile-content.tsx:43
+#: apps/web/src/components/profile/public-profile-content.tsx:96
 #: apps/web/src/components/profile/public-profile-fields.tsx:35
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:162
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:369
+#: apps/web/src/components/regions/listing-notifications.tsx:256
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:166
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:373
 #: apps/web/src/desktop/market/market-layers.tsx:38
-#: apps/web/src/desktop/market/place-panel.tsx:64
+#: apps/web/src/desktop/market/place-panel.tsx:63
 #: apps/web/src/desktop/pools/detail/pool-posts.tsx:118
 #: apps/web/src/desktop/posts/posts-desk.tsx:104
 #: apps/web/src/desktop/posts/posts-desk.tsx:224
@@ -8500,13 +8865,13 @@ msgstr "Bericht: {0}"
 #: apps/web/src/desktop/vouchers/detail/voucher-posts.tsx:184
 #: apps/web/src/desktop/vouchers/detail/voucher-section-nav.tsx:35
 #: apps/web/src/features/home/ui/posts-page.tsx:77
-#: apps/web/src/features/home/ui/report-page.tsx:70
-#: apps/web/src/features/home/ui/report-page.tsx:574
-#: apps/web/src/features/home/ui/report-page.tsx:593
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:430
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:437
+#: apps/web/src/features/home/ui/report-page.tsx:75
+#: apps/web/src/features/home/ui/report-page.tsx:581
+#: apps/web/src/features/home/ui/report-page.tsx:600
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:458
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:465
 #: apps/web/src/features/posts/ui/my-posts-page.tsx:27
-#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:62
+#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:65
 msgid "Posts"
 msgstr "Berichten"
 
@@ -8784,6 +9149,15 @@ msgstr "Voorstellen"
 msgid "Propose a voucher"
 msgstr "Een voucher voorstellen"
 
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:55
+#: apps/web/src/components/regions/resource-listing-panel.tsx:533
+msgid "Proposed"
+msgstr "Voorgesteld"
+
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:34
+msgid "Proposed listing changes"
+msgstr "Voorgestelde wijzigingen aan de vermelding"
+
 #: apps/web/src/components/messaging/resource-context-card.tsx:121
 msgid "Proposed voucher"
 msgstr "Voorgestelde voucher"
@@ -8828,6 +9202,7 @@ msgstr "De aanmeldkaart is beveiligd. Bewaar het wachtwoord apart van de kaart."
 
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:83
 #: apps/web/src/components/activity/swap-activity.tsx:51
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:238
 #: apps/web/src/desktop/activity/transactions-desk.tsx:853
 #: apps/web/src/desktop/credit/review-dialog.tsx:112
 #: apps/web/src/desktop/credit/route-details.tsx:127
@@ -8838,7 +9213,6 @@ msgstr "De aanmeldkaart is beveiligd. Bewaar het wachtwoord apart van de kaart."
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:321
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:482
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:830
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:148
 #: apps/web/src/features/pools/ui/pool-activity-details-sheet.tsx:104
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:126
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:341
@@ -8871,10 +9245,18 @@ msgstr "Publiceren"
 msgid "Publish offering"
 msgstr "Aanbod publiceren"
 
-#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:100
-#: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:257
-#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:95
-#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:236
+#: apps/web/src/components/regions/pool-listing-review.tsx:182
+msgid "Publish these Pool listing changes?"
+msgstr "Deze wijzigingen aan de vermelding van het fonds publiceren?"
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:349
+msgid "Publish this version of the listing?"
+msgstr "Deze versie van de vermelding publiceren?"
+
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:55
+#: apps/web/src/components/regions/resource-listing-panel.tsx:525
+#: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:272
+#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:250
 msgid "Published"
 msgstr "Gepubliceerd"
 
@@ -9016,8 +9398,14 @@ msgid "Ready to collect {amountText}"
 msgstr "Klaar om {amountText} te innen"
 
 #: apps/web/src/components/account-retirement/retire-account-section.tsx:186
+#: apps/web/src/components/regions/resource-listing-panel.tsx:359
 msgid "Reason"
 msgstr "Reden"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:162
+#: apps/web/src/components/regions/resource-listing-panel.tsx:359
+msgid "Reason for denial"
+msgstr "Reden voor afwijzing"
 
 #: apps/web/src/components/reviews/review-editor.tsx:102
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:440
@@ -9072,13 +9460,13 @@ msgstr "Waardebonnen ontvangen"
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:76
 #: apps/web/src/components/activity/activity-filter-sheet.tsx:33
 #: apps/web/src/components/vouchers/voucher-detail-sections.tsx:484
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:243
 #: apps/web/src/desktop/activity/transactions-desk.tsx:203
 #: apps/web/src/desktop/activity/transactions-desk.tsx:606
 #: apps/web/src/desktop/activity/transactions-desk.tsx:740
 #: apps/web/src/desktop/activity/transactions-desk.tsx:846
 #: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:957
 #: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:76
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:153
 #: apps/web/src/features/home/ui/activity-page.tsx:500
 msgid "Received"
 msgstr "Ontvangen"
@@ -9099,7 +9487,7 @@ msgstr "Recent"
 msgid "Recent collections"
 msgstr "Recente inningen"
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:525
+#: apps/web/src/desktop/wallet/send-desk.tsx:536
 #: apps/web/src/features/wallet/ui/send-recipient-page.tsx:223
 msgid "Recent recipients"
 msgstr "Recente ontvangers"
@@ -9117,17 +9505,17 @@ msgstr "Recente ontvangers"
 #: apps/web/src/desktop/safe/safe-pending-desk.tsx:185
 #: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:377
 #: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:389
-#: apps/web/src/desktop/wallet/send-desk.tsx:321
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:174
+#: apps/web/src/desktop/wallet/send-desk.tsx:325
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:185
 #: apps/web/src/desktop/wallet/send-review-dialog.tsx:82
 #: apps/web/src/features/pools/ui/pool-controls-panel.tsx:353
 #: apps/web/src/features/pools/ui/pool-controls-panel.tsx:369
 #: apps/web/src/features/pools/ui/pool-controls-panel.tsx:490
 #: apps/web/src/features/safe/ui/safe-pending-sheet.tsx:180
 #: apps/web/src/features/safe/ui/safe-pending-sheet.tsx:190
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:327
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:205
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:613
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:366
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:217
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:625
 msgid "Recipient"
 msgstr "Ontvanger"
 
@@ -9135,7 +9523,7 @@ msgstr "Ontvanger"
 #~ msgid "Recipient ENS, phone or address"
 #~ msgstr "ENS-naam, telefoonnummer of adres van de ontvanger"
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:199
+#: apps/web/src/desktop/wallet/send-desk.tsx:203
 #: apps/web/src/features/wallet/ui/send-recipient-page.tsx:144
 msgid "Recipient username, pool name, phone or address"
 msgstr "Gebruikersnaam van ontvanger, fondsnaam, telefoonnummer of adres"
@@ -9157,6 +9545,8 @@ msgstr "Verbind de portefeuille die deze waardebon heeft gepubliceerd opnieuw "
 #~ "om waardebonnen uit te geven."
 
 #: apps/web/src/components/vouchers/voucher-summary.tsx:356
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:129
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:135
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:332
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:337
 #: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:163
@@ -9177,6 +9567,10 @@ msgid "Redeem this voucher to leave a review within seven days."
 msgstr "Wissel deze waardebon in om binnen zeven dagen een beoordeling achter "
 "te laten."
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:190
+msgid "Redeem unavailable."
+msgstr "Inwisselen is niet beschikbaar."
+
 #: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:376
 #: apps/web/src/desktop/vouchers/create/place-step.tsx:258
 #: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:842
@@ -9191,6 +9585,11 @@ msgstr "Opnieuw uitvoeren"
 #: apps/web/src/features/safe/ui/safe-queue-notice.tsx:43
 msgid "Refresh"
 msgstr "Vernieuwen"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:275
+#: apps/web/src/components/regions/resource-listing-panel.tsx:478
+msgid "Refresh review"
+msgstr "Beoordeling vernieuwen"
 
 #: apps/web/src/features/pools/ui/pools-page.tsx:328
 #~ msgid "Refreshing creditable pools…"
@@ -9542,6 +9941,11 @@ msgstr "Opgelost"
 msgid "Resource shared"
 msgstr "Bron gedeeld"
 
+#: apps/web/src/components/regions/listing-notifications.tsx:286
+msgid "Resource type"
+msgstr "Type bron"
+
+#: apps/web/src/components/regions/listing-notifications.tsx:283
 #: apps/web/src/desktop/market/market-layers.tsx:49
 msgid "Resources"
 msgstr "Bronnen"
@@ -9559,9 +9963,22 @@ msgstr "Bronnen die op de kaart worden weergegeven"
 msgid "Restore account"
 msgstr "Account herstellen"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:317
+msgid "Restore listing"
+msgstr "Vermelding herstellen"
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:344
+msgid "Restore this listing?"
+msgstr "Deze vermelding herstellen?"
+
 #: apps/web/src/components/account-retirement/recovery-page.tsx:87
 msgid "Restoring…"
 msgstr "Herstellen…"
+
+#: apps/web/src/components/regions/pool-listing-review.tsx:221
+#: apps/web/src/components/regions/resource-listing-panel.tsx:302
+msgid "Resubmit for approval"
+msgstr "Opnieuw ter goedkeuring indienen"
 
 #: apps/web/src/desktop/shell/command-palette.tsx:304
 msgid "Results"
@@ -9580,6 +9997,14 @@ msgstr "Resultaten niet beschikbaar"
 #: apps/web/src/components/account-retirement/retire-account-section.tsx:34
 msgid "Retire account"
 msgstr "Account buiten gebruik stellen"
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:312
+msgid "Retire listing"
+msgstr "Vermelding buiten gebruik stellen"
+
+#: apps/web/src/components/regions/resource-listing-panel.tsx:339
+msgid "Retire this listing and hide it from public discovery?"
+msgstr "Deze vermelding buiten gebruik stellen en verbergen in openbare zoekresultaten?"
 
 #: apps/web/src/components/vouchers/voucher-contract-actions-panel.tsx:133
 #: apps/web/src/components/vouchers/voucher-contract-actions-panel.tsx:475
@@ -9601,10 +10026,18 @@ msgstr "Uw account buiten gebruik stellen?"
 msgid "Retired — withdrawals available"
 msgstr "Buiten gebruik — opnames beschikbaar"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:258
+msgid "Retired listing"
+msgstr "Vermelding buiten gebruik"
+
 #: apps/web/src/desktop/pools/pool-main.tsx:268
 #: apps/web/src/features/pools/ui/pool-detail-page.tsx:171
 msgid "Retired pool"
 msgstr "Fonds buiten gebruik"
+
+#: apps/web/src/components/regions/listing-notifications.tsx:183
+msgid "Retired resources"
+msgstr "Buiten gebruik gestelde bronnen"
 
 #: apps/web/src/components/retirement/retirement-request-list.tsx:14
 #: apps/web/src/desktop/wallet/wallet-retirements.tsx:20
@@ -9656,6 +10089,7 @@ msgstr "Retraite"
 #: apps/web/src/components/activity/swap-pool-owner-contacts.tsx:63
 #: apps/web/src/components/auth/authenticated-details-gate.tsx:58
 #: apps/web/src/components/catalogs/add-to-catalog-button.tsx:38
+#: apps/web/src/components/catalogs/catalog-refresh-error.tsx:17
 #: apps/web/src/components/catalogs/my-catalog-section.tsx:66
 #: apps/web/src/components/creditable-browse-control.tsx:123
 #: apps/web/src/components/messaging/conversation-lookup-state.tsx:24
@@ -9669,73 +10103,83 @@ msgstr "Retraite"
 #: apps/web/src/components/messaging/voucher-proposal-picker.tsx:161
 #: apps/web/src/components/messaging/voucher-proposal-picker.tsx:181
 #: apps/web/src/components/messaging/voucher-proposal-picker.tsx:199
-#: apps/web/src/components/profile/public-profile-content.tsx:296
+#: apps/web/src/components/profile/public-profile-content.tsx:393
+#: apps/web/src/components/regions/listing-notifications.tsx:199
+#: apps/web/src/components/regions/listing-notifications.tsx:273
+#: apps/web/src/components/regions/pool-edit-draft.tsx:47
+#: apps/web/src/components/regions/pool-listing-preview.tsx:78
+#: apps/web/src/components/regions/pool-listing-review.tsx:66
+#: apps/web/src/components/regions/resource-listing-panel.tsx:381
+#: apps/web/src/components/regions/resource-listing-route.tsx:76
 #: apps/web/src/components/resource-usage.tsx:134
 #: apps/web/src/components/retirement/my-retirement-requests.tsx:29
 #: apps/web/src/components/retirement/retirement-control.tsx:80
-#: apps/web/src/components/retirement/retirement-request-form.tsx:65
+#: apps/web/src/components/retirement/retirement-request-form.tsx:60
 #: apps/web/src/components/ui/unit-of-account-combobox.tsx:61
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:238
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:243
-#: apps/web/src/components/vouchers/voucher-sheet.tsx:127
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:242
+#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:268
+#: apps/web/src/components/vouchers/voucher-sheet.tsx:128
 #: apps/web/src/components/vouchers/voucher-summary.tsx:157
 #: apps/web/src/components/vouchers/voucher-wants-panel.tsx:23
-#: apps/web/src/components/wants/want-detail.tsx:173
-#: apps/web/src/components/wants/want-detail.tsx:298
-#: apps/web/src/components/wants/want-sheet.tsx:81
+#: apps/web/src/components/wants/want-detail.tsx:176
+#: apps/web/src/components/wants/want-detail.tsx:301
+#: apps/web/src/components/wants/want-sheet.tsx:83
 #: apps/web/src/desktop/auth/auth-gate-desk.tsx:103
 #: apps/web/src/desktop/catalogs/catalog-create-desk.tsx:57
-#: apps/web/src/desktop/catalogs/catalog-desk.tsx:59
-#: apps/web/src/desktop/catalogs/catalog-desk.tsx:198
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:72
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:159
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:225
 #: apps/web/src/desktop/catalogs/catalog-member-picker-desk.tsx:90
 #: apps/web/src/desktop/catalogs/catalog-member-picker-desk.tsx:229
 #: apps/web/src/desktop/catalogs/catalog-member-picker-desk.tsx:277
 #: apps/web/src/desktop/market/market-list-states.tsx:91
-#: apps/web/src/desktop/market/market-map-desk.tsx:220
-#: apps/web/src/desktop/market/market-map-desk.tsx:253
+#: apps/web/src/desktop/market/market-map-desk.tsx:217
+#: apps/web/src/desktop/market/market-map-desk.tsx:250
 #: apps/web/src/desktop/market/market-notices.tsx:114
 #: apps/web/src/desktop/market/market-notices.tsx:169
-#: apps/web/src/desktop/market/place-panel.tsx:143
+#: apps/web/src/desktop/market/place-panel.tsx:142
 #: apps/web/src/desktop/messaging/new-message-dialog.tsx:213
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:61
 #: apps/web/src/desktop/pools/create/place-step-desk.tsx:99
 #: apps/web/src/desktop/pools/create/unit-combobox-desk.tsx:132
 #: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:51
 #: apps/web/src/desktop/pools/detail/pool-manage-desk.tsx:717
-#: apps/web/src/desktop/pools/detail/pool-profile-desk.tsx:33
+#: apps/web/src/desktop/pools/detail/pool-profile-desk.tsx:36
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:135
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:174
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:740
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:823
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:840
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:878
-#: apps/web/src/desktop/pools/pool-desk.tsx:149
+#: apps/web/src/desktop/pools/pool-desk.tsx:152
 #: apps/web/src/desktop/pools/pool-swap-column.tsx:86
 #: apps/web/src/desktop/posts/my-posts-desk.tsx:99
-#: apps/web/src/desktop/posts/post-desk.tsx:79
+#: apps/web/src/desktop/posts/post-desk.tsx:86
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:105
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:573
 #: apps/web/src/desktop/shell/command-palette.tsx:407
 #: apps/web/src/desktop/vouchers/create-voucher-desk.tsx:147
-#: apps/web/src/desktop/vouchers/create/details-step.tsx:302
+#: apps/web/src/desktop/vouchers/create/details-step.tsx:304
 #: apps/web/src/desktop/vouchers/create/place-step.tsx:128
 #: apps/web/src/desktop/vouchers/detail/voucher-catalog-button.tsx:29
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:286
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:714
-#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:121
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:287
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:738
+#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:123
 #: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:101
 #: apps/web/src/desktop/vouchers/detail/voucher-section-bits.tsx:70
 #: apps/web/src/desktop/vouchers/detail/voucher-wants.tsx:36
-#: apps/web/src/desktop/vouchers/voucher-desk.tsx:136
+#: apps/web/src/desktop/vouchers/voucher-desk.tsx:141
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:56
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:130
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:386
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:339
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:401
 #: apps/web/src/desktop/wants/want-form-desk.tsx:89
-#: apps/web/src/desktop/wants/want-place-desk.tsx:76
-#: apps/web/src/desktop/wants/want-place-desk.tsx:238
-#: apps/web/src/desktop/wants/want-place-desk.tsx:392
+#: apps/web/src/desktop/wants/want-place-desk.tsx:83
+#: apps/web/src/desktop/wants/want-place-desk.tsx:249
+#: apps/web/src/desktop/wants/want-place-desk.tsx:403
 #: apps/web/src/features/catalogs/ui/catalog-create-page.tsx:42
-#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:54
+#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:62
+#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:138
 #: apps/web/src/features/catalogs/ui/catalog-member-picker.tsx:76
 #: apps/web/src/features/catalogs/ui/catalog-member-picker.tsx:258
 #: apps/web/src/features/catalogs/ui/catalog-member-picker.tsx:323
@@ -9744,14 +10188,14 @@ msgstr "Retraite"
 #: apps/web/src/features/catalogs/ui/catalogs-page.tsx:125
 #: apps/web/src/features/home/ui/market-filter-ui.tsx:53
 #: apps/web/src/features/home/ui/market-filter-ui.tsx:69
-#: apps/web/src/features/home/ui/market-map.tsx:1232
+#: apps/web/src/features/home/ui/market-map.tsx:1353
 #: apps/web/src/features/home/ui/marketplace-page.tsx:175
 #: apps/web/src/features/home/ui/marketplace-page.tsx:236
-#: apps/web/src/features/home/ui/report-page.tsx:61
+#: apps/web/src/features/home/ui/report-page.tsx:65
 #: apps/web/src/features/home/ui/wallet-page.tsx:161
-#: apps/web/src/features/pools/ui/create-pool-flow.tsx:463
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:493
-#: apps/web/src/features/pools/ui/pool-profile-editor-sheet.tsx:73
+#: apps/web/src/features/pools/ui/create-pool-flow.tsx:465
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:521
+#: apps/web/src/features/pools/ui/pool-profile-editor-sheet.tsx:76
 #: apps/web/src/features/pools/ui/pool-profile-fields.tsx:159
 #: apps/web/src/features/pools/ui/pool-voucher-sheet.tsx:218
 #: apps/web/src/features/pools/ui/pool-voucher-sheet.tsx:276
@@ -9768,11 +10212,11 @@ msgstr "Retraite"
 #: apps/web/src/features/posts/ui/post-pool-picker.tsx:162
 #: apps/web/src/features/posts/ui/post-voucher-picker.tsx:213
 #: apps/web/src/features/safe/ui/safe-queue-notice.tsx:30
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:493
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:335
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:389
-#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:154
-#: apps/web/src/features/wants/ui/want-detail-page.tsx:47
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:506
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:347
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:401
+#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:159
+#: apps/web/src/features/wants/ui/want-detail-page.tsx:49
 #: apps/web/src/features/wants/ui/want-form-page.tsx:38
 #: apps/web/src/features/wants/ui/wants-page.tsx:121
 msgid "Retry"
@@ -9792,19 +10236,19 @@ msgstr "Verbinding opnieuw proberen"
 msgid "Reverse swap direction"
 msgstr "Ruilrichting omkeren"
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:287
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:157
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:91
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:107
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:202
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:93
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:109
 #: apps/web/src/features/pools/hooks/use-pool-deployment-receipt.ts:49
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:168
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:167
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:172
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:179
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:184
 msgid "Reverted"
 msgstr "Teruggedraaid"
 
 #: apps/web/src/desktop/credit/get-desk.tsx:212
-#: apps/web/src/desktop/wallet/send-desk.tsx:387
+#: apps/web/src/desktop/wallet/send-desk.tsx:391
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:259
 msgid "Review"
 msgstr "Controleren"
@@ -9816,6 +10260,7 @@ msgstr "Controleer deze transactie in je multisigwallet."
 
 #: apps/web/src/components/account-retirement/retire-account-section.tsx:168
 #: apps/web/src/components/vouchers/voucher-detail-sections.tsx:158
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:99
 #: apps/web/src/desktop/market/place-panel.tsx:63
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:303
 #: apps/web/src/desktop/vouchers/detail/voucher-section-nav.tsx:34
@@ -10292,8 +10737,8 @@ msgstr "Alle resultaten voor ‘{deferred}’ bekijken"
 msgid "Select {name}"
 msgstr "{name} selecteren"
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:268
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:143
+#: apps/web/src/desktop/wallet/send-desk.tsx:272
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:153
 #: apps/web/src/features/wallet/ui/token-picker-sheet.tsx:46
 msgid "Select a token"
 msgstr "Kies een token"
@@ -10363,22 +10808,26 @@ msgstr "Verkopen naar een bankrekening"
 
 #: apps/web/src/components/account-retirement/recovery-page.tsx:131
 #: apps/web/src/components/vouchers/voucher-summary.tsx:345
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:148
 #: apps/web/src/desktop/messaging/composer-desk.tsx:143
 #: apps/web/src/desktop/shell/command-palette.tsx:101
 #: apps/web/src/desktop/shell/crumbs.tsx:32
 #: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:148
 #: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:151
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:317
-#: apps/web/src/desktop/wallet/send-desk.tsx:185
+#: apps/web/src/desktop/wallet/send-desk.tsx:189
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:348
 #: apps/web/src/features/home/ui/wallet-page.tsx:76
 #: apps/web/src/features/messaging/ui/message-composer.tsx:141
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:84
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:243
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:89
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:253
 msgid "Send"
 msgstr "Verzenden"
 
 #. placeholder {0}: details.receiveSymbol
+#. placeholder {0}: receipt.voucherSymbol
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:142
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:148
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:345
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:330
 msgid "Send {0}"
@@ -10435,34 +10884,34 @@ msgstr "Verzenden naar {label}"
 msgid "Send xDAI as instructed."
 msgstr "Stuur xDAI zoals aangegeven."
 
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:93
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:152
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:95
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:164
 msgid "Sending"
 msgstr "Verzenden"
 
 #: apps/web/src/components/messaging/operator-helpdesk-composer.tsx:123
 #: apps/web/src/desktop/messaging/composer-desk.tsx:143
-#: apps/web/src/desktop/wallet/send-desk.tsx:387
+#: apps/web/src/desktop/wallet/send-desk.tsx:391
 #: apps/web/src/desktop/wallet/send-review-dialog.tsx:110
 #: apps/web/src/features/messaging/ui/message-composer.tsx:141
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:243
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:348
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:253
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:387
 msgid "Sending…"
 msgstr "Verzenden…"
 
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:70
 #: apps/web/src/components/activity/activity-filter-sheet.tsx:32
 #: apps/web/src/components/vouchers/voucher-detail-sections.tsx:486
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:228
 #: apps/web/src/desktop/activity/transactions-desk.tsx:202
 #: apps/web/src/desktop/activity/transactions-desk.tsx:608
 #: apps/web/src/desktop/activity/transactions-desk.tsx:742
 #: apps/web/src/desktop/activity/transactions-desk.tsx:840
 #: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:956
 #: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:78
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:89
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:138
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:91
 #: apps/web/src/features/home/ui/activity-page.tsx:502
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:193
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:205
 msgid "Sent"
 msgstr "Verzonden"
 
@@ -10516,18 +10965,21 @@ msgid "Setting up your wallet…"
 msgstr "Uw portefeuille instellen…"
 
 #: apps/web/src/components/navigation/bottom-navigation.tsx:76
-#: apps/web/src/desktop/account/settings-desk.tsx:70
+#: apps/web/src/desktop/account/my-regions-desk.tsx:12
+#: apps/web/src/desktop/account/settings-desk.tsx:71
 #: apps/web/src/desktop/shell/command-palette.tsx:145
 #: apps/web/src/desktop/shell/crumbs.tsx:20
 #: apps/web/src/desktop/shell/sidebar.tsx:121
 #: apps/web/src/features/auth/ui/profile-edit-page.tsx:32
-#: apps/web/src/features/home/ui/settings-page.tsx:56
+#: apps/web/src/features/home/ui/settings-page.tsx:59
 #: apps/web/src/features/install/ui/install-page.tsx:64
 #: apps/web/src/features/key-rotation/ui/key-rotation-page.tsx:130
+#: apps/web/src/routes/_nav/settings/regions.tsx:41
 msgid "Settings"
 msgstr "Instellingen"
 
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:157
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:186
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:247
 msgid "Settling…"
 msgstr "Wordt verwerkt…"
 
@@ -10540,7 +10992,7 @@ msgstr "Wordt verwerkt…"
 #: apps/web/src/desktop/wants/want-place-desk.tsx:119
 #: apps/web/src/features/wallet/ui/receive-page.tsx:142
 #: apps/web/src/features/wallet/ui/receive-poster-sheet.tsx:246
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:519
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:531
 #: apps/web/src/hooks/use-share-link.ts:40
 msgid "Share"
 msgstr "Delen"
@@ -10592,7 +11044,7 @@ msgid "Shared by {0}"
 msgstr "Gedeeld door {0}"
 
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:221
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:519
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:531
 msgid "Sharing…"
 msgstr "Delen…"
 
@@ -10978,6 +11430,11 @@ msgstr "Verouderd"
 msgid "Standard"
 msgstr "Standaard"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:508
+#: apps/web/src/components/regions/resource-listing-panel.tsx:510
+msgid "Start date"
+msgstr "Begindatum"
+
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:301
 #: apps/web/src/features/posts/ui/post-editor-page.tsx:155
 msgid "Start over"
@@ -11010,6 +11467,7 @@ msgid "Starts {starts}"
 msgstr "Begint {starts}"
 
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:65
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:284
 #: apps/web/src/components/wallet/transfer-details-sheet.tsx:137
 #: apps/web/src/desktop/activity/transactions-desk.tsx:330
 #: apps/web/src/desktop/activity/transactions-desk.tsx:753
@@ -11019,14 +11477,13 @@ msgstr "Begint {starts}"
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:279
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:399
 #: apps/web/src/desktop/posts/my-posts-desk.tsx:29
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:234
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:245
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:524
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:614
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:199
 #: apps/web/src/features/pools/ui/pool-activity-details-sheet.tsx:70
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:437
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:230
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:626
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:242
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:638
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:483
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:591
 msgid "Status"
@@ -11048,9 +11505,9 @@ msgstr "Stappen"
 msgid "Storytelling"
 msgstr "Verhalen vertellen"
 
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:220
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:231
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:251
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:222
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:234
 msgid "Submitted"
 msgstr "Ingediend"
 
@@ -11204,6 +11661,8 @@ msgid "Swap in this pool to leave a review within seven days."
 msgstr "Ruil in deze pool om binnen zeven dagen een beoordeling achter te "
 "laten."
 
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:122
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:153
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:309
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:286
 msgid "Swap receipt"
@@ -11273,15 +11732,17 @@ msgstr "Van portefeuille wisselen?"
 msgid "Switching to your passkey…"
 msgstr "Naar uw passkey wisselen…"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:503
+#: apps/web/src/components/vouchers/voucher-display-symbol-field.tsx:40
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:309
 #: apps/web/src/desktop/pools/create/pool-step-desk.tsx:199
-#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:164
+#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:172
 #: apps/web/src/desktop/vouchers/create/details-step.tsx:193
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:51
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:52
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:97
-#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:110
+#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:116
 #: apps/web/src/features/pools/ui/pool-details-rows.tsx:31
-#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:80
+#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:81
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:28
 msgid "Symbol"
 msgstr "Symbool"
@@ -11294,19 +11755,21 @@ msgstr "Het symbool was al bezet; {0} wordt in plaats daarvan gebruikt."
 
 #: apps/web/src/components/market-search.tsx:224
 #: apps/web/src/components/offerings/offering-tags-field.tsx:20
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:224
-#: apps/web/src/desktop/catalogs/catalog-desk.tsx:105
-#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:113
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:27
+#: apps/web/src/components/regions/resource-listing-panel.tsx:498
+#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:249
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:123
+#: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:111
 #: apps/web/src/desktop/market/market-toolbar.tsx:266
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:351
 #: apps/web/src/desktop/pools/create/place-step-desk.tsx:81
-#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:402
+#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:403
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:547
 #: apps/web/src/desktop/vouchers/create/place-step.tsx:110
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:68
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:696
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:69
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:720
 #: apps/web/src/desktop/wants/want-form-desk.tsx:154
-#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:84
+#: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:97
 #: apps/web/src/features/catalogs/ui/catalog-form.tsx:102
 #: apps/web/src/features/catalogs/ui/catalogs-page.tsx:87
 #: apps/web/src/features/home/ui/marketplace-page.tsx:128
@@ -11314,7 +11777,7 @@ msgstr "Het symbool was al bezet; {0} wordt in plaats daarvan gebruikt."
 #: apps/web/src/features/pools/ui/pool-details-rows.tsx:66
 #: apps/web/src/features/pools/ui/pool-profile-fields.tsx:140
 #: apps/web/src/features/posts/ui/post-editor-page.tsx:362
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:474
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:487
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:52
 #: apps/web/src/features/wants/ui/want-form-page.tsx:131
 #: apps/web/src/features/wants/ui/wants-page.tsx:79
@@ -11392,28 +11855,30 @@ msgstr "Vertel mensen iets over uzelf"
 msgid "Tell people about your business..."
 msgstr "Vertel mensen over uw bedrijf..."
 
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:23
+#: apps/web/src/components/regions/resource-listing-panel.tsx:504
 #: apps/web/src/components/vouchers/voucher-about.tsx:124
 #: apps/web/src/components/vouchers/voucher-about.tsx:157
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:332
+#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:357
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:358
 #: apps/web/src/desktop/pools/create/place-step-desk.tsx:190
-#: apps/web/src/desktop/pools/create/review-step-desk.tsx:41
+#: apps/web/src/desktop/pools/create/review-step-desk.tsx:43
 #: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:152
 #: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:168
 #: apps/web/src/desktop/vouchers/create/place-step.tsx:227
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:73
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:87
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:802
-#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:215
-#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:249
-#: apps/web/src/features/pools/ui/create-pool-flow.tsx:555
-#: apps/web/src/features/pools/ui/create-pool-flow.tsx:659
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:74
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:88
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:826
+#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:217
+#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:251
+#: apps/web/src/features/pools/ui/create-pool-flow.tsx:557
+#: apps/web/src/features/pools/ui/create-pool-flow.tsx:662
 #: apps/web/src/features/pools/ui/pool-details-rows.tsx:78
 #: apps/web/src/features/pools/ui/pool-info-panel.tsx:96
 #: apps/web/src/features/pools/ui/pool-info-panel.tsx:112
 #: apps/web/src/features/pools/ui/pool-profile-fields.tsx:248
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:595
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:713
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:608
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:726
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:64
 msgid "Terms"
 msgstr "Voorwaarden"
@@ -11487,8 +11952,10 @@ msgstr "Die fondsnaam is al in gebruik"
 msgid "That pool name was taken while you were filling this in."
 msgstr "Die fondsnaam is in gebruik genomen terwijl u dit invulde."
 
-#: apps/web/src/features/pools/hooks/use-create-pool-form.ts:244
-#: apps/web/src/features/vouchers/hooks/use-create-voucher-form.ts:232
+#: apps/web/src/components/vouchers/voucher-display-symbol-field.tsx:37
+#: apps/web/src/features/pools/hooks/use-create-pool-form.ts:246
+#: apps/web/src/features/vouchers/hooks/use-create-voucher-form.ts:187
+#: apps/web/src/features/vouchers/hooks/use-voucher-profile-form.ts:131
 msgid "That symbol is already in use."
 msgstr "Dat symbool is al in gebruik."
 
@@ -11581,6 +12048,10 @@ msgstr "De kredietlimiet is bereikt. Er kan niets meer aan dit fonds worden "
 #~ msgid "The currency used to describe value in this pool"
 #~ msgstr "De valuta waarin de waarde in dit fonds wordt uitgedrukt"
 
+#: apps/web/src/components/regions/pool-listing-review.tsx:114
+msgid "The current Pool listing stays visible and available for swaps."
+msgstr "De huidige vermelding van het fonds blijft zichtbaar en beschikbaar voor wissels."
+
 #. js-lingui-explicit-id
 #: apps/web/src/lib/validation-i18n.ts:390
 msgid "The end of the period must not be before its start"
@@ -11598,7 +12069,14 @@ msgid "The last move is still settling. Check again in a minute."
 msgstr "De laatste overdracht wordt nog verwerkt. Controleer het over een "
 "minuut opnieuw."
 
-#: apps/web/src/features/home/ui/market-map.tsx:1225
+#: apps/web/src/features/pools/hooks/use-create-pool-form.ts:270
+#: apps/web/src/features/vouchers/hooks/use-create-voucher-form.ts:276
+msgid "The listing requirement changed. Review it and try again."
+msgstr "De vermeldingsvereiste is gewijzigd. Controleer deze en probeer het opnieuw."
+
+#: apps/web/src/components/regions/my-regions.tsx:99
+#: apps/web/src/components/regions/region-map.tsx:118
+#: apps/web/src/features/home/ui/market-map.tsx:1346
 msgid "The map could not be loaded."
 msgstr "De kaart kon niet worden geladen."
 
@@ -11680,6 +12158,12 @@ msgstr "Het fonds kon niet worden gepubliceerd."
 #: apps/web/src/features/pools/hooks/use-pool-control-forms.ts:148
 msgid "The pool doesn't hold that much {0}."
 msgstr "Het fonds bezit niet zoveel {0}."
+
+#: apps/web/src/components/regions/pool-edit-draft.tsx:63
+#: apps/web/src/components/regions/pool-listing-preview.tsx:86
+msgid "The proposal changed. Close and reopen the editor to see the latest "
+"version."
+msgstr "Het voorstel is gewijzigd. Sluit en heropen het bewerkingsscherm om de nieuwste versie te zien."
 
 #: apps/web/src/features/pools/hooks/use-pool-swap-form.ts:329
 msgid "The quote changed. Review the updated amounts before confirming."
@@ -11813,7 +12297,7 @@ msgid "This card's wallet key is damaged and can't be used."
 msgstr "De portefeuillesleutel op deze kaart is beschadigd en kan niet worden "
 "gebruikt."
 
-#: apps/web/src/components/retirement/retirement-request-form.tsx:91
+#: apps/web/src/components/retirement/retirement-balance-summary.tsx:56
 msgid "This check includes known pool holdings. Tokens not yet tracked may be "
 "missing."
 msgstr "Deze controle omvat de bekende tegoeden van het fonds. Tokens die nog "
@@ -11886,6 +12370,10 @@ msgstr "Dit apparaat heeft de sleutel van uw aanmeldkaart niet. Meld u hier aan 
 msgid "This is a different sign-in card."
 msgstr "Dit is een andere aanmeldkaart."
 
+#: apps/web/src/components/vouchers/voucher-holders.tsx:249
+msgid "This is you"
+msgstr "Dit ben jij"
+
 #: apps/web/src/components/creditable-browse-control.tsx:73
 #: apps/web/src/desktop/market/market-notices.tsx:80
 #~ msgid "This link contains an invalid Credit filter."
@@ -11915,6 +12403,10 @@ msgstr "Deze link bevat een ongeldig waardebonfilter."
 #: apps/web/src/features/pools/ui/pool-filter-ui.tsx:55
 msgid "This link has too many filters ({0}, maximum {1})."
 msgstr "Deze link bevat te veel filters ({0}, maximaal {1})."
+
+#: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:118
+msgid "This listing is not public."
+msgstr "Deze vermelding is niet openbaar."
 
 #: apps/web/src/components/vouchers/offering-editor-sheet.tsx:116
 #: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:492
@@ -12033,11 +12525,23 @@ msgstr "Dit fonds wordt niet meer in zoekresultaten getoond en accepteert geen "
 "nieuwe wissels of stortingen in CLC. U kunt nog steeds tegoeden opnemen "
 "en de geschiedenis bekijken."
 
+#: apps/web/src/components/regions/pool-listing-review.tsx:116
+msgid "This Pool is private while its listing is not approved."
+msgstr "Dit fonds is niet openbaar zolang de vermelding niet is goedgekeurd."
+
 #: apps/web/src/desktop/pools/pool-swap-column.tsx:95
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:54
 msgid "This pool is retired. New swaps and deposits are not available."
 msgstr "Dit fonds is buiten gebruik. Nieuwe wissels en stortingen zijn niet "
 "beschikbaar."
+
+#: apps/web/src/components/regions/pool-listing-preview.tsx:120
+msgid "This Pool needs approval before it appears publicly."
+msgstr "Dit fonds heeft goedkeuring nodig om openbaar zichtbaar te worden."
+
+#: apps/web/src/components/regions/pool-listing-preview.tsx:118
+msgid "This Pool needs approval under the regional rules for {region}."
+msgstr "Dit fonds heeft goedkeuring nodig volgens de regionale regels voor {region}."
 
 #. placeholder {0}: swap.availableAmountOut
 #. placeholder {1}: selectedTo?.token.symbol
@@ -12100,7 +12604,7 @@ msgstr "Deze QR-code is een inlogkaart. Scan een walletadres."
 msgid "This request was declined."
 msgstr "Dit verzoek is geweigerd."
 
-#: apps/web/src/components/retirement/retirement-request-form.tsx:98
+#: apps/web/src/components/retirement/retirement-balance-summary.tsx:64
 msgid "This resource is already retired."
 msgstr "Deze waardebon of dit fonds is al buiten gebruik."
 
@@ -12124,6 +12628,14 @@ msgstr "Deze versie wordt niet meer ondersteund."
 msgid "This voucher is already approved."
 msgstr "Deze waardebon is al goedgekeurd."
 
+#: apps/web/src/components/regions/pool-listing-preview.tsx:115
+msgid "This Voucher needs approval before it appears publicly."
+msgstr "Deze waardebon heeft goedkeuring nodig om openbaar zichtbaar te worden."
+
+#: apps/web/src/components/regions/pool-listing-preview.tsx:113
+msgid "This Voucher needs approval under the regional rules for {region}."
+msgstr "Deze waardebon heeft goedkeuring nodig volgens de regionale regels voor {region}."
+
 #: apps/web/src/features/pools/hooks/use-pool-voucher-editor.tsx:268
 #: apps/web/src/features/pools/hooks/use-pool-voucher-editor.tsx:460
 msgid "This voucher's decimals are unknown, so a limit can't be set."
@@ -12138,6 +12650,7 @@ msgstr "Het aantal decimalen van deze waardebon is onbekend. Daarom kan er geen 
 msgid "Time"
 msgstr "Tijd"
 
+#: apps/web/src/components/regions/resource-listing-panel.tsx:493
 #: apps/web/src/desktop/posts/my-posts-desk.tsx:22
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:325
 #: apps/web/src/features/posts/ui/post-editor-page.tsx:171
@@ -12155,16 +12668,16 @@ msgstr "De titel mag maximaal 200 tekens bevatten"
 #: apps/web/src/desktop/activity/transactions-desk.tsx:780
 #: apps/web/src/desktop/pools/detail/pool-activity-detail-desk.tsx:159
 #: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:86
-#: apps/web/src/desktop/wallet/send-desk.tsx:189
+#: apps/web/src/desktop/wallet/send-desk.tsx:193
 #: apps/web/src/features/home/ui/activity-page.tsx:520
 #: apps/web/src/features/pools/ui/pool-activity-details-sheet.tsx:157
 #: apps/web/src/features/pools/ui/pool-activity-panel.tsx:218
 #: apps/web/src/features/wallet/ui/collect-page.tsx:138
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:93
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:98
 msgid "To"
 msgstr "Naar"
 
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:143
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:154
 msgid "to <0>{shareRecipient}</0>"
 msgstr "aan <0>{shareRecipient}</0>"
 
@@ -12218,7 +12731,7 @@ msgstr "Totale kosten"
 msgid "Total value"
 msgstr "Totale waarde"
 
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:185
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:271
 msgid "Tracking ID"
 msgstr "Tracking-ID"
 
@@ -12227,16 +12740,16 @@ msgid "Training"
 msgstr "Opleiding"
 
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:103
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:264
 #: apps/web/src/desktop/activity/transactions-desk.tsx:781
 #: apps/web/src/desktop/activity/transactions-desk.tsx:891
 #: apps/web/src/desktop/pools/detail/pool-activity-detail-desk.tsx:174
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:251
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:196
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:207
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:664
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:174
 #: apps/web/src/features/pools/ui/pool-activity-details-sheet.tsx:166
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:243
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:214
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:226
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:517
 #: apps/web/src/features/wallet/ui/top-up-page.tsx:651
 msgid "Transaction"
@@ -12260,12 +12773,12 @@ msgstr "Transactiehash"
 #: apps/web/src/desktop/activity/transactions-desk.tsx:700
 #: apps/web/src/desktop/pools/pool-receipt-desk.tsx:129
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:173
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:202
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:213
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:670
 #: apps/web/src/features/pools/hooks/use-pool-activity-details.ts:60
 #: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:128
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:184
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:143
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:155
 msgid "Transaction hash copied"
 msgstr "Transactiehash gekopieerd"
 
@@ -12327,24 +12840,25 @@ msgstr "Reis"
 #: apps/web/src/components/market-search.tsx:306
 #: apps/web/src/components/messaging/helpdesk-section.tsx:37
 #: apps/web/src/components/messaging/messages-section.tsx:52
-#: apps/web/src/components/messaging/notifications-section.tsx:33
+#: apps/web/src/components/messaging/notifications-section.tsx:38
 #: apps/web/src/components/messaging/operator-helpdesk-section.tsx:65
 #: apps/web/src/components/messaging/operator-helpdesk-section.tsx:183
 #: apps/web/src/components/nfc-card-prompt.tsx:112
 #: apps/web/src/components/offerings/offerings-panel.tsx:187
+#: apps/web/src/components/regions/my-regions.tsx:37
 #: apps/web/src/components/reviews/redemption-review-prompt.tsx:42
 #: apps/web/src/components/reviews/voucher-reviews-panel.tsx:77
 #: apps/web/src/components/reviews/voucher-reviews-panel.tsx:149
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:358
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:436
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:362
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:440
 #: apps/web/src/desktop/account/multisig-settings-desk.tsx:65
 #: apps/web/src/desktop/account/profile-desk.tsx:55
-#: apps/web/src/desktop/account/settings-desk.tsx:558
+#: apps/web/src/desktop/account/settings-desk.tsx:572
 #: apps/web/src/desktop/activity/transactions-desk.tsx:513
 #: apps/web/src/desktop/market/market-search-field.tsx:442
 #: apps/web/src/desktop/messaging/conversation-list-desk.tsx:71
 #: apps/web/src/desktop/messaging/helpdesk-desk.tsx:55
-#: apps/web/src/desktop/messaging/notifications-desk.tsx:36
+#: apps/web/src/desktop/messaging/notifications-desk.tsx:41
 #: apps/web/src/desktop/messaging/operator-helpdesk-desk.tsx:88
 #: apps/web/src/desktop/messaging/operator-helpdesk-desk.tsx:221
 #: apps/web/src/desktop/messaging/operator-helpdesk-desk.tsx:240
@@ -12353,24 +12867,24 @@ msgstr "Reis"
 #: apps/web/src/desktop/pools/detail/pool-activity-detail-desk.tsx:199
 #: apps/web/src/desktop/pools/detail/pool-manage-desk.tsx:256
 #: apps/web/src/desktop/pools/detail/pool-posts.tsx:48
-#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:82
-#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:61
+#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:83
+#: apps/web/src/desktop/pools/pool-receipt-desk.tsx:62
 #: apps/web/src/desktop/pools/pool-swap-column.tsx:315
 #: apps/web/src/desktop/pools/pool-swap-column.tsx:342
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:300
 #: apps/web/src/desktop/pools/swap-review-desk.tsx:34
 #: apps/web/src/desktop/posts/post-facets.tsx:419
-#: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:160
+#: apps/web/src/desktop/vouchers/detail/voucher-activity.tsx:164
 #: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:134
 #: apps/web/src/desktop/vouchers/detail/voucher-posts.tsx:78
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:92
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:130
-#: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:241
+#: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:248
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:164
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:183
 #: apps/web/src/desktop/wallet/receive-poster-dialog.tsx:184
-#: apps/web/src/desktop/wallet/send-desk.tsx:282
-#: apps/web/src/desktop/wallet/send-desk.tsx:545
+#: apps/web/src/desktop/wallet/send-desk.tsx:288
+#: apps/web/src/desktop/wallet/send-desk.tsx:558
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:306
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:396
 #: apps/web/src/desktop/wallet/top-up-desk.tsx:576
@@ -12393,15 +12907,15 @@ msgstr "Reis"
 #: apps/web/src/features/pools/ui/pool-activity-details-sheet.tsx:192
 #: apps/web/src/features/pools/ui/pool-activity-panel.tsx:93
 #: apps/web/src/features/pools/ui/pool-controls-panel.tsx:301
-#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:56
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:423
+#: apps/web/src/features/pools/ui/pool-deployment-receipt-page.tsx:57
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:451
 #: apps/web/src/features/pools/ui/pool-filter-ui.tsx:83
 #: apps/web/src/features/pools/ui/pool-holding-list.tsx:59
-#: apps/web/src/features/pools/ui/pool-holdings-panel.tsx:63
+#: apps/web/src/features/pools/ui/pool-holdings-panel.tsx:64
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:162
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:183
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:276
-#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:216
+#: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:224
 #: apps/web/src/features/wallet/ui/all-vouchers-page.tsx:182
 #: apps/web/src/features/wallet/ui/all-vouchers-page.tsx:199
 #: apps/web/src/features/wallet/ui/receive-poster-sheet.tsx:216
@@ -12474,7 +12988,7 @@ msgstr "De taal kon niet worden geladen. Er wordt teruggeschakeld naar Engels."
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:162
 #: apps/web/src/desktop/vouchers/voucher-receipt-desk.tsx:372
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:216
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:71
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:73
 #: apps/web/src/features/catalogs/ui/catalog-member-picker.tsx:314
 #: apps/web/src/features/home/hooks/use-notification-settings.tsx:206
 #: apps/web/src/features/home/hooks/use-notification-settings.tsx:215
@@ -12490,7 +13004,7 @@ msgstr "De taal kon niet worden geladen. Er wordt teruggeschakeld naar Engels."
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:48
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:145
 #: apps/web/src/features/wallet/hooks/use-send-payment.ts:130
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:112
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:115
 msgid "Unavailable"
 msgstr "Niet beschikbaar"
 
@@ -12525,6 +13039,7 @@ msgstr "Eenheid"
 msgid "Unit must be 32 characters or fewer"
 msgstr "De eenheid mag maximaal 32 tekens bevatten"
 
+#: apps/web/src/components/regions/pool-edit-comparison.tsx:24
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:310
 #: apps/web/src/desktop/pools/create/pool-step-desk.tsx:115
 #: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:107
@@ -12732,7 +13247,7 @@ msgid "Use letters and numbers, for example KES"
 msgstr "Gebruik letters en cijfers, bijvoorbeeld KES"
 
 #. placeholder {0}: payment.maxAmount
-#: apps/web/src/features/wallet/ui/send-amount-page.tsx:222
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:232
 msgid "Use max · {0}"
 msgstr "Maximum gebruiken · {0}"
 
@@ -12821,7 +13336,7 @@ msgstr "Gebruikersnaam, adres of telefoonnummer"
 msgid "Uses voucher rates set for this pool"
 msgstr "Gebruikt waardebonkoersen die voor dit fonds zijn ingesteld"
 
-#: apps/web/src/desktop/wallet/send-desk.tsx:351
+#: apps/web/src/desktop/wallet/send-desk.tsx:355
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:243
 msgid "Value"
 msgstr "Waarde"
@@ -12893,6 +13408,10 @@ msgstr "Alles bekijken"
 msgid "View image full screen"
 msgstr "Afbeelding op volledig scherm bekijken"
 
+#: apps/web/src/components/regions/resource-listing-route.tsx:58
+msgid "View listing"
+msgstr "Vermelding bekijken"
+
 #: apps/web/src/components/profile/public-profile-fields.tsx:78
 msgid "View my public profile"
 msgstr "Mijn openbare profiel bekijken"
@@ -12954,29 +13473,32 @@ msgstr "waardebon"
 
 #: apps/web/src/components/account-retirement/retire-account-section.tsx:149
 #: apps/web/src/components/messaging/notification-context-links.tsx:84
+#: apps/web/src/components/regions/listing-notifications.tsx:109
 #: apps/web/src/components/vouchers/voucher-labels.ts:17
 #: apps/web/src/components/vouchers/voucher-labels.ts:57
 #: apps/web/src/desktop/activity/transactions-desk.tsx:388
-#: apps/web/src/desktop/credit/get-desk.tsx:66
-#: apps/web/src/desktop/credit/get-desk.tsx:259
+#: apps/web/src/desktop/credit/get-desk.tsx:72
+#: apps/web/src/desktop/credit/get-desk.tsx:266
 #: apps/web/src/desktop/market/market-bits.tsx:82
-#: apps/web/src/desktop/market/place-panel.tsx:214
+#: apps/web/src/desktop/market/place-panel.tsx:217
 #: apps/web/src/desktop/pools/detail/pool-activity-detail-desk.tsx:130
-#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:565
-#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:651
-#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:819
+#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:566
+#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:652
+#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:820
 #: apps/web/src/desktop/shell/command-palette.tsx:83
 #: apps/web/src/desktop/vouchers/create/voucher-preview.tsx:110
 #: apps/web/src/desktop/vouchers/create/wizard-steps.tsx:12
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:82
-#: apps/web/src/desktop/wallet/send-desk.tsx:298
-#: apps/web/src/desktop/wallet/send-desk.tsx:428
+#: apps/web/src/desktop/wallet/send-desk.tsx:304
+#: apps/web/src/desktop/wallet/send-desk.tsx:436
+#: apps/web/src/desktop/wallet/send-review-dialog.tsx:75
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:201
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:96
-#: apps/web/src/features/home/ui/marketplace-page.tsx:428
+#: apps/web/src/features/home/ui/marketplace-page.tsx:442
 #: apps/web/src/features/key-rotation/ui/rotation-labels.ts:13
 #: apps/web/src/features/pools/ui/pool-activity-details-sheet.tsx:135
 #: apps/web/src/features/posts/hooks/use-post-editor.ts:149
+#: apps/web/src/features/wallet/ui/send-amount-page.tsx:335
 msgid "Voucher"
 msgstr "Waardebon"
 
@@ -13131,28 +13653,30 @@ msgstr "Voucher: alle"
 #: apps/web/src/components/catalog-filter-controls.tsx:256
 #: apps/web/src/components/market-bar.tsx:187
 #: apps/web/src/components/market-bar.tsx:267
-#: apps/web/src/components/profile/public-profile-content.tsx:39
+#: apps/web/src/components/profile/public-profile-content.tsx:92
 #: apps/web/src/components/profile/public-profile-fields.tsx:31
+#: apps/web/src/components/regions/listing-notifications.tsx:255
+#: apps/web/src/components/regions/resource-listing-panel.tsx:506
 #: apps/web/src/components/resource-usage.tsx:115
-#: apps/web/src/components/wants/want-detail.tsx:222
-#: apps/web/src/desktop/catalogs/catalog-desk.tsx:173
+#: apps/web/src/components/wants/want-detail.tsx:225
+#: apps/web/src/desktop/catalogs/catalog-desk.tsx:199
 #: apps/web/src/desktop/market/market-layers.tsx:34
 #: apps/web/src/desktop/market/market-search-field.tsx:348
 #: apps/web/src/desktop/pools/detail/pool-manage-desk.tsx:326
-#: apps/web/src/desktop/pools/pool-main.tsx:404
+#: apps/web/src/desktop/pools/pool-main.tsx:427
 #: apps/web/src/desktop/posts/post-facets.tsx:115
 #: apps/web/src/desktop/shell/crumbs.tsx:26
 #: apps/web/src/desktop/shell/sidebar.tsx:206
 #: apps/web/src/desktop/vouchers/create-voucher-desk.tsx:122
 #: apps/web/src/desktop/wallet/all-vouchers-desk.tsx:262
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:400
-#: apps/web/src/desktop/wants/want-place-desk.tsx:288
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:415
+#: apps/web/src/desktop/wants/want-place-desk.tsx:299
 #: apps/web/src/features/catalogs/ui/catalog-members.tsx:29
 #: apps/web/src/features/home/ui/market-list-page.tsx:126
 #: apps/web/src/features/posts/ui/post-voucher-picker.tsx:173
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:104
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:116
-#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:68
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:113
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:125
+#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:71
 msgid "Vouchers"
 msgstr "Waardebonnen"
 
@@ -13206,9 +13730,9 @@ msgid "Waiting for earlier multisig transactions to execute."
 msgstr "Wachten tot eerdere multisigtransacties zijn uitgevoerd."
 
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:143
-#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:153
+#: apps/web/src/desktop/wallet/send-receipt-desk.tsx:164
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:154
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:154
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:166
 msgid "Waiting for on-chain confirmation"
 msgstr "Wachten op bevestiging op de blockchain"
 
@@ -13270,15 +13794,16 @@ msgstr "Portefeuilleacties"
 msgid "Wallet session"
 msgstr "Portefeuillesessie"
 
+#: apps/web/src/components/regions/listing-notifications.tsx:108
 #: apps/web/src/desktop/market/market-bits.tsx:74
-#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:378
+#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:379
 #: apps/web/src/desktop/shell/command-palette.tsx:81
 #: apps/web/src/desktop/wants/want-form-desk.tsx:438
 #: apps/web/src/desktop/wants/want-outline.tsx:11
-#: apps/web/src/desktop/wants/want-place-desk.tsx:59
-#: apps/web/src/features/home/ui/marketplace-page.tsx:427
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:135
-#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:64
+#: apps/web/src/desktop/wants/want-place-desk.tsx:64
+#: apps/web/src/features/home/ui/marketplace-page.tsx:441
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:152
+#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:67
 msgid "Want"
 msgstr "Verzoek"
 
@@ -13303,20 +13828,21 @@ msgstr "Verzoek:"
 #: apps/web/src/components/account-retirement/retire-account-section.tsx:165
 #: apps/web/src/components/market-bar.tsx:188
 #: apps/web/src/components/market-bar.tsx:266
-#: apps/web/src/components/profile/public-profile-content.tsx:41
+#: apps/web/src/components/profile/public-profile-content.tsx:94
 #: apps/web/src/components/profile/public-profile-fields.tsx:33
+#: apps/web/src/components/regions/listing-notifications.tsx:254
 #: apps/web/src/components/resource-usage.tsx:119
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:154
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:158
 #: apps/web/src/desktop/market/market-layers.tsx:35
-#: apps/web/src/desktop/market/place-panel.tsx:62
-#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:429
-#: apps/web/src/desktop/pools/pool-main.tsx:437
+#: apps/web/src/desktop/market/place-panel.tsx:61
+#: apps/web/src/desktop/pools/detail/pool-tab-bodies.tsx:430
+#: apps/web/src/desktop/pools/pool-main.tsx:460
 #: apps/web/src/desktop/shell/crumbs.tsx:24
 #: apps/web/src/desktop/shell/sidebar.tsx:204
 #: apps/web/src/desktop/vouchers/detail/voucher-section-nav.tsx:33
 #: apps/web/src/desktop/vouchers/detail/voucher-wants.tsx:91
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:45
-#: apps/web/src/features/wants/ui/want-detail-page.tsx:28
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:52
+#: apps/web/src/features/wants/ui/want-detail-page.tsx:29
 #: apps/web/src/features/wants/ui/wants-page.tsx:55
 msgid "Wants"
 msgstr "Verzoeken"
@@ -13349,6 +13875,10 @@ msgstr "We konden het telefoonnummer uit uw profiel niet laden."
 msgid "We couldn't load your profile."
 msgstr "We konden uw profiel niet laden."
 
+#: apps/web/src/components/regions/my-regions.tsx:29
+msgid "We couldn't load your regions."
+msgstr "Je regio’s konden niet worden geladen."
+
 #: apps/web/src/features/pools/hooks/use-pool-voucher-editor.tsx:660
 msgid "We couldn't tell how this pool prices vouchers, so it can't be changed "
 "here."
@@ -13359,6 +13889,11 @@ msgstr "We konden niet vaststellen hoe dit fonds waardebonnen waardeert, "
 #: apps/web/src/features/vouchers/ui/voucher-deployment-receipt-page.tsx:131
 msgid "We couldn't verify whether this voucher already has supply."
 msgstr "We konden niet verifiëren of deze waardebon al een voorraad heeft."
+
+#: apps/web/src/components/regions/pool-listing-preview.tsx:124
+msgid "We’ll notify you when a decision is made. Contact Helpdesk if you have "
+"questions."
+msgstr "U krijgt bericht zodra er een beslissing is. Neem bij vragen contact op met de helpdesk."
 
 #: apps/web/src/components/paper-wallet/paper-wallet-customizer.tsx:39
 #: apps/web/src/components/profile/public-profile-fields.tsx:24
@@ -13692,7 +14227,7 @@ msgstr "U hebt nog geen berichten geschreven."
 msgid "You receive"
 msgstr "U ontvangt"
 
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:114
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:65
 msgid "You received"
 msgstr "U hebt ontvangen"
 
@@ -13717,7 +14252,7 @@ msgstr "Je hebt de weigering ondertekend"
 msgid "You spend"
 msgstr "U besteedt"
 
-#: apps/web/src/features/credit/ui/routed-swap-receipt-page.tsx:113
+#: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:59
 msgid "You spent"
 msgstr "U hebt besteed"
 
@@ -13796,6 +14331,22 @@ msgid "Your current username stops working as soon as you save, and someone "
 "else can then take it."
 msgstr "Uw huidige gebruikersnaam werkt niet meer zodra u opslaat. Daarna kan "
 "iemand anders deze gebruiken."
+
+#: apps/web/src/components/regions/listing-notifications.tsx:131
+msgid "Your listing changes for <0>{name}</0> were approved."
+msgstr "Uw wijzigingen aan de vermelding van <0>{name}</0> zijn goedgekeurd."
+
+#: apps/web/src/components/regions/listing-notifications.tsx:136
+msgid "Your listing changes for <0>{name}</0> were denied."
+msgstr "Uw wijzigingen aan de vermelding van <0>{name}</0> zijn afgewezen."
+
+#: apps/web/src/components/regions/listing-notifications.tsx:155
+msgid "Your listing for <0>{name}</0> was approved."
+msgstr "Uw vermelding van <0>{name}</0> is goedgekeurd."
+
+#: apps/web/src/components/regions/listing-notifications.tsx:159
+msgid "Your listing for <0>{name}</0> was denied."
+msgstr "Uw vermelding van <0>{name}</0> is afgewezen."
 
 #: apps/web/src/features/wallet/hooks/use-pretium-cash.ts:309
 msgid "Your MPESA payout will arrive shortly."

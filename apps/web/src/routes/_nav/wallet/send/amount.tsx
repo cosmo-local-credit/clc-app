@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { AuthenticatedRoute } from "#/components/auth/authenticated-route";
 import { LayoutSwitch } from "#/desktop/switch";
+import { sendSwapReturnSearchSchema } from "#/features/wallet/send-receipt-search";
 import { SendAmountPage } from "#/features/wallet/ui";
 
 const SendDesk = lazy(() =>
@@ -24,6 +25,7 @@ const searchSchema = z.object({
    * An address rather than a path so the exit stays on the Pool detail route.
    */
   returnPool: z.string().optional().catch(undefined),
+  ...sendSwapReturnSearchSchema.shape,
 });
 
 export const Route = createFileRoute("/_nav/wallet/send/amount")({
@@ -33,20 +35,12 @@ export const Route = createFileRoute("/_nav/wallet/send/amount")({
 });
 
 function SendAmountRoute() {
-  const { token, recipient, recipientLabel, amount, returnPool } = Route.useSearch();
+  const search = Route.useSearch();
   return (
     <AuthenticatedRoute>
       <LayoutSwitch
-        mobile={
-          <SendAmountPage
-            token={token}
-            recipient={recipient}
-            recipientLabel={recipientLabel}
-            amount={amount}
-            returnPool={returnPool}
-          />
-        }
-        desktop={<SendDesk step="amount" token={token} amount={amount} />}
+        mobile={<SendAmountPage {...search} />}
+        desktop={<SendDesk step="amount" token={search.token} amount={search.amount} />}
       />
     </AuthenticatedRoute>
   );

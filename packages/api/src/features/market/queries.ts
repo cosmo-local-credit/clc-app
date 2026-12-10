@@ -70,6 +70,18 @@ export const voucherKeys = {
   detail: (address: string) => ["clc", "vouchers", "detail", address.toLowerCase()] as const,
   info: (address: string, viewer: string) =>
     ["clc", "vouchers", "info", address.toLowerCase(), viewer.toLowerCase()] as const,
+  holders: (viewer: string, chainId: number, address: string) =>
+    ["clc", "vouchers", "holders", viewer.toLowerCase(), chainId, address.toLowerCase()] as const,
+  holderSignerProfiles: (viewer: string, chainId: number, address: string, safeAddress: string) =>
+    [
+      "clc",
+      "vouchers",
+      "holder-signer-profiles",
+      viewer.toLowerCase(),
+      chainId,
+      address.toLowerCase(),
+      safeAddress.toLowerCase(),
+    ] as const,
 
   filtered: (
     filter: CatalogFilter | null,
@@ -247,6 +259,44 @@ export function voucherInfoQueryOptions(
     queryFn: ({ signal }) => market.getVoucherInfo(requireAddress(address), signal),
     enabled: Boolean(address && viewer),
     staleTime: 0,
+  });
+}
+
+export function voucherHoldersQueryOptions(
+  market: MarketClient,
+  viewer: string,
+  chainId: number,
+  address: string,
+) {
+  return infiniteQueryOptions({
+    queryKey: voucherKeys.holders(viewer, chainId, address),
+    queryFn: ({ pageParam, signal }) => market.getVoucherHolders(address, pageParam, signal),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (page) => page.nextCursor ?? undefined,
+    enabled: Boolean(viewer && address && chainId > 0),
+    gcTime: 0,
+    retry: false,
+    // Opening the section starts a fresh snapshot. Focus and reconnect must
+    // not replay all of the pages the viewer has already loaded.
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+}
+
+export function voucherHolderSignerProfilesQueryOptions(
+  market: MarketClient,
+  viewer: string,
+  chainId: number,
+  address: string,
+  safeAddress: string,
+) {
+  return queryOptions({
+    queryKey: voucherKeys.holderSignerProfiles(viewer, chainId, address, safeAddress),
+    queryFn: ({ signal }) => market.getVoucherHolderSignerProfiles(address, safeAddress, signal),
+    gcTime: 0,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 }
 

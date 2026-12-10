@@ -14,6 +14,7 @@ const RECIPIENT = "0x2b4F29a8438cc9c644F6Cf1E9C287fF2fe84674e";
 const TOKEN = "0x1111111111111111111111111111111111111111";
 const TX = `0x${"ab".repeat(32)}`;
 const LONG_NAME = "Maria Fernanda de los Angeles Rodriguez-Hernandez Cooperativa Agricola del Sur";
+const SWAP_TRACKING = "f47ac10b-58cc-4372-a567-0e02b2c3d479";
 
 const mocks = vi.hoisted(() => ({
   outcome: { kind: "pending" } as unknown,
@@ -39,7 +40,7 @@ import { SendReceiptDesk } from "./send-receipt-desk";
 
 const writeText = vi.fn();
 
-async function mount(returnPool?: string) {
+async function mount(returnSearch: Record<string, string> = {}) {
   const root = createRootRoute({ component: Outlet });
   const nav = createRoute({ getParentRoute: () => root, id: "_nav", component: Outlet });
   const receipt = createRoute({
@@ -53,8 +54,13 @@ async function mount(returnPool?: string) {
     path: "/pools/$poolAddress",
     component: () => <h1>Originating pool</h1>,
   });
+  const swap = createRoute({
+    getParentRoute: () => nav,
+    path: "/routed-swaps/$trackingId",
+    component: () => <h1>Originating exchange</h1>,
+  });
   const router = createRouter({
-    routeTree: root.addChildren([nav.addChildren([receipt, pool])]),
+    routeTree: root.addChildren([nav.addChildren([receipt, pool, swap])]),
     history: createMemoryHistory({
       initialEntries: [
         `/wallet/send/receipt?${new URLSearchParams({
@@ -64,7 +70,7 @@ async function mount(returnPool?: string) {
           recipientLabel: LONG_NAME,
           amount: JSON.stringify("123456789.12"),
           symbol: "RIV",
-          ...(returnPool ? { returnPool } : {}),
+          ...returnSearch,
         })}`,
       ],
     }),
@@ -98,11 +104,20 @@ describe("Send receipt", () => {
 
   it("returns a reloaded redemption receipt to the pool that started the swap", async () => {
     const poolAddress = "0x2222222222222222222222222222222222222222";
-    const router = await mount(poolAddress);
+    const router = await mount({ returnPool: poolAddress });
 
     fireEvent.click(screen.getByRole("button", { name: "Back to pool" }));
     expect(await screen.findByRole("heading", { name: "Originating pool" })).toBeTruthy();
     expect(router.state.location.pathname).toBe(`/pools/${poolAddress}`);
+  });
+
+  it("returns a reloaded routed redemption receipt to its exchange with Credit preserved", async () => {
+    const router = await mount({ returnSwapTrackingId: SWAP_TRACKING, returnSwapCredit: "1" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(await screen.findByRole("heading", { name: "Originating exchange" })).toBeTruthy();
+    expect(router.state.location.pathname).toBe(`/routed-swaps/${SWAP_TRACKING}`);
+    expect(router.state.location.search).toEqual({ credit: 1 });
   });
 
   it("keeps the whole name and every digit of the amount, with no hover-only detail", async () => {

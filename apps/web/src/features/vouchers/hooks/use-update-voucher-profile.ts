@@ -9,6 +9,7 @@ import { offeringKeys } from "@clc/api/features/offerings/queries";
 import { poolKeys } from "@clc/api/features/pools/queries";
 import { publicProfileKeys } from "@clc/api/features/public-profiles/queries";
 import { reportKeys } from "@clc/api/features/reports/queries";
+import { listingReviewKeys } from "@clc/api/features/regions/queries";
 import { symbolKeys } from "@clc/api/features/symbols/queries";
 import { vocabularyKeys } from "@clc/api/features/vocabulary/queries";
 import { wantKeys } from "@clc/api/features/wants/queries";
@@ -36,12 +37,18 @@ export function useUpdateVoucherProfile(address: string) {
 
   return useMutation({
     mutationFn: async (profile: VoucherProfileUpdate) => {
-      await marketClient.updateVoucherProfile(address, profile);
+      const saved = await marketClient.updateVoucherProfile(address, profile);
       const voucher = await marketClient.getVoucherInfo(address);
-      if (profile.displaySymbol !== undefined && voucher.displaySymbol !== profile.displaySymbol) {
+      if (
+        !saved?.submittedEditVersion &&
+        profile.displaySymbol !== undefined &&
+        voucher.displaySymbol !== profile.displaySymbol
+      ) {
         throw new Error(t`Couldn't verify the saved symbol.`);
       }
-      return voucher;
+      return saved?.submittedEditVersion
+        ? { ...voucher, submittedEditVersion: saved.submittedEditVersion }
+        : voucher;
     },
     onSuccess: (voucher: MarketVoucherDetail, profile) => {
       if (viewer) queryClient.setQueryData(voucherKeys.info(address, viewer), voucher);
@@ -68,6 +75,7 @@ export function useUpdateVoucherProfile(address: string) {
         queryClient.invalidateQueries({ queryKey: tokenTagsQueryKey }),
         queryClient.invalidateQueries({ queryKey: vocabularyKeys.all }),
         queryClient.invalidateQueries({ queryKey: wantKeys.all }),
+        queryClient.invalidateQueries({ queryKey: listingReviewKeys.all }),
         ...renamedKeys.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
       ]);
     },

@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { useConnection } from "wagmi";
 
 import { AuthenticatedDetailsGate } from "#/components/auth/authenticated-details-gate";
+import { useListingScope } from "#/components/regions/resource-listing-scope";
 import { ResourceOwnerContactValue } from "#/components/messaging/resource-owner-contact";
 import { MultisigOwnerNotice } from "#/components/safe/multisig-owner-notice";
 import { Button } from "#/components/ui/button";
@@ -16,6 +17,7 @@ import { LocationMap } from "#/components/ui/location-map.lazy";
 import { MarkdownContent } from "#/components/ui/markdown-content";
 import { SectionHeading } from "#/components/ui/section-heading";
 import { Skeleton } from "#/components/ui/skeleton";
+import { voucherHolderAccess } from "#/components/vouchers/voucher-holders";
 import { FullValue } from "#/desktop/ui/full-value";
 import { DeskKV } from "#/desktop/ui/kv";
 import { DeskPanel } from "#/desktop/ui/page";
@@ -34,7 +36,16 @@ export function useCanEditVoucher(address: string, detail: MarketVoucherDetail |
     !!detail &&
     (isAdminRole(auth.session?.role) ||
       (!!auth.session?.address && !!detail.ownerAddress && ownerInfo.canManage));
-  return { canEdit, ownerInfo: ownerInfo.info };
+  return {
+    canEdit,
+    ownerInfo: ownerInfo.info,
+    holderAccess: voucherHolderAccess(
+      auth,
+      detail?.chainId,
+      ownerInfo.canManage,
+      detail?.canViewHolders,
+    ),
+  };
 }
 
 /**
@@ -102,6 +113,7 @@ function VoucherInfoBody({
   const auth = useAuthStatus();
   const { address: walletAddress } = useConnection();
   const { canEdit, ownerInfo } = useCanEditVoucher(address, detail);
+  const listing = useListingScope("voucher", address);
 
   if (privateInfo?.isPending || !detail) {
     return (
@@ -282,7 +294,7 @@ function VoucherInfoBody({
         ownerAddress={issuer}
         walletAddress={walletAddress}
         requesterAddress={auth.session?.address}
-        editable={canEdit ? detail : null}
+        editable={canEdit || listing?.data?.canEdit ? detail : null}
       />
     </div>
   );

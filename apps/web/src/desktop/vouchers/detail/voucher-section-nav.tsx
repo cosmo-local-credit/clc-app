@@ -10,7 +10,8 @@ import {
 import { cn } from "#/lib/utils";
 
 const SECTION_IDS = ["offerings", "wants", "reviews", "posts", "activity"] as const;
-type VoucherSectionId = (typeof SECTION_IDS)[number];
+const OWNER_SECTION_IDS = [...SECTION_IDS, "holders"] as const;
+type VoucherSectionId = (typeof OWNER_SECTION_IDS)[number];
 type SectionCounts = Partial<Record<VoucherSectionId, number>>;
 type ReportCount = (count: number | undefined) => void;
 
@@ -34,6 +35,7 @@ function useSectionLabels(): Record<VoucherSectionId, string> {
     reviews: t`Reviews`,
     posts: t`Posts`,
     activity: t`Activity`,
+    holders: t`Holders`,
   };
 }
 
@@ -50,7 +52,7 @@ export function useVoucherSectionCounts() {
         setCounts((current) => (current[id] === count ? current : { ...current, [id]: count }));
       return [id, set] as const;
     });
-    return Object.fromEntries(entries) as Record<VoucherSectionId, ReportCount>;
+    return Object.fromEntries(entries) as Record<(typeof SECTION_IDS)[number], ReportCount>;
   }, []);
   return { counts, report };
 }
@@ -64,7 +66,7 @@ function scrollParent(element: Element): Element {
 }
 
 /** The last section whose heading has risen past the line under the sticky nav. */
-function useActiveSection() {
+function useActiveSection(sections: readonly VoucherSectionId[]) {
   const [active, setActive] = useState<VoucherSectionId | null>(null);
   useEffect(() => {
     if (typeof requestAnimationFrame !== "function") return;
@@ -81,9 +83,9 @@ function useActiveSection() {
         const atEnd =
           scroller.scrollTop > 0 &&
           scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
-        let current: VoucherSectionId | null = atEnd ? SECTION_IDS[SECTION_IDS.length - 1] : null;
+        let current: VoucherSectionId | null = atEnd ? sections[sections.length - 1] : null;
         if (!atEnd) {
-          for (const id of SECTION_IDS) {
+          for (const id of sections) {
             const element = document.getElementById(regionId(id));
             if (element && element.getBoundingClientRect().top <= top + ACTIVE_LINE) current = id;
           }
@@ -100,7 +102,7 @@ function useActiveSection() {
       document.removeEventListener("scroll", update, { capture: true });
       window.removeEventListener("resize", update);
     };
-  }, []);
+  }, [sections]);
   return [active, setActive] as const;
 }
 
@@ -117,20 +119,29 @@ function prefersReducedMotion() {
  * section scrolls into view and takes focus, so a keyboard or screen-reader
  * user lands in it; the one being read is marked `aria-current="location"`.
  */
-export function VoucherSectionNav({ counts, target }: { counts: SectionCounts; target?: string }) {
+export function VoucherSectionNav({
+  counts,
+  target,
+  showHolders = false,
+}: {
+  counts: SectionCounts;
+  target?: string;
+  showHolders?: boolean;
+}) {
   const { t } = useLingui();
   const labels = useSectionLabels();
-  const [active, setActive] = useActiveSection();
+  const sections = showHolders ? OWNER_SECTION_IDS : SECTION_IDS;
+  const [active, setActive] = useActiveSection(sections);
 
   useEffect(() => {
-    if (!target || !(SECTION_IDS as readonly string[]).includes(target)) return;
-    const id = target as VoucherSectionId;
+    const id = sections.find((section) => section === target);
+    if (!id) return;
     const region = document.getElementById(regionId(id));
     if (!region) return;
     region.scrollIntoView({ block: "start", behavior: "auto" });
     region.focus({ preventScroll: true });
     setActive(id);
-  }, [target, setActive]);
+  }, [target, sections, setActive]);
 
   function go(event: ReactMouseEvent<HTMLAnchorElement>, id: VoucherSectionId) {
     const region = document.getElementById(regionId(id));
@@ -146,7 +157,7 @@ export function VoucherSectionNav({ counts, target }: { counts: SectionCounts; t
       aria-label={t`Voucher sections`}
       className="sticky top-0 z-10 flex min-w-0 items-end overflow-x-auto border-border border-b bg-background [scrollbar-width:none]"
     >
-      {SECTION_IDS.map((id) => {
+      {sections.map((id) => {
         const count = counts[id];
         const current = active === id;
         return (

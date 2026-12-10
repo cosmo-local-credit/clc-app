@@ -1,3 +1,6 @@
+import { PoolEditDraft } from "#/components/regions/pool-edit-draft";
+import { isUnlisted, type PoolListingSnapshot } from "@clc/core/features/regions/logic";
+import { PoolListingPreviewNotice } from "#/components/regions/pool-listing-preview";
 import type { UserPool } from "@clc/api/features/pools/client";
 import { Trans } from "@lingui/react/macro";
 
@@ -75,7 +78,9 @@ export function PoolProfileEditorSheet({
             </div>
           ) : null}
           {open && !privateInfo?.isPending && !privateInfo?.isError ? (
-            <PoolProfileForm pool={pool} onClose={onClose} />
+            <PoolEditDraft pool={pool} close={onClose}>
+              {(proposed) => <PoolProfileForm pool={pool} proposed={proposed} onClose={onClose} />}
+            </PoolEditDraft>
           ) : null}
         </SheetContent>
       </SheetPortal>
@@ -83,9 +88,17 @@ export function PoolProfileEditorSheet({
   );
 }
 
-function PoolProfileForm({ pool, onClose }: { pool: UserPool; onClose: () => void }) {
-  const profile = usePoolProfileForm({ pool, onClose });
-  const { form, inFlight, imageBusy } = profile;
+function PoolProfileForm({
+  pool,
+  proposed,
+  onClose,
+}: {
+  pool: UserPool;
+  proposed?: PoolListingSnapshot;
+  onClose: () => void;
+}) {
+  const profile = usePoolProfileForm({ pool, proposed, onClose });
+  const { form, inFlight, imageBusy, listing } = profile;
 
   return (
     <form
@@ -96,11 +109,22 @@ function PoolProfileForm({ pool, onClose }: { pool: UserPool; onClose: () => voi
       }}
     >
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-2">
+        <PoolListingPreviewNotice
+          listing={listing}
+          edit
+          keepsListingLive={pool.active !== false && !isUnlisted(pool.listingStatus)}
+        />
         <PoolProfileFields pool={pool} profile={profile} />
       </div>
 
       <SheetFooter>
-        <Button type="submit" tap className="w-full" pending={inFlight || imageBusy}>
+        <Button
+          type="submit"
+          tap
+          className="w-full"
+          pending={inFlight || imageBusy}
+          disabled={!listing.ready}
+        >
           {imageBusy ? (
             <Trans>Uploading…</Trans>
           ) : inFlight ? (

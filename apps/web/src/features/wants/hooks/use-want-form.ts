@@ -9,7 +9,7 @@ import { marketplaceKeys } from "@clc/api/features/marketplace/queries";
 import { resourceLimitKeys } from "@clc/api/features/resource-limits/queries";
 import type { LocationInput } from "@clc/core/features/location/logic";
 import type { MarkerColor } from "@clc/core/features/markers/logic";
-import { isAdminRole } from "@clc/core/features/users/roles";
+import { isAdminRole, isRegionalAdminRole } from "@clc/core/features/users/roles";
 import { isHttpUrl } from "@clc/core/lib/contact";
 import {
   defaultWantStartsAt,
@@ -67,7 +67,10 @@ type WantDraft = {
 export function useWantFormSources(id?: string) {
   const auth = useAuthStatus();
   const adminAddress =
-    auth.isAuthenticated && isAdminRole(auth.session?.role) ? auth.session?.address : undefined;
+    auth.isAuthenticated &&
+    (isAdminRole(auth.session?.role) || isRegionalAdminRole(auth.session?.role))
+      ? auth.session?.address
+      : undefined;
   const ownerQuery = useQuery({
     ...myWantQueryOptions(wantsClient, auth.address ?? "", id ?? ""),
     enabled: Boolean(id && auth.address && !adminAddress),
@@ -267,7 +270,18 @@ export function useWantForm({
       const saved = await save.mutateAsync(parsed.data);
       clearDraft();
       await queryClient.invalidateQueries({ queryKey: tokenTagsQueryKey });
-      if (saved.state === "active") {
+      if (
+        saved.listingStatus === "pending" ||
+        saved.listingStatus === "denied" ||
+        saved.submittedEditVersion
+      ) {
+        await navigate({
+          to: "/wants/$wantId",
+          params: { wantId: saved.id },
+          search: { review: true },
+          replace: true,
+        });
+      } else if (saved.state === "active") {
         await navigate({
           to: "/wants/$wantId",
           params: { wantId: saved.id },

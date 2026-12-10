@@ -21,6 +21,7 @@ export function PoolReceiptDesk({ trackingId }: { trackingId?: string }) {
     completedCount,
     contract,
     confirmed,
+    listingStatus,
     failed,
     failureMessage,
     txHash,
@@ -96,8 +97,15 @@ export function PoolReceiptDesk({ trackingId }: { trackingId?: string }) {
       header={
         <ReceiptHeader
           icon={<SuccessCheck />}
-          title={<Trans>{contract.symbol} is live</Trans>}
-          message={<StatusPill tone="success" label={t`Published`} />}
+          title={<Trans>{contract.symbol} deployed</Trans>}
+          message={
+            <StatusPill
+              tone={listingStatus === "pending" ? "pending" : "success"}
+              label={
+                listingStatus === "pending" ? t`Pending listing approval` : t`Deployment confirmed`
+              }
+            />
+          }
         />
       }
       main={

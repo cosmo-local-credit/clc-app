@@ -25,6 +25,14 @@ const mocks = vi.hoisted(() => ({
   deployPool: vi.fn(),
 }));
 
+// Listing preview has its own query lifecycle tests. These flow fixtures
+// exercise the existing form paths in an Automatic region.
+vi.mock("#/components/regions/pool-listing-preview", () => ({
+  usePoolListingPreview: () => ({ ready: true, required: false, query: {} }),
+  useVoucherListingPreview: () => ({ ready: true, required: false, query: {} }),
+  PoolListingPreviewNotice: () => null,
+}));
+
 vi.mock("wagmi", () => ({
   useConnection: () => ({
     address: "0x1a3E18f7329bb8b533E5Be0D8B176eE1ed73563d",
