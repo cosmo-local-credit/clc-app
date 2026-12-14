@@ -37,8 +37,9 @@ export function selectedOfferingOrderLines(
       quantity,
       unitLabel: offering.unitLabel,
       pricePerUnit: offering.pricePerUnit,
+      priceInUnitOfAccount: offering.priceInUnitOfAccount,
       voucherValue: context.voucherValue,
-      voucherUoa: context.voucherUoa,
+      voucherUoa: offering.voucherUoa ?? context.voucherUoa,
       voucherSymbol: offering.voucherSymbol ?? context.voucherSymbol,
     });
     return line ? [line] : [];
@@ -97,8 +98,9 @@ export function OfferingOrderPicker({
           const price = formatOfferingDisplayPrice(
             offering.pricePerUnit,
             voucherValue,
-            voucherUoa,
+            offering.voucherUoa ?? voucherUoa,
             offering.voucherSymbol ?? voucherSymbol,
+            offering.priceInUnitOfAccount,
           );
           const line = selectedLines.find((candidate) => candidate.offeringId === offering.id);
           const disabled = !checked && selectedCount >= OFFERING_ORDER_MAX_ITEMS;

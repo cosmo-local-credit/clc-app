@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { OFFERING_UNITS, emptyOfferingWrite, isOfferingUnit, offeringWriteSchema } from "./logic";
+import {
+  OFFERING_UNITS,
+  emptyOfferingWrite,
+  isOfferingUnit,
+  offeringEditorPrice,
+  offeringWriteSchema,
+} from "./logic";
 
 const valid = {
   name: "Fresh maize flour",
@@ -39,6 +45,43 @@ describe("the closed sets", () => {
     expect(isOfferingUnit("KG")).toBe(false);
     expect(isOfferingUnit("50kg sack")).toBe(false);
     expect(isOfferingUnit(undefined)).toBe(false);
+  });
+});
+
+describe("Offer editor prices", () => {
+  const voucher = { voucherValue: "3", voucherUoa: "BTN", symbol: "TSTU" };
+  const legacy = { pricePerUnit: "50", priceInUnitOfAccount: null, voucherUoa: null };
+
+  it("uses the voucher's unit for new Offers and prices older quantities in that unit", () => {
+    expect(offeringEditorPrice(null, voucher)).toEqual({
+      pricePerUnit: "",
+      priceCurrency: "BTN",
+      voucherUoa: "BTN",
+    });
+    expect(offeringEditorPrice(legacy, voucher).pricePerUnit).toBe("150");
+  });
+
+  it("uses the published price only in its own unit", () => {
+    const published = {
+      pricePerUnit: "0.33333333333",
+      priceInUnitOfAccount: "1.00",
+      voucherUoa: "BTN",
+    };
+    expect(offeringEditorPrice(published, voucher).pricePerUnit).toBe("1");
+    expect(
+      offeringEditorPrice({ ...legacy, priceInUnitOfAccount: "100", voucherUoa: "USD" }, voucher),
+    ).toEqual({ pricePerUnit: "150", priceCurrency: "BTN", voucherUoa: "BTN" });
+  });
+
+  it("keeps quantities in vouchers for an older voucher without a positive valuation", () => {
+    expect(offeringEditorPrice(legacy, { ...voucher, voucherValue: "0" })).toEqual({
+      pricePerUnit: "50",
+      priceCurrency: "TSTU",
+    });
+    expect(offeringEditorPrice(null, { ...voucher, voucherUoa: null })).toEqual({
+      pricePerUnit: "",
+      priceCurrency: "TSTU",
+    });
   });
 });
 

@@ -326,7 +326,7 @@ export function CreateVoucherFlow({
                     {(unit) => (
                       <div
                         data-slot="voucher-pricing-row"
-                        className="grid grid-cols-[7rem_minmax(0,1fr)] items-start gap-2.5"
+                        className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-x-2.5 *:row-span-3 *:grid *:grid-rows-subgrid *:items-start"
                       >
                         <form.Field
                           name="price"
@@ -334,7 +334,7 @@ export function CreateVoucherFlow({
                         >
                           {(field) => (
                             <Field
-                              label={t`Price`}
+                              label={t`Value per Voucher`}
                               htmlFor="voucher-price"
                               error={getFieldError(field.state.meta.errors)}
                             >
@@ -363,7 +363,7 @@ export function CreateVoucherFlow({
 
                         <form.Field name="unitOfAccount">
                           {(field) => (
-                            <Field label={t`Priced in`} htmlFor="voucher-currency">
+                            <Field label={t`Valued in`} htmlFor="voucher-currency">
                               <UnitOfAccountCombobox
                                 id="voucher-currency"
                                 value={field.state.value}

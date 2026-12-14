@@ -1,3 +1,4 @@
+import type { OfferingPriceContext } from "@clc/core/features/offerings/logic";
 import type { Offering } from "@clc/api/features/offerings/client";
 import { formatOfferingPrice, formatOfferingQuantity } from "@clc/core/features/market/logic";
 import { toVocabularyTitleCase, validateCustomUnit } from "@clc/core/features/vocabulary/logic";
@@ -191,7 +192,7 @@ export function VoucherOfferingsDesk({
       <OfferingFormDialog
         editor={canEdit ? editor : null}
         voucherAddress={address}
-        priceCurrency={voucherUoa ?? symbol}
+        voucher={{ voucherUoa, voucherValue, symbol }}
         defaultImageUrl={manager.defaultImageUrl}
         onClose={() => setEditor(null)}
       />
@@ -423,13 +424,13 @@ function OfferingTile({
 function OfferingFormDialog({
   editor,
   voucherAddress,
-  priceCurrency,
+  voucher,
   defaultImageUrl,
   onClose,
 }: {
   editor: OfferingEditor | null;
   voucherAddress: string;
-  priceCurrency: string;
+  voucher: OfferingPriceContext;
   defaultImageUrl: string | null;
   onClose: () => void;
 }) {
@@ -449,7 +450,7 @@ function OfferingFormDialog({
           key={offering?.id ?? "create"}
           offering={offering}
           voucherAddress={voucherAddress}
-          priceCurrency={priceCurrency}
+          voucher={voucher}
           defaultImageUrl={defaultImageUrl}
           onClose={onClose}
         />
@@ -461,23 +462,25 @@ function OfferingFormDialog({
 function OfferingForm({
   offering,
   voucherAddress,
-  priceCurrency,
+  voucher,
   defaultImageUrl,
   onClose,
 }: {
   offering: Offering | null;
   voucherAddress: string;
-  priceCurrency: string;
+  voucher: OfferingPriceContext;
   defaultImageUrl: string | null;
   onClose: () => void;
 }) {
   const { t } = useLingui();
-  const { form, unitOptions, saving, photoBusy, setPhotoBusy, legacyUnit } = useOfferingForm({
-    offering,
-    voucherAddress,
-    defaultImageUrl,
-    onClose,
-  });
+  const { form, priceCurrency, unitOptions, saving, photoBusy, setPhotoBusy, legacyUnit } =
+    useOfferingForm({
+      voucher,
+      offering,
+      voucherAddress,
+      defaultImageUrl,
+      onClose,
+    });
   return (
     <form
       className="grid gap-4"

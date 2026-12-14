@@ -124,6 +124,11 @@ export function translateValidationError(error: string, i18n: I18n) {
         id: "Use only letters and numbers for the voucher symbol",
         message: "Use only letters and numbers for the voucher symbol",
       });
+    case "Value per Voucher must be greater than zero":
+      return i18n._({
+        id: "Value per Voucher must be greater than zero",
+        message: "Value per Voucher must be greater than zero",
+      });
     case "Price must be greater than zero":
       return i18n._({
         id: "Price must be greater than zero",

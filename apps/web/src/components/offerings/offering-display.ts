@@ -2,7 +2,6 @@ import type { Offering, OfferingFrequency } from "@clc/api/features/offerings/cl
 import {
   formatOfferingDisplayPrice,
   formatOfferingDisplayValue,
-  formatOfferingPrice,
 } from "@clc/core/features/market/logic";
 import { useLingui } from "@lingui/react/macro";
 
@@ -14,17 +13,14 @@ export function resolveOfferingDisplayPrice(
   voucherRate: OfferingVoucherRate | null,
   locale: string,
 ): { value: string; unit: string } | null {
-  if (!formatOfferingPrice(offering.pricePerUnit)) return null;
-
-  const converted = voucherRate
-    ? formatOfferingDisplayPrice(offering.pricePerUnit, voucherRate.value, voucherRate.unit, "")
-    : offering.priceInUnitOfAccount && offering.voucherUoa
-      ? {
-          value: formatOfferingPrice(offering.priceInUnitOfAccount)?.value ?? "",
-          unit: offering.voucherUoa.trim(),
-        }
-      : null;
-  if (!converted?.value || !converted.unit) return null;
+  const converted = formatOfferingDisplayPrice(
+    offering.pricePerUnit,
+    voucherRate?.value ?? null,
+    offering.voucherUoa ?? voucherRate?.unit ?? null,
+    "",
+    offering.priceInUnitOfAccount,
+  );
+  if (!converted) return null;
 
   const localized = formatOfferingDisplayValue(converted.value, locale);
   return localized ? { value: localized, unit: converted.unit } : null;

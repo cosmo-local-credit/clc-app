@@ -1532,6 +1532,7 @@ describe("VoucherOfferingsPanel ownership", () => {
         name: "Fresh flour",
         unit: "kg",
         pricePerUnit: "120.50",
+        voucherUoa: "KSH",
       }),
     );
   });
@@ -1723,6 +1724,8 @@ describe("VoucherDetailPage voucher details editor", () => {
     const dialog = await screen.findByRole("dialog");
     const name = within(dialog).getByLabelText("Display name") as HTMLInputElement;
     expect(name.value).toBe("Priscilah Malii");
+    expect(within(dialog).getByLabelText("Value per Voucher")).toHaveProperty("value", "10");
+    expect(within(dialog).getByLabelText("Valued in")).toHaveProperty("value", "KSH");
     expect(
       (within(dialog).getByLabelText("Voucher Description") as HTMLTextAreaElement).value,
     ).toBe("Fresh produce and household goods.");

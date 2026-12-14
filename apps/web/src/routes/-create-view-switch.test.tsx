@@ -363,7 +363,7 @@ describe("Create voucher across a phone/desktop view switch", () => {
     type("Voucher Description", "Description", "Fresh food from Kilifi.");
     type("Create vouchers", "Create vouchers", "250");
     type("Voucher Symbol", "Symbol", "kmkt");
-    type("Price", "Price", "5");
+    type("Value per Voucher", "Value per Voucher", "5");
 
     setViewport(true);
 
@@ -371,13 +371,13 @@ describe("Create voucher across a phone/desktop view switch", () => {
     expect(field("Voucher Description", "Description").value).toBe("Fresh food from Kilifi.");
     expect(field("Create vouchers", "Create vouchers").value).toBe("250");
     expect(field("Voucher Symbol", "Symbol").value).toBe("KMKT");
-    expect(field("Price", "Price").value).toBe("5");
+    expect(field("Value per Voucher", "Value per Voucher").value).toBe("5");
     expect((screen.getByText("Advanced").closest("details") as HTMLDetailsElement).open).toBe(true);
 
     type("Voucher Name", "Name", "Kilifi Market Co-op");
     setViewport(false);
     expect(field("Voucher Name", "Name").value).toBe("Kilifi Market Co-op");
-    expect(field("Price", "Price").value).toBe("5");
+    expect(field("Value per Voucher", "Value per Voucher").value).toBe("5");
   });
 
   it("keeps the later step's fields, never a pending logo or an accepted agreement, and a cleared field stays cleared", () => {

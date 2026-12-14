@@ -76,7 +76,7 @@ export type Offering = {
    */
   unitLabel: string | null;
   frequency: OfferingFrequency | null;
-  /** Backend `price`. Decimal text, never a number. */
+  /** Backend `price` is the voucher quantity per unit. Use priceInUnitOfAccount for display. */
   pricePerUnit: string | null;
   available: boolean;
   locationName: string | null;
@@ -480,7 +480,7 @@ function normalizeOfferingTagFacet(value: {
  * The app model translated back to the wire the backend reads.
  *
  * One direction only, and in one place: nothing else in either app should know
- * that `pricePerUnit` is called `price` on the network. An absent photo is sent
+ * which price field to send for the chosen denomination. An absent photo is sent
  * as an explicit `null` rather than omitted, because `PUT` is assign-all and a
  * missing key would be indistinguishable from a client that forgot the field.
  *
@@ -497,7 +497,9 @@ function toOfferingWriteBody(input: OfferingWrite) {
     commodityName: normalized.name,
     description: normalized.description,
     unit: normalized.unit,
-    price: normalized.pricePerUnit,
+    ...(normalized.voucherUoa
+      ? { priceInUnitOfAccount: normalized.pricePerUnit, voucherUoa: normalized.voucherUoa }
+      : { price: normalized.pricePerUnit }),
     imageUrl: normalized.imageUrl,
     ...(normalized.tags === undefined ? {} : { tags: normalized.tags }),
   };

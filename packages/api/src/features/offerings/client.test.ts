@@ -375,6 +375,21 @@ describe("the write methods", () => {
     imageUrl: "https://content.example/offering/a_800_b.webp",
   };
 
+  it("sends the exact unit-of-account price and currency on create and edit", async () => {
+    fetchMock.mockImplementation(() => Promise.resolve(response({ offering: offering() })));
+    const offer = { ...input, pricePerUnit: " 9007199254740993.25 ", voucherUoa: "BTN" };
+    await api.createVoucherOffering(VOUCHER_ADDRESS, offer);
+    await api.updateVoucherOffering(VOUCHER_ADDRESS, "3", offer);
+    for (const [, init] of fetchMock.mock.calls) {
+      const body = JSON.parse(init.body as string);
+      expect(body).toMatchObject({
+        priceInUnitOfAccount: "9007199254740993.25",
+        voucherUoa: "BTN",
+      });
+      expect(body).not.toHaveProperty("price");
+    }
+  });
+
   it("posts to the nested route in the backend's vocabulary", async () => {
     fetchMock.mockResolvedValue(response({ offering: offering() }));
 

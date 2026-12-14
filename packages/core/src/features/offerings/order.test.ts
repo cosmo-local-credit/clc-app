@@ -29,6 +29,17 @@ function line(overrides: Partial<Parameters<typeof buildOfferingOrderLine>[0]> =
 }
 
 describe("offering orders", () => {
+  it("prices three items at the published unit price even for a repeating voucher quantity", () => {
+    const item = line({
+      pricePerUnit: "0.333333333333333333333333333333333333",
+      priceInUnitOfAccount: "1.00",
+      voucherValue: "3",
+      quantity: "3",
+    });
+    expect(item?.unitPrice).toEqual({ value: "1", unit: "KES" });
+    expect(item?.lineTotal).toEqual({ value: "3", unit: "KES" });
+  });
+
   it("builds exact line and order totals", () => {
     const first = line();
     const second = line({ offeringId: "2", name: "Beans", quantity: "3", pricePerUnit: "1.1" });

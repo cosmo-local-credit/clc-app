@@ -511,8 +511,9 @@ function OfferingRow({ offering, voucher }: { offering: Offering; voucher?: Pool
   const price = formatOfferingDisplayPrice(
     offering.pricePerUnit,
     voucher?.voucherValue ?? null,
-    voucher?.voucherUoa ?? null,
+    offering.voucherUoa ?? voucher?.voucherUoa ?? null,
     offering.voucherSymbol ?? "",
+    offering.priceInUnitOfAccount,
   );
 
   return (

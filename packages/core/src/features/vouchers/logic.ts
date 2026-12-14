@@ -36,7 +36,7 @@ export const voucherPriceSchema = z
   .string()
   .trim()
   .refine((value) => Number.isFinite(Number(value)) && Number(value) > 0, {
-    message: "Price must be greater than zero",
+    message: "Value per Voucher must be greater than zero",
   });
 
 export const voucherDescriptionSchema = z

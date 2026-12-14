@@ -21,6 +21,7 @@ const knownErrors = [
   "Use only letters and numbers for the voucher symbol",
   "Choose a unit of account",
   "Unit must be 32 characters or fewer",
+  "Value per Voucher must be greater than zero",
   "Price must be greater than zero",
   "Voucher description is required",
   "Voucher description must be 500 characters or fewer",

@@ -51,6 +51,7 @@ export function buildOfferingOrderLine(input: {
   quantity: string;
   unitLabel: string | null;
   pricePerUnit: string | null;
+  priceInUnitOfAccount?: string | null;
   voucherValue: string | null;
   voucherUoa: string | null;
   voucherSymbol: string;
@@ -61,6 +62,7 @@ export function buildOfferingOrderLine(input: {
     input.voucherValue,
     input.voucherUoa,
     input.voucherSymbol,
+    input.priceInUnitOfAccount,
   );
   const lineTotal = formatOfferingDisplayTotal(
     input.pricePerUnit,
@@ -68,6 +70,7 @@ export function buildOfferingOrderLine(input: {
     input.voucherUoa,
     input.voucherSymbol,
     input.quantity,
+    input.priceInUnitOfAccount,
   );
   const base = {
     offeringId: input.offeringId,

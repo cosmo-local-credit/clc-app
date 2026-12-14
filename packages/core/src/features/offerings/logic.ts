@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isHttpUrl } from "../../lib/contact";
+import { formatOfferingDisplayPrice, formatVoucherUnitValue } from "../market/logic";
 import { CUSTOM_UNIT_MAX_LENGTH } from "../vocabulary/logic";
 
 /**
@@ -109,11 +110,42 @@ export const offeringWriteSchema = z.object({
   description: offeringDescriptionSchema,
   unit: offeringUnitSchema,
   pricePerUnit: offeringPricePerUnitSchema,
+  /** Denomination of the entered price. Omitted for legacy voucher quantities. */
+  voucherUoa: z.string().trim().min(1).max(32).optional(),
   imageUrl: offeringImageUrlSchema,
   tags: z.array(z.string()).max(12, "Choose at most 12 tags").optional(),
 });
 
 export type OfferingWrite = z.infer<typeof offeringWriteSchema>;
+
+export type OfferingPriceContext = {
+  voucherValue: string | null;
+  voucherUoa: string | null;
+  symbol: string;
+};
+
+/** Keep the input value, its visible currency and its wire denomination together. */
+export function offeringEditorPrice(
+  offering: {
+    pricePerUnit: string | null;
+    priceInUnitOfAccount: string | null;
+    voucherUoa: string | null;
+  } | null,
+  voucher: OfferingPriceContext,
+) {
+  const rate = formatVoucherUnitValue("1", voucher.voucherValue, voucher.voucherUoa);
+  if (!rate) {
+    return { priceCurrency: voucher.symbol, pricePerUnit: offering?.pricePerUnit ?? "" };
+  }
+  const price = formatOfferingDisplayPrice(
+    offering?.pricePerUnit ?? null,
+    rate.value,
+    rate.unit,
+    "",
+    offering?.voucherUoa === rate.unit ? offering.priceInUnitOfAccount : null,
+  );
+  return { priceCurrency: rate.unit, pricePerUnit: price?.value ?? "", voucherUoa: rate.unit };
+}
 
 /** Blank form values. The issuer must choose a unit. */
 export const emptyOfferingWrite: {

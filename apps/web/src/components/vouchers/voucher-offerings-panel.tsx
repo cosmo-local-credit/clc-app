@@ -107,7 +107,7 @@ export function VoucherOfferingsPanel({
         <OfferingEditorSheet
           editor={canEdit ? editor : null}
           voucherAddress={voucherAddress}
-          priceCurrency={voucherUoa ?? voucherSymbol}
+          voucher={{ voucherUoa, voucherValue, symbol: voucherSymbol }}
           defaultImageUrl={defaultImageUrl}
           onClose={() => setEditor(null)}
         />

@@ -111,7 +111,7 @@ function offering(overrides: Partial<Offering> = {}): Offering {
     unit: "kg",
     unitLabel: "kg",
     frequency: null,
-    pricePerUnit: "120",
+    pricePerUnit: "12",
     available: true,
     locationName: null,
     geoLat: null,
@@ -122,12 +122,15 @@ function offering(overrides: Partial<Offering> = {}): Offering {
   };
 }
 
-function renderSheet(editor: Parameters<typeof OfferingEditorSheet>[0]["editor"]) {
+function renderSheet(
+  editor: Parameters<typeof OfferingEditorSheet>[0]["editor"],
+  parent = voucher(),
+) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const onClose = vi.fn();
   render(
     <QueryClientProvider client={queryClient}>
-      <OfferingEditorSheet editor={editor} voucher={voucher()} onClose={onClose} />
+      <OfferingEditorSheet editor={editor} voucher={parent} onClose={onClose} />
     </QueryClientProvider>,
   );
   return { onClose, queryClient };
@@ -202,6 +205,7 @@ describe("creating", () => {
     expect((screen.getByLabelText("Description") as HTMLTextAreaElement).value).toBe("");
     expect((screen.getByLabelText("Price per unit") as HTMLInputElement).value).toBe("");
     expect(screen.queryByLabelText("Good or service")).toBeNull();
+    expect(screen.getByText("Priced in KES.")).toBeTruthy();
     expect((screen.getByLabelText("Unit") as HTMLInputElement).value).toBe("");
     // Nothing to unlist yet.
     expect(screen.queryByRole("button", { name: "Unlist" })).toBeNull();
@@ -226,6 +230,7 @@ describe("creating", () => {
       description: "Stone-ground flour packed on collection day.",
       unit: "litre",
       pricePerUnit: "120.50",
+      voucherUoa: "KES",
       imageUrl: null,
     });
     await waitFor(() => expect(onClose).toHaveBeenCalled());
@@ -347,8 +352,26 @@ describe("editing", () => {
 
     await waitFor(() => expect(updateVoucherOffering).toHaveBeenCalledTimes(1));
     expect(updateVoucherOffering.mock.calls[0]?.[1]).toBe("5");
-    expect(updateVoucherOffering.mock.calls[0]?.[2]).toMatchObject({ name: "Renamed flour" });
+    expect(updateVoucherOffering.mock.calls[0]?.[2]).toMatchObject({
+      name: "Renamed flour",
+      pricePerUnit: "120",
+      voucherUoa: "KES",
+    });
     await waitFor(() => expect(onClose).toHaveBeenCalled());
+  });
+
+  it("keeps an imported Offer in vouchers when its parent has no valuation", async () => {
+    renderSheet(
+      { kind: "edit", offering: offering({ voucherUoa: null, priceInUnitOfAccount: null }) },
+      { ...voucher(), voucherValue: null, voucherUoa: null },
+    );
+    expect(await screen.findByText("Priced in KHV.")).toBeTruthy();
+    type("Name", "Imported flour");
+    fireEvent.click(screen.getByRole("button", { name: "Save offering" }));
+    await waitFor(() => expect(updateVoucherOffering).toHaveBeenCalledTimes(1));
+    const submitted = updateVoucherOffering.mock.calls[0]?.[2];
+    expect(submitted).toMatchObject({ pricePerUnit: "12" });
+    expect(submitted).not.toHaveProperty("voucherUoa");
   });
 
   it("allows an imported free-text unit to become a custom unit", async () => {

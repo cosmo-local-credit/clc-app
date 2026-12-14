@@ -38,8 +38,9 @@ export function VoucherOfferingCard({
   const price = formatOfferingDisplayPrice(
     offering.pricePerUnit,
     voucherValue,
-    voucherUoa,
+    offering.voucherUoa ?? voucherUoa,
     offering.voucherSymbol ?? "",
+    offering.priceInUnitOfAccount,
   );
   const priceLine = price
     ? [price.value, price.unit, offering.unitLabel ? `/ ${offering.unitLabel}` : null]

@@ -638,7 +638,7 @@ function ProfileForm({ voucher, onClose }: { voucher: MarketVoucherDetail; onClo
           <form.Field name="voucherValue">
             {(field) => (
               <Field
-                label={t`Price`}
+                label={t`Value per Voucher`}
                 htmlFor="desk-voucher-price"
                 error={getFieldError(field.state.meta.errors)}
               >
@@ -658,7 +658,7 @@ function ProfileForm({ voucher, onClose }: { voucher: MarketVoucherDetail; onClo
           <form.Field name="voucherUoa">
             {(field) => (
               <Field
-                label={t`Priced in`}
+                label={t`Valued in`}
                 htmlFor="desk-voucher-currency"
                 error={getFieldError(field.state.meta.errors)}
               >

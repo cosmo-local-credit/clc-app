@@ -321,21 +321,21 @@ describe("CreateVoucherFlow", () => {
     expect(advancedSummary.tagName).toBe("SUMMARY");
     const advancedDetails = advancedSummary.closest("details") as HTMLDetailsElement;
     expect(advancedDetails.open).toBe(false);
-    expect(advancedDetails.contains(screen.getByLabelText("Price"))).toBe(true);
-    expect(advancedDetails.contains(screen.getByLabelText("Priced in"))).toBe(true);
+    expect(advancedDetails.contains(screen.getByLabelText("Value per Voucher"))).toBe(true);
+    expect(advancedDetails.contains(screen.getByLabelText("Valued in"))).toBe(true);
 
     fireEvent.click(advancedSummary);
     expect(advancedDetails.open).toBe(true);
     expect(advancedDetails.contains(screen.getByLabelText("Voucher Symbol"))).toBe(true);
-    const currency = screen.getByLabelText("Priced in");
-    const price = screen.getByLabelText("Price");
+    const currency = screen.getByLabelText("Valued in");
+    const price = screen.getByLabelText("Value per Voucher");
     const pricingRow = document.querySelector('[data-slot="voucher-pricing-row"]');
     expect(pricingRow?.contains(price)).toBe(true);
     expect(pricingRow?.contains(currency)).toBe(true);
     expect(document.querySelector('[data-slot="voucher-price-unit"]')?.textContent).toBe("KES");
   });
 
-  it("previews the voucher price in its selected currency or measure", () => {
+  it("previews the voucher value in its selected currency or measure", () => {
     renderFlow(<CreateVoucherFlow step="voucher" />);
     fireEvent.click(screen.getByText("Advanced"));
 
@@ -344,7 +344,7 @@ describe("CreateVoucherFlow", () => {
     fireEvent.change(screen.getByLabelText("Voucher Name"), {
       target: { value: "Kilifi Voucher" },
     });
-    fireEvent.change(screen.getByLabelText("Price"), { target: { value: "10" } });
+    fireEvent.change(screen.getByLabelText("Value per Voucher"), { target: { value: "10" } });
 
     expect(screen.getByText("1 Kilifi Voucher = 10 KES")).toBeTruthy();
   });
@@ -353,7 +353,7 @@ describe("CreateVoucherFlow", () => {
     renderFlow(<CreateVoucherFlow step="voucher" />);
     fireEvent.click(screen.getByText("Advanced"));
 
-    const currency = screen.getByRole("combobox", { name: "Priced in" });
+    const currency = screen.getByRole("combobox", { name: "Valued in" });
     fireEvent.click(currency);
     // Found by text, then checked for its role: a role query computes the
     // accessible name of every one of the ~160 currencies, which under a loaded
@@ -438,7 +438,7 @@ describe("CreateVoucherFlow", () => {
       "Fresh produce from Kilifi.",
     );
     fireEvent.click(screen.getByText("Advanced"));
-    expect((screen.getByLabelText("Priced in") as HTMLInputElement).value).toBe(
+    expect((screen.getByLabelText("Valued in") as HTMLInputElement).value).toBe(
       "TZS - Tanzanian Shilling",
     );
   });
@@ -451,7 +451,7 @@ describe("CreateVoucherFlow", () => {
     renderFlow(<CreateVoucherFlow step="voucher" />);
 
     fireEvent.click(screen.getByText("Advanced"));
-    expect((screen.getByLabelText("Priced in") as HTMLInputElement).value).toBe(
+    expect((screen.getByLabelText("Valued in") as HTMLInputElement).value).toBe(
       "Community Credits",
     );
   });
@@ -609,6 +609,7 @@ describe("CreateVoucherFlow", () => {
   it("requires the linked platform terms before publishing", () => {
     renderFlow(<CreateVoucherFlow step="review" />);
 
+    expect(screen.getByText("Value per Voucher").nextElementSibling?.textContent).toBe("1 KES");
     const terms = screen.getByRole("checkbox", { name: "Accept Terms and Conditions" });
     const publish = screen.getByRole("button", { name: "Confirm & Publish" });
 
@@ -858,7 +859,7 @@ describe("CreateVoucherFlow", () => {
     fireEvent.change(screen.getByLabelText("Voucher Description"), {
       target: { value: "Fresh food." },
     });
-    fireEvent.change(screen.getByLabelText("Price"), { target: { value: "2.5" } });
+    fireEvent.change(screen.getByLabelText("Value per Voucher"), { target: { value: "2.5" } });
     fireEvent.change(screen.getByLabelText("Create vouchers"), { target: { value: "0" } });
 
     fireEvent.click(screen.getByRole("button", { name: "Next" }));

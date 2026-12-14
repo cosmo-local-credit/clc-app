@@ -103,6 +103,28 @@ beforeEach(() => {
 });
 
 describe("Editing an offering across a phone/desktop view switch", () => {
+  it("does not label or submit a legacy voucher quantity as a currency price", async () => {
+    mocks.update.mockResolvedValue(OFFERING);
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <OfferingEditorSheet
+          editor={{ kind: "edit", offering: { ...OFFERING, voucherUoa: null } }}
+          voucherAddress={VOUCHER}
+          voucher={{ voucherUoa: null, voucherValue: null, symbol: "MALII" }}
+          defaultImageUrl={null}
+          onClose={vi.fn()}
+        />
+      </QueryClientProvider>,
+    );
+    const sheet = await screen.findByRole("dialog");
+    expect(within(sheet).getByLabelText("Price per unit in MALII")).toBeTruthy();
+    fireEvent.click(within(sheet).getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(mocks.update).toHaveBeenCalledTimes(1));
+    const submitted = mocks.update.mock.calls[0]?.[2];
+    expect(submitted).toMatchObject({ pricePerUnit: "50" });
+    expect(submitted).not.toHaveProperty("voucherUoa");
+  });
+
   it("submits empty tags when the last category is explicitly removed", async () => {
     mocks.update.mockResolvedValue(OFFERING);
     render(
@@ -110,7 +132,7 @@ describe("Editing an offering across a phone/desktop view switch", () => {
         <OfferingEditorSheet
           editor={{ kind: "edit", offering: { ...OFFERING, tags: ["Food"] } }}
           voucherAddress={VOUCHER}
-          priceCurrency="KES"
+          voucher={{ voucherUoa: "KES", voucherValue: "2", symbol: "MALII" }}
           defaultImageUrl={null}
           onClose={vi.fn()}
         />
@@ -124,7 +146,7 @@ describe("Editing an offering across a phone/desktop view switch", () => {
       expect(mocks.update).toHaveBeenCalledWith(
         VOUCHER,
         OFFERING.id,
-        expect.objectContaining({ tags: [] }),
+        expect.objectContaining({ pricePerUnit: "100", voucherUoa: "KES", tags: [] }),
       ),
     );
   });
@@ -150,7 +172,7 @@ describe("Editing an offering across a phone/desktop view switch", () => {
         <OfferingEditorSheet
           editor={{ kind: "edit", offering: { ...OFFERING, tags } }}
           voucherAddress={VOUCHER}
-          priceCurrency="KES"
+          voucher={{ voucherUoa: "KES", voucherValue: "2", symbol: "MALII" }}
           defaultImageUrl={null}
           onClose={vi.fn()}
         />
@@ -191,7 +213,7 @@ describe("Editing an offering across a phone/desktop view switch", () => {
         <OfferingEditorSheet
           editor={{ kind: "edit", offering: OFFERING }}
           voucherAddress={VOUCHER}
-          priceCurrency="KES"
+          voucher={{ voucherUoa: "KES", voucherValue: "2", symbol: "MALII" }}
           defaultImageUrl={null}
           onClose={vi.fn()}
         />,

@@ -5,6 +5,7 @@ import {
   type OfferingUnit,
   isOfferingUnit,
   offeringWriteSchema,
+  offeringEditorPrice,
 } from "@clc/core/features/offerings/logic";
 import { toVocabularyTitleCase, validateCustomUnit } from "@clc/core/features/vocabulary/logic";
 import { getFieldError, useForm } from "@clc/core/lib/forms";
@@ -135,12 +136,12 @@ export function OfferingEditorSheet({
 }
 
 /** Keep stored custom and imported units editable. */
-function initialValues(offering: Offering | null) {
+function initialValues(offering: Offering | null, pricePerUnit: string) {
   return {
     name: offering?.name ?? "",
     description: offering?.description ?? "",
     unit: offering?.unit ?? offering?.unitLabel ?? "",
-    pricePerUnit: offering?.pricePerUnit ?? "",
+    pricePerUnit,
     imageUrl: offering?.imageUrl ?? null,
   };
 }
@@ -178,14 +179,15 @@ function OfferingForm({
   const saving = create.isPending || update.isPending;
   const deleting = remove.isPending;
 
+  const [pricing] = useState(() => offeringEditorPrice(offering, voucher));
   const form = useForm({
-    defaultValues: initialValues(offering),
+    defaultValues: initialValues(offering, pricing.pricePerUnit),
     validators: { onSubmit: offeringWriteSchema },
     onSubmit: async ({ value }) => {
-      // The schema has already narrowed the two selects away from "", so the cast
-      // is the type system catching up with a validated value rather than an
-      // assumption about it.
-      const input = value as OfferingWrite;
+      const input: OfferingWrite = {
+        ...value,
+        ...(pricing.voucherUoa ? { voucherUoa: pricing.voucherUoa } : {}),
+      };
       try {
         if (offering) {
           await update.mutateAsync({ id: offering.id, input });
@@ -269,7 +271,7 @@ function OfferingForm({
               <Field
                 htmlFor={field.name}
                 label="Price per unit"
-                hint={`Priced in ${voucher.symbol}.`}
+                hint={`Priced in ${pricing.priceCurrency}.`}
                 error={getFieldError(field.state.meta.errors)}
               >
                 {/* inputMode, not type="number": a number input lets the browser

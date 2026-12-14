@@ -159,11 +159,11 @@ function VoucherProfileForm({
           )}
         </form.Field>
 
-        <div className="grid grid-cols-[7rem_minmax(0,1fr)] items-start gap-2.5">
+        <div className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-x-2.5 *:row-span-3 *:grid *:grid-rows-subgrid *:items-start">
           <form.Field name="voucherValue">
             {(field) => (
               <Field
-                label={t`Price`}
+                label={t`Value per Voucher`}
                 htmlFor="voucher-price"
                 error={getFieldError(field.state.meta.errors)}
               >
@@ -183,7 +183,7 @@ function VoucherProfileForm({
           <form.Field name="voucherUoa">
             {(field) => (
               <Field
-                label={t`Priced in`}
+                label={t`Valued in`}
                 htmlFor="voucher-currency"
                 error={getFieldError(field.state.meta.errors)}
               >

@@ -134,7 +134,7 @@ export function formatVoucherUnitValue(
 }
 
 /**
- * A positive offering price in voucher units. `null` means the issuer did not
+ * A positive decimal price. `null` means the issuer did not
  * state a usable price, including imported zero values.
  */
 export function formatOfferingPrice(price: string | null): { value: string } | null {
@@ -146,17 +146,20 @@ export function formatOfferingPrice(price: string | null): { value: string } | n
 /**
  * An offering price in the unit a person uses to compare value.
  *
- * Offering writes store voucher units, while a voucher says what one of those
- * units is worth: `1 voucher = voucherValue voucherUoa`. A complete positive
- * rate therefore wins for display; legacy vouchers without one keep their own
- * symbol so their price remains legible rather than disappearing.
+ * Prefer the exact published price. Converting the voucher equivalent back
+ * can introduce rounding (e.g. a price of 1 at a voucher value of 3).
+ * Older records may have only a voucher quantity and its conversion rate.
  */
 export function formatOfferingDisplayPrice(
   price: string | null,
   voucherValue: string | null,
   voucherUoa: string | null,
   voucherSymbol: string,
+  priceInUnitOfAccount?: string | null,
 ): OfferingDisplayPrice | null {
+  const published = formatOfferingPrice(priceInUnitOfAccount ?? null);
+  if (published && voucherUoa?.trim()) return { value: published.value, unit: voucherUoa.trim() };
+
   const unitPrice = formatOfferingPrice(price);
   if (!unitPrice) return null;
 
@@ -219,8 +222,15 @@ export function formatOfferingDisplayTotal(
   voucherUoa: string | null,
   voucherSymbol: string,
   count: number | string | bigint,
+  priceInUnitOfAccount?: string | null,
 ): OfferingDisplayPrice | null {
-  const displayPrice = formatOfferingDisplayPrice(price, voucherValue, voucherUoa, voucherSymbol);
+  const displayPrice = formatOfferingDisplayPrice(
+    price,
+    voucherValue,
+    voucherUoa,
+    voucherSymbol,
+    priceInUnitOfAccount,
+  );
   if (!displayPrice) return null;
 
   const total = formatOfferingTotal(displayPrice.value, count);

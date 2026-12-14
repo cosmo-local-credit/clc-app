@@ -1,3 +1,4 @@
+import type { OfferingPriceContext } from "@clc/core/features/offerings/logic";
 import type { Offering } from "@clc/api/features/offerings/client";
 import { toVocabularyTitleCase, validateCustomUnit } from "@clc/core/features/vocabulary/logic";
 import { getFieldError } from "@clc/core/lib/forms";
@@ -33,14 +34,13 @@ import { isStorageConfigured } from "#/lib/api/storage";
 export function OfferingEditorSheet({
   editor,
   voucherAddress,
-  priceCurrency,
+  voucher,
   defaultImageUrl,
   onClose,
 }: {
   editor: OfferingEditor | null;
   voucherAddress: string;
-  /** The voucher's unit of account, such as KES — never its token symbol. */
-  priceCurrency: string;
+  voucher: OfferingPriceContext;
   /** The issuer's profile photo, used only for a new offering. */
   defaultImageUrl: string | null;
   onClose: () => void;
@@ -70,7 +70,7 @@ export function OfferingEditorSheet({
               key={offering?.id ?? "create"}
               offering={offering}
               voucherAddress={voucherAddress}
-              priceCurrency={priceCurrency}
+              voucher={voucher}
               defaultImageUrl={defaultImageUrl}
               onClose={onClose}
             />
@@ -84,23 +84,25 @@ export function OfferingEditorSheet({
 function OfferingForm({
   offering,
   voucherAddress,
-  priceCurrency,
+  voucher,
   defaultImageUrl,
   onClose,
 }: {
   offering: Offering | null;
   voucherAddress: string;
-  priceCurrency: string;
+  voucher: OfferingPriceContext;
   defaultImageUrl: string | null;
   onClose: () => void;
 }) {
   const { t } = useLingui();
-  const { form, unitOptions, saving, photoBusy, setPhotoBusy, legacyUnit } = useOfferingForm({
-    offering,
-    voucherAddress,
-    defaultImageUrl,
-    onClose,
-  });
+  const { form, priceCurrency, unitOptions, saving, photoBusy, setPhotoBusy, legacyUnit } =
+    useOfferingForm({
+      voucher,
+      offering,
+      voucherAddress,
+      defaultImageUrl,
+      onClose,
+    });
 
   return (
     <form

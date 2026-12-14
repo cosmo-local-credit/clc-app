@@ -124,8 +124,8 @@ describe("CreateVoucherDesk Advanced", () => {
     expect(within(advanced).getByText("1 KES")).toBeTruthy();
     // Every advanced setting is still in the section.
     expect(advanced.contains(screen.getByLabelText("Symbol"))).toBe(true);
-    expect(advanced.contains(screen.getByLabelText("Price"))).toBe(true);
-    expect(advanced.contains(screen.getByLabelText("Priced in"))).toBe(true);
+    expect(advanced.contains(screen.getByLabelText("Value per Voucher"))).toBe(true);
+    expect(advanced.contains(screen.getByLabelText("Valued in"))).toBe(true);
     fireEvent.click(screen.getByText("Advanced"));
     const symbol = screen.getByLabelText("Symbol") as HTMLInputElement;
     fireEvent.change(symbol, { target: { value: "greo2" } });
@@ -157,7 +157,7 @@ describe("CreateVoucherDesk Advanced", () => {
     renderDesk(<CreateVoucherDesk step="voucher" />);
 
     expect(advancedSection().open).toBe(true);
-    expect((screen.getByLabelText("Price") as HTMLInputElement).value).toBe("5");
+    expect((screen.getByLabelText("Value per Voucher") as HTMLInputElement).value).toBe("5");
     expect((screen.getByLabelText("Symbol") as HTMLInputElement).value).toBe("KMKT");
   });
 
@@ -171,7 +171,7 @@ describe("CreateVoucherDesk Advanced", () => {
 
     fireEvent.click(screen.getByText("Advanced"));
     await settleToggle();
-    fireEvent.change(screen.getByLabelText("Price"), { target: { value: "0" } });
+    fireEvent.change(screen.getByLabelText("Value per Voucher"), { target: { value: "0" } });
     fireEvent.click(screen.getByText("Advanced"));
     await settleToggle();
     expect(advancedSection().open).toBe(false);
@@ -179,7 +179,7 @@ describe("CreateVoucherDesk Advanced", () => {
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
 
     await waitFor(() => expect(advancedSection().open).toBe(true));
-    expect(await screen.findByText("Price must be greater than zero")).toBeTruthy();
+    expect(await screen.findByText("Value per Voucher must be greater than zero")).toBeTruthy();
     expect(navigateMock).not.toHaveBeenCalledWith(
       expect.objectContaining({ params: { step: "place" } }),
     );
@@ -274,7 +274,7 @@ describe("CreateVoucherDesk layout", () => {
   it("collapses the pricing pair to one column when the form is narrow", () => {
     renderDesk(<CreateVoucherDesk step="voucher" />);
 
-    const pair = screen.getByLabelText("Price").closest(".grid") as HTMLElement;
+    const pair = screen.getByLabelText("Value per Voucher").closest(".grid") as HTMLElement;
     expect(pair.className).toContain("grid-cols-1");
     expect(pair.className).toContain("@min-[30rem]:grid-cols-2");
     expect(pair.parentElement?.className).toContain("@container");
@@ -282,6 +282,11 @@ describe("CreateVoucherDesk layout", () => {
 });
 
 describe("CreateVoucherDesk copy", () => {
+  it("confirms the value per Voucher with its unit", () => {
+    renderDesk(<CreateVoucherDesk step="review" />);
+    expect(screen.getByText("Value per Voucher").nextElementSibling?.textContent).toBe("1 KES");
+  });
+
   it("uses sentence case, without the repeated resource name", () => {
     const view = renderDesk(<CreateVoucherDesk step="voucher" />);
     expect(screen.getByLabelText("Description")).toBeTruthy();
