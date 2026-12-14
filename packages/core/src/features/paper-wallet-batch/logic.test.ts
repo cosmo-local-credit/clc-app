@@ -80,7 +80,7 @@ describe("parsePaperWalletCsv", () => {
   it.each([
     ["+254712345678", "254712345678"],
     ["254712345678", "+254712345678"],
-  ])("detects duplicate phones after normalising %s and %s", (first, second) => {
+  ])("allows shared phones after normalising %s and %s", (first, second) => {
     const result = parsePaperWalletCsv(`name,phone\nA,${first}\nB,${second}\n`);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -88,11 +88,11 @@ describe("parsePaperWalletCsv", () => {
     expect(result.rows[1]).toMatchObject({
       line: 3,
       recipient: { phone: "+254712345678" },
-      errors: ["Same phone as line 2"],
+      errors: [],
     });
   });
 
-  it("flags invalid fields and in-file duplicates by line", () => {
+  it("flags invalid fields and allows shared contact details", () => {
     const result = parsePaperWalletCsv(
       "name,email,phone,country,currency\nA,bad,0712,Kenya,XXX\nB,b@x.io,,,\n\nC,B@X.io,,,\n",
     );
@@ -100,7 +100,7 @@ describe("parsePaperWalletCsv", () => {
     if (!result.ok) return;
     expect(result.rows[0]?.errors).toHaveLength(4);
     expect(result.rows[1]?.errors).toEqual([]);
-    expect(result.rows[2]).toMatchObject({ line: 5, errors: ["Same email as line 3"] });
+    expect(result.rows[2]).toMatchObject({ line: 5, errors: [] });
   });
 
   it("reads a per-row password and keeps it off the recipient", () => {

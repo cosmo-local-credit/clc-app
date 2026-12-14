@@ -6,6 +6,10 @@ import { DesktopSidebar } from "./sidebar";
 
 const ADDRESS = "0xabcdef1234567890abcdef1234567890abcdef12";
 
+const menuSignOut = vi.fn();
+vi.mock("#/features/home/hooks/use-sign-out", () => ({
+  useSignOut: () => ({ isSigningOut: false, signOut: menuSignOut }),
+}));
 const auth = vi.hoisted(() => ({
   isAuthenticated: true,
   isLoading: false,
@@ -110,6 +114,21 @@ describe("the collapsed rail", () => {
 });
 
 describe("desktop app preferences", () => {
+  it.each([false, true])("opens sign-out confirmation with collapsed=%s", async (collapsed) => {
+    menuSignOut.mockClear();
+    if (collapsed) window.localStorage.setItem("clc.desktop.sidebar", "collapsed");
+    await renderInShell(<DesktopSidebar />, "/?tab=market");
+    const group = screen.getByRole("group", { name: "App preferences" });
+    fireEvent.click(within(group).getByRole("button", { name: "Sign out" }));
+    expect(menuSignOut).not.toHaveBeenCalled();
+    const confirmation = await screen.findByRole("dialog");
+    fireEvent.click(within(confirmation).getByRole("button", { name: "Cancel" }));
+    expect(menuSignOut).not.toHaveBeenCalled();
+    fireEvent.click(within(group).getByRole("button", { name: "Sign out" }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Sign out" }));
+    expect(menuSignOut).toHaveBeenCalledTimes(1);
+  });
   it.each([false, true])(
     "keeps Helpdesk visible to guests with collapsed=%s",
     async (collapsed) => {
@@ -118,6 +137,7 @@ describe("desktop app preferences", () => {
       if (collapsed) window.localStorage.setItem("clc.desktop.sidebar", "collapsed");
       await renderInShell(<DesktopSidebar />, "/?tab=market");
       const utilities = screen.getByRole("group", { name: "App preferences" });
+      expect(within(utilities).queryByRole("button", { name: "Sign out" })).toBeNull();
       const help = within(utilities).getByRole("link", { name: "Helpdesk" });
       expect(help.getAttribute("href")).toBe("/?tab=activity&section=helpdesk");
       expect(help.querySelector("svg")).not.toBeNull();

@@ -176,13 +176,13 @@ describe("MarketBar", () => {
     expect(field?.nextElementSibling).toBe(screen.getByRole("button", { name: "Credit" }));
     const sections = screen.getByRole("navigation", { name: "Marketplace sections" });
     expect(sections.firstElementChild?.textContent).toBe("All");
-    expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Sign In/Up" })).toBeNull();
   });
 
   it("gives a guest Sign in at the end of the row and no Credit", () => {
     renderBar("map");
 
-    expect(screen.getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe(
+    expect(screen.getByRole("link", { name: "Sign In/Up" }).getAttribute("href")).toBe(
       "/onboarding?step=welcome",
     );
     expect(screen.queryByRole("button", { name: "Credit" })).toBeNull();
@@ -192,7 +192,7 @@ describe("MarketBar", () => {
     mocks.auth = { isAuthenticated: false, isLoading: true };
     renderBar("map");
 
-    expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Sign In/Up" })).toBeNull();
   });
 });
 

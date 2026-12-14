@@ -7,6 +7,7 @@ import {
   ADMIN_ROLE_LABEL,
   type AdminSession,
   useAdminSession,
+  useAdminSessionClock,
 } from "#/features/auth/admin-session";
 import type { SignInNotice } from "#/features/auth/ui/sign-in-panel";
 
@@ -31,6 +32,7 @@ const RegionalWorkspace = lazy(() =>
  */
 export function AuthBoundary({ children }: { children: ReactNode }) {
   const session = useAdminSession();
+  useAdminSessionClock(session.session);
 
   if (session.status === "loading") {
     return (

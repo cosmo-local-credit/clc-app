@@ -15,6 +15,7 @@
  * cannot grant access the backend withholds.
  */
 
+import { endSession, sessionEnded, useSessionClock } from "@clc/api/features/auth/session-clock";
 import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { BackendApiError, transientBackendReadQueryPolicy } from "@clc/api/client/errors";
@@ -122,8 +123,13 @@ export function useAdminSession() {
   const query = useQuery({
     queryKey: adminSessionQueryKey,
     queryFn: async ({ signal }) => {
-      const session = await clcApi.auth.getSession(signal);
+      const current = await clcApi.auth.getSession(signal);
+      const session = current && sessionEnded("admin", current) ? null : current;
       signal.throwIfAborted();
+      if (!session) {
+        endSession("admin");
+        useOperatorKeyStore.getState().clear();
+      }
       const previous = queryClient.getQueryData<SessionResult | null>(adminSessionQueryKey);
       // A confirmed expiry, account switch, or role change may also arrive
       // through focus/reconnect, without an explicit sign-in on this tab.
@@ -144,6 +150,7 @@ export function useAdminSession() {
 
   return {
     ...resolveSession(query),
+    session: query.data,
     retry: () => void query.refetch(),
     retrying: query.isFetching,
   };
@@ -159,17 +166,37 @@ export function useAdminSignOut() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: () => clcApi.auth.logout(),
-    onSettled: async () => {
-      // Settled, not success: if the request failed the cookie may still be gone,
-      // and a stale "authenticated" console is the worse outcome.
-      //
-      // The signing key goes with it. It outlives no session: whoever signs in
-      // next must present their own, or the console would offer to sign as the
-      // operator who just left.
+    networkMode: "always",
+    mutationFn: () => {
+      const id = endSession("admin");
+      void queryClient.cancelQueries({ queryKey: adminSessionQueryKey });
       useOperatorKeyStore.getState().clear();
       clearProtectedQueries(queryClient);
-      await queryClient.invalidateQueries({ queryKey: adminSessionQueryKey });
+      queryClient.setQueryData(adminSessionQueryKey, null);
+      return clcApi.auth.logout(id);
+    },
+    onSettled: async () => {
+      // A slow logout must not reset a newer operator who has already signed in.
+      if (!queryClient.getQueryData(adminSessionQueryKey))
+        await queryClient.invalidateQueries({ queryKey: adminSessionQueryKey });
+    },
+  });
+}
+
+export function useAdminSessionClock(session: SessionResult | null | undefined) {
+  const cache = useQueryClient();
+  useSessionClock("admin", clcApi.auth, session, {
+    replace: () => window.location.reload(),
+    expire: () => {
+      useOperatorKeyStore.getState().clear();
+      void cache.cancelQueries({ queryKey: adminSessionQueryKey });
+      cache.setQueryData(adminSessionQueryKey, null);
+      clearProtectedQueries(cache);
+    },
+    refresh: (next) => {
+      if (next.role !== session?.role || next.accountLifecycle !== session?.accountLifecycle)
+        clearProtectedQueries(cache);
+      cache.setQueryData(adminSessionQueryKey, next);
     },
   });
 }

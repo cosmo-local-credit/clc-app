@@ -17,6 +17,7 @@
     "./features/catalogs/queries": "./src/features/catalogs/queries.ts",
     "./features/admin/client": "./src/features/admin/client.ts",
     "./features/admin/queries": "./src/features/admin/queries.ts",
+    "./features/auth/session-clock": "./src/features/auth/session-clock.ts",
     "./features/auth/client": "./src/features/auth/client.ts",
     "./features/auth/otx-queries": "./src/features/auth/otx-queries.ts",
     "./features/auth/queries": "./src/features/auth/queries.ts",
@@ -83,10 +84,12 @@
   "dependencies": {
     "@clc/core": "workspace:*",
     "@tanstack/react-query": "^5.101.0",
+    "react": "^19.2.0",
     "viem": "^2.52.2",
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@types/react": "^19.2.0",
     "vite": "catalog:",
     "vite-plus": "catalog:"
   }

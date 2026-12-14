@@ -74,24 +74,13 @@ export function buildPaperWalletUrl(origin: string, payload: string): string {
   return `${origin.replace(/\/+$/, "")}/?w=${encodeURIComponent(payload)}`;
 }
 
-/**
- * Signup requires a name and a unique email, but a paper wallet can be issued
- * before its holder has given either. These stand in until the holder edits
- * their profile, and `profileGaps` treats both as missing.
- *
- * clc-core registers a wallet that signs in without an account under the same
- * two values (`paperWalletPlaceholderName`, `pendingSIWEEmail`), so a change
- * here needs the matching change there.
- */
+/** Sign-in cards issued before the holder provides a name use this placeholder. */
 export const PAPER_WALLET_PLACEHOLDER_NAME = "Sign-in card";
 export const LEGACY_PAPER_WALLET_PLACEHOLDER_NAME = "Paper wallet";
 
 const PLACEHOLDER_EMAIL_DOMAIN = "@clc.local";
 
-export function placeholderSignupEmail(address: string): string {
-  return `pending+${address.replace(/^0x/i, "").toLowerCase()}${PLACEHOLDER_EMAIL_DOMAIN}`;
-}
-
+/** Older sign-in cards used synthetic emails. Never show them as contacts. */
 export function isPlaceholderSignupEmail(email: string | null | undefined): boolean {
   return (email ?? "").trim().toLowerCase().endsWith(PLACEHOLDER_EMAIL_DOMAIN);
 }

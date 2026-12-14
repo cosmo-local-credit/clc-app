@@ -1,3 +1,4 @@
+import { useWebSessionClock } from "#/features/auth/hooks/use-web-session-clock";
 import { useStorageOwner } from "#/features/auth/hooks/use-storage-owner";
 import { DiscoveryLocationProvider } from "#/lib/discovery-location";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -191,6 +192,7 @@ function AppInner() {
   // *bodies* — enough to arm the barrier the recovery pass then awaits, since
   // the teardown assigns it synchronously.
   useIdentityTransitionTeardown();
+  useWebSessionClock(auth);
 
   useNotificationSession(auth.isAuthenticated ? address : undefined);
   useMessagingRealtime();
@@ -373,7 +375,7 @@ function AppInner() {
               <p className="text-foreground mt-2 truncate font-mono text-xs">{pendingAddress}</p>
               <div className="mt-5 flex flex-col gap-2">
                 <Button tap className="w-full" pending={switching} onClick={handleConfirmSwitch}>
-                  {switching ? t`Connecting…` : address ? t`Switch wallet` : t`Sign in`}
+                  {switching ? t`Connecting…` : address ? t`Switch wallet` : t`Sign In/Up`}
                 </Button>
                 <Button
                   variant="ghost"

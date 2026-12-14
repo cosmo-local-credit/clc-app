@@ -1,3 +1,4 @@
+import { endSession } from "@clc/api/features/auth/session-clock";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useDisconnect } from "wagmi";
@@ -21,22 +22,14 @@ export function useSignOut(locationOwner: string) {
   const [isSigningOut, setIsSigningOut] = useState(false);
 
   async function signOut() {
+    const id = endSession("web");
     abortWalletSwitch();
     clearIdentitySecrets("none");
     clearPersistedLocation();
     if (locationOwner !== GUEST_STORAGE_OWNER) clearMarketDiscoveryArea(locationOwner);
     clearScopedQueries(queryClient);
     setIsSigningOut(true);
-    try {
-      await backendLogout.mutateAsync();
-    } catch {
-      // Local disconnect must still happen if the session cookie is already gone.
-    }
-    try {
-      await disconnect();
-    } catch {
-      // A dead connector must not strand the user in a signed-in-looking UI.
-    }
+    await Promise.allSettled([backendLogout.mutateAsync(id), disconnect()]);
     try {
       await queryClient.invalidateQueries({ queryKey: authSessionQueryKey });
     } finally {

@@ -12,7 +12,7 @@ export type SignupSiwePayload = {
   message: string;
   signature: string;
   name: string;
-  email: string;
+  email?: string;
 };
 
 export type SignupResult = {
@@ -49,6 +49,8 @@ export type WebAuthnSigninResult = {
 };
 
 export type SessionResult = {
+  sessionId?: string;
+  expiresAt?: string;
   address: string;
   chainId: number;
   /**
@@ -208,7 +210,7 @@ export type SavedProfile = Omit<ProfileResult, "createdAt">;
 /**
  * A copy of the session token that JavaScript can send to storage-server.
  *
- * This is the same 30-day session JWT the cookie carries, not a scoped grant, so
+ * The copy has the session JWT’s original two-hour deadline. As a full session credential,
  * it must live only in the in-memory Query cache — never `localStorage`,
  * `sessionStorage`, Zustand, a URL, or a dehydrated SSR payload — and it must be
  * dropped at every identity boundary. clc-core accepts a user JWT in an
@@ -326,7 +328,8 @@ export type AuthClient = {
   ): Promise<SignupResult>;
   signinWithSiwe(payload: SigninSiwePayload): Promise<SigninResult>;
   signinWithWebAuthn(payload: WebAuthnAssertionPayload): Promise<WebAuthnSigninResult>;
-  logout(): Promise<void>;
+  logout(sessionId?: string): Promise<void>;
+  recordActivity(sessionId: string, signal?: AbortSignal): Promise<SessionResult | null>;
   getSession(signal?: AbortSignal): Promise<SessionResult | null>;
   getWebAuthnCredentials(): Promise<WebAuthnCredentialsResult>;
   /**
@@ -400,10 +403,20 @@ export function createAuthClient(http: HttpClient): AuthClient {
       });
     },
 
-    async logout(): Promise<void> {
+    async logout(sessionId?: string): Promise<void> {
       await http.request<Record<string, never>>("/auth/logout", {
+        ...(sessionId ? { headers: { "X-CLC-Session": sessionId } } : {}),
         method: "POST",
         body: JSON.stringify({}),
+      });
+    },
+
+    async recordActivity(sessionId: string, signal?: AbortSignal) {
+      return http.request<SessionResult | null>("/auth/session/activity", {
+        method: "POST",
+        headers: { "X-CLC-Session": sessionId },
+        signal,
+        cache: "no-store",
       });
     },
 

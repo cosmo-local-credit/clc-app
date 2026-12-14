@@ -202,7 +202,7 @@ export function SendDesk({
                       setQuery(value);
                     }}
                     onRecipientChange={setResolvedRecipient}
-                    ariaLabel={t`Recipient username, pool name, phone or address`}
+                    ariaLabel={t`Recipient username, pool name or address`}
                   />
                   {wallet !== undefined ? (
                     <RecentChips

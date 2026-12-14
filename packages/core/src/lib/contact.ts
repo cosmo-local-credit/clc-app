@@ -58,3 +58,13 @@ export const optionalTermsTextSchema = z.string().trim().max(TERMS_TEXT_MAX, {
 export const optionalTermsSchema = z.string().trim().max(TERMS_TEXT_MAX, {
   message: "Terms must be 5000 characters or fewer",
 });
+
+/** Unverified contacts must never resolve to a payment or messaging destination. */
+export function isContactQuery(value: string): boolean {
+  const term = value.trim();
+  return (
+    term.includes("@") ||
+    (/^\+?[\d\s()-]*\d[\d\s()-]*$/.test(term) &&
+      (term.startsWith("+") || term.replace(/\D/g, "").length >= 7))
+  );
+}

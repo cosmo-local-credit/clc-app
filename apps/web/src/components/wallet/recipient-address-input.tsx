@@ -13,7 +13,7 @@ import {
   useRecipientSearch,
   useReverseRecipientResolution,
 } from "#/features/wallet/hooks/use-recipient-resolution";
-import { acceptScannedRecipient, isAddress, isPhone, normalizePhone } from "./recipient-validation";
+import { acceptScannedRecipient, isAddress } from "./recipient-validation";
 import { EllipsizedAddress } from "./wallet-address";
 import { CHAIN_ID } from "#/lib/chain";
 import { cn } from "#/lib/utils";
@@ -75,7 +75,6 @@ export function RecipientAddressInput({
   const recipientChange = useRef(onRecipientChange);
   const query = value ?? uncontrolledValue;
   const trimmedQuery = query.trim();
-  const normalizedPhone = isPhone(query) ? normalizePhone(query) : null;
   const directAddress = isAddress(trimmedQuery) ? (trimmedQuery as `0x${string}`) : null;
   const reverseResolution = useReverseRecipientResolution(directAddress);
   const searchTerm = !directAddress && trimmedQuery !== "" ? trimmedQuery : null;
@@ -98,7 +97,7 @@ export function RecipientAddressInput({
         ? {
             name: recipientLabel(currentSelection),
             address: currentSelection.address,
-            source: normalizedPhone ? "phone" : "alias",
+            source: "alias",
           }
         : null;
   const resolutionError = searchTerm ? search.error : null;
@@ -190,9 +189,9 @@ export function RecipientAddressInput({
 
       <p className="mt-2 text-xs text-muted-foreground">
         {allowPools ? (
-          <Trans>Enter an exact username or full phone number. Pool names can be searched.</Trans>
+          <Trans>Enter an exact username. Pool names can be searched.</Trans>
         ) : (
-          <Trans>Enter an exact username or full phone number.</Trans>
+          <Trans>Enter an exact username.</Trans>
         )}
       </p>
 

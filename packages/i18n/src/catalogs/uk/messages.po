@@ -99,6 +99,21 @@ msgstr "{count, plural, one {# допис} few {# дописи} many {# допи
 #~ msgid "Choose a preferred currency"
 #~ msgstr "Оберіть бажану валюту"
 
+#. js-lingui-explicit-id
+#: apps/web/src/lib/validation-i18n.ts:58
+#~ msgid "Provide an email or phone number"
+#~ msgstr "Укажіть електронну адресу або номер телефону"
+
+#. js-lingui-explicit-id
+#: apps/web/src/lib/validation-i18n.ts:43
+#~ msgid "That email is already linked to an account"
+#~ msgstr "Ця електронна адреса вже пов’язана з обліковим записом"
+
+#. js-lingui-explicit-id
+#: apps/web/src/lib/validation-i18n.ts:48
+#~ msgid "That phone number is already linked to an account"
+#~ msgstr "Цей номер телефону вже пов’язаний з обліковим записом"
+
 #. placeholder {0}: activity.length
 #: apps/web/src/desktop/activity/transactions-desk.tsx:479
 #: apps/web/src/features/home/ui/activity-page.tsx:179
@@ -1556,16 +1571,17 @@ msgstr "Доступ до камери заборонено."
 #: apps/web/src/components/account-retirement/retire-account-section.tsx:93
 #: apps/web/src/components/auth/sign-in-panel.tsx:167
 #: apps/web/src/components/auth/sign-in-panel.tsx:280
+#: apps/web/src/components/auth/sign-out-sheet.tsx:36
 #: apps/web/src/components/nfc-card-prompt.tsx:117
 #: apps/web/src/components/regions/pool-listing-review.tsx:207
 #: apps/web/src/components/regions/pool-listing-review.tsx:245
-#: apps/web/src/components/regions/resource-listing-panel.tsx:459
+#: apps/web/src/components/regions/resource-listing-panel.tsx:463
 #: apps/web/src/components/reviews/review-editor.tsx:148
 #: apps/web/src/components/ui/photo-source-picker.tsx:128
 #: apps/web/src/components/vouchers/offering-editor-sheet.tsx:263
 #: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:459
-#: apps/web/src/desktop/account/profile-desk.tsx:457
-#: apps/web/src/desktop/account/settings-desk.tsx:203
+#: apps/web/src/desktop/account/profile-desk.tsx:463
+#: apps/web/src/desktop/account/sign-out-dialog.tsx:33
 #: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:183
 #: apps/web/src/desktop/credit/review-dialog.tsx:154
 #: apps/web/src/desktop/messaging/thread-menu-desk.tsx:208
@@ -1588,7 +1604,6 @@ msgstr "Доступ до камери заборонено."
 #: apps/web/src/features/auth/ui/profile-username-section.tsx:175
 #: apps/web/src/features/catalogs/ui/catalog-form.tsx:181
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:734
-#: apps/web/src/features/home/ui/settings-page.tsx:177
 #: apps/web/src/features/messaging/ui/thread-menu-sheet.tsx:239
 #: apps/web/src/features/pools/ui/pool-profile-editor-sheet.tsx:144
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:380
@@ -1600,7 +1615,7 @@ msgstr "Доступ до камери заборонено."
 #: apps/web/src/features/wallet/ui/collect-page.tsx:231
 #: apps/web/src/features/wallet/ui/send-amount-page.tsx:396
 #: apps/web/src/features/wallet/ui/token-picker-sheet.tsx:88
-#: apps/web/src/routes/__root.tsx:385
+#: apps/web/src/routes/__root.tsx:387
 msgid "Cancel"
 msgstr "Скасувати"
 
@@ -4588,8 +4603,12 @@ msgid "Enter a title for your post"
 msgstr "Введіть заголовок допису"
 
 #: apps/web/src/features/wallet/ui/send-recipient-page.tsx:134
-msgid "Enter a username, pool name, phone number or address."
-msgstr "Введіть ім’я користувача, назву пулу, номер телефону або адресу."
+msgid "Enter a username, pool name or address."
+msgstr "Введіть ім’я користувача, назву пулу або адресу."
+
+#: apps/web/src/features/wallet/ui/send-recipient-page.tsx:134
+#~ msgid "Enter a username, pool name, phone number or address."
+#~ msgstr "Введіть ім’я користувача, назву пулу, номер телефону або адресу."
 
 #. js-lingui-explicit-id
 #: apps/web/src/lib/validation-i18n.ts:310
@@ -4651,14 +4670,22 @@ msgstr "Введіть суму, яку підтримує цей ваучер."
 #~ msgstr "Введіть ENS, номер телефону або адресу."
 
 #: apps/web/src/components/wallet/recipient-address-input.tsx:195
-msgid "Enter an exact username or full phone number."
-msgstr "Введіть точне ім’я користувача або повний номер телефону."
+#~ msgid "Enter an exact username or full phone number."
+#~ msgstr "Введіть точне ім’я користувача або повний номер телефону."
 
 #: apps/web/src/components/wallet/recipient-address-input.tsx:193
-msgid "Enter an exact username or full phone number. Pool names can be "
-"searched."
-msgstr "Введіть точне ім’я користувача або повний номер телефону. Назви пулів "
-"можна шукати."
+#~ msgid "Enter an exact username or full phone number. Pool names can be "
+#~ "searched."
+#~ msgstr "Введіть точне ім’я користувача або повний номер телефону. Назви пулів "
+#~ "можна шукати."
+
+#: apps/web/src/components/wallet/recipient-address-input.tsx:194
+msgid "Enter an exact username."
+msgstr "Введіть точне ім’я користувача."
+
+#: apps/web/src/components/wallet/recipient-address-input.tsx:192
+msgid "Enter an exact username. Pool names can be searched."
+msgstr "Введіть точне ім’я користувача. Можна шукати пули за назвою."
 
 #. js-lingui-explicit-id
 #: apps/web/src/lib/validation-i18n.ts:415
@@ -6003,8 +6030,9 @@ msgstr "Завантажити попередні повідомлення"
 #: apps/web/src/components/profile/public-profile-content.tsx:275
 #: apps/web/src/components/regions/listing-notifications.tsx:236
 #: apps/web/src/components/regions/listing-notifications.tsx:329
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:397
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:532
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:438
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:573
+#: apps/web/src/components/vouchers/voucher-holders.tsx:203
 #: apps/web/src/components/vouchers/voucher-wants-panel.tsx:46
 #: apps/web/src/components/wants/want-detail.tsx:311
 #: apps/web/src/desktop/activity/transactions-desk.tsx:563
@@ -6320,12 +6348,13 @@ msgstr "Завантаження вашого профілю…"
 #: apps/web/src/components/resource-usage.tsx:64
 #: apps/web/src/components/resource-usage.tsx:141
 #: apps/web/src/components/reviews/voucher-reviews-panel.tsx:272
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:397
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:532
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:438
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:573
+#: apps/web/src/components/vouchers/voucher-holders.tsx:141
 #: apps/web/src/components/vouchers/voucher-summary.tsx:143
 #: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:188
 #: apps/web/src/components/wants/want-detail.tsx:295
-#: apps/web/src/desktop/catalogs/catalog-create-desk.tsx:37
+#: apps/web/src/desktop/catalogs/catalog-create-desk.tsx:38
 #: apps/web/src/desktop/catalogs/catalog-desk.tsx:53
 #: apps/web/src/desktop/catalogs/catalog-desk.tsx:308
 #: apps/web/src/desktop/catalogs/catalog-member-picker-desk.tsx:76
@@ -6345,7 +6374,7 @@ msgstr "Завантаження вашого профілю…"
 #: apps/web/src/desktop/vouchers/detail/voucher-section-bits.tsx:63
 #: apps/web/src/desktop/wallet/wallet-catalogs.tsx:41
 #: apps/web/src/desktop/wants/want-place-desk.tsx:394
-#: apps/web/src/features/catalogs/ui/catalog-create-page.tsx:27
+#: apps/web/src/features/catalogs/ui/catalog-create-page.tsx:28
 #: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:45
 #: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:135
 #: apps/web/src/features/catalogs/ui/catalog-member-picker.tsx:61
@@ -6771,8 +6800,9 @@ msgstr "Запит MPESA надіслано"
 msgid "MPESA via Pretium"
 msgstr "MPESA через Pretium"
 
-#: apps/web/src/desktop/account/settings-desk.tsx:108
-#: apps/web/src/features/home/ui/settings-page.tsx:81
+#: apps/web/src/components/vouchers/voucher-holders.tsx:259
+#: apps/web/src/desktop/account/settings-desk.tsx:116
+#: apps/web/src/features/home/ui/settings-page.tsx:92
 #: apps/web/src/features/safe/hooks/use-multisig-signer-change.ts:61
 msgid "Multisig"
 msgstr "Мультипідпис"
@@ -8476,7 +8506,8 @@ msgstr "Розсадник"
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:89
 #: apps/web/src/components/market-search.tsx:334
 #: apps/web/src/components/regions/listing-notifications.tsx:111
-#: apps/web/src/components/wallet/recipient-address-input.tsx:211
+#: apps/web/src/components/vouchers/voucher-holders.tsx:254
+#: apps/web/src/components/wallet/recipient-address-input.tsx:210
 #: apps/web/src/desktop/activity/transactions-desk.tsx:873
 #: apps/web/src/desktop/credit/fallback-pools.tsx:42
 #: apps/web/src/desktop/credit/route-details.tsx:89
@@ -8488,8 +8519,8 @@ msgstr "Розсадник"
 #: apps/web/src/desktop/pools/pool-swap-column.tsx:124
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:243
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:392
-#: apps/web/src/desktop/shell/command-palette.tsx:85
-#: apps/web/src/desktop/wallet/send-recipient-field.tsx:187
+#: apps/web/src/desktop/shell/command-palette.tsx:86
+#: apps/web/src/desktop/wallet/send-recipient-field.tsx:181
 #: apps/web/src/features/home/ui/activity-page.tsx:453
 #: apps/web/src/features/home/ui/marketplace-page.tsx:443
 #: apps/web/src/features/key-rotation/ui/rotation-labels.ts:11
@@ -8500,7 +8531,7 @@ msgstr "Розсадник"
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:697
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:236
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:382
-#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:63
+#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:65
 #: apps/web/src/features/wants/ui/want-detail-page.tsx:26
 msgid "Pool"
 msgstr "Пул"
@@ -9080,7 +9111,8 @@ msgstr "Приватне вкладення"
 msgid "Private key"
 msgstr "Приватний ключ"
 
-#: apps/web/src/components/profile/resource-profile-button.tsx:32
+#: apps/web/src/components/profile/resource-profile-button.tsx:42
+#: apps/web/src/components/vouchers/voucher-holders.tsx:295
 msgid "Profile"
 msgstr "Профіль"
 
@@ -9189,11 +9221,6 @@ msgstr "картка для входу захищено. Зберігайте п
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:300
 msgid "Protocol fee"
 msgstr "Комісія протоколу"
-
-#. js-lingui-explicit-id
-#: apps/web/src/lib/validation-i18n.ts:58
-msgid "Provide an email or phone number"
-msgstr "Укажіть електронну адресу або номер телефону"
 
 #: apps/web/src/components/profile/public-profile-fields.tsx:39
 #: apps/web/src/components/profile/public-profile-fields.tsx:41
@@ -9491,10 +9518,15 @@ msgstr "Отримувач"
 #~ msgid "Recipient ENS, phone or address"
 #~ msgstr "ENS, телефон або адреса отримувача"
 
+#: apps/web/src/desktop/wallet/send-desk.tsx:205
+#: apps/web/src/features/wallet/ui/send-recipient-page.tsx:144
+msgid "Recipient username, pool name or address"
+msgstr "Ім’я користувача отримувача, назва пулу або адреса"
+
 #: apps/web/src/desktop/wallet/send-desk.tsx:203
 #: apps/web/src/features/wallet/ui/send-recipient-page.tsx:144
-msgid "Recipient username, pool name, phone or address"
-msgstr "Ім’я користувача, назва пулу, телефон або адреса отримувача"
+#~ msgid "Recipient username, pool name, phone or address"
+#~ msgstr "Ім’я користувача, назва пулу, телефон або адреса отримувача"
 
 #: apps/web/src/features/onboarding/ui/onboarding-method-step.tsx:92
 #~ msgid "Recommended"
@@ -10073,14 +10105,15 @@ msgstr "Ретрит"
 #: apps/web/src/components/regions/pool-edit-draft.tsx:47
 #: apps/web/src/components/regions/pool-listing-preview.tsx:78
 #: apps/web/src/components/regions/pool-listing-review.tsx:66
-#: apps/web/src/components/regions/resource-listing-panel.tsx:381
+#: apps/web/src/components/regions/resource-listing-panel.tsx:385
 #: apps/web/src/components/regions/resource-listing-route.tsx:76
 #: apps/web/src/components/resource-usage.tsx:134
 #: apps/web/src/components/retirement/my-retirement-requests.tsx:29
 #: apps/web/src/components/retirement/retirement-control.tsx:80
 #: apps/web/src/components/retirement/retirement-request-form.tsx:60
 #: apps/web/src/components/ui/unit-of-account-combobox.tsx:61
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:242
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:272
+#: apps/web/src/components/vouchers/voucher-holders.tsx:336
 #: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:268
 #: apps/web/src/components/vouchers/voucher-sheet.tsx:128
 #: apps/web/src/components/vouchers/voucher-summary.tsx:157
@@ -10089,7 +10122,7 @@ msgstr "Ретрит"
 #: apps/web/src/components/wants/want-detail.tsx:301
 #: apps/web/src/components/wants/want-sheet.tsx:83
 #: apps/web/src/desktop/auth/auth-gate-desk.tsx:103
-#: apps/web/src/desktop/catalogs/catalog-create-desk.tsx:57
+#: apps/web/src/desktop/catalogs/catalog-create-desk.tsx:58
 #: apps/web/src/desktop/catalogs/catalog-desk.tsx:72
 #: apps/web/src/desktop/catalogs/catalog-desk.tsx:159
 #: apps/web/src/desktop/catalogs/catalog-desk.tsx:225
@@ -10101,7 +10134,7 @@ msgstr "Ретрит"
 #: apps/web/src/desktop/market/market-map-desk.tsx:250
 #: apps/web/src/desktop/market/market-notices.tsx:114
 #: apps/web/src/desktop/market/market-notices.tsx:169
-#: apps/web/src/desktop/market/place-panel.tsx:142
+#: apps/web/src/desktop/market/place-panel.tsx:143
 #: apps/web/src/desktop/messaging/new-message-dialog.tsx:213
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:61
 #: apps/web/src/desktop/pools/create/place-step-desk.tsx:99
@@ -10121,18 +10154,18 @@ msgstr "Ретрит"
 #: apps/web/src/desktop/posts/post-desk.tsx:86
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:105
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:573
-#: apps/web/src/desktop/shell/command-palette.tsx:407
+#: apps/web/src/desktop/shell/command-palette.tsx:408
 #: apps/web/src/desktop/vouchers/create-voucher-desk.tsx:147
 #: apps/web/src/desktop/vouchers/create/details-step.tsx:304
 #: apps/web/src/desktop/vouchers/create/place-step.tsx:128
 #: apps/web/src/desktop/vouchers/detail/voucher-catalog-button.tsx:29
 #: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:287
 #: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:738
-#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:123
+#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:133
 #: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:101
 #: apps/web/src/desktop/vouchers/detail/voucher-section-bits.tsx:70
 #: apps/web/src/desktop/vouchers/detail/voucher-wants.tsx:36
-#: apps/web/src/desktop/vouchers/voucher-desk.tsx:141
+#: apps/web/src/desktop/vouchers/voucher-desk.tsx:146
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:56
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:130
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:339
@@ -10141,7 +10174,7 @@ msgstr "Ретрит"
 #: apps/web/src/desktop/wants/want-place-desk.tsx:83
 #: apps/web/src/desktop/wants/want-place-desk.tsx:249
 #: apps/web/src/desktop/wants/want-place-desk.tsx:403
-#: apps/web/src/features/catalogs/ui/catalog-create-page.tsx:42
+#: apps/web/src/features/catalogs/ui/catalog-create-page.tsx:43
 #: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:62
 #: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:138
 #: apps/web/src/features/catalogs/ui/catalog-member-picker.tsx:76
@@ -10155,7 +10188,7 @@ msgstr "Ретрит"
 #: apps/web/src/features/home/ui/market-map.tsx:1353
 #: apps/web/src/features/home/ui/marketplace-page.tsx:175
 #: apps/web/src/features/home/ui/marketplace-page.tsx:236
-#: apps/web/src/features/home/ui/report-page.tsx:65
+#: apps/web/src/features/home/ui/report-page.tsx:68
 #: apps/web/src/features/home/ui/wallet-page.tsx:161
 #: apps/web/src/features/pools/ui/create-pool-flow.tsx:465
 #: apps/web/src/features/pools/ui/pool-detail-page.tsx:521
@@ -10179,7 +10212,7 @@ msgstr "Ретрит"
 #: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:506
 #: apps/web/src/features/wallet/ui/send-receipt-page.tsx:347
 #: apps/web/src/features/wallet/ui/send-receipt-page.tsx:401
-#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:159
+#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:164
 #: apps/web/src/features/wants/ui/want-detail-page.tsx:49
 #: apps/web/src/features/wants/ui/want-form-page.tsx:38
 #: apps/web/src/features/wants/ui/wants-page.tsx:121
@@ -11116,8 +11149,8 @@ msgstr "Відображається кожному, хто користуєть
 #: apps/web/src/desktop/market/market-notices.tsx:76
 #: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:269
 #: apps/web/src/routes/__root.tsx:377
-msgid "Sign in"
-msgstr "Увійти"
+#~ msgid "Sign in"
+#~ msgstr "Увійти"
 
 #: apps/web/src/components/reviews/voucher-reviews-panel.tsx:129
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:81
@@ -11211,16 +11244,27 @@ msgid "Sign in with your sign-in card or passkey to replace it."
 msgstr "Увійдіть за допомогою картки для входу або ключа доступу, щоб замінити "
 "її."
 
-#: apps/web/src/desktop/account/settings-desk.tsx:162
+#: apps/web/src/components/creditable-browse-control.tsx:56
+#: apps/web/src/components/market-bar.tsx:140
+#: apps/web/src/desktop/auth/sign-in-action.tsx:21
+#: apps/web/src/desktop/market/market-notices.tsx:76
+#: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:278
+#: apps/web/src/routes/__root.tsx:378
+msgid "Sign In/Up"
+msgstr "Вхід/Реєстрація"
+
+#: apps/web/src/components/app-menu.tsx:134
+#: apps/web/src/components/auth/sign-out-sheet.tsx:33
 #: apps/web/src/desktop/account/settings-desk.tsx:170
-#: apps/web/src/desktop/account/settings-desk.tsx:199
-#: apps/web/src/features/home/ui/settings-page.tsx:145
-#: apps/web/src/features/home/ui/settings-page.tsx:164
+#: apps/web/src/desktop/account/settings-desk.tsx:178
+#: apps/web/src/desktop/account/sign-out-dialog.tsx:43
+#: apps/web/src/desktop/shell/sidebar.tsx:422
+#: apps/web/src/features/home/ui/settings-page.tsx:156
 msgid "Sign out"
 msgstr "Вийти"
 
-#: apps/web/src/desktop/account/settings-desk.tsx:182
-#: apps/web/src/features/home/ui/settings-page.tsx:151
+#: apps/web/src/components/auth/sign-out-sheet.tsx:20
+#: apps/web/src/desktop/account/sign-out-dialog.tsx:26
 msgid "Sign out?"
 msgstr "Вийти?"
 
@@ -11872,11 +11916,6 @@ msgstr "Спочатку перевірте з невеликою сумою."
 msgid "That didn't work. Try again."
 msgstr "Не вийшло. Спробуйте ще раз."
 
-#. js-lingui-explicit-id
-#: apps/web/src/lib/validation-i18n.ts:43
-msgid "That email is already linked to an account"
-msgstr "Ця електронна адреса вже пов’язана з обліковим записом"
-
 #: apps/web/src/components/ui/image-upload-field.tsx:90
 #: apps/web/src/components/ui/use-avatar-picker.ts:43
 #: apps/web/src/desktop/vouchers/create/desk-logo-field.tsx:76
@@ -11891,11 +11930,6 @@ msgstr "Це посилання вже додано."
 #: apps/web/src/lib/recipient-error-i18n.ts:16
 msgid "That name or symbol is already taken"
 msgstr "Ця назва або символ уже зайняті"
-
-#. js-lingui-explicit-id
-#: apps/web/src/lib/validation-i18n.ts:48
-msgid "That phone number is already linked to an account"
-msgstr "Цей номер телефону вже пов’язаний з обліковим записом"
 
 #. js-lingui-explicit-id
 #: apps/web/src/lib/validation-i18n.ts:188
@@ -13253,6 +13287,13 @@ msgstr "Ім’я користувача скопійовано"
 msgid "Username must contain 1–80 characters"
 msgstr "Ім’я користувача має містити від 1 до 80 символів"
 
+#: apps/web/src/components/messaging/new-message-sheet.tsx:182
+#: apps/web/src/components/messaging/new-message-sheet.tsx:193
+#: apps/web/src/desktop/messaging/new-message-dialog.tsx:189
+#: apps/web/src/desktop/messaging/new-message-dialog.tsx:190
+msgid "Username or address"
+msgstr "Ім’я користувача або адреса"
+
 #: apps/web/src/components/messaging/new-message-sheet.tsx:98
 #: apps/web/src/components/messaging/new-message-sheet.tsx:109
 #: apps/web/src/desktop/messaging/new-message-dialog.tsx:114
@@ -13268,8 +13309,8 @@ msgstr "Ім’я користувача оновлено"
 #: apps/web/src/components/messaging/new-message-sheet.tsx:193
 #: apps/web/src/desktop/messaging/new-message-dialog.tsx:189
 #: apps/web/src/desktop/messaging/new-message-dialog.tsx:190
-msgid "Username, address, or phone number"
-msgstr "Ім’я користувача, адреса або номер телефону"
+#~ msgid "Username, address, or phone number"
+#~ msgstr "Ім’я користувача, адреса або номер телефону"
 
 #: apps/web/src/desktop/pools/create/pool-step-desk.tsx:239
 #: apps/web/src/features/pools/ui/create-pool-flow.tsx:257
@@ -13320,26 +13361,28 @@ msgstr "через {bridges}"
 msgid "Vibration"
 msgstr "Вібрація"
 
-#: apps/web/src/desktop/account/settings-desk.tsx:468
+#: apps/web/src/components/vouchers/voucher-holders.tsx:273
+#: apps/web/src/desktop/account/settings-desk.tsx:449
 #: apps/web/src/desktop/market/market-toolbar.tsx:104
 #: apps/web/src/desktop/posts/my-posts-desk.tsx:55
 #: apps/web/src/features/posts/ui/my-posts-page.tsx:111
 msgid "View"
 msgstr "Переглянути"
 
+#: apps/web/src/components/vouchers/voucher-holders.tsx:185
 #: apps/web/src/desktop/pools/detail/pool-posts.tsx:113
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:417
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:420
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:472
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:475
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:532
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:535
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:432
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:435
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:487
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:490
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:547
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:550
 #: apps/web/src/features/home/ui/wallet-page.tsx:124
 #: apps/web/src/features/home/ui/wallet-page.tsx:172
 #: apps/web/src/features/home/ui/wallet-page.tsx:185
 #: apps/web/src/features/home/ui/wallet-page.tsx:227
 #: apps/web/src/features/home/ui/wallet-page.tsx:240
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:449
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:477
 msgid "View all"
 msgstr "Переглянути все"
 
@@ -14201,8 +14244,8 @@ msgstr "Ви витратили"
 #~ msgid "You’ll need your paper card or passkey to sign back in."
 #~ msgstr "Щоб увійти знову, вам знадобиться паперова картка або ключ доступу."
 
-#: apps/web/src/desktop/account/settings-desk.tsx:185
-#: apps/web/src/features/home/ui/settings-page.tsx:173
+#: apps/web/src/components/auth/sign-out-sheet.tsx:42
+#: apps/web/src/desktop/account/sign-out-dialog.tsx:29
 msgid "You’ll need your sign-in card or passkey to sign back in."
 msgstr "Щоб увійти знову, вам знадобиться картка для входу або ключ доступу."
 

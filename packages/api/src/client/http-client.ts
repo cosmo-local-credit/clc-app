@@ -37,6 +37,8 @@ export type CreateHttpClientOptions = {
    * in production sends every request somewhere wrong.
    */
   baseUrl: string;
+  /** Opt into the console cookie. This never grants a role. */
+  adminSession?: boolean;
   /**
    * Injectable for tests. When omitted, the platform `fetch` is resolved on each
    * request rather than captured here, so a `fetch` replaced after startup —
@@ -48,12 +50,14 @@ export type CreateHttpClientOptions = {
 export function createHttpClient({
   baseUrl,
   fetch: fetchImpl,
+  adminSession,
 }: CreateHttpClientOptions): HttpClient {
   const normalizedBaseUrl = normalizeBaseUrl(baseUrl);
   const doFetch: typeof globalThis.fetch = fetchImpl ?? ((...args) => globalThis.fetch(...args));
 
   async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const headers: Record<string, string> = {
+      ...(adminSession && init?.credentials !== "omit" ? { "X-CLC-Client": "admin" } : {}),
       ...(init?.body ? { "Content-Type": "application/json" } : {}),
       ...(init?.headers as Record<string, string> | undefined),
     };

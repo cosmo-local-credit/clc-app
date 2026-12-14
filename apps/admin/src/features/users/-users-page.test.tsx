@@ -14,6 +14,8 @@ import type { AdminUser } from "@clc/api/features/admin/client";
 import { parseAccountSearch } from "./account-search";
 import { UsersPage } from "./users-page";
 
+const contactWarning = vi.hoisted(() => vi.fn());
+vi.mock("sonner", () => ({ toast: { error: contactWarning } }));
 const listUsers = vi.hoisted(() => vi.fn());
 
 vi.mock("#/lib/api", () => ({
@@ -102,6 +104,21 @@ describe("UsersPage", () => {
     expect(screen.getByRole("combobox", { name: "Status" })).toBeTruthy();
   });
 
+  it("keeps an email out of account search history and backend requests", async () => {
+    listUsers.mockResolvedValue(page(user(4210)));
+    const router = renderUsersRoute();
+    await screen.findByText("Account 4210");
+    listUsers.mockClear();
+    fireEvent.change(screen.getByRole("textbox", { name: "Name, username, address" }), {
+      target: { value: "user@example.test" },
+    });
+    await waitFor(() =>
+      expect(contactWarning).toHaveBeenCalledWith("Search by name, username or wallet address."),
+    );
+    expect(router.state.location.search.q).toBeUndefined();
+    expect(listUsers).not.toHaveBeenCalled();
+  });
+
   it("sends a typed term to the backend rather than filtering the fetched page", async () => {
     // The regression this guards: the directory used to arrive whole and be
     // filtered in the browser, so what an operator could find depended on what
@@ -113,12 +130,9 @@ describe("UsersPage", () => {
     const router = renderUsersRoute();
     await waitFor(() => expect(screen.getByText("Account 4210")).toBeTruthy());
 
-    fireEvent.change(
-      screen.getByRole("textbox", { name: "Name, username, email, phone, address" }),
-      {
-        target: { value: "wanjiku" },
-      },
-    );
+    fireEvent.change(screen.getByRole("textbox", { name: "Name, username, address" }), {
+      target: { value: "wanjiku" },
+    });
 
     await waitFor(() => expect(router.state.location.search).toMatchObject({ q: "wanjiku" }));
     expect(listUsers).toHaveBeenCalledWith(
@@ -134,12 +148,9 @@ describe("UsersPage", () => {
     const router = renderUsersRoute();
     await waitFor(() => expect(screen.getByText("Account 4210")).toBeTruthy());
 
-    fireEvent.change(
-      screen.getByRole("textbox", { name: "Name, username, email, phone, address" }),
-      {
-        target: { value: "w" },
-      },
-    );
+    fireEvent.change(screen.getByRole("textbox", { name: "Name, username, address" }), {
+      target: { value: "w" },
+    });
 
     await waitFor(() => expect(router.state.location.search).toMatchObject({ q: "w" }));
     expect(listUsers).not.toHaveBeenCalledWith(

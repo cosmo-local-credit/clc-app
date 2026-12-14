@@ -93,3 +93,13 @@ it("keeps username punctuation inside a query parameter", async () => {
   expect(url.pathname).toBe("/api/v2/recipients/resolve");
   expect(url.searchParams.get("name")).toBe("Ž / #?&");
 });
+
+it.each(["+1 (212) 555-0123", "user@example.test"])(
+  "keeps contact searches off the network for %s",
+  async (q) => {
+    const { client, fetcher } = setup({});
+    await expect(client.search(q)).resolves.toEqual([]);
+    await expect(client.resolve(q)).rejects.toThrow("Invalid recipient");
+    expect(fetcher).not.toHaveBeenCalled();
+  },
+);

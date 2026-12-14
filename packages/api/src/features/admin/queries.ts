@@ -120,7 +120,7 @@ export function adminUsersQueryOptions(admin: AdminClient, params: AdminUserPara
  * clc-core exposes no "get one admin user" endpoint, so the address is sent as
  * the search term — it is one of the columns `q` matches. A short page is
  * requested rather than a single row because the term is matched as a substring
- * across name, username, email and phone as well, so another account could in
+ * across name and username as well, so another account could in
  * principle come back first; the exact address decides which row is the answer.
  *
  * An address with no row is a real result, not an error: the pools and vouchers

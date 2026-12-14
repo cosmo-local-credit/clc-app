@@ -1,3 +1,4 @@
+import { SignOutDialog } from "#/desktop/account/sign-out-dialog";
 import { isSupportedLocale, LOCALE_OPTIONS } from "@clc/i18n/locales";
 import { isRegionalAdminRole } from "@clc/core/features/users/roles";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -10,13 +11,6 @@ import { useConnection } from "wagmi";
 import { useIntroductionReplay } from "#/components/introduction/introduction-provider";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
-import {
-  DialogBackdrop,
-  DialogContent,
-  DialogPortal,
-  DialogRoot,
-  DialogTitle,
-} from "#/components/ui/dialog";
 import { PopoverContent, PopoverRoot, PopoverTitle, PopoverTrigger } from "#/components/ui/popover";
 import { RadioGroup, RadioGroupRow } from "#/components/ui/radio-group";
 import { SettingsSheetAlert } from "#/components/ui/settings-sheet";
@@ -188,34 +182,7 @@ export function SettingsDesk({ address }: { address?: `0x${string}` }) {
         </SetRows>
       </DeskSection>
 
-      <DialogRoot open={confirming} onOpenChange={setConfirming}>
-        <DialogPortal>
-          <DialogBackdrop />
-          <DialogContent className="rounded-none border border-border bg-card shadow-none">
-            <DialogTitle>
-              <Trans>Sign out?</Trans>
-            </DialogTitle>
-            <p className="mt-3 text-sm">
-              <Trans>You’ll need your sign-in card or passkey to sign back in.</Trans>
-            </p>
-            <div className="mt-6 flex gap-2">
-              <Button variant="outline" className="flex-1" onClick={() => setConfirming(false)}>
-                <Trans>Cancel</Trans>
-              </Button>
-              <Button
-                variant="destructive"
-                className="flex-1"
-                onClick={() => {
-                  setConfirming(false);
-                  void signOut();
-                }}
-              >
-                <Trans>Sign out</Trans>
-              </Button>
-            </div>
-          </DialogContent>
-        </DialogPortal>
-      </DialogRoot>
+      <SignOutDialog confirming={confirming} setConfirming={setConfirming} signOut={signOut} />
     </DeskCanvas>
   );
 }

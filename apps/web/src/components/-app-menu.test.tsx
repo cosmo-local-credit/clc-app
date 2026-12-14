@@ -5,6 +5,14 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { PLATFORM_ABOUT_URL, PLATFORM_TERMS_URL } from "#/lib/legal";
 
+const menuSignOut = vi.fn();
+vi.mock("#/features/home/hooks/use-sign-out", () => ({
+  useSignOut: () => ({ isSigningOut: false, signOut: menuSignOut }),
+}));
+let signedIn = false;
+vi.mock("#/features/auth/hooks/use-auth-status", () => ({
+  useAuthStatus: () => ({ isAuthenticated: signedIn, address: signedIn ? "0xabc" : undefined }),
+}));
 let currentLocale: SupportedLocale = "en";
 vi.mock("@tanstack/react-router", () => ({
   Link: ({
@@ -62,6 +70,7 @@ async function openMenu() {
 
 describe("AppMenu", () => {
   beforeEach(() => {
+    signedIn = false;
     currentLocale = "en";
     setLocale.mockClear();
     window.localStorage.clear();
@@ -70,9 +79,22 @@ describe("AppMenu", () => {
     mockPrefersColorScheme(false);
   });
 
+  it("confirms sign out just below Helpdesk only when signed in", async () => {
+    signedIn = true;
+    render(<AppMenu />);
+    await openMenu();
+    const button = screen.getByRole("button", { name: "Sign out" });
+    expect(screen.getByRole("link", { name: "Helpdesk" }).nextElementSibling).toBe(button);
+    fireEvent.click(button);
+    expect(menuSignOut).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole("button", { name: "Sign out" }));
+    expect(menuSignOut).toHaveBeenCalledTimes(1);
+  });
+
   it("opens Helpdesk from the final menu action and closes the menu", async () => {
     render(<AppMenu />);
     await openMenu();
+    expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull();
     const help = screen.getByRole("link", { name: "Helpdesk" });
     expect(help.getAttribute("href")).toBe("/?tab=activity&section=helpdesk");
     expect(help.previousElementSibling?.textContent).toContain("Terms of Service");
