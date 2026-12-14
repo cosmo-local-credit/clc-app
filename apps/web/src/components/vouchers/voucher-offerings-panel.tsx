@@ -22,7 +22,6 @@ import { OfferingEditorSheet } from "./offering-editor-sheet";
 export function VoucherOfferingsPanel({
   voucherAddress,
   voucherSymbol,
-  voucherValue,
   voucherUoa,
   ownerAddress,
   maxItems,
@@ -34,7 +33,6 @@ export function VoucherOfferingsPanel({
 }: {
   voucherAddress: string | undefined;
   voucherSymbol: string;
-  voucherValue: string | null;
   voucherUoa: string | null;
   /** The catalog's owner for this voucher, or null when it records none. */
   ownerAddress: string | null;
@@ -80,7 +78,7 @@ export function VoucherOfferingsPanel({
       <OfferingsPanel
         query={query}
         fallbackSymbol={voucherSymbol}
-        resolveVoucherRate={() => ({ value: voucherValue, unit: voucherUoa })}
+        resolveVoucherUoa={() => voucherUoa}
         maxItems={maxItems}
         manualPageSize={manualPageSize}
         autoLoadMore={autoLoadMore}
@@ -107,7 +105,7 @@ export function VoucherOfferingsPanel({
         <OfferingEditorSheet
           editor={canEdit ? editor : null}
           voucherAddress={voucherAddress}
-          voucher={{ voucherUoa, voucherValue, symbol: voucherSymbol }}
+          voucherUoa={voucherUoa}
           defaultImageUrl={defaultImageUrl}
           onClose={() => setEditor(null)}
         />

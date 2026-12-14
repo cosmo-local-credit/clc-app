@@ -40,6 +40,7 @@ const marketplaceOfferingResultSchema = baseResultSchema.extend({
   voucherName: nullableText,
   voucherSymbol: nullableText,
   voucherUoa: nullableText,
+  priceText: nullableText.optional(),
   priceInUnitOfAccount: nullableText,
   unit: nullableText,
   poolCount: z.null(),

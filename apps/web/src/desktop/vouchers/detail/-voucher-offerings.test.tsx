@@ -83,8 +83,6 @@ function renderEmpty(isOwner: boolean, canEditDetails = false) {
     <QueryClientProvider client={new QueryClient()}>
       <VoucherOfferingsDesk
         address="0x2222222222222222222222222222222222222222"
-        symbol="MALII"
-        voucherValue="10"
         voucherUoa="KES"
         ownerAddress="0x1111111111111111111111111111111111111111"
         canEditDetails={canEditDetails}

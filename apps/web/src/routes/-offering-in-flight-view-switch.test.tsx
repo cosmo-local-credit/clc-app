@@ -103,21 +103,71 @@ beforeEach(() => {
 });
 
 describe("Editing an offering across a phone/desktop view switch", () => {
-  it("does not label or submit a legacy voucher quantity as a currency price", async () => {
+  it("saves a price range and custom sales unit together on desktop", async () => {
+    mocks.update.mockResolvedValueOnce(OFFERING);
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <VoucherOfferingsDesk
+          address={VOUCHER}
+          voucherUoa="KES"
+          ownerAddress={OFFERING.sellerAddress}
+          layout="page"
+        />
+      </QueryClientProvider>,
+    );
+    const dialog = within(await screen.findByRole("dialog"));
+    fireEvent.change(dialog.getByLabelText("Price (KES)"), { target: { value: "100–200" } });
+    const unit = dialog.getByRole("combobox", { name: "Per" });
+    fireEvent.focus(unit);
+    fireEvent.change(unit, { target: { value: "produce crate" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Use “Produce Crate”" }));
+    fireEvent.click(dialog.getByRole("button", { name: "Save changes" }));
+    await waitFor(() =>
+      expect(mocks.update).toHaveBeenCalledExactlyOnceWith(
+        VOUCHER,
+        OFFERING.id,
+        expect.objectContaining({ pricePerUnit: "100–200", unit: "Produce Crate" }),
+      ),
+    );
+  });
+
+  it("keeps a range intact when the Voucher's unit changes while editing", async () => {
+    const client = new QueryClient();
+    const editor = { kind: "edit" as const, offering: OFFERING };
+    const view = (voucherUoa: string) => (
+      <QueryClientProvider client={client}>
+        <OfferingEditorSheet
+          editor={editor}
+          voucherAddress={VOUCHER}
+          voucherUoa={voucherUoa}
+          defaultImageUrl={null}
+          onClose={vi.fn()}
+        />
+      </QueryClientProvider>
+    );
+    const page = render(view("BTN"));
+    const price = (await screen.findByLabelText("Price (BTN)")) as HTMLInputElement;
+    expect(price.value).toBe("50");
+    fireEvent.change(price, { target: { value: "100–200" } });
+    page.rerender(view("USD"));
+    expect((screen.getByLabelText("Price (USD)") as HTMLInputElement).value).toBe("100–200");
+  });
+
+  it("keeps the original price without fabricating a currency when the unit is missing", async () => {
     mocks.update.mockResolvedValue(OFFERING);
     render(
       <QueryClientProvider client={new QueryClient()}>
         <OfferingEditorSheet
           editor={{ kind: "edit", offering: { ...OFFERING, voucherUoa: null } }}
           voucherAddress={VOUCHER}
-          voucher={{ voucherUoa: null, voucherValue: null, symbol: "MALII" }}
+          voucherUoa={null}
           defaultImageUrl={null}
           onClose={vi.fn()}
         />
       </QueryClientProvider>,
     );
     const sheet = await screen.findByRole("dialog");
-    expect(within(sheet).getByLabelText("Price per unit in MALII")).toBeTruthy();
+    expect(within(sheet).getByLabelText("Price")).toBeTruthy();
     fireEvent.click(within(sheet).getByRole("button", { name: "Save changes" }));
     await waitFor(() => expect(mocks.update).toHaveBeenCalledTimes(1));
     const submitted = mocks.update.mock.calls[0]?.[2];
@@ -132,7 +182,7 @@ describe("Editing an offering across a phone/desktop view switch", () => {
         <OfferingEditorSheet
           editor={{ kind: "edit", offering: { ...OFFERING, tags: ["Food"] } }}
           voucherAddress={VOUCHER}
-          voucher={{ voucherUoa: "KES", voucherValue: "2", symbol: "MALII" }}
+          voucherUoa={"KES"}
           defaultImageUrl={null}
           onClose={vi.fn()}
         />
@@ -146,7 +196,7 @@ describe("Editing an offering across a phone/desktop view switch", () => {
       expect(mocks.update).toHaveBeenCalledWith(
         VOUCHER,
         OFFERING.id,
-        expect.objectContaining({ pricePerUnit: "100", voucherUoa: "KES", tags: [] }),
+        expect.objectContaining({ pricePerUnit: "50", tags: [] }),
       ),
     );
   });
@@ -172,7 +222,7 @@ describe("Editing an offering across a phone/desktop view switch", () => {
         <OfferingEditorSheet
           editor={{ kind: "edit", offering: { ...OFFERING, tags } }}
           voucherAddress={VOUCHER}
-          voucher={{ voucherUoa: "KES", voucherValue: "2", symbol: "MALII" }}
+          voucherUoa={"KES"}
           defaultImageUrl={null}
           onClose={vi.fn()}
         />
@@ -213,7 +263,7 @@ describe("Editing an offering across a phone/desktop view switch", () => {
         <OfferingEditorSheet
           editor={{ kind: "edit", offering: OFFERING }}
           voucherAddress={VOUCHER}
-          voucher={{ voucherUoa: "KES", voucherValue: "2", symbol: "MALII" }}
+          voucherUoa={"KES"}
           defaultImageUrl={null}
           onClose={vi.fn()}
         />,
@@ -229,8 +279,6 @@ describe("Editing an offering across a phone/desktop view switch", () => {
       withClient(
         <VoucherOfferingsDesk
           address={VOUCHER}
-          symbol="MALII"
-          voucherValue="10"
           voucherUoa="KES"
           ownerAddress={OFFERING.sellerAddress}
           layout="page"

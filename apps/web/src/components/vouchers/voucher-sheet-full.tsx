@@ -32,7 +32,6 @@ export function VoucherSheetFull({
         decimals={detail?.decimals ?? undefined}
         ownerAddress={detail?.ownerAddress ?? null}
         chainId={detail?.chainId ?? null}
-        voucherValue={detail?.voucherValue ?? null}
         voucherUoa={detail?.voucherUoa ?? null}
         dataPending={!detail}
         privateInfo={privateInfo}

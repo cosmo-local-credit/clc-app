@@ -191,7 +191,6 @@ export function VoucherDetailPage({
     lng: detail?.lng ?? baseToken?.lng,
   };
   const address = token.contractAddress ?? voucherAddress;
-  const voucherValue = resolvedVoucherValue;
   const voucherUoa = resolvedVoucherUoa;
   const locationName = detail?.locationName ?? poolVoucher?.locationName ?? token.location ?? null;
   const lat = detail?.lat ?? token.lat ?? null;
@@ -258,7 +257,6 @@ export function VoucherDetailPage({
         decimals={token.tokenDecimals}
         ownerAddress={token.owner ?? null}
         chainId={detail?.chainId ?? poolVoucher?.chainId ?? null}
-        voucherValue={voucherValue}
         voucherUoa={voucherUoa}
         dataPending={detailQuery.isPending || supportingDataPending}
         holders={{ mode: "page", open: activeTab === "holders", all: allHolders }}

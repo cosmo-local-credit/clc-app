@@ -1,29 +1,17 @@
 import type { Offering, OfferingFrequency } from "@clc/api/features/offerings/client";
-import {
-  formatOfferingDisplayPrice,
-  formatOfferingDisplayValue,
-} from "@clc/core/features/market/logic";
+import { formatOfferingDisplayPrice } from "@clc/core/features/market/logic";
+import type { MarketplaceResult } from "@clc/core/features/marketplace/logic";
 import { useLingui } from "@lingui/react/macro";
 
-import type { OfferingVoucherRate } from "#/components/offerings/offerings-panel";
+export function resolveOfferingDisplayPrice(offering: Offering, fallbackUoa: string | null) {
+  return formatOfferingDisplayPrice(offering.pricePerUnit, offering.voucherUoa ?? fallbackUoa);
+}
 
-/** An offering's price in its voucher's unit of account, localized; null when it has none. */
-export function resolveOfferingDisplayPrice(
-  offering: Offering,
-  voucherRate: OfferingVoucherRate | null,
-  locale: string,
-): { value: string; unit: string } | null {
-  const converted = formatOfferingDisplayPrice(
-    offering.pricePerUnit,
-    voucherRate?.value ?? null,
-    offering.voucherUoa ?? voucherRate?.unit ?? null,
-    "",
-    offering.priceInUnitOfAccount,
-  );
-  if (!converted) return null;
-
-  const localized = formatOfferingDisplayValue(converted.value, locale);
-  return localized ? { value: localized, unit: converted.unit } : null;
+export function marketplaceOfferingPrice(row: MarketplaceResult): string | null {
+  if (row.kind !== "offering") return null;
+  const price = formatOfferingDisplayPrice(row.priceText ?? null, row.voucherUoa);
+  if (!price) return null;
+  return `${price.value} ${price.unit}${row.unit ? ` / ${row.unit}` : ""}`;
 }
 
 /** The offering's restock frequency as a word, or null when it has none. */

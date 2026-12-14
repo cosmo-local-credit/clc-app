@@ -234,8 +234,6 @@ function VoucherPlace({
             {section === "offerings" ? (
               <VoucherOfferingsDesk
                 address={voucherAddress}
-                symbol={symbol}
-                voucherValue={detail?.voucherValue ?? null}
                 voucherUoa={detail?.voucherUoa ?? null}
                 ownerAddress={detail?.ownerAddress ?? null}
                 layout="panel"

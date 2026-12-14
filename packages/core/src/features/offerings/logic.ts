@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { isHttpUrl } from "../../lib/contact";
-import { formatOfferingDisplayPrice, formatVoucherUnitValue } from "../market/logic";
 import { CUSTOM_UNIT_MAX_LENGTH } from "../vocabulary/logic";
 
 /**
@@ -39,29 +38,20 @@ export function isOfferingUnit(value: unknown): value is OfferingUnit {
   return typeof value === "string" && (OFFERING_UNITS as readonly string[]).includes(value);
 }
 
-/**
- * A price per unit, as text.
- *
- * Plain decimal only: no exponent, no thousands separator, no sign. The value
- * travels as a string from this field to PostgreSQL `NUMERIC` and back out
- * through `::TEXT`, so it is never rounded — a price may carry more digits than a
- * double holds exactly, and `Number("12345678901234567890.12345")` is already
- * wrong before it reaches the network.
- *
- * Zero is rejected here rather than by the regexp, which cannot express it
- * without becoming unreadable. The comparison is textual for the same reason the
- * value is: parsing it to check would reintroduce the rounding.
- */
 const offeringPricePerUnitSchema = z
   .string()
-  .trim()
-  .min(1, { message: "Enter a price per unit" })
-  .regex(/^\d+(\.\d+)?$/, {
-    message: "Enter a plain number, for example 120.50",
+  .refine((value) => !/[\p{Cc}\u2028\u2029]/u.test(value), {
+    message: "Enter a single line of up to 64 characters",
   })
-  .refine((value) => !/^0+(\.0+)?$/.test(value), {
-    message: "Price must be greater than zero",
-  });
+  .pipe(
+    z
+      .string()
+      .trim()
+      .min(1, { message: "Enter a price per unit" })
+      .refine((value) => Array.from(value).length <= 64, {
+        message: "Enter a single line of up to 64 characters",
+      }),
+  );
 
 const offeringNameSchema = z
   .string()
@@ -110,42 +100,11 @@ export const offeringWriteSchema = z.object({
   description: offeringDescriptionSchema,
   unit: offeringUnitSchema,
   pricePerUnit: offeringPricePerUnitSchema,
-  /** Denomination of the entered price. Omitted for legacy voucher quantities. */
-  voucherUoa: z.string().trim().min(1).max(32).optional(),
   imageUrl: offeringImageUrlSchema,
   tags: z.array(z.string()).max(12, "Choose at most 12 tags").optional(),
 });
 
 export type OfferingWrite = z.infer<typeof offeringWriteSchema>;
-
-export type OfferingPriceContext = {
-  voucherValue: string | null;
-  voucherUoa: string | null;
-  symbol: string;
-};
-
-/** Keep the input value, its visible currency and its wire denomination together. */
-export function offeringEditorPrice(
-  offering: {
-    pricePerUnit: string | null;
-    priceInUnitOfAccount: string | null;
-    voucherUoa: string | null;
-  } | null,
-  voucher: OfferingPriceContext,
-) {
-  const rate = formatVoucherUnitValue("1", voucher.voucherValue, voucher.voucherUoa);
-  if (!rate) {
-    return { priceCurrency: voucher.symbol, pricePerUnit: offering?.pricePerUnit ?? "" };
-  }
-  const price = formatOfferingDisplayPrice(
-    offering?.pricePerUnit ?? null,
-    rate.value,
-    rate.unit,
-    "",
-    offering?.voucherUoa === rate.unit ? offering.priceInUnitOfAccount : null,
-  );
-  return { priceCurrency: rate.unit, pricePerUnit: price?.value ?? "", voucherUoa: rate.unit };
-}
 
 /** Blank form values. The issuer must choose a unit. */
 export const emptyOfferingWrite: {

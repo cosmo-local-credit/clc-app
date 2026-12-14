@@ -203,10 +203,9 @@ describe("creating", () => {
     expect(await waitFor(() => screen.getByRole("heading", { name: "Add offering" }))).toBeTruthy();
     expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("");
     expect((screen.getByLabelText("Description") as HTMLTextAreaElement).value).toBe("");
-    expect((screen.getByLabelText("Price per unit") as HTMLInputElement).value).toBe("");
+    expect((screen.getByLabelText("Price (KES)") as HTMLInputElement).value).toBe("");
     expect(screen.queryByLabelText("Good or service")).toBeNull();
-    expect(screen.getByText("Priced in KES.")).toBeTruthy();
-    expect((screen.getByLabelText("Unit") as HTMLInputElement).value).toBe("");
+    expect((screen.getByLabelText("Per") as HTMLInputElement).value).toBe("");
     // Nothing to unlist yet.
     expect(screen.queryByRole("button", { name: "Unlist" })).toBeNull();
   });
@@ -217,8 +216,8 @@ describe("creating", () => {
     await waitFor(() => screen.getByLabelText("Name"));
     type("Name", "Fresh maize flour");
     type("Description", "Stone-ground flour packed on collection day.");
-    type("Price per unit", "120.50");
-    await choose("Unit", "Litre");
+    type("Price (KES)", "From 100");
+    await choose("Per", "Litre");
 
     fireEvent.click(screen.getByRole("button", { name: "Save offering" }));
 
@@ -229,8 +228,7 @@ describe("creating", () => {
       name: "Fresh maize flour",
       description: "Stone-ground flour packed on collection day.",
       unit: "litre",
-      pricePerUnit: "120.50",
-      voucherUoa: "KES",
+      pricePerUnit: "From 100",
       imageUrl: null,
     });
     await waitFor(() => expect(onClose).toHaveBeenCalled());
@@ -245,9 +243,9 @@ describe("creating", () => {
     await waitFor(() => screen.getByLabelText("Name"));
     type("Name", "Seedling tray");
     type("Description", "Twenty cells, ready to plant.");
-    type("Price per unit", "350");
+    type("Price (KES)", "350");
 
-    const unit = screen.getByLabelText("Unit") as HTMLInputElement;
+    const unit = screen.getByLabelText("Per") as HTMLInputElement;
     fireEvent.focus(unit);
     fireEvent.change(unit, { target: { value: "produce   crate" } });
     fireEvent.click(await waitFor(() => screen.getByRole("button", { name: /Produce Crate/ })));
@@ -267,8 +265,8 @@ describe("creating", () => {
     await waitFor(() => screen.getByLabelText("Name"));
     type("Name", "Bulk grain");
     type("Description", "By the tonne.");
-    type("Price per unit", "12345678901234567890.12345");
-    await choose("Unit", "Kilogram");
+    type("Price (KES)", "12345678901234567890.12345");
+    await choose("Per", "Kilogram");
 
     fireEvent.click(screen.getByRole("button", { name: "Save offering" }));
 
@@ -278,15 +276,11 @@ describe("creating", () => {
     );
   });
 
-  // The price field is inputMode=decimal rather than type=number: a number input
-  // lets the browser localise and round, and this value must arrive exact.
-  it("uses a decimal keypad rather than a number input", async () => {
+  it("accepts descriptive prices with a text keyboard", async () => {
     renderSheet({ kind: "create" });
 
-    const price = (await waitFor(() =>
-      screen.getByLabelText("Price per unit"),
-    )) as HTMLInputElement;
-    expect(price.inputMode).toBe("decimal");
+    const price = (await waitFor(() => screen.getByLabelText("Price (KES)"))) as HTMLInputElement;
+    expect(price.inputMode).not.toBe("decimal");
     expect(price.type).not.toBe("number");
   });
 });
@@ -294,17 +288,16 @@ describe("creating", () => {
 describe("validation", () => {
   it.each([
     ["a blank name", { name: "   ", price: "10" }],
-    ["a zero price", { name: "Flour", price: "0" }],
-    ["an exponent price", { name: "Flour", price: "1e3" }],
-    ["a separator price", { name: "Flour", price: "1,000" }],
+    ["a blank price", { name: "Flour", price: "  " }],
+    ["a long price", { name: "Flour", price: "x".repeat(65) }],
   ])("refuses to submit with %s", async (_label, values) => {
     renderSheet({ kind: "create" });
 
     await waitFor(() => screen.getByLabelText("Name"));
     type("Name", values.name);
     type("Description", "Something.");
-    type("Price per unit", values.price);
-    await choose("Unit", "Kilogram");
+    type("Price (KES)", values.price);
+    await choose("Per", "Kilogram");
 
     fireEvent.click(screen.getByRole("button", { name: "Save offering" }));
 
@@ -318,7 +311,7 @@ describe("validation", () => {
     await waitFor(() => screen.getByLabelText("Name"));
     type("Name", "Flour");
     type("Description", "Something.");
-    type("Price per unit", "10");
+    type("Price (KES)", "10");
 
     fireEvent.click(screen.getByRole("button", { name: "Save offering" }));
 
@@ -338,8 +331,8 @@ describe("editing", () => {
     expect((screen.getByLabelText("Description") as HTMLTextAreaElement).value).toBe(
       "Stone-ground, 2kg.",
     );
-    expect((screen.getByLabelText("Price per unit") as HTMLInputElement).value).toBe("120");
-    expect((screen.getByLabelText("Unit") as HTMLInputElement).value).toBe("Kilogram");
+    expect((screen.getByLabelText("Price (KES)") as HTMLInputElement).value).toBe("12");
+    expect((screen.getByLabelText("Per") as HTMLInputElement).value).toBe("Kilogram");
     expect(screen.queryByLabelText("Good or service")).toBeNull();
   });
 
@@ -354,18 +347,17 @@ describe("editing", () => {
     expect(updateVoucherOffering.mock.calls[0]?.[1]).toBe("5");
     expect(updateVoucherOffering.mock.calls[0]?.[2]).toMatchObject({
       name: "Renamed flour",
-      pricePerUnit: "120",
-      voucherUoa: "KES",
+      pricePerUnit: "12",
     });
     await waitFor(() => expect(onClose).toHaveBeenCalled());
   });
 
-  it("keeps an imported Offer in vouchers when its parent has no valuation", async () => {
+  it("preserves an imported price when the Voucher lacks a unit of account", async () => {
     renderSheet(
       { kind: "edit", offering: offering({ voucherUoa: null, priceInUnitOfAccount: null }) },
       { ...voucher(), voucherValue: null, voucherUoa: null },
     );
-    expect(await screen.findByText("Priced in KHV.")).toBeTruthy();
+    expect(await screen.findByLabelText("Price")).toBeTruthy();
     type("Name", "Imported flour");
     fireEvent.click(screen.getByRole("button", { name: "Save offering" }));
     await waitFor(() => expect(updateVoucherOffering).toHaveBeenCalledTimes(1));
@@ -381,7 +373,7 @@ describe("editing", () => {
     });
 
     await waitFor(() => screen.getByLabelText("Name"));
-    expect((screen.getByLabelText("Unit") as HTMLInputElement).value).toBe("50kg sack");
+    expect((screen.getByLabelText("Per") as HTMLInputElement).value).toBe("50kg sack");
 
     fireEvent.click(screen.getByRole("button", { name: "Save offering" }));
     await waitFor(() => expect(updateVoucherOffering).toHaveBeenCalled());
@@ -472,8 +464,8 @@ describe("the photo", () => {
 
     type("Name", "Flour");
     type("Description", "Something.");
-    type("Price per unit", "10");
-    await choose("Unit", "Kilogram");
+    type("Price (KES)", "10");
+    await choose("Per", "Kilogram");
     fireEvent.click(screen.getByRole("button", { name: "Save offering" }));
 
     await waitFor(() => expect(createVoucherOffering).toHaveBeenCalled());

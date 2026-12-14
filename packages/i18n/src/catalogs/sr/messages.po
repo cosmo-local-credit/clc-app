@@ -4584,6 +4584,16 @@ msgid "Enter a password before saving."
 msgstr "Унесите и примијените лозинку прије преузимања ове картице."
 
 #. js-lingui-explicit-id
+#: apps/web/src/lib/validation-i18n.ts:133
+msgid "Enter a price per unit"
+msgstr "Unesite cenu po jedinici"
+
+#. js-lingui-explicit-id
+#: apps/web/src/lib/validation-i18n.ts:138
+msgid "Enter a single line of up to 64 characters"
+msgstr "Unesite jedan red sa najviše 64 znaka"
+
+#. js-lingui-explicit-id
 #: apps/web/src/lib/validation-i18n.ts:275
 msgid "Enter a title for your post"
 msgstr "Унесите наслов објаве"
@@ -8056,11 +8066,6 @@ msgstr "Поруџбина"
 msgid "Order (optional)"
 msgstr "Поруџбина (необавезно)"
 
-#: apps/web/src/components/offerings/offering-order-picker.tsx:191
-#: apps/web/src/features/wallet/hooks/use-send-share-form.ts:90
-msgid "Order total"
-msgstr "Укупно за поруџбину"
-
 #: apps/web/src/lib/category-label.ts:26
 msgid "Other"
 msgstr "Остало"
@@ -8396,6 +8401,13 @@ msgstr "Људи"
 #~ "your current username."
 #~ msgstr "Други могу користити ово име да вам пошаљу ваучере. Оставите празно да "
 #~ "задржите тренутно корисничко име."
+
+#: apps/web/src/components/vouchers/offering-editor-sheet.tsx:187
+#: apps/web/src/components/vouchers/offering-editor-sheet.tsx:196
+#: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:555
+#: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:564
+msgid "Per"
+msgstr "Po"
 
 #: apps/web/src/lib/category-label.ts:40
 msgid "Permaculture"
@@ -9013,6 +9025,16 @@ msgstr "Pregled · Želje"
 msgid "Previous image"
 msgstr "Претходна слика"
 
+#: apps/web/src/components/vouchers/offering-editor-sheet.tsx:168
+#: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:536
+msgid "Price"
+msgstr "Cena"
+
+#: apps/web/src/components/vouchers/offering-editor-sheet.tsx:168
+#: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:536
+msgid "Price ({priceCurrency})"
+msgstr "Cena ({priceCurrency})"
+
 #: apps/web/src/features/credit/ui/credit-failure-notice.tsx:64
 msgid "Price couldn't be confirmed"
 msgstr "Цијена није могла бити потврђена"
@@ -9022,11 +9044,6 @@ msgstr "Цијена није могла бити потврђена"
 #: apps/web/src/features/pools/ui/pool-voucher-sheet.tsx:632
 msgid "Price feed"
 msgstr "Извор цијена"
-
-#. js-lingui-explicit-id
-#: apps/web/src/lib/validation-i18n.ts:133
-msgid "Price must be greater than zero"
-msgstr "Цена мора бити већа од нуле"
 
 #: apps/web/src/components/offerings/offering-order-picker.tsx:121
 #: apps/web/src/components/offerings/offering-order-picker.tsx:173
@@ -9040,11 +9057,6 @@ msgstr "Цена мора бити већа од нуле"
 msgid "Price on request"
 msgstr "Цена на упит"
 
-#: apps/web/src/components/vouchers/offering-editor-sheet.tsx:173
-#: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:544
-msgid "Price per unit in {priceCurrency}"
-msgstr "Цена по јединици у валути {priceCurrency}"
-
 #: apps/web/src/components/offerings/offerings-panel.tsx:352
 #: apps/web/src/components/offerings/offerings-panel.tsx:614
 #: apps/web/src/desktop/market/market-list-desk.tsx:618
@@ -9055,11 +9067,6 @@ msgstr "Цена није доступна"
 #: apps/web/src/features/pools/ui/pool-profile-fields.tsx:83
 msgid "Priced in"
 msgstr "Изражено у"
-
-#: apps/web/src/components/offerings/offering-order-picker.tsx:185
-#: apps/web/src/features/wallet/hooks/use-send-share-form.ts:93
-msgid "Priced subtotal"
-msgstr "Међузбир ставки са цијеном"
 
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:323
 #: apps/web/src/desktop/pools/create/pool-step-desk.tsx:224

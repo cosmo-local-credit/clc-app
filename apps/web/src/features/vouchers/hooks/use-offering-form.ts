@@ -1,11 +1,6 @@
 import { BackendApiError } from "@clc/api/client/errors";
 import type { Offering, OfferingWrite } from "@clc/api/features/offerings/client";
-import {
-  OFFERING_UNITS,
-  offeringEditorPrice,
-  type OfferingPriceContext,
-  offeringWriteSchema,
-} from "@clc/core/features/offerings/logic";
+import { OFFERING_UNITS, offeringWriteSchema } from "@clc/core/features/offerings/logic";
 import { useForm } from "@clc/core/lib/forms";
 import { useLingui } from "@lingui/react/macro";
 import { useIsMutating } from "@tanstack/react-query";
@@ -79,13 +74,13 @@ function useUnitLabel(): (unit: string) => string {
 export function useOfferingForm({
   offering,
   voucherAddress,
-  voucher,
+  voucherUoa,
   defaultImageUrl,
   onClose,
 }: {
   offering: Offering | null;
   voucherAddress: string;
-  voucher: OfferingPriceContext;
+  voucherUoa: string | null;
   /** The issuer's profile photo, used only for a new offering. */
   defaultImageUrl: string | null;
   onClose: () => void;
@@ -118,14 +113,12 @@ export function useOfferingForm({
     }) > 0;
   const saving = create.isPending || update.isPending || inFlight;
 
-  // A background refresh must not change the denomination of an open draft.
-  const [pricing] = useState(() => offeringEditorPrice(offering, voucher));
   const form = useForm({
     defaultValues: {
       name: offering?.name ?? "",
       description: offering?.description ?? "",
       unit: offering?.unit ?? "",
-      pricePerUnit: pricing.pricePerUnit,
+      pricePerUnit: offering?.pricePerUnit ?? "",
       tags: offering?.tags ?? [],
       // A new offering starts with the issuer's profile photo, just like a
       // voucher deployment. Editing preserves the offering's own saved photo
@@ -145,7 +138,6 @@ export function useOfferingForm({
         tags.some((tag, index) => tag !== offering.tags[index]);
       const input: OfferingWrite = {
         ...fields,
-        ...(pricing.voucherUoa ? { voucherUoa: pricing.voucherUoa } : {}),
         ...(tagsChanged ? { tags } : {}),
       };
       try {
@@ -181,7 +173,7 @@ export function useOfferingForm({
 
   return {
     form,
-    priceCurrency: pricing.priceCurrency,
+    priceCurrency: voucherUoa?.trim(),
     unitOptions,
     saving,
     photoBusy,

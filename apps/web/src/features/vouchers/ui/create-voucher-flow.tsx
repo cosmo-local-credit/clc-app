@@ -9,7 +9,7 @@ import {
   voucherSymbolSchema,
   voucherTermsSchema,
 } from "@clc/core/features/vouchers/logic";
-import { formatOfferingDisplayPrice } from "@clc/core/features/market/logic";
+import { formatVoucherSupplyValue } from "@clc/core/features/market/logic";
 import {
   isHttpUrl,
   optionalEmailSchema,
@@ -240,7 +240,7 @@ export function CreateVoucherFlow({
                 }
               >
                 {([supply, price, unit, name]) => {
-                  const value = formatOfferingDisplayPrice(supply, price, unit, name);
+                  const value = formatVoucherSupplyValue(supply, price, unit, name);
                   return value ? (
                     <p className="-mt-2 font-mono text-muted-foreground text-xs tabular-nums">
                       <Trans>

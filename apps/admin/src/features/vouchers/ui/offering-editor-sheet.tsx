@@ -5,7 +5,6 @@ import {
   type OfferingUnit,
   isOfferingUnit,
   offeringWriteSchema,
-  offeringEditorPrice,
 } from "@clc/core/features/offerings/logic";
 import { toVocabularyTitleCase, validateCustomUnit } from "@clc/core/features/vocabulary/logic";
 import { getFieldError, useForm } from "@clc/core/lib/forms";
@@ -136,12 +135,12 @@ export function OfferingEditorSheet({
 }
 
 /** Keep stored custom and imported units editable. */
-function initialValues(offering: Offering | null, pricePerUnit: string) {
+function initialValues(offering: Offering | null) {
   return {
     name: offering?.name ?? "",
     description: offering?.description ?? "",
     unit: offering?.unit ?? offering?.unitLabel ?? "",
-    pricePerUnit,
+    pricePerUnit: offering?.pricePerUnit ?? "",
     imageUrl: offering?.imageUrl ?? null,
   };
 }
@@ -179,15 +178,11 @@ function OfferingForm({
   const saving = create.isPending || update.isPending;
   const deleting = remove.isPending;
 
-  const [pricing] = useState(() => offeringEditorPrice(offering, voucher));
   const form = useForm({
-    defaultValues: initialValues(offering, pricing.pricePerUnit),
+    defaultValues: initialValues(offering),
     validators: { onSubmit: offeringWriteSchema },
     onSubmit: async ({ value }) => {
-      const input: OfferingWrite = {
-        ...value,
-        ...(pricing.voucherUoa ? { voucherUoa: pricing.voucherUoa } : {}),
-      };
+      const input: OfferingWrite = value;
       try {
         if (offering) {
           await update.mutateAsync({ id: offering.id, input });
@@ -270,22 +265,17 @@ function OfferingForm({
             {(field) => (
               <Field
                 htmlFor={field.name}
-                label="Price per unit"
-                hint={`Priced in ${pricing.priceCurrency}.`}
+                label={voucher.voucherUoa ? `Price (${voucher.voucherUoa})` : "Price"}
                 error={getFieldError(field.state.meta.errors)}
               >
-                {/* inputMode, not type="number": a number input lets the browser
-                    localise and round the value, and this one has to reach
-                    NUMERIC as the exact text that was typed. */}
                 <Input
                   id={field.name}
-                  inputMode="decimal"
+                  dir="auto"
                   autoComplete="off"
                   value={field.state.value}
                   onBlur={field.handleBlur}
                   onChange={(event) => field.handleChange(event.target.value)}
                   className="font-data"
-                  maxLength={64}
                 />
               </Field>
             )}
@@ -295,7 +285,7 @@ function OfferingForm({
             {(field) => (
               <Field
                 htmlFor={field.name}
-                label="Unit"
+                label="Per"
                 error={getFieldError(field.state.meta.errors)}
               >
                 <SearchableSelect

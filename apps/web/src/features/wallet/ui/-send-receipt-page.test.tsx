@@ -474,14 +474,15 @@ describe("SendReceiptPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Increase Maize flour quantity" }));
     fireEvent.change(screen.getByLabelText("Message"), { target: { value: "Friday please" } });
 
-    expect(screen.getAllByText("40 KES")).toHaveLength(2);
+    expect(screen.getByText("10 KES / bag")).toBeTruthy();
+    expect(screen.queryByText("Order total")).toBeNull();
     expect(screen.getByText("−2.13 MZ")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Share" }));
 
     await waitFor(() =>
       expect(createShare).toHaveBeenCalledWith({
         permission: 0,
-        note: "Order\n- 2 × Maize flour @ 20 KES / bag = 40 KES\nOrder total: 40 KES\n\nMessage: Friday please",
+        note: "Order\n- 2 × Maize flour — 10 KES / bag\n\nMessage: Friday please",
       }),
     );
   });
@@ -569,14 +570,12 @@ describe("SendReceiptPage", () => {
     fireEvent.click(screen.getByText("Add a message or place an order"));
     fireEvent.click(screen.getByRole("checkbox", { name: /Add Price by arrangement to order/ }));
 
-    expect(screen.getByText("Order total").parentElement?.textContent).toContain(
-      "Price on request",
-    );
+    expect(screen.getByText("Price on request")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Share" }));
     await waitFor(() =>
       expect(createShare).toHaveBeenCalledWith({
         permission: 0,
-        note: "Order\n- 1 × Price by arrangement @ Price on request / item = Price on request\nOrder total: Price on request",
+        note: "Order\n- 1 × Price by arrangement — Price on request / item",
       }),
     );
   });

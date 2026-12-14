@@ -1,3 +1,4 @@
+import { marketplaceOfferingPrice } from "#/components/offerings/offering-display";
 import { marketplaceInfiniteQueryOptions } from "@clc/api/features/marketplace/queries";
 import { withCredit } from "#/lib/navigation/pool-search";
 import { EMPTY_CATALOG_FILTER } from "@clc/core/features/catalog/logic";
@@ -251,6 +252,7 @@ function MarketplaceResultRow({
   distanceOrigin: { lat: number; lng: number } | null | undefined;
 }) {
   const { i18n, t } = useLingui();
+  const price = marketplaceOfferingPrice(row);
   const scope = row.kind === "post" ? null : KIND_SCOPE[row.kind];
   const Icon = scope ? RESOURCE_ICON[scope] : RiArticleLine;
   const symbol =
@@ -288,6 +290,11 @@ function MarketplaceResultRow({
             </span>
           ) : null}
         </span>
+        {price ? (
+          <span dir="auto" className="block wrap-anywhere font-mono text-xs font-semibold">
+            {price}
+          </span>
+        ) : null}
         {detail ? (
           <span dir="auto" className="mt-1 block truncate text-xs text-muted-foreground">
             {detail}

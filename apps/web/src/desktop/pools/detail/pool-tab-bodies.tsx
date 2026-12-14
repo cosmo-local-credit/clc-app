@@ -195,10 +195,12 @@ export function PoolOfferingsGrid({
             key={offering.id}
             offering={offering}
             poolAddress={poolAddress}
-            rate={vouchers.find(
-              (voucher) =>
-                voucher.tokenAddress.toLowerCase() === offering.voucherAddress.toLowerCase(),
-            )}
+            voucherUoa={
+              vouchers.find(
+                (voucher) =>
+                  voucher.tokenAddress.toLowerCase() === offering.voucherAddress.toLowerCase(),
+              )?.voucherUoa ?? null
+            }
           />
         ))}
       </div>
@@ -217,23 +219,18 @@ export function PoolOfferingsGrid({
 function OfferingTile({
   offering,
   poolAddress,
-  rate,
+  voucherUoa,
 }: {
   offering: Offering;
   poolAddress: string;
-  rate: PoolVoucher | undefined;
+  voucherUoa: string | null;
 }) {
-  const locale = useLocale();
   const { t } = useLingui();
   const [failed, setFailed] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const candidate = offering.imageUrl ?? offering.voucherImageUrl ?? null;
   const imageUrl = candidate && failed !== candidate ? candidate : null;
-  const price = resolveOfferingDisplayPrice(
-    offering,
-    rate ? { value: rate.voucherValue, unit: rate.voucherUoa } : null,
-    locale,
-  );
+  const price = resolveOfferingDisplayPrice(offering, voucherUoa);
   const initials = offering.name
     .split(/\s+/)
     .filter(Boolean)
@@ -284,7 +281,7 @@ function OfferingTile({
             {offering.name}
           </span>
           {price ? (
-            <span dir="ltr" className="truncate text-start font-mono text-xs font-semibold">
+            <span dir="auto" className="wrap-anywhere text-start font-mono text-xs font-semibold">
               {price.value} {price.unit}
               {offering.unitLabel ? ` / ${offering.unitLabel}` : ""}
             </span>
@@ -319,7 +316,7 @@ function OfferingTile({
             </span>
             <OfferingDetailsText
               offering={offering}
-              voucherRate={rate ? { value: rate.voucherValue, unit: rate.voucherUoa } : null}
+              voucherUoa={voucherUoa}
               title={<DialogTitle>{offering.name}</DialogTitle>}
               compact
             />

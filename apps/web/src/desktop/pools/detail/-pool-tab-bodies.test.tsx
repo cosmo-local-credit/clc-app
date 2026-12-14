@@ -353,10 +353,10 @@ describe("pool offering details", () => {
     });
 
     const view = render(<PoolOfferingsGrid poolAddress={POOL} vouchers={[]} />);
-    expect(screen.getByText("100 BTN / kg")).toBeTruthy();
+    expect(screen.getByText("2 BTN / kg")).toBeTruthy();
     const staleRate = { ...voucher, voucherValue: "2", voucherUoa: "KES" };
     view.rerender(<PoolOfferingsGrid poolAddress={POOL} vouchers={[staleRate]} />);
-    expect(screen.getByText("100 BTN / kg")).toBeTruthy();
+    expect(screen.getByText("2 BTN / kg")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "View offering details: Fresh fish" }));
 
     const dialog = screen.getByRole("dialog");

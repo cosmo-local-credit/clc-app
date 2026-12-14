@@ -129,10 +129,15 @@ export function translateValidationError(error: string, i18n: I18n) {
         id: "Value per Voucher must be greater than zero",
         message: "Value per Voucher must be greater than zero",
       });
-    case "Price must be greater than zero":
+    case "Enter a price per unit":
       return i18n._({
-        id: "Price must be greater than zero",
-        message: "Price must be greater than zero",
+        id: "Enter a price per unit",
+        message: "Enter a price per unit",
+      });
+    case "Enter a single line of up to 64 characters":
+      return i18n._({
+        id: "Enter a single line of up to 64 characters",
+        message: "Enter a single line of up to 64 characters",
       });
     case "Voucher description is required":
       return i18n._({

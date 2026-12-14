@@ -21,12 +21,10 @@ import { formatVoucherAddress } from "@clc/core/features/catalog/logic";
  */
 export function VoucherOfferingCard({
   offering,
-  voucherValue,
   voucherUoa,
   onEdit,
 }: {
   offering: Offering;
-  voucherValue: string | null;
   voucherUoa: string | null;
   onEdit: () => void;
 }) {
@@ -37,16 +35,13 @@ export function VoucherOfferingCard({
   );
   const price = formatOfferingDisplayPrice(
     offering.pricePerUnit,
-    voucherValue,
-    offering.voucherUoa ?? voucherUoa,
-    offering.voucherSymbol ?? "",
-    offering.priceInUnitOfAccount,
+    voucherUoa ?? offering.voucherUoa,
   );
   const priceLine = price
     ? [price.value, price.unit, offering.unitLabel ? `/ ${offering.unitLabel}` : null]
         .filter(Boolean)
         .join(" ")
-    : "Unpriced";
+    : "Price on request";
 
   // What no longer fits at this size, for a pointer. Not the only route to any of
   // it: the editor is one click away and the global offerings list is the audit
@@ -82,7 +77,10 @@ export function VoucherOfferingCard({
         <span className="truncate text-xs leading-tight font-medium">{offering.name}</span>
         {/* font-data so a column of prices does not jitter as it updates, the same
             rule every other figure in the console follows. */}
-        <span className="font-data text-muted-foreground truncate text-[0.6875rem] leading-tight">
+        <span
+          dir="auto"
+          className="font-data text-muted-foreground wrap-anywhere text-[0.6875rem] leading-tight"
+        >
           {priceLine}
         </span>
       </div>

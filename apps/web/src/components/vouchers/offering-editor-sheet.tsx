@@ -1,4 +1,3 @@
-import type { OfferingPriceContext } from "@clc/core/features/offerings/logic";
 import type { Offering } from "@clc/api/features/offerings/client";
 import { toVocabularyTitleCase, validateCustomUnit } from "@clc/core/features/vocabulary/logic";
 import { getFieldError } from "@clc/core/lib/forms";
@@ -34,13 +33,13 @@ import { isStorageConfigured } from "#/lib/api/storage";
 export function OfferingEditorSheet({
   editor,
   voucherAddress,
-  voucher,
+  voucherUoa,
   defaultImageUrl,
   onClose,
 }: {
   editor: OfferingEditor | null;
   voucherAddress: string;
-  voucher: OfferingPriceContext;
+  voucherUoa: string | null;
   /** The issuer's profile photo, used only for a new offering. */
   defaultImageUrl: string | null;
   onClose: () => void;
@@ -70,7 +69,7 @@ export function OfferingEditorSheet({
               key={offering?.id ?? "create"}
               offering={offering}
               voucherAddress={voucherAddress}
-              voucher={voucher}
+              voucherUoa={voucherUoa}
               defaultImageUrl={defaultImageUrl}
               onClose={onClose}
             />
@@ -84,20 +83,20 @@ export function OfferingEditorSheet({
 function OfferingForm({
   offering,
   voucherAddress,
-  voucher,
+  voucherUoa,
   defaultImageUrl,
   onClose,
 }: {
   offering: Offering | null;
   voucherAddress: string;
-  voucher: OfferingPriceContext;
+  voucherUoa: string | null;
   defaultImageUrl: string | null;
   onClose: () => void;
 }) {
   const { t } = useLingui();
   const { form, priceCurrency, unitOptions, saving, photoBusy, setPhotoBusy, legacyUnit } =
     useOfferingForm({
-      voucher,
+      voucherUoa,
       offering,
       voucherAddress,
       defaultImageUrl,
@@ -161,58 +160,50 @@ function OfferingForm({
           )}
         </form.Field>
 
-        {/* One line for the pair, because they are one figure: fifteen unit
-            chips filled a screen of a sheet that has five other fields, and the
-            price they qualify sat above the fold on its own. */}
-        <form.Field name="pricePerUnit">
-          {(priceField) => (
-            <form.Field name="unit">
-              {(unitField) => (
-                <Field
-                  htmlFor={priceField.name}
-                  label={t`Price per unit in ${priceCurrency}`}
-                  // The row's first complaint. Both cannot be shown without
-                  // stacking two alerts under a single label.
-                  error={
-                    getFieldError(priceField.state.meta.errors) ??
-                    getFieldError(unitField.state.meta.errors)
-                  }
-                >
-                  <div className="flex gap-2">
-                    {/* inputMode, not type="number": a number input lets the
-                        browser localise and round, and this value has to reach
-                        the database as the exact text that was typed. */}
-                    <Input
-                      id={priceField.name}
-                      dir="ltr"
-                      inputMode="decimal"
-                      autoComplete="off"
-                      className="min-w-0 flex-1 bg-card font-mono"
-                      value={priceField.state.value}
-                      onBlur={priceField.handleBlur}
-                      onChange={(event) => priceField.handleChange(event.target.value)}
-                      maxLength={64}
-                    />
-                    <SearchableSelect
-                      id={unitField.name}
-                      className="w-[8.5rem] shrink-0"
-                      options={unitOptions}
-                      value={unitField.state.value}
-                      onValueChange={unitField.handleChange}
-                      ariaLabel={t`Unit`}
-                      placeholder={t`Unit`}
-                      emptyMessage={t`No units found.`}
-                      createLabel={(unit) => t`Use “${unit}”`}
-                      normalizeCustomValue={toVocabularyTitleCase}
-                      validateCustomValue={validateCustomUnit}
-                    />
-                  </div>
-                </Field>
-              )}
-            </form.Field>
-          )}
-        </form.Field>
-
+        <div className="grid grid-cols-2 items-start gap-2">
+          <form.Field name="pricePerUnit">
+            {(priceField) => (
+              <Field
+                htmlFor={priceField.name}
+                label={priceCurrency ? t`Price (${priceCurrency})` : t`Price`}
+                error={getFieldError(priceField.state.meta.errors)}
+              >
+                <Input
+                  id={priceField.name}
+                  dir="auto"
+                  autoComplete="off"
+                  className="w-full bg-card font-mono"
+                  value={priceField.state.value}
+                  onBlur={priceField.handleBlur}
+                  onChange={(event) => priceField.handleChange(event.target.value)}
+                />
+              </Field>
+            )}
+          </form.Field>
+          <form.Field name="unit">
+            {(unitField) => (
+              <Field
+                htmlFor={unitField.name}
+                label={t`Per`}
+                error={getFieldError(unitField.state.meta.errors)}
+              >
+                <SearchableSelect
+                  id={unitField.name}
+                  className="w-full"
+                  options={unitOptions}
+                  value={unitField.state.value}
+                  onValueChange={unitField.handleChange}
+                  ariaLabel={t`Per`}
+                  placeholder={t`Unit`}
+                  emptyMessage={t`No units found.`}
+                  createLabel={(unit) => t`Use “${unit}”`}
+                  normalizeCustomValue={toVocabularyTitleCase}
+                  validateCustomValue={validateCustomUnit}
+                />
+              </Field>
+            )}
+          </form.Field>
+        </div>
         <form.Field name="tags">
           {(field) => (
             <OfferingTagsField

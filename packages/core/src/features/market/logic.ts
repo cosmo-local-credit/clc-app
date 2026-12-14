@@ -133,41 +133,29 @@ export function formatVoucherUnitValue(
   };
 }
 
-/**
- * A positive decimal price. `null` means the issuer did not
- * state a usable price, including imported zero values.
- */
-export function formatOfferingPrice(price: string | null): { value: string } | null {
-  const trimmedPrice = price?.trim();
-  if (!trimmedPrice || !DECIMAL.test(trimmedPrice) || isZero(trimmedPrice)) return null;
-  return { value: trimScale(trimmedPrice) };
-}
-
-/**
- * An offering price in the unit a person uses to compare value.
- *
- * Prefer the exact published price. Converting the voucher equivalent back
- * can introduce rounding (e.g. a price of 1 at a voucher value of 3).
- * Older records may have only a voucher quantity and its conversion rate.
- */
-export function formatOfferingDisplayPrice(
-  price: string | null,
+/** Voucher supply remains numeric, independent of descriptive Offer prices. */
+export function formatVoucherSupplyValue(
+  supply: string | null,
   voucherValue: string | null,
   voucherUoa: string | null,
   voucherSymbol: string,
-  priceInUnitOfAccount?: string | null,
-): OfferingDisplayPrice | null {
-  const published = formatOfferingPrice(priceInUnitOfAccount ?? null);
-  if (published && voucherUoa?.trim()) return { value: published.value, unit: voucherUoa.trim() };
-
-  const unitPrice = formatOfferingPrice(price);
-  if (!unitPrice) return null;
-
-  const converted = formatVoucherUnitValue(unitPrice.value, voucherValue, voucherUoa);
+): VoucherUnitValue | null {
+  const amount = supply?.trim();
+  if (!amount || !DECIMAL.test(amount) || isZero(amount)) return null;
+  const converted = formatVoucherUnitValue(amount, voucherValue, voucherUoa);
   if (converted) return converted;
-
   const symbol = voucherSymbol.trim();
-  return symbol ? { value: unitPrice.value, unit: symbol } : null;
+  return symbol ? { value: trimScale(amount), unit: symbol } : null;
+}
+
+/** The seller's wording is already in the Voucher's current unit of account. */
+export function formatOfferingDisplayPrice(
+  price: string | null,
+  voucherUoa: string | null,
+): OfferingDisplayPrice | null {
+  const value = price?.trim();
+  const unit = voucherUoa?.trim();
+  return value && unit ? { value, unit } : null;
 }
 
 /**
@@ -189,54 +177,6 @@ export function formatOfferingQuantity(
   };
 }
 
-/**
- * `price × count` for the quantity a buyer picked, exact.
- *
- * The multiplication runs on integers and reinserts the decimal point rather
- * than going through `Number`: a price may carry more digits than a double
- * holds exactly, and a total that silently rounds is a total nobody can check.
- */
-export function formatOfferingTotal(
-  price: string | null,
-  count: number | string | bigint,
-): { value: string } | null {
-  const unitPrice = formatOfferingPrice(price);
-  const quantity = parsePositiveInteger(count);
-  if (!unitPrice || quantity === null) return null;
-
-  const [whole = "", fraction = ""] = unitPrice.value.split(".");
-  const scaled = BigInt(whole + fraction) * quantity;
-  if (!fraction) return { value: scaled.toString() };
-
-  // Pad so a product smaller than one unit keeps its leading zero: 0.5 × 1
-  // must render as "0.5", never ".5".
-  const digits = scaled.toString().padStart(fraction.length + 1, "0");
-  const boundary = digits.length - fraction.length;
-  return { value: trimScale(`${digits.slice(0, boundary)}.${digits.slice(boundary)}`) };
-}
-
-/** A selected quantity multiplied by the same converted price shown per unit. */
-export function formatOfferingDisplayTotal(
-  price: string | null,
-  voucherValue: string | null,
-  voucherUoa: string | null,
-  voucherSymbol: string,
-  count: number | string | bigint,
-  priceInUnitOfAccount?: string | null,
-): OfferingDisplayPrice | null {
-  const displayPrice = formatOfferingDisplayPrice(
-    price,
-    voucherValue,
-    voucherUoa,
-    voucherSymbol,
-    priceInUnitOfAccount,
-  );
-  if (!displayPrice) return null;
-
-  const total = formatOfferingTotal(displayPrice.value, count);
-  return total ? { ...total, unit: displayPrice.unit } : null;
-}
-
 /** Adds non-negative decimal strings exactly, preserving no unnecessary scale. */
 export function sumDecimalAmounts(values: readonly string[]): string | null {
   if (values.length === 0) return "0";
@@ -256,14 +196,6 @@ export function sumDecimalAmounts(values: readonly string[]): string | null {
 
 function isZero(value: string): boolean {
   return /^0+(\.0+)?$/.test(value);
-}
-
-function parsePositiveInteger(value: number | string | bigint): bigint | null {
-  if (typeof value === "number") {
-    return Number.isSafeInteger(value) && value > 0 ? BigInt(value) : null;
-  }
-  const text = value.toString();
-  return /^[1-9]\d*$/.test(text) ? BigInt(text) : null;
 }
 
 /** Multiplies two valid decimal strings exactly and returns an unpadded decimal. */

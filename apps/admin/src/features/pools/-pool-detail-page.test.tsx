@@ -445,9 +445,9 @@ describe("PoolDetailPage", () => {
   });
 
   it.each([
-    { inPool: true, voucherUoa: null, priceInUnitOfAccount: null, expected: "300 KES / kg" },
-    { inPool: true, voucherUoa: "BTN", priceInUnitOfAccount: "125", expected: "125 BTN / kg" },
-    { inPool: false, voucherUoa: null, priceInUnitOfAccount: null, expected: "150 RIBA / kg" },
+    { inPool: true, voucherUoa: null, priceInUnitOfAccount: null, expected: "150 KES / kg" },
+    { inPool: true, voucherUoa: "BTN", priceInUnitOfAccount: "125", expected: "150 BTN / kg" },
+    { inPool: false, voucherUoa: null, priceInUnitOfAccount: null, expected: "—" },
   ])("shows the Offer price as $expected", async (example) => {
     getPoolByAddress.mockResolvedValue(pool());
     getPoolVouchers.mockResolvedValue({
