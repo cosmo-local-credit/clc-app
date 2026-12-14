@@ -255,7 +255,7 @@ describe("VoucherPublishPage", () => {
   it("searches the full currency catalog by name", async () => {
     renderPage();
 
-    const currency = await waitFor(() => screen.getByRole("combobox", { name: "Unit of account" }));
+    const currency = await waitFor(() => screen.getByRole("combobox", { name: "Valued in" }));
     fireEvent.click(currency);
     expect(screen.getByRole("option", { name: "KES - Kenyan Shillings" })).toBeTruthy();
 
@@ -265,7 +265,9 @@ describe("VoucherPublishPage", () => {
     fireEvent.click(euro);
 
     await waitFor(() => expect((currency as HTMLInputElement).value).toBe("EUR - Euro"));
-    expect(screen.getByRole("definition", { name: "Value" }).textContent).toContain("EUR");
+    expect(screen.getByRole("definition", { name: "Value per Voucher" }).textContent).toContain(
+      "EUR",
+    );
   });
 
   it("defaults the owner to the operator and checksums an address typed in lowercase", async () => {

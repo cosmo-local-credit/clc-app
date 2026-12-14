@@ -246,12 +246,7 @@ export function SendReceiptPage({
       </div>
 
       {txHash && toAddress ? (
-        <SendSharePanel
-          txHash={txHash}
-          recipientAddress={toAddress}
-          tokenAddress={token}
-          voucherSymbol={symbol ?? ""}
-        />
+        <SendSharePanel txHash={txHash} recipientAddress={toAddress} tokenAddress={token} />
       ) : null}
       {token && recipient ? <RedemptionReviewPrompt address={token} recipient={recipient} /> : null}
 
@@ -294,12 +289,10 @@ function SendSharePanel({
   txHash,
   recipientAddress,
   tokenAddress,
-  voucherSymbol,
 }: {
   txHash: string;
   recipientAddress: string;
   tokenAddress: string | undefined;
-  voucherSymbol: string;
 }) {
   const { t } = useLingui();
   const {
@@ -321,7 +314,7 @@ function SendSharePanel({
     hasLocation,
     form,
     createShare,
-  } = useSendShareForm({ txHash, recipientAddress, tokenAddress, voucherSymbol });
+  } = useSendShareForm({ txHash, recipientAddress, tokenAddress });
 
   if (eligibility.isPending) {
     return (

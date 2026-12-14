@@ -25,15 +25,13 @@ export function SendShareDesk({
   txHash,
   recipientAddress,
   tokenAddress,
-  voucherSymbol,
 }: {
   txHash: string;
   recipientAddress: string;
   tokenAddress: string | undefined;
-  voucherSymbol: string;
 }) {
   const { t } = useLingui();
-  const share = useSendShareForm({ txHash, recipientAddress, tokenAddress, voucherSymbol });
+  const share = useSendShareForm({ txHash, recipientAddress, tokenAddress });
   const { form, orderLines, orderLabels } = share;
 
   if (share.eligibility.isPending) {

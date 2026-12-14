@@ -4579,6 +4579,16 @@ msgid "Enter a password before saving."
 msgstr "I-enter at i-apply ang isang password bago i-download ang card na ito."
 
 #. js-lingui-explicit-id
+#: apps/web/src/lib/validation-i18n.ts:133
+msgid "Enter a price per unit"
+msgstr "Maglagay ng presyo bawat yunit"
+
+#. js-lingui-explicit-id
+#: apps/web/src/lib/validation-i18n.ts:138
+msgid "Enter a single line of up to 64 characters"
+msgstr "Maglagay ng isang linya na hanggang 64 na character"
+
+#. js-lingui-explicit-id
 #: apps/web/src/lib/validation-i18n.ts:275
 msgid "Enter a title for your post"
 msgstr "Maglagay ng pamagat para sa inyong post"
@@ -8030,11 +8040,6 @@ msgstr "Order"
 msgid "Order (optional)"
 msgstr "Order (opsyonal)"
 
-#: apps/web/src/components/offerings/offering-order-picker.tsx:191
-#: apps/web/src/features/wallet/hooks/use-send-share-form.ts:90
-msgid "Order total"
-msgstr "Kabuuang order"
-
 #: apps/web/src/lib/category-label.ts:26
 msgid "Other"
 msgstr "Iba pa"
@@ -8374,6 +8379,13 @@ msgstr "Mga tao"
 #~ msgstr "Maaaring gamitin ng mga tao ang pangalang ito upang magpadala sa inyo "
 #~ "ng mga voucher. Iwanang blangko upang panatilihin ang inyong "
 #~ "kasalukuyang username."
+
+#: apps/web/src/components/vouchers/offering-editor-sheet.tsx:187
+#: apps/web/src/components/vouchers/offering-editor-sheet.tsx:196
+#: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:555
+#: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:564
+msgid "Per"
+msgstr "Bawat"
 
 #: apps/web/src/lib/category-label.ts:40
 msgid "Permaculture"
@@ -8990,14 +9002,15 @@ msgstr "Preview · Mga want"
 msgid "Previous image"
 msgstr "Nakaraang larawan"
 
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:141
-#: apps/web/src/desktop/vouchers/create/details-step.tsx:224
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:52
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:617
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:324
-#: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:29
+#: apps/web/src/components/vouchers/offering-editor-sheet.tsx:168
+#: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:536
 msgid "Price"
 msgstr "Presyo"
+
+#: apps/web/src/components/vouchers/offering-editor-sheet.tsx:168
+#: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:536
+msgid "Price ({priceCurrency})"
+msgstr "Presyo ({priceCurrency})"
 
 #: apps/web/src/features/credit/ui/credit-failure-notice.tsx:64
 msgid "Price couldn't be confirmed"
@@ -9008,11 +9021,6 @@ msgstr "Hindi makumpirma ang presyo"
 #: apps/web/src/features/pools/ui/pool-voucher-sheet.tsx:632
 msgid "Price feed"
 msgstr "Price feed"
-
-#. js-lingui-explicit-id
-#: apps/web/src/lib/validation-i18n.ts:143
-msgid "Price must be greater than zero"
-msgstr "Ang presyo ay dapat higit sa zero"
 
 #: apps/web/src/components/offerings/offering-order-picker.tsx:121
 #: apps/web/src/components/offerings/offering-order-picker.tsx:173
@@ -9026,11 +9034,6 @@ msgstr "Ang presyo ay dapat higit sa zero"
 msgid "Price on request"
 msgstr "Presyo kapag hiniling"
 
-#: apps/web/src/components/vouchers/offering-editor-sheet.tsx:171
-#: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:541
-msgid "Price per unit in {priceCurrency}"
-msgstr "Ang presyo sa bawat yunit sa {priceCurrency}"
-
 #: apps/web/src/components/offerings/offerings-panel.tsx:352
 #: apps/web/src/components/offerings/offerings-panel.tsx:614
 #: apps/web/src/desktop/market/market-list-desk.tsx:618
@@ -9038,18 +9041,9 @@ msgstr "Ang presyo sa bawat yunit sa {priceCurrency}"
 msgid "Price unavailable"
 msgstr "Hindi available ang presyo"
 
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:161
-#: apps/web/src/desktop/vouchers/create/details-step.tsx:243
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:637
 #: apps/web/src/features/pools/ui/pool-profile-fields.tsx:83
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:353
 msgid "Priced in"
 msgstr "Nakapresyo sa"
-
-#: apps/web/src/components/offerings/offering-order-picker.tsx:185
-#: apps/web/src/features/wallet/hooks/use-send-share-form.ts:93
-msgid "Priced subtotal"
-msgstr "Subtotal na may presyo"
 
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:323
 #: apps/web/src/desktop/pools/create/pool-step-desk.tsx:224
@@ -13318,6 +13312,27 @@ msgstr "Gumagamit ng mga rate ng voucher na itinakda para sa pool na ito"
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:243
 msgid "Value"
 msgstr "Halaga"
+
+#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:166
+#: apps/web/src/desktop/vouchers/create/details-step.tsx:226
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:53
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:641
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:337
+#: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:29
+msgid "Value per Voucher"
+msgstr "Halaga bawat voucher"
+
+#. js-lingui-explicit-id
+#: apps/web/src/lib/validation-i18n.ts:128
+msgid "Value per Voucher must be greater than zero"
+msgstr "Dapat higit sa zero ang halaga ng bawat voucher"
+
+#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:186
+#: apps/web/src/desktop/vouchers/create/details-step.tsx:245
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:661
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:366
+msgid "Valued in"
+msgstr "Yunit ng halaga"
 
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:243
 msgid "Value ({unitLabel})"

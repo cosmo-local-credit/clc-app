@@ -1,5 +1,5 @@
 import type { Offering } from "@clc/api/features/offerings/client";
-import { formatOfferingPrice, formatOfferingQuantity } from "@clc/core/features/market/logic";
+import { formatOfferingQuantity } from "@clc/core/features/market/logic";
 import { toVocabularyTitleCase, validateCustomUnit } from "@clc/core/features/vocabulary/logic";
 import { getFieldError } from "@clc/core/lib/forms";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -10,7 +10,6 @@ import {
   resolveOfferingDisplayPrice,
   useOfferingFrequencyLabel,
 } from "#/components/offerings/offering-display";
-import type { OfferingVoucherRate } from "#/components/offerings/offerings-panel";
 import { OfferingTagsField } from "#/components/offerings/offering-tags-field";
 import { Button } from "#/components/ui/button";
 import { Field } from "#/components/ui/field";
@@ -49,8 +48,6 @@ const PAGE_GRID = "grid-cols-[repeat(auto-fill,minmax(240px,1fr))]";
 
 export function VoucherOfferingsDesk({
   address,
-  symbol,
-  voucherValue,
   voucherUoa,
   ownerAddress,
   canEditDetails = false,
@@ -58,8 +55,6 @@ export function VoucherOfferingsDesk({
   onCount,
 }: {
   address: string;
-  symbol: string;
-  voucherValue: string | null;
   voucherUoa: string | null;
   ownerAddress: string | null;
   /** An admin or a manager: shown the quota, as the phone's Offerings title does. */
@@ -76,7 +71,6 @@ export function VoucherOfferingsDesk({
   const offerings = query.data?.pages.flatMap((page) => page.offerings) ?? [];
   const visible = offerings.slice(0, limit);
   const hasMore = limit < offerings.length || query.hasNextPage;
-  const rate: OfferingVoucherRate = { value: voucherValue, unit: voucherUoa };
   // The manager's own query when this is the owner; the same cache entry either way.
   const quotaUsage = useResourceUsage(isOwner || canEditDetails, address);
   const quota = quotaUsage.data?.offers;
@@ -155,7 +149,7 @@ export function VoucherOfferingsDesk({
             <OfferingTile
               key={offering.id}
               offering={offering}
-              rate={rate}
+              voucherUoa={voucherUoa}
               linkToVoucher={layout === "panel"}
               management={
                 canEdit
@@ -191,7 +185,7 @@ export function VoucherOfferingsDesk({
       <OfferingFormDialog
         editor={canEdit ? editor : null}
         voucherAddress={address}
-        priceCurrency={voucherUoa ?? symbol}
+        voucherUoa={voucherUoa}
         defaultImageUrl={manager.defaultImageUrl}
         onClose={() => setEditor(null)}
       />
@@ -271,11 +265,11 @@ function OfferingPicture({ offering, className }: { offering: Offering; classNam
   );
 }
 
-function useOfferingFigures(offering: Offering, rate: OfferingVoucherRate) {
+function useOfferingFigures(offering: Offering, voucherUoa: string | null) {
   const { i18n } = useLingui();
   const locale = i18n.locales?.[0] ?? i18n.locale;
-  const price = resolveOfferingDisplayPrice(offering, rate, locale);
-  const hasFixedPrice = formatOfferingPrice(offering.pricePerUnit) !== null;
+  const price = resolveOfferingDisplayPrice(offering, voucherUoa);
+  const hasPrice = Boolean(offering.pricePerUnit);
   const quantity = formatOfferingQuantity(
     offering.quantity,
     offering.unitLabel,
@@ -291,7 +285,7 @@ function useOfferingFigures(offering: Offering, rate: OfferingVoucherRate) {
   const frequency = useOfferingFrequencyLabel(offering.frequency);
   const priceLabel: ReactNode = price ? (
     `${price.value} ${price.unit}${offering.unitLabel ? ` / ${offering.unitLabel}` : ""}`
-  ) : hasFixedPrice ? (
+  ) : hasPrice ? (
     <Trans>Price unavailable</Trans>
   ) : (
     <Trans>Price on request</Trans>
@@ -301,12 +295,12 @@ function useOfferingFigures(offering: Offering, rate: OfferingVoucherRate) {
 
 function OfferingTile({
   offering,
-  rate,
+  voucherUoa,
   linkToVoucher,
   management,
 }: {
   offering: Offering;
-  rate: OfferingVoucherRate;
+  voucherUoa: string | null;
   linkToVoucher: boolean;
   management?: { onEdit: () => void; onDelete?: () => void; deleting: boolean };
 }) {
@@ -314,7 +308,7 @@ function OfferingTile({
   const [open, setOpen] = useState(false);
   const { price, priceLabel, quantity, quantityValue, frequency } = useOfferingFigures(
     offering,
-    rate,
+    voucherUoa,
   );
   return (
     <div className="flex min-w-0 flex-col border border-border bg-card">
@@ -330,9 +324,9 @@ function OfferingTile({
             {offering.name}
           </span>
           <span
-            dir={price ? "ltr" : undefined}
+            dir="auto"
             className={cn(
-              "truncate text-start",
+              "wrap-anywhere text-start",
               price ? "font-mono text-sm font-semibold" : "text-xs text-muted-foreground",
             )}
           >
@@ -393,9 +387,9 @@ function OfferingTile({
         <OfferingPicture offering={offering} className="aspect-video w-full" />
         <div className="grid gap-3 p-4">
           <p
-            dir={price ? "ltr" : undefined}
+            dir="auto"
             className={cn(
-              "text-start",
+              "wrap-anywhere text-start",
               price ? "font-mono text-sm font-semibold" : "text-sm text-muted-foreground",
             )}
           >
@@ -423,13 +417,13 @@ function OfferingTile({
 function OfferingFormDialog({
   editor,
   voucherAddress,
-  priceCurrency,
+  voucherUoa,
   defaultImageUrl,
   onClose,
 }: {
   editor: OfferingEditor | null;
   voucherAddress: string;
-  priceCurrency: string;
+  voucherUoa: string | null;
   defaultImageUrl: string | null;
   onClose: () => void;
 }) {
@@ -449,7 +443,7 @@ function OfferingFormDialog({
           key={offering?.id ?? "create"}
           offering={offering}
           voucherAddress={voucherAddress}
-          priceCurrency={priceCurrency}
+          voucherUoa={voucherUoa}
           defaultImageUrl={defaultImageUrl}
           onClose={onClose}
         />
@@ -461,23 +455,25 @@ function OfferingFormDialog({
 function OfferingForm({
   offering,
   voucherAddress,
-  priceCurrency,
+  voucherUoa,
   defaultImageUrl,
   onClose,
 }: {
   offering: Offering | null;
   voucherAddress: string;
-  priceCurrency: string;
+  voucherUoa: string | null;
   defaultImageUrl: string | null;
   onClose: () => void;
 }) {
   const { t } = useLingui();
-  const { form, unitOptions, saving, photoBusy, setPhotoBusy, legacyUnit } = useOfferingForm({
-    offering,
-    voucherAddress,
-    defaultImageUrl,
-    onClose,
-  });
+  const { form, priceCurrency, unitOptions, saving, photoBusy, setPhotoBusy, legacyUnit } =
+    useOfferingForm({
+      voucherUoa,
+      offering,
+      voucherAddress,
+      defaultImageUrl,
+      onClose,
+    });
   return (
     <form
       className="grid gap-4"
@@ -532,49 +528,50 @@ function OfferingForm({
             </Field>
           )}
         </form.Field>
-        <form.Field name="pricePerUnit">
-          {(priceField) => (
-            <form.Field name="unit">
-              {(unitField) => (
-                <Field
-                  htmlFor="desk-offering-price"
-                  label={t`Price per unit in ${priceCurrency}`}
-                  error={
-                    getFieldError(priceField.state.meta.errors) ??
-                    getFieldError(unitField.state.meta.errors)
-                  }
-                >
-                  <div className="flex gap-2">
-                    <Input
-                      id="desk-offering-price"
-                      dir="ltr"
-                      inputMode="decimal"
-                      autoComplete="off"
-                      className="min-w-0 flex-1 bg-card font-mono"
-                      value={priceField.state.value}
-                      onBlur={priceField.handleBlur}
-                      onChange={(event) => priceField.handleChange(event.target.value)}
-                      maxLength={64}
-                    />
-                    <SearchableSelect
-                      id="desk-offering-unit"
-                      className="w-40 shrink-0"
-                      options={unitOptions}
-                      value={unitField.state.value}
-                      onValueChange={unitField.handleChange}
-                      ariaLabel={t`Unit`}
-                      placeholder={t`Unit`}
-                      emptyMessage={t`No units found.`}
-                      createLabel={(unit) => t`Use “${unit}”`}
-                      normalizeCustomValue={toVocabularyTitleCase}
-                      validateCustomValue={validateCustomUnit}
-                    />
-                  </div>
-                </Field>
-              )}
-            </form.Field>
-          )}
-        </form.Field>
+        <div className="grid grid-cols-2 items-start gap-2">
+          <form.Field name="pricePerUnit">
+            {(priceField) => (
+              <Field
+                htmlFor="desk-offering-price"
+                label={priceCurrency ? t`Price (${priceCurrency})` : t`Price`}
+                error={getFieldError(priceField.state.meta.errors)}
+              >
+                <Input
+                  id="desk-offering-price"
+                  dir="auto"
+                  autoComplete="off"
+                  className="w-full bg-card font-mono"
+                  value={priceField.state.value}
+                  onBlur={priceField.handleBlur}
+                  onChange={(event) => priceField.handleChange(event.target.value)}
+                />
+              </Field>
+            )}
+          </form.Field>
+          <form.Field name="unit">
+            {(unitField) => (
+              <Field
+                htmlFor="desk-offering-unit"
+                label={t`Per`}
+                error={getFieldError(unitField.state.meta.errors)}
+              >
+                <SearchableSelect
+                  id="desk-offering-unit"
+                  className="w-full"
+                  options={unitOptions}
+                  value={unitField.state.value}
+                  onValueChange={unitField.handleChange}
+                  ariaLabel={t`Per`}
+                  placeholder={t`Unit`}
+                  emptyMessage={t`No units found.`}
+                  createLabel={(unit) => t`Use “${unit}”`}
+                  normalizeCustomValue={toVocabularyTitleCase}
+                  validateCustomValue={validateCustomUnit}
+                />
+              </Field>
+            )}
+          </form.Field>
+        </div>
         <form.Field name="tags">
           {(field) => (
             <OfferingTagsField

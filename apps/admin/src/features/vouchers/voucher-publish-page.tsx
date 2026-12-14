@@ -415,7 +415,7 @@ function VoucherPublishForm({ operator }: { operator: string }) {
             <div className="grid grid-cols-2 gap-3">
               <form.Field name="unitOfAccount">
                 {(field) => (
-                  <Field label="Unit of account" htmlFor={field.name} error={fieldError(field)}>
+                  <Field label="Valued in" htmlFor={field.name} error={fieldError(field)}>
                     <UnitOfAccountCombobox
                       id={field.name}
                       value={field.state.value}
@@ -426,7 +426,7 @@ function VoucherPublishForm({ operator }: { operator: string }) {
               </form.Field>
               <form.Field name="price">
                 {(field) => (
-                  <Field label="Value per unit" htmlFor={field.name} error={fieldError(field)}>
+                  <Field label="Value per Voucher" htmlFor={field.name} error={fieldError(field)}>
                     <Input
                       id={field.name}
                       inputMode="decimal"
@@ -667,7 +667,10 @@ function VoucherPublishForm({ operator }: { operator: string }) {
                   <BoundRow label="Name" value={values.name} />
                   <BoundRow label="Symbol" value={values.symbol} />
                   <BoundRow label="Description" value={values.description} />
-                  <BoundRow label="Value" value={`${values.price} ${values.unitOfAccount}`} />
+                  <BoundRow
+                    label="Value per Voucher"
+                    value={`${values.price} ${values.unitOfAccount}`}
+                  />
                   <BoundRow label="Decimals" value={values.decimals} />
                   <BoundRow
                     label="Voucher type"

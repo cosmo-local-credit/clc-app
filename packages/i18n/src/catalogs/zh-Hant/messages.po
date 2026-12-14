@@ -4530,6 +4530,16 @@ msgid "Enter a password before saving."
 msgstr "下載此卡之前輸入並應用密碼。"
 
 #. js-lingui-explicit-id
+#: apps/web/src/lib/validation-i18n.ts:133
+msgid "Enter a price per unit"
+msgstr "請輸入單價"
+
+#. js-lingui-explicit-id
+#: apps/web/src/lib/validation-i18n.ts:138
+msgid "Enter a single line of up to 64 characters"
+msgstr "請輸入不超過 64 個字元的單行文字"
+
+#. js-lingui-explicit-id
 #: apps/web/src/lib/validation-i18n.ts:275
 msgid "Enter a title for your post"
 msgstr "輸入貼文的標題"
@@ -7971,11 +7981,6 @@ msgstr "訂單"
 msgid "Order (optional)"
 msgstr "訂單（可選）"
 
-#: apps/web/src/components/offerings/offering-order-picker.tsx:191
-#: apps/web/src/features/wallet/hooks/use-send-share-form.ts:90
-msgid "Order total"
-msgstr "訂單總計"
-
 #: apps/web/src/lib/category-label.ts:26
 msgid "Other"
 msgstr "其他"
@@ -8303,6 +8308,13 @@ msgstr "使用者"
 #~ msgid "People can use this name to send vouchers to you. Leave blank to keep "
 #~ "your current username."
 #~ msgstr "人們可以使用此名稱向您傳送代金券。留空以保留您當前的使用者名稱。"
+
+#: apps/web/src/components/vouchers/offering-editor-sheet.tsx:187
+#: apps/web/src/components/vouchers/offering-editor-sheet.tsx:196
+#: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:555
+#: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:564
+msgid "Per"
+msgstr "每"
 
 #: apps/web/src/lib/category-label.ts:40
 msgid "Permaculture"
@@ -8919,14 +8931,15 @@ msgstr "預覽 · 需求"
 msgid "Previous image"
 msgstr "上一張圖片"
 
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:141
-#: apps/web/src/desktop/vouchers/create/details-step.tsx:224
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:52
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:617
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:324
-#: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:29
+#: apps/web/src/components/vouchers/offering-editor-sheet.tsx:168
+#: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:536
 msgid "Price"
 msgstr "價格"
+
+#: apps/web/src/components/vouchers/offering-editor-sheet.tsx:168
+#: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:536
+msgid "Price ({priceCurrency})"
+msgstr "價格 ({priceCurrency})"
 
 #: apps/web/src/features/credit/ui/credit-failure-notice.tsx:64
 msgid "Price couldn't be confirmed"
@@ -8937,11 +8950,6 @@ msgstr "無法確認價格"
 #: apps/web/src/features/pools/ui/pool-voucher-sheet.tsx:632
 msgid "Price feed"
 msgstr "價格來源"
-
-#. js-lingui-explicit-id
-#: apps/web/src/lib/validation-i18n.ts:143
-msgid "Price must be greater than zero"
-msgstr "價格必須大於零"
 
 #: apps/web/src/components/offerings/offering-order-picker.tsx:121
 #: apps/web/src/components/offerings/offering-order-picker.tsx:173
@@ -8955,11 +8963,6 @@ msgstr "價格必須大於零"
 msgid "Price on request"
 msgstr "價格面議"
 
-#: apps/web/src/components/vouchers/offering-editor-sheet.tsx:171
-#: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:541
-msgid "Price per unit in {priceCurrency}"
-msgstr "以 {priceCurrency} 計價的每單位價格"
-
 #: apps/web/src/components/offerings/offerings-panel.tsx:352
 #: apps/web/src/components/offerings/offerings-panel.tsx:614
 #: apps/web/src/desktop/market/market-list-desk.tsx:618
@@ -8967,18 +8970,9 @@ msgstr "以 {priceCurrency} 計價的每單位價格"
 msgid "Price unavailable"
 msgstr "價格無法取得"
 
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:161
-#: apps/web/src/desktop/vouchers/create/details-step.tsx:243
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:637
 #: apps/web/src/features/pools/ui/pool-profile-fields.tsx:83
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:353
 msgid "Priced in"
 msgstr "計價貨幣"
-
-#: apps/web/src/components/offerings/offering-order-picker.tsx:185
-#: apps/web/src/features/wallet/hooks/use-send-share-form.ts:93
-msgid "Priced subtotal"
-msgstr "已定價項目小計"
 
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:323
 #: apps/web/src/desktop/pools/create/pool-step-desk.tsx:224
@@ -13184,6 +13178,27 @@ msgstr "使用為此資金池設定的代金券匯率"
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:243
 msgid "Value"
 msgstr "價值"
+
+#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:166
+#: apps/web/src/desktop/vouchers/create/details-step.tsx:226
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:53
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:641
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:337
+#: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:29
+msgid "Value per Voucher"
+msgstr "每張代金券的價值"
+
+#. js-lingui-explicit-id
+#: apps/web/src/lib/validation-i18n.ts:128
+msgid "Value per Voucher must be greater than zero"
+msgstr "每張代金券的價值必須大於零"
+
+#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:186
+#: apps/web/src/desktop/vouchers/create/details-step.tsx:245
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:661
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:366
+msgid "Valued in"
+msgstr "價值單位"
 
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:243
 msgid "Value ({unitLabel})"

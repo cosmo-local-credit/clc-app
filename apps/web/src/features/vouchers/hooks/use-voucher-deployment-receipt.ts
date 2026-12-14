@@ -1,5 +1,5 @@
 import { createRelayerClient } from "@clc/api/features/relayer/client";
-import { formatOfferingDisplayPrice } from "@clc/core/features/market/logic";
+import { formatVoucherSupplyValue } from "@clc/core/features/market/logic";
 import { isUnlisted } from "@clc/core/features/regions/logic";
 import { voucherMintAmountSchema } from "@clc/core/features/vouchers/logic";
 import { formatTokenAmount, parseTokenAmount } from "@clc/core/features/wallet/logic";
@@ -218,7 +218,7 @@ export function useVoucherDeploymentReceipt({
   const voucherValue = draft?.price ?? voucherDetail.data?.voucherValue ?? null;
   const voucherUnit = draft?.unitOfAccount ?? voucherDetail.data?.voucherUoa ?? null;
   const symbol = contract?.symbol ?? "";
-  const supplyValue = formatOfferingDisplayPrice(supply, voucherValue, voucherUnit, symbol);
+  const supplyValue = formatVoucherSupplyValue(supply, voucherValue, voucherUnit, symbol);
 
   // Deployment and minting are separate transactions. The chain supply is the
   // recovery source of truth; the mint tracking ID only provides the receipt.
@@ -265,7 +265,7 @@ export function useVoucherDeploymentReceipt({
       : "";
   const publishedSupply = chainSupply || mintAmount || supply.trim();
   const publishedSupplyValue = publishedSupply
-    ? formatOfferingDisplayPrice(publishedSupply, voucherValue, voucherUnit, symbol)
+    ? formatVoucherSupplyValue(publishedSupply, voucherValue, voucherUnit, symbol)
     : null;
 
   return {

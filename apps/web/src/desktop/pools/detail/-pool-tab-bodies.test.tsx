@@ -53,6 +53,13 @@ import { PoolActivityTable, PoolHoldingsTable, PoolOfferingsGrid } from "./pool-
 
 const POOL = "0x5c4e18f7329bb8b533e5be0d8b176ee1ed735aaa";
 const PARTY = "0x1111e18f7329bb8b533e5be0d8b176ee1ed71111";
+const voucher = {
+  id: "1",
+  name: "Kilifi Fish",
+  symbol: "KFP",
+  tokenAddress: PARTY,
+  active: true,
+} as unknown as PoolVoucher;
 
 const leg = (symbol: string, amount = "1000") => ({
   tokenAddress: "0x9d1e18f7329bb8b533e5be0d8b176ee1ed73bbbb",
@@ -204,13 +211,6 @@ describe("pool holdings table", () => {
     name: "Kilifi Traders",
     active: true,
   } as unknown as UserPool;
-  const voucher = {
-    id: "1",
-    name: "Kilifi Fish",
-    symbol: "KFP",
-    tokenAddress: PARTY,
-    active: true,
-  } as unknown as PoolVoucher;
   const acceptedHolding = {
     tokenAddress: PARTY.toLowerCase(),
     name: "Kilifi Fish",
@@ -336,8 +336,8 @@ describe("pool offering details", () => {
                 name: "Fresh fish",
                 description: "Caught this morning",
                 pricePerUnit: "2",
-                priceInUnitOfAccount: null,
-                voucherUoa: null,
+                priceInUnitOfAccount: "100",
+                voucherUoa: "BTN",
                 unitLabel: "kg",
                 imageUrl: null,
                 voucherImageUrl: null,
@@ -352,7 +352,11 @@ describe("pool offering details", () => {
       hasNextPage: false,
     });
 
-    render(<PoolOfferingsGrid poolAddress={POOL} vouchers={[]} />);
+    const view = render(<PoolOfferingsGrid poolAddress={POOL} vouchers={[]} />);
+    expect(screen.getByText("2 BTN / kg")).toBeTruthy();
+    const staleRate = { ...voucher, voucherValue: "2", voucherUoa: "KES" };
+    view.rerender(<PoolOfferingsGrid poolAddress={POOL} vouchers={[staleRate]} />);
+    expect(screen.getByText("2 BTN / kg")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "View offering details: Fresh fish" }));
 
     const dialog = screen.getByRole("dialog");

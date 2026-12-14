@@ -143,7 +143,7 @@ describe("OfferingsPanel discovery mode", () => {
     ).not.toContain("swaps");
   });
 
-  it("distinguishes an unavailable UoA conversion from an unpriced offering", () => {
+  it("distinguishes a missing UoA from an unpriced offering", () => {
     const { rerender } = render(
       <OfferingsPanel
         query={queryFor({ ...offering, voucherUoa: null, priceInUnitOfAccount: null })}
@@ -163,12 +163,13 @@ describe("OfferingsPanel discovery mode", () => {
     expect(screen.getByText("Price on request")).toBeTruthy();
   });
 
-  it("localizes an exact UoA decimal without converting it to Number", () => {
+  it("shows the seller’s text in the current unit even when an old converted amount exists", () => {
     render(
       <OfferingsPanel
         query={queryFor({
           ...offering,
-          priceInUnitOfAccount: "9007199254740993.25",
+          pricePerUnit: "From 100",
+          priceInUnitOfAccount: "200",
           unit: "dozen",
           unitLabel: "dozen",
         })}
@@ -176,7 +177,7 @@ describe("OfferingsPanel discovery mode", () => {
         directNavigation
       />,
     );
-    expect(screen.getByText("9,007,199,254,740,993.25 KES / dozen")).toBeTruthy();
+    expect(screen.getByText("From 100 KES / dozen")).toBeTruthy();
   });
 
   it("prefers an offering thumbnail over the parent voucher image", () => {

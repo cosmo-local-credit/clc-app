@@ -169,7 +169,7 @@ function voucher(lat = 0): MarketplaceResult {
   };
 }
 
-function offering(): MarketplaceResult {
+function offering(): Extract<MarketplaceResult, { kind: "offering" }> {
   return {
     ...base,
     kind: "offering",
@@ -181,9 +181,10 @@ function offering(): MarketplaceResult {
     voucherAddress: OFFER_VOUCHER,
     voucherName: "Repair voucher",
     voucherSymbol: "FIX",
-    voucherUoa: null,
+    voucherUoa: "BTN",
+    priceText: "100–200",
     priceInUnitOfAccount: null,
-    unit: null,
+    unit: "repair",
   };
 }
 
@@ -301,6 +302,30 @@ describe("MarketplacePage", () => {
     },
   );
 
+  it("shows prices without a sales unit and ignores old converted amounts", () => {
+    mocks.query.data = {
+      pages: [
+        {
+          results: [
+            { ...offering(), unit: null },
+            {
+              ...offering(),
+              id: "o2",
+              name: "Older repair",
+              priceText: undefined,
+              priceInUnitOfAccount: "300",
+            },
+          ],
+        },
+      ],
+    };
+    render(<MarketplacePage />);
+    const priced = rowLink("Puncture repair").textContent;
+    expect(priced).toContain("100–200 BTN");
+    expect(priced).not.toContain("BTN /");
+    expect(rowLink("Older repair").textContent).not.toContain("300");
+  });
+
   it("lists every kind in one panel, each opening its own page", () => {
     render(<MarketplacePage />);
 
@@ -317,6 +342,7 @@ describe("MarketplacePage", () => {
 
     expect(rowLink("Puncture repair").textContent).toContain("Offer");
     expect(rowLink("Puncture repair").textContent).toContain("FIX");
+    expect(rowLink("Puncture repair").textContent).toContain("100–200 BTN / repair");
     expect(rowLink("Puncture repair").textContent).toContain("Repair voucher");
     expect(rowLink("Bike voucher").textContent).toContain("Voucher");
     expect(rowLink("Bike voucher").textContent).toContain("Kibera · 1.2 km");

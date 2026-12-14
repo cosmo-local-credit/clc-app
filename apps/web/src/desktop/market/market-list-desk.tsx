@@ -1,7 +1,7 @@
 import type { Offering } from "@clc/api/features/offerings/client";
 import { withCredit } from "#/lib/navigation/pool-search";
 import type { MarketplaceResult } from "@clc/core/features/marketplace/logic";
-import { formatOfferingPrice, formatOfferingQuantity } from "@clc/core/features/market/logic";
+import { formatOfferingQuantity } from "@clc/core/features/market/logic";
 import { formatDistance, haversineMeters } from "@clc/core/lib/geo/distance";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -10,6 +10,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { CreditHopsBadge } from "#/components/credit/credit-hops";
 import { MarketEmptyMessage } from "#/components/market-empty-message";
 import {
+  marketplaceOfferingPrice,
   resolveOfferingDisplayPrice,
   useOfferingFrequencyLabel,
 } from "#/components/offerings/offering-display";
@@ -375,6 +376,7 @@ function MarketResultTile({
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const image = row.imageUrl && failedImage !== row.imageUrl ? row.imageUrl : null;
   const kind = row.kind === "voucher" ? row.voucherKind : row.kind;
+  const price = marketplaceOfferingPrice(row);
   const meta = [
     row.kind === "voucher" && row.symbol ? row.symbol : null,
     row.kind === "pool" ? t`${row.voucherCount} vouchers` : null,
@@ -409,6 +411,11 @@ function MarketResultTile({
           </span>
           <MarketKindBadge kind={kind} />
         </span>
+        {price ? (
+          <span dir="auto" className="block wrap-anywhere font-mono text-xs font-semibold">
+            {price}
+          </span>
+        ) : null}
         <span className="min-h-4 truncate text-xs text-muted-foreground">{meta.join(" · ")}</span>
         {/* Hidden while empty: a row with no swap count and no tags draws no chip line. */}
         <span className="flex min-w-0 gap-1 overflow-hidden empty:hidden">
@@ -542,8 +549,8 @@ function OfferTile({
   const candidateImage = offering.imageUrl ?? offering.voucherImageUrl ?? null;
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const image = candidateImage && failedImage !== candidateImage ? candidateImage : null;
-  const price = resolveOfferingDisplayPrice(offering, null, locale);
-  const hasFixedPrice = formatOfferingPrice(offering.pricePerUnit) !== null;
+  const price = resolveOfferingDisplayPrice(offering, null);
+  const hasPrice = Boolean(offering.pricePerUnit);
   const quantity = formatOfferingQuantity(
     offering.quantity,
     offering.unitLabel,
@@ -609,13 +616,13 @@ function OfferTile({
           {offering.name}
         </span>
         {price ? (
-          <span dir="ltr" className="truncate text-start font-mono text-xs font-semibold">
+          <span dir="auto" className="wrap-anywhere text-start font-mono text-xs font-semibold">
             {price.value} {price.unit}
             {offering.unitLabel ? ` / ${offering.unitLabel}` : ""}
           </span>
         ) : (
           <span className="text-xs text-muted-foreground">
-            {hasFixedPrice ? <Trans>Price unavailable</Trans> : <Trans>Price on request</Trans>}
+            {hasPrice ? <Trans>Price unavailable</Trans> : <Trans>Price on request</Trans>}
           </span>
         )}
         <span className="min-h-4 truncate text-xs text-muted-foreground">{meta.join(" · ")}</span>

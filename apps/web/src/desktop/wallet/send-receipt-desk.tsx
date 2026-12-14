@@ -258,12 +258,7 @@ export function SendReceiptDesk() {
         <RedemptionReviewDesk address={token} recipient={recipient} />
       ) : null}
       {outcome.kind === "success" && txHash && toAddress ? (
-        <SendShareDesk
-          txHash={txHash}
-          recipientAddress={toAddress}
-          tokenAddress={token}
-          voucherSymbol={symbol ?? ""}
-        />
+        <SendShareDesk txHash={txHash} recipientAddress={toAddress} tokenAddress={token} />
       ) : null}
     </>
   );

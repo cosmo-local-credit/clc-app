@@ -28,12 +28,12 @@ export function PoolOfferingsPanel({
       query={query}
       showVoucher
       poolSwapAddress={poolAddress}
-      resolveVoucherRate={(offering) => {
+      resolveVoucherUoa={(offering) => {
         const voucher = vouchers.find(
           (candidate) =>
             candidate.tokenAddress.toLowerCase() === offering.voucherAddress.toLowerCase(),
         );
-        return voucher ? { value: voucher.voucherValue, unit: voucher.voucherUoa } : null;
+        return voucher?.voucherUoa ?? null;
       }}
       emptyState={<Trans>No voucher in this pool is offering anything yet.</Trans>}
     />

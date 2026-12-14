@@ -832,7 +832,7 @@ describe("VoucherDetailPage", () => {
     const offerings = screen.getByRole("region", { name: "Offerings" });
     expect(within(offerings).getByText("Vegetables")).toBeTruthy();
     // Price per unit, as one message: the unit is part of what the figure means.
-    expect(within(offerings).getByText("100 KSH / kg")).toBeTruthy();
+    expect(within(offerings).getByText("10 KSH / kg")).toBeTruthy();
     expect(within(offerings).getByText("Price on request")).toBeTruthy();
     expect(
       within(offerings).getByText(
@@ -1028,7 +1028,7 @@ describe("VoucherDetailPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "View offering details: Vegetables" }));
 
     const dialog = screen.getByRole("dialog");
-    expect(within(dialog).getByText("100 KSH / kg")).toBeTruthy();
+    expect(within(dialog).getByText("10 KSH / kg")).toBeTruthy();
     expect(within(dialog).queryByText("Quantity")).toBeNull();
     expect(within(dialog).queryByText("Total")).toBeNull();
     expect(within(dialog).queryByRole("button", { name: /Add to cart/ })).toBeNull();
@@ -1484,10 +1484,8 @@ describe("VoucherOfferingsPanel ownership", () => {
     expect(screen.getByRole("heading", { name: "Add offering" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "A good" })).toBeNull();
     expect(screen.queryByRole("button", { name: "A service" })).toBeNull();
-    // Price and unit share a line under one label, so the unit control carries
-    // its own name.
-    expect(screen.getByLabelText("Price per unit in KSH")).toBeTruthy();
-    expect(screen.getByRole("combobox", { name: "Unit" })).toBeTruthy();
+    expect(screen.getByLabelText("Price (KSH)")).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: "Per" })).toBeTruthy();
   });
 
   it("uses the voucher's chosen currency and the issuer's profile photo by default", async () => {
@@ -1499,7 +1497,7 @@ describe("VoucherOfferingsPanel ownership", () => {
       fireEvent.click(screen.getByRole("button", { name: "Add offering" }));
     });
 
-    expect(screen.getByLabelText("Price per unit in KES")).toBeTruthy();
+    expect(screen.getByLabelText("Price (KES)")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Update photo" })).toBeTruthy();
     expect(
       document.body.querySelector('img[src="https://cdn.test/profile/avatar.webp"]'),
@@ -1517,10 +1515,10 @@ describe("VoucherOfferingsPanel ownership", () => {
     fireEvent.change(screen.getByLabelText("Description"), {
       target: { value: "Stone-ground flour" },
     });
-    fireEvent.change(screen.getByLabelText("Price per unit in KSH"), {
-      target: { value: "120.50" },
+    fireEvent.change(screen.getByLabelText("Price (KSH)"), {
+      target: { value: "100-200" },
     });
-    fireEvent.focus(screen.getByRole("combobox", { name: "Unit" }));
+    fireEvent.focus(screen.getByRole("combobox", { name: "Per" }));
     fireEvent.click(screen.getByRole("option", { name: "Kilogram" }));
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Publish offering" }));
@@ -1531,7 +1529,7 @@ describe("VoucherOfferingsPanel ownership", () => {
       expect.objectContaining({
         name: "Fresh flour",
         unit: "kg",
-        pricePerUnit: "120.50",
+        pricePerUnit: "100-200",
       }),
     );
   });
@@ -1545,10 +1543,10 @@ describe("VoucherOfferingsPanel ownership", () => {
     fireEvent.change(screen.getByLabelText("Description"), {
       target: { value: "Hands-on farm training" },
     });
-    fireEvent.change(screen.getByLabelText("Price per unit in KSH"), {
+    fireEvent.change(screen.getByLabelText("Price (KSH)"), {
       target: { value: "250" },
     });
-    fireEvent.focus(screen.getByRole("combobox", { name: "Unit" }));
+    fireEvent.focus(screen.getByRole("combobox", { name: "Per" }));
     fireEvent.click(screen.getByRole("option", { name: "Hour" }));
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
@@ -1572,7 +1570,7 @@ describe("VoucherOfferingsPanel ownership", () => {
     // Closed, the list offers nothing — the fifteen units are behind a search.
     expect(screen.queryByRole("option", { name: "Kilogram" })).toBeNull();
 
-    const unit = screen.getByRole("combobox", { name: "Unit" });
+    const unit = screen.getByRole("combobox", { name: "Per" });
     await act(async () => {
       fireEvent.focus(unit);
     });
@@ -1599,7 +1597,7 @@ describe("VoucherOfferingsPanel ownership", () => {
       fireEvent.click(screen.getByRole("button", { name: "Add offering" }));
     });
 
-    const unit = screen.getByRole("combobox", { name: "Unit" });
+    const unit = screen.getByRole("combobox", { name: "Per" });
     await act(async () => {
       fireEvent.focus(unit);
     });
@@ -1626,7 +1624,7 @@ describe("VoucherOfferingsPanel ownership", () => {
       fireEvent.click(screen.getByRole("button", { name: "Add offering" }));
     });
 
-    const unit = screen.getByRole("combobox", { name: "Unit" });
+    const unit = screen.getByRole("combobox", { name: "Per" });
     await act(async () => {
       fireEvent.focus(unit);
     });
@@ -1723,6 +1721,8 @@ describe("VoucherDetailPage voucher details editor", () => {
     const dialog = await screen.findByRole("dialog");
     const name = within(dialog).getByLabelText("Display name") as HTMLInputElement;
     expect(name.value).toBe("Priscilah Malii");
+    expect(within(dialog).getByLabelText("Value per Voucher")).toHaveProperty("value", "10");
+    expect(within(dialog).getByLabelText("Valued in")).toHaveProperty("value", "KSH");
     expect(
       (within(dialog).getByLabelText("Voucher Description") as HTMLTextAreaElement).value,
     ).toBe("Fresh produce and household goods.");

@@ -137,6 +137,11 @@ it("replaces a Voucher's legacy ticker in the desktop details dialog", async () 
   });
   fireEvent.click(screen.getByRole("button", { name: "Edit details" }));
   const dialog = screen.getByRole("dialog", { name: "Edit voucher details" });
+  expect(within(dialog).getByLabelText("Value per Voucher")).toHaveProperty("value", "10");
+  expect(within(dialog).getByLabelText("Valued in")).toHaveProperty(
+    "value",
+    "KES - Kenyan Shillings",
+  );
   const symbol = within(dialog).getByRole("textbox", { name: "Symbol" }) as HTMLInputElement;
   expect(symbol.value).toBe("MALII");
   fireEvent.change(symbol, { target: { value: "new1" } });

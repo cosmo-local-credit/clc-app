@@ -323,6 +323,19 @@ describe("the app-facing model", () => {
     ]);
   });
 
+  it.each([
+    [{ priceText: " From 100 ", price: null }, "From 100"],
+    [{ priceText: "100-200", price: "5" }, "100-200"],
+    [{ priceText: null, price: "100", priceInUnitOfAccount: "200" }, "100"],
+    [{ price: "0.00" }, null],
+    [{ price: null }, null],
+    [{ price: "bad" }, null],
+  ] as const)("resolves the authored price from %j", async (fields, expected) => {
+    fetchMock.mockResolvedValue(response({ offerings: [offering(fields)], first: 1, last: 1 }));
+    const [row] = (await api.getVoucherOfferings(VOUCHER_ADDRESS, { perPage: 20 })).offerings;
+    expect(row?.pricePerUnit).toBe(expected);
+  });
+
   // The reason the price is a string end to end. Each of these is a value that
   // does not survive a round trip through Number.
   it.each(["120.50", "0.000000000000000001", "9007199254740993", "12345678901234567890.12345"])(
@@ -375,6 +388,20 @@ describe("the write methods", () => {
     imageUrl: "https://content.example/offering/a_800_b.webp",
   };
 
+  it("sends only seller text on create and edit", async () => {
+    fetchMock.mockImplementation(() => Promise.resolve(response({ offering: offering() })));
+    const offer = { ...input, pricePerUnit: " From 100 " };
+    await api.createVoucherOffering(VOUCHER_ADDRESS, offer);
+    await api.updateVoucherOffering(VOUCHER_ADDRESS, "3", offer);
+    for (const [, init] of fetchMock.mock.calls) {
+      const body = JSON.parse(init.body as string);
+      expect(body.priceText).toBe("From 100");
+      expect(body).not.toHaveProperty("priceInUnitOfAccount");
+      expect(body).not.toHaveProperty("voucherUoa");
+      expect(body).not.toHaveProperty("price");
+    }
+  });
+
   it("posts to the nested route in the backend's vocabulary", async () => {
     fetchMock.mockResolvedValue(response({ offering: offering() }));
 
@@ -388,7 +415,7 @@ describe("the write methods", () => {
       commodityName: "Fresh maize flour",
       description: "Stone-ground flour packed on collection day.",
       unit: "kg",
-      price: "120.50",
+      priceText: "120.50",
       imageUrl: "https://content.example/offering/a_800_b.webp",
     });
     // Cookies, never the storage bearer token: only the upload talks to storage.
@@ -417,7 +444,7 @@ describe("the write methods", () => {
     fetchMock.mockResolvedValue(response({ offering: offering() }));
 
     await expect(
-      api.createVoucherOffering(VOUCHER_ADDRESS, { ...input, pricePerUnit: "0" }),
+      api.createVoucherOffering(VOUCHER_ADDRESS, { ...input, pricePerUnit: " " }),
     ).rejects.toThrow();
     expect(fetchMock).not.toHaveBeenCalled();
   });

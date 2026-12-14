@@ -80,7 +80,6 @@ export function VoucherDetailSections({
   decimals,
   ownerAddress,
   chainId,
-  voucherValue,
   voucherUoa,
   dataPending,
   privateInfo,
@@ -96,7 +95,6 @@ export function VoucherDetailSections({
   decimals?: number;
   ownerAddress: string | null;
   chainId: number | null;
-  voucherValue: string | null;
   voucherUoa: string | null;
   dataPending: boolean;
   holders: { mode: "page"; open: boolean; all: boolean } | { mode: "link" };
@@ -155,7 +153,6 @@ export function VoucherDetailSections({
           key={address}
           voucherAddress={address}
           voucherSymbol={symbol}
-          voucherValue={voucherValue}
           voucherUoa={voucherUoa}
           ownerAddress={ownerAddress}
           openVoucherPageAction="close"

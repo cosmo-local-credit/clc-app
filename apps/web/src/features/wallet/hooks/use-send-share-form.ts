@@ -25,12 +25,10 @@ export function useSendShareForm({
   txHash,
   recipientAddress,
   tokenAddress,
-  voucherSymbol,
 }: {
   txHash: string;
   recipientAddress: string;
   tokenAddress: string | undefined;
-  voucherSymbol: string;
 }) {
   const { t } = useLingui();
   const eligibility = useSendShareEligibility(recipientAddress);
@@ -80,17 +78,13 @@ export function useSendShareForm({
   const [orderQuantities, setOrderQuantities] = useState<OfferingOrderQuantities>({});
   const [orderFormError, setOrderFormError] = useState<string | null>(null);
   const orderContext = {
-    voucherSymbol: voucher.data?.symbol ?? voucherSymbol,
-    voucherValue: voucher.data?.voucherValue ?? null,
     voucherUoa: voucher.data?.voucherUoa ?? null,
   };
   const orderLines = selectedOfferingOrderLines(offerings, orderQuantities, orderContext);
   const orderLabels = {
     order: t`Order`,
-    total: t`Order total`,
     message: t`Message`,
     priceOnRequest: t`Price on request`,
-    pricedSubtotal: t`Priced subtotal`,
   };
   const hasEmail = !!profile.data?.email && !profile.data.email.endsWith("@clc.local");
   const hasPhone = !!profile.data?.phone;

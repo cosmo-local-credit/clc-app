@@ -539,6 +539,9 @@ describe("MarketListDesk resource cards", () => {
         voucherName: "Bakery voucher",
         voucherSymbol: "BAKE",
         name: "Fresh bread",
+        priceText: "From 50",
+        voucherUoa: "KES",
+        unit: "loaf",
         imageUrl: null,
         locationName: "Kilifi",
         geoLat: -4.05,
@@ -549,6 +552,7 @@ describe("MarketListDesk resource cards", () => {
     mocks.list.mockResolvedValue(page(rows));
     const router = renderList("/market?scope=all&view=list", "all");
 
+    expect(await screen.findByText("From 50 KES / loaf")).toBeTruthy();
     expect(await screen.findByText("Bakery voucher")).toBeTruthy();
     expect(
       screen.getByText((content) => content.includes("BAKE") && content.includes("Kilifi")),
