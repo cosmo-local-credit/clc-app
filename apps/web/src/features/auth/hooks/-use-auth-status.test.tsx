@@ -70,6 +70,24 @@ describe("useAuthStatus", () => {
     expect(result.current.state).toBe("guest");
   });
 
+  it("ignores a stale response after local logout", async () => {
+    mockAccount.address = "0x1234567890123456789012345678901234567890";
+    mockAccount.status = "connected";
+    mockGetSession.mockResolvedValue({
+      address: mockAccount.address,
+      chainId: 100,
+      sessionId: "old",
+    });
+    localStorage.setItem("clc.session.web", JSON.stringify({ id: "old", expires: 0 }));
+    try {
+      const { result } = renderHook(() => useAuthStatus(), { wrapper: createWrapper() });
+      await waitFor(() => expect(result.current.state).toBe("connectedNoSession"));
+      expect(result.current.session).toBeNull();
+    } finally {
+      localStorage.removeItem("clc.session.web");
+    }
+  });
+
   it("is connectedNoSession when the session endpoint returns null", async () => {
     mockAccount.address = "0x1234567890123456789012345678901234567890";
     mockAccount.status = "connected";

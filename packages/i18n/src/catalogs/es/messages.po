@@ -100,6 +100,21 @@ msgstr "{count, plural, one {# publicación} other {# publicaciones}}"
 #~ msgid "Choose a preferred currency"
 #~ msgstr "Elija una moneda preferida"
 
+#. js-lingui-explicit-id
+#: apps/web/src/lib/validation-i18n.ts:58
+#~ msgid "Provide an email or phone number"
+#~ msgstr "Proporcione un correo electrónico o número de teléfono"
+
+#. js-lingui-explicit-id
+#: apps/web/src/lib/validation-i18n.ts:43
+#~ msgid "That email is already linked to an account"
+#~ msgstr "Esa dirección de correo electrónico ya está vinculada a una cuenta"
+
+#. js-lingui-explicit-id
+#: apps/web/src/lib/validation-i18n.ts:48
+#~ msgid "That phone number is already linked to an account"
+#~ msgstr "Ese número de teléfono ya está vinculado a una cuenta"
+
 #. placeholder {0}: activity.length
 #: apps/web/src/desktop/activity/transactions-desk.tsx:479
 #: apps/web/src/features/home/ui/activity-page.tsx:179
@@ -1554,16 +1569,17 @@ msgstr "Acceso a la cámara denegado."
 #: apps/web/src/components/account-retirement/retire-account-section.tsx:93
 #: apps/web/src/components/auth/sign-in-panel.tsx:167
 #: apps/web/src/components/auth/sign-in-panel.tsx:280
+#: apps/web/src/components/auth/sign-out-sheet.tsx:36
 #: apps/web/src/components/nfc-card-prompt.tsx:117
 #: apps/web/src/components/regions/pool-listing-review.tsx:207
 #: apps/web/src/components/regions/pool-listing-review.tsx:245
-#: apps/web/src/components/regions/resource-listing-panel.tsx:459
+#: apps/web/src/components/regions/resource-listing-panel.tsx:463
 #: apps/web/src/components/reviews/review-editor.tsx:148
 #: apps/web/src/components/ui/photo-source-picker.tsx:128
 #: apps/web/src/components/vouchers/offering-editor-sheet.tsx:263
 #: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:459
-#: apps/web/src/desktop/account/profile-desk.tsx:457
-#: apps/web/src/desktop/account/settings-desk.tsx:203
+#: apps/web/src/desktop/account/profile-desk.tsx:463
+#: apps/web/src/desktop/account/sign-out-dialog.tsx:33
 #: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:183
 #: apps/web/src/desktop/credit/review-dialog.tsx:154
 #: apps/web/src/desktop/messaging/thread-menu-desk.tsx:208
@@ -1586,7 +1602,6 @@ msgstr "Acceso a la cámara denegado."
 #: apps/web/src/features/auth/ui/profile-username-section.tsx:175
 #: apps/web/src/features/catalogs/ui/catalog-form.tsx:181
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:734
-#: apps/web/src/features/home/ui/settings-page.tsx:177
 #: apps/web/src/features/messaging/ui/thread-menu-sheet.tsx:239
 #: apps/web/src/features/pools/ui/pool-profile-editor-sheet.tsx:144
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:380
@@ -1598,7 +1613,7 @@ msgstr "Acceso a la cámara denegado."
 #: apps/web/src/features/wallet/ui/collect-page.tsx:231
 #: apps/web/src/features/wallet/ui/send-amount-page.tsx:396
 #: apps/web/src/features/wallet/ui/token-picker-sheet.tsx:88
-#: apps/web/src/routes/__root.tsx:385
+#: apps/web/src/routes/__root.tsx:387
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -4592,9 +4607,13 @@ msgid "Enter a title for your post"
 msgstr "Introduzca un título para su publicación"
 
 #: apps/web/src/features/wallet/ui/send-recipient-page.tsx:134
-msgid "Enter a username, pool name, phone number or address."
-msgstr "Introduzca un nombre de usuario, nombre del fondo, número de teléfono o "
-"dirección."
+msgid "Enter a username, pool name or address."
+msgstr "Introduce un nombre de usuario, nombre de fondo o dirección."
+
+#: apps/web/src/features/wallet/ui/send-recipient-page.tsx:134
+#~ msgid "Enter a username, pool name, phone number or address."
+#~ msgstr "Introduzca un nombre de usuario, nombre del fondo, número de teléfono o "
+#~ "dirección."
 
 #. js-lingui-explicit-id
 #: apps/web/src/lib/validation-i18n.ts:310
@@ -4658,14 +4677,22 @@ msgstr "Introduzca un importe compatible con este vale."
 #~ msgstr "Introduzca un ENS, número de teléfono o dirección."
 
 #: apps/web/src/components/wallet/recipient-address-input.tsx:195
-msgid "Enter an exact username or full phone number."
-msgstr "Introduce un nombre de usuario exacto o un número de teléfono completo."
+#~ msgid "Enter an exact username or full phone number."
+#~ msgstr "Introduce un nombre de usuario exacto o un número de teléfono completo."
 
 #: apps/web/src/components/wallet/recipient-address-input.tsx:193
-msgid "Enter an exact username or full phone number. Pool names can be "
-"searched."
-msgstr "Introduce un nombre de usuario exacto o un número de teléfono completo. "
-"Se pueden buscar nombres de fondos."
+#~ msgid "Enter an exact username or full phone number. Pool names can be "
+#~ "searched."
+#~ msgstr "Introduce un nombre de usuario exacto o un número de teléfono completo. "
+#~ "Se pueden buscar nombres de fondos."
+
+#: apps/web/src/components/wallet/recipient-address-input.tsx:194
+msgid "Enter an exact username."
+msgstr "Introduce el nombre de usuario exacto."
+
+#: apps/web/src/components/wallet/recipient-address-input.tsx:192
+msgid "Enter an exact username. Pool names can be searched."
+msgstr "Introduce el nombre de usuario exacto. Puedes buscar fondos por nombre."
 
 #. js-lingui-explicit-id
 #: apps/web/src/lib/validation-i18n.ts:415
@@ -6021,8 +6048,9 @@ msgstr "Cargar mensajes anteriores"
 #: apps/web/src/components/profile/public-profile-content.tsx:275
 #: apps/web/src/components/regions/listing-notifications.tsx:236
 #: apps/web/src/components/regions/listing-notifications.tsx:329
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:397
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:532
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:438
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:573
+#: apps/web/src/components/vouchers/voucher-holders.tsx:203
 #: apps/web/src/components/vouchers/voucher-wants-panel.tsx:46
 #: apps/web/src/components/wants/want-detail.tsx:311
 #: apps/web/src/desktop/activity/transactions-desk.tsx:563
@@ -6338,12 +6366,13 @@ msgstr "Cargando su perfil…"
 #: apps/web/src/components/resource-usage.tsx:64
 #: apps/web/src/components/resource-usage.tsx:141
 #: apps/web/src/components/reviews/voucher-reviews-panel.tsx:272
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:397
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:532
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:438
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:573
+#: apps/web/src/components/vouchers/voucher-holders.tsx:141
 #: apps/web/src/components/vouchers/voucher-summary.tsx:143
 #: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:188
 #: apps/web/src/components/wants/want-detail.tsx:295
-#: apps/web/src/desktop/catalogs/catalog-create-desk.tsx:37
+#: apps/web/src/desktop/catalogs/catalog-create-desk.tsx:38
 #: apps/web/src/desktop/catalogs/catalog-desk.tsx:53
 #: apps/web/src/desktop/catalogs/catalog-desk.tsx:308
 #: apps/web/src/desktop/catalogs/catalog-member-picker-desk.tsx:76
@@ -6363,7 +6392,7 @@ msgstr "Cargando su perfil…"
 #: apps/web/src/desktop/vouchers/detail/voucher-section-bits.tsx:63
 #: apps/web/src/desktop/wallet/wallet-catalogs.tsx:41
 #: apps/web/src/desktop/wants/want-place-desk.tsx:394
-#: apps/web/src/features/catalogs/ui/catalog-create-page.tsx:27
+#: apps/web/src/features/catalogs/ui/catalog-create-page.tsx:28
 #: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:45
 #: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:135
 #: apps/web/src/features/catalogs/ui/catalog-member-picker.tsx:61
@@ -6792,8 +6821,9 @@ msgstr "Solicitud de MPESA enviada"
 msgid "MPESA via Pretium"
 msgstr "MPESA vía Pretium"
 
-#: apps/web/src/desktop/account/settings-desk.tsx:108
-#: apps/web/src/features/home/ui/settings-page.tsx:81
+#: apps/web/src/components/vouchers/voucher-holders.tsx:259
+#: apps/web/src/desktop/account/settings-desk.tsx:116
+#: apps/web/src/features/home/ui/settings-page.tsx:92
 #: apps/web/src/features/safe/hooks/use-multisig-signer-change.ts:61
 msgid "Multisig"
 msgstr "Multifirma"
@@ -8510,7 +8540,8 @@ msgstr "Vivero"
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:89
 #: apps/web/src/components/market-search.tsx:334
 #: apps/web/src/components/regions/listing-notifications.tsx:111
-#: apps/web/src/components/wallet/recipient-address-input.tsx:211
+#: apps/web/src/components/vouchers/voucher-holders.tsx:254
+#: apps/web/src/components/wallet/recipient-address-input.tsx:210
 #: apps/web/src/desktop/activity/transactions-desk.tsx:873
 #: apps/web/src/desktop/credit/fallback-pools.tsx:42
 #: apps/web/src/desktop/credit/route-details.tsx:89
@@ -8522,8 +8553,8 @@ msgstr "Vivero"
 #: apps/web/src/desktop/pools/pool-swap-column.tsx:124
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:243
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:392
-#: apps/web/src/desktop/shell/command-palette.tsx:85
-#: apps/web/src/desktop/wallet/send-recipient-field.tsx:187
+#: apps/web/src/desktop/shell/command-palette.tsx:86
+#: apps/web/src/desktop/wallet/send-recipient-field.tsx:181
 #: apps/web/src/features/home/ui/activity-page.tsx:453
 #: apps/web/src/features/home/ui/marketplace-page.tsx:443
 #: apps/web/src/features/key-rotation/ui/rotation-labels.ts:11
@@ -8534,7 +8565,7 @@ msgstr "Vivero"
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:697
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:236
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:382
-#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:63
+#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:65
 #: apps/web/src/features/wants/ui/want-detail-page.tsx:26
 msgid "Pool"
 msgstr "Fondo"
@@ -9115,7 +9146,8 @@ msgstr "Archivo adjunto privado"
 msgid "Private key"
 msgstr "Clave privada"
 
-#: apps/web/src/components/profile/resource-profile-button.tsx:32
+#: apps/web/src/components/profile/resource-profile-button.tsx:42
+#: apps/web/src/components/vouchers/voucher-holders.tsx:295
 msgid "Profile"
 msgstr "Perfil"
 
@@ -9225,11 +9257,6 @@ msgstr "La tarjeta de inicio de sesión está protegida. Mantenga la contraseña
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:300
 msgid "Protocol fee"
 msgstr "Comisión del protocolo"
-
-#. js-lingui-explicit-id
-#: apps/web/src/lib/validation-i18n.ts:58
-msgid "Provide an email or phone number"
-msgstr "Proporcione un correo electrónico o número de teléfono"
 
 #: apps/web/src/components/profile/public-profile-fields.tsx:39
 #: apps/web/src/components/profile/public-profile-fields.tsx:41
@@ -9528,11 +9555,16 @@ msgstr "Destinatario"
 #~ msgid "Recipient ENS, phone or address"
 #~ msgstr "ENS, teléfono o dirección del destinatario"
 
+#: apps/web/src/desktop/wallet/send-desk.tsx:205
+#: apps/web/src/features/wallet/ui/send-recipient-page.tsx:144
+msgid "Recipient username, pool name or address"
+msgstr "Nombre de usuario del destinatario, nombre del fondo o dirección"
+
 #: apps/web/src/desktop/wallet/send-desk.tsx:203
 #: apps/web/src/features/wallet/ui/send-recipient-page.tsx:144
-msgid "Recipient username, pool name, phone or address"
-msgstr "Nombre de usuario, nombre del fondo, teléfono o dirección del "
-"destinatario"
+#~ msgid "Recipient username, pool name, phone or address"
+#~ msgstr "Nombre de usuario, nombre del fondo, teléfono o dirección del "
+#~ "destinatario"
 
 #: apps/web/src/features/onboarding/ui/onboarding-method-step.tsx:92
 #~ msgid "Recommended"
@@ -10111,14 +10143,15 @@ msgstr "Retiro"
 #: apps/web/src/components/regions/pool-edit-draft.tsx:47
 #: apps/web/src/components/regions/pool-listing-preview.tsx:78
 #: apps/web/src/components/regions/pool-listing-review.tsx:66
-#: apps/web/src/components/regions/resource-listing-panel.tsx:381
+#: apps/web/src/components/regions/resource-listing-panel.tsx:385
 #: apps/web/src/components/regions/resource-listing-route.tsx:76
 #: apps/web/src/components/resource-usage.tsx:134
 #: apps/web/src/components/retirement/my-retirement-requests.tsx:29
 #: apps/web/src/components/retirement/retirement-control.tsx:80
 #: apps/web/src/components/retirement/retirement-request-form.tsx:60
 #: apps/web/src/components/ui/unit-of-account-combobox.tsx:61
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:242
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:272
+#: apps/web/src/components/vouchers/voucher-holders.tsx:336
 #: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:268
 #: apps/web/src/components/vouchers/voucher-sheet.tsx:128
 #: apps/web/src/components/vouchers/voucher-summary.tsx:157
@@ -10127,7 +10160,7 @@ msgstr "Retiro"
 #: apps/web/src/components/wants/want-detail.tsx:301
 #: apps/web/src/components/wants/want-sheet.tsx:83
 #: apps/web/src/desktop/auth/auth-gate-desk.tsx:103
-#: apps/web/src/desktop/catalogs/catalog-create-desk.tsx:57
+#: apps/web/src/desktop/catalogs/catalog-create-desk.tsx:58
 #: apps/web/src/desktop/catalogs/catalog-desk.tsx:72
 #: apps/web/src/desktop/catalogs/catalog-desk.tsx:159
 #: apps/web/src/desktop/catalogs/catalog-desk.tsx:225
@@ -10139,7 +10172,7 @@ msgstr "Retiro"
 #: apps/web/src/desktop/market/market-map-desk.tsx:250
 #: apps/web/src/desktop/market/market-notices.tsx:114
 #: apps/web/src/desktop/market/market-notices.tsx:169
-#: apps/web/src/desktop/market/place-panel.tsx:142
+#: apps/web/src/desktop/market/place-panel.tsx:143
 #: apps/web/src/desktop/messaging/new-message-dialog.tsx:213
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:61
 #: apps/web/src/desktop/pools/create/place-step-desk.tsx:99
@@ -10159,18 +10192,18 @@ msgstr "Retiro"
 #: apps/web/src/desktop/posts/post-desk.tsx:86
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:105
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:573
-#: apps/web/src/desktop/shell/command-palette.tsx:407
+#: apps/web/src/desktop/shell/command-palette.tsx:408
 #: apps/web/src/desktop/vouchers/create-voucher-desk.tsx:147
 #: apps/web/src/desktop/vouchers/create/details-step.tsx:304
 #: apps/web/src/desktop/vouchers/create/place-step.tsx:128
 #: apps/web/src/desktop/vouchers/detail/voucher-catalog-button.tsx:29
 #: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:287
 #: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:738
-#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:123
+#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:133
 #: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:101
 #: apps/web/src/desktop/vouchers/detail/voucher-section-bits.tsx:70
 #: apps/web/src/desktop/vouchers/detail/voucher-wants.tsx:36
-#: apps/web/src/desktop/vouchers/voucher-desk.tsx:141
+#: apps/web/src/desktop/vouchers/voucher-desk.tsx:146
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:56
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:130
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:339
@@ -10179,7 +10212,7 @@ msgstr "Retiro"
 #: apps/web/src/desktop/wants/want-place-desk.tsx:83
 #: apps/web/src/desktop/wants/want-place-desk.tsx:249
 #: apps/web/src/desktop/wants/want-place-desk.tsx:403
-#: apps/web/src/features/catalogs/ui/catalog-create-page.tsx:42
+#: apps/web/src/features/catalogs/ui/catalog-create-page.tsx:43
 #: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:62
 #: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:138
 #: apps/web/src/features/catalogs/ui/catalog-member-picker.tsx:76
@@ -10193,7 +10226,7 @@ msgstr "Retiro"
 #: apps/web/src/features/home/ui/market-map.tsx:1353
 #: apps/web/src/features/home/ui/marketplace-page.tsx:175
 #: apps/web/src/features/home/ui/marketplace-page.tsx:236
-#: apps/web/src/features/home/ui/report-page.tsx:65
+#: apps/web/src/features/home/ui/report-page.tsx:68
 #: apps/web/src/features/home/ui/wallet-page.tsx:161
 #: apps/web/src/features/pools/ui/create-pool-flow.tsx:465
 #: apps/web/src/features/pools/ui/pool-detail-page.tsx:521
@@ -10217,7 +10250,7 @@ msgstr "Retiro"
 #: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:506
 #: apps/web/src/features/wallet/ui/send-receipt-page.tsx:347
 #: apps/web/src/features/wallet/ui/send-receipt-page.tsx:401
-#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:159
+#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:164
 #: apps/web/src/features/wants/ui/want-detail-page.tsx:49
 #: apps/web/src/features/wants/ui/want-form-page.tsx:38
 #: apps/web/src/features/wants/ui/wants-page.tsx:121
@@ -11161,8 +11194,8 @@ msgstr "Se muestra a cualquier persona que use este fondo"
 #: apps/web/src/desktop/market/market-notices.tsx:76
 #: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:269
 #: apps/web/src/routes/__root.tsx:377
-msgid "Sign in"
-msgstr "Iniciar sesión"
+#~ msgid "Sign in"
+#~ msgstr "Iniciar sesión"
 
 #: apps/web/src/components/reviews/voucher-reviews-panel.tsx:129
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:81
@@ -11259,16 +11292,27 @@ msgid "Sign in with your sign-in card or passkey to replace it."
 msgstr "Inicie sesión con su tarjeta de inicio de sesión o su clave de acceso "
 "para reemplazarla."
 
-#: apps/web/src/desktop/account/settings-desk.tsx:162
+#: apps/web/src/components/creditable-browse-control.tsx:56
+#: apps/web/src/components/market-bar.tsx:140
+#: apps/web/src/desktop/auth/sign-in-action.tsx:21
+#: apps/web/src/desktop/market/market-notices.tsx:76
+#: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:278
+#: apps/web/src/routes/__root.tsx:378
+msgid "Sign In/Up"
+msgstr "Entrar/Registrarse"
+
+#: apps/web/src/components/app-menu.tsx:134
+#: apps/web/src/components/auth/sign-out-sheet.tsx:33
 #: apps/web/src/desktop/account/settings-desk.tsx:170
-#: apps/web/src/desktop/account/settings-desk.tsx:199
-#: apps/web/src/features/home/ui/settings-page.tsx:145
-#: apps/web/src/features/home/ui/settings-page.tsx:164
+#: apps/web/src/desktop/account/settings-desk.tsx:178
+#: apps/web/src/desktop/account/sign-out-dialog.tsx:43
+#: apps/web/src/desktop/shell/sidebar.tsx:422
+#: apps/web/src/features/home/ui/settings-page.tsx:156
 msgid "Sign out"
 msgstr "Cerrar sesión"
 
-#: apps/web/src/desktop/account/settings-desk.tsx:182
-#: apps/web/src/features/home/ui/settings-page.tsx:151
+#: apps/web/src/components/auth/sign-out-sheet.tsx:20
+#: apps/web/src/desktop/account/sign-out-dialog.tsx:26
 msgid "Sign out?"
 msgstr "¿Cerrar sesión?"
 
@@ -11922,11 +11966,6 @@ msgstr "Pruebe primero con un importe pequeño."
 msgid "That didn't work. Try again."
 msgstr "No funcionó. Inténtelo de nuevo."
 
-#. js-lingui-explicit-id
-#: apps/web/src/lib/validation-i18n.ts:43
-msgid "That email is already linked to an account"
-msgstr "Esa dirección de correo electrónico ya está vinculada a una cuenta"
-
 #: apps/web/src/components/ui/image-upload-field.tsx:90
 #: apps/web/src/components/ui/use-avatar-picker.ts:43
 #: apps/web/src/desktop/vouchers/create/desk-logo-field.tsx:76
@@ -11941,11 +11980,6 @@ msgstr "Ese enlace ya se ha añadido."
 #: apps/web/src/lib/recipient-error-i18n.ts:16
 msgid "That name or symbol is already taken"
 msgstr "Ese nombre o símbolo ya está en uso"
-
-#. js-lingui-explicit-id
-#: apps/web/src/lib/validation-i18n.ts:48
-msgid "That phone number is already linked to an account"
-msgstr "Ese número de teléfono ya está vinculado a una cuenta"
 
 #. js-lingui-explicit-id
 #: apps/web/src/lib/validation-i18n.ts:188
@@ -13320,6 +13354,13 @@ msgstr "Nombre de usuario copiado"
 msgid "Username must contain 1–80 characters"
 msgstr "El nombre de usuario debe contener entre 1 y 80 caracteres"
 
+#: apps/web/src/components/messaging/new-message-sheet.tsx:182
+#: apps/web/src/components/messaging/new-message-sheet.tsx:193
+#: apps/web/src/desktop/messaging/new-message-dialog.tsx:189
+#: apps/web/src/desktop/messaging/new-message-dialog.tsx:190
+msgid "Username or address"
+msgstr "Nombre de usuario o dirección"
+
 #: apps/web/src/components/messaging/new-message-sheet.tsx:98
 #: apps/web/src/components/messaging/new-message-sheet.tsx:109
 #: apps/web/src/desktop/messaging/new-message-dialog.tsx:114
@@ -13335,8 +13376,8 @@ msgstr "Nombre de usuario actualizado"
 #: apps/web/src/components/messaging/new-message-sheet.tsx:193
 #: apps/web/src/desktop/messaging/new-message-dialog.tsx:189
 #: apps/web/src/desktop/messaging/new-message-dialog.tsx:190
-msgid "Username, address, or phone number"
-msgstr "Nombre de usuario, dirección o número de teléfono"
+#~ msgid "Username, address, or phone number"
+#~ msgstr "Nombre de usuario, dirección o número de teléfono"
 
 #: apps/web/src/desktop/pools/create/pool-step-desk.tsx:239
 #: apps/web/src/features/pools/ui/create-pool-flow.tsx:257
@@ -13387,26 +13428,28 @@ msgstr "vía {bridges}"
 msgid "Vibration"
 msgstr "Vibración"
 
-#: apps/web/src/desktop/account/settings-desk.tsx:468
+#: apps/web/src/components/vouchers/voucher-holders.tsx:273
+#: apps/web/src/desktop/account/settings-desk.tsx:449
 #: apps/web/src/desktop/market/market-toolbar.tsx:104
 #: apps/web/src/desktop/posts/my-posts-desk.tsx:55
 #: apps/web/src/features/posts/ui/my-posts-page.tsx:111
 msgid "View"
 msgstr "Ver"
 
+#: apps/web/src/components/vouchers/voucher-holders.tsx:185
 #: apps/web/src/desktop/pools/detail/pool-posts.tsx:113
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:417
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:420
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:472
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:475
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:532
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:535
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:432
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:435
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:487
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:490
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:547
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:550
 #: apps/web/src/features/home/ui/wallet-page.tsx:124
 #: apps/web/src/features/home/ui/wallet-page.tsx:172
 #: apps/web/src/features/home/ui/wallet-page.tsx:185
 #: apps/web/src/features/home/ui/wallet-page.tsx:227
 #: apps/web/src/features/home/ui/wallet-page.tsx:240
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:449
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:477
 msgid "View all"
 msgstr "Ver todo"
 
@@ -14273,8 +14316,8 @@ msgstr "Usted gastó"
 #~ msgstr "Necesitará su tarjeta de papel o su clave de acceso para volver a "
 #~ "iniciar sesión."
 
-#: apps/web/src/desktop/account/settings-desk.tsx:185
-#: apps/web/src/features/home/ui/settings-page.tsx:173
+#: apps/web/src/components/auth/sign-out-sheet.tsx:42
+#: apps/web/src/desktop/account/sign-out-dialog.tsx:29
 msgid "You’ll need your sign-in card or passkey to sign back in."
 msgstr "Necesitará su tarjeta de inicio de sesión o su clave de acceso para "
 "volver a iniciar sesión."

@@ -1,7 +1,16 @@
+import { useAuthStatus } from "#/features/auth/hooks/use-auth-status";
+import { SignOutSheet } from "#/components/auth/sign-out-sheet";
+import { useSignOut } from "#/features/home/hooks/use-sign-out";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { RiExternalLinkLine, RiFileTextLine, RiInformationLine, RiMenuLine } from "react-icons/ri";
+import {
+  RiExternalLinkLine,
+  RiFileTextLine,
+  RiInformationLine,
+  RiMenuLine,
+  RiLogoutBoxRLine,
+} from "react-icons/ri";
 
 import { LanguageSelector } from "#/components/language-selector";
 import { ThemeToggle } from "#/components/theme-selector";
@@ -25,6 +34,8 @@ const actionClassName =
 export function AppMenu({ className }: { className?: string }) {
   const { t } = useLingui();
   const [open, setOpen] = useState(false);
+  const auth = useAuthStatus();
+  const [confirming, setConfirming] = useState(false);
   const HelpdeskIcon = ACTIVITY_SECTION_ICONS.helpdesk;
 
   function close() {
@@ -110,11 +121,32 @@ export function AppMenu({ className }: { className?: string }) {
             <Trans>Helpdesk</Trans>
           </Link>
 
+          {auth.isAuthenticated && auth.address ? (
+            <button
+              type="button"
+              className={actionClassName}
+              onClick={() => {
+                close();
+                setConfirming(true);
+              }}
+            >
+              <RiLogoutBoxRLine className="size-5 shrink-0" aria-hidden="true" />
+              <Trans>Sign out</Trans>
+            </button>
+          ) : null}
           <PopoverClose className="sr-only">
             <Trans>Close menu</Trans>
           </PopoverClose>
         </PopoverContent>
       </PopoverRoot>
+      {auth.isAuthenticated && auth.address && confirming ? (
+        <MenuSignOut owner={auth.address.toLowerCase()} close={() => setConfirming(false)} />
+      ) : null}
     </div>
   );
+}
+
+function MenuSignOut({ owner, close }: { owner: string; close: () => void }) {
+  const { signOut } = useSignOut(owner);
+  return <SignOutSheet open setOpen={close} onSignOut={signOut} />;
 }

@@ -9,6 +9,9 @@ import type { CatalogFilterControls } from "#/lib/navigation/use-catalog-filter"
 import { CATALOG_FILTER_PREFERENCE_NAMES } from "#/lib/navigation/catalog-filter-preference-storage";
 import { ownerScopedKey } from "#/lib/storage/owner-tier-key";
 
+vi.mock("#/features/auth/hooks/use-auth-status", () => ({
+  useAuthStatus: () => ({ isAuthenticated: true }),
+}));
 vi.mock("#/features/auth/hooks/use-storage-owner", () => ({
   useStorageOwner: () => "0xabc0000000000000000000000000000000000123",
 }));

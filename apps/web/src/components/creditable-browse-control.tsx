@@ -53,7 +53,7 @@ export function CreditableBrowseControl({
         </p>
         <Button asChild tap className="w-full">
           <Link to="/onboarding" search={{ step: "welcome" }}>
-            <Trans>Sign in</Trans>
+            <Trans>Sign In/Up</Trans>
           </Link>
         </Button>
       </div>

@@ -1,3 +1,4 @@
+import { isContactQuery } from "@clc/core/lib/contact";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import {
@@ -7,7 +8,8 @@ import {
 
 import { recipientsClient } from "#/lib/api/recipients";
 
-export function useRecipientSearch(query: string | null, allowPools: boolean) {
+export function useRecipientSearch(input: string | null, allowPools: boolean) {
+  const query = input && isContactQuery(input) ? null : input;
   const [debounced, setDebounced] = useState(query);
   useEffect(() => {
     const timer = setTimeout(() => setDebounced(query), 250);
@@ -23,8 +25,8 @@ export function useRecipientSearch(query: string | null, allowPools: boolean) {
   });
   return {
     ...results,
-    data: debounced === query ? results.data : undefined,
-    error: debounced === query ? results.error : null,
+    data: query && debounced === query ? results.data : undefined,
+    error: query && debounced === query ? results.error : null,
     isDebouncing: debounced !== query,
   };
 }

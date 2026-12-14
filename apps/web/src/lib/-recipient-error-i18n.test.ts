@@ -8,8 +8,8 @@ import { translateValidationError } from "./validation-i18n";
 
 const messages = [
   msg`Username`,
-  msg`Enter a username, pool name, phone number or address.`,
-  msg`Recipient username, pool name, phone or address`,
+  msg`Enter a username, pool name or address.`,
+  msg`Recipient username, pool name or address`,
   msg`Matching recipients`,
   msg`Searching recipients…`,
   msg`No matching recipients.`,

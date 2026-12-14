@@ -32,7 +32,7 @@ describe("CreditableBrowseControl", () => {
       />,
     );
     expect(screen.getByText(/Sign in to browse results/)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Sign in" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Sign In/Up" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Credit/ })).toBeNull();
   });
 

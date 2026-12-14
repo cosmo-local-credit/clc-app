@@ -679,7 +679,7 @@ describe("UserDetailPage photo", () => {
 
     // Untouched: an operator fixing a phone number must not send avatar keys at
     // all, because omitted is the only thing that means "leave it alone".
-    fireEvent.change(screen.getByRole("textbox", { name: "Phone number" }), {
+    fireEvent.change(screen.getByRole("textbox", { name: "Phone number (optional)" }), {
       target: { value: "+254700000111" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));

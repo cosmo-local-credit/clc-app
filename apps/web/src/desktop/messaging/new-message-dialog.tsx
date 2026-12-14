@@ -186,8 +186,8 @@ export function NewMessageDialog({
                       autoCorrect="off"
                       autoComplete="off"
                       spellCheck={false}
-                      aria-label={t`Username, address, or phone number`}
-                      placeholder={t`Username, address, or phone number`}
+                      aria-label={t`Username or address`}
+                      placeholder={t`Username or address`}
                       className="ps-8"
                       onChange={(event) => flow.setQuery(event.target.value)}
                     />

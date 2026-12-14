@@ -1,3 +1,4 @@
+import { isSessionExpired } from "@clc/api/features/auth/session-clock";
 import type { Chain, SignableMessage, TypedData, TypedDataDefinition } from "viem";
 import { createWalletClient } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
@@ -11,6 +12,11 @@ const ADDRESS_KEY = "clc_pk_address";
 const PRIVATE_KEY_STORE = "clc_pk_raw";
 
 export function getStoredKey(): `0x${string}` | null {
+  // A suspended tab can resume before its session timer gets to clear storage.
+  return isSessionExpired("web") ? null : readPrivateKey();
+}
+
+function readPrivateKey(): `0x${string}` | null {
   const raw = localStorage.getItem(PRIVATE_KEY_STORE);
   if (!raw) return null;
   try {
@@ -57,8 +63,10 @@ export function privateKeyConnector() {
         accounts: readonly `0x${string}`[];
         chainId: number;
       }> {
-        void parameters;
-        const key = getStoredKey();
+        // An explicit sign-in stores the new card and connects before the
+        // session query replaces the previous sign-out marker. Only expose
+        // the address here. Reconnecting and signing require a live deadline.
+        const key = parameters?.isReconnecting ? getStoredKey() : readPrivateKey();
         if (!key) throw new Error("No private key stored. Store one first via storePrivateKey().");
         const account = privateKeyToAccount(key);
         const chainId = config.chains[0]?.id ?? CHAIN_ID;
@@ -104,6 +112,7 @@ export function privateKeyConnector() {
             method: string;
             params?: readonly unknown[];
           }): Promise<unknown> {
+            if (getStoredKey() !== key) throw new Error("Wallet disconnected");
             switch (method) {
               case "eth_accounts":
               case "eth_requestAccounts":

@@ -1,3 +1,4 @@
+import { sessionEnded } from "@clc/api/features/auth/session-clock";
 import { useQuery } from "@tanstack/react-query";
 import { useConnection } from "wagmi";
 
@@ -39,7 +40,10 @@ export function useAuthStatus(): AuthStatus {
   const { address, chainId, connector, status } = useConnection();
   const sessionQuery = useQuery({
     queryKey: authSessionQueryKeyForAddress(address),
-    queryFn: ({ signal }) => authClient.getSession(signal),
+    queryFn: async ({ signal }) => {
+      const result = await authClient.getSession(signal);
+      return result && sessionEnded("web", result) ? null : result;
+    },
     enabled: reconnectAttempted && !!address,
     ...transientBackendReadQueryPolicy,
   });

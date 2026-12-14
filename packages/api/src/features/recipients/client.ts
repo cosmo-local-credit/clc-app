@@ -1,3 +1,4 @@
+import { isContactQuery } from "@clc/core/lib/contact";
 import type { HttpClient } from "../../client/http-client";
 
 export type RecipientIdentity = {
@@ -18,6 +19,7 @@ export function recipientLabel(recipient: RecipientIdentity): string {
 export function createRecipientsClient(http: HttpClient) {
   return {
     async search(query: string, kind?: "user" | "pool", signal?: AbortSignal) {
+      if (isContactQuery(query)) return [];
       const params = new URLSearchParams({ q: query });
       if (kind) params.set("kind", kind);
       const result = await http.request<unknown>(`/api/v2/recipients?${params}`, {
@@ -31,6 +33,7 @@ export function createRecipientsClient(http: HttpClient) {
       return result.recipients.filter(isRecipientIdentity).map(minimizeRecipientIdentity);
     },
     async resolve(name: string, signal?: AbortSignal) {
+      if (isContactQuery(name)) throw new Error("Invalid recipient");
       const result = await http.request<unknown>(
         `/api/v2/recipients/resolve?${new URLSearchParams({ name })}`,
         { method: "GET", signal, cache: "no-store" },

@@ -242,43 +242,19 @@ describe("SendRecipientPage", () => {
     );
   });
 
-  it.each(["0711 777 734", "+387 (61) 123-456"])(
-    "selects a Core phone match for %s before continuing",
-    async (phone) => {
-      const fetcher = mockFetch({
-        ok: true,
-        result: {
-          recipients: [
-            { kind: "user", name: "Amina", alias: "amina", address: AMINA, chainId: CHAIN_ID },
-          ],
-        },
-      });
+  it.each(["0711 777 734", "+387 (61) 123-456", "alice@example.org"])(
+    "keeps contact input %s out of recipient searches",
+    async (value) => {
+      const fetcher = mockFetch({ ok: true, result: { recipients: [] } });
       renderWithQueryClient(<SendRecipientPage token="0xtoken" />);
-      const input = screen.getByRole("textbox", { name: /recipient username/i });
-      fireEvent.change(input, { target: { value: phone } });
-
-      const match = await screen.findByRole("button", { name: /amina/ });
+      fireEvent.change(screen.getByRole("textbox", { name: /recipient username/i }), {
+        target: { value },
+      });
+      await act(() => new Promise((resolve) => setTimeout(resolve, 350)));
       expect(screen.getByRole("button", { name: /continue/i }).hasAttribute("disabled")).toBe(true);
-      const recipientCalls = fetcher.mock.calls.filter(([url]) =>
-        String(url).includes("/recipients?"),
-      );
-      expect(recipientCalls).toHaveLength(1);
-      const url = new URL(String(recipientCalls[0]?.[0]));
-      expect(url.pathname).toBe("/api/v2/recipients");
-      // Core normalizes phone punctuation; the client preserves the entered query.
-      expect(url.searchParams.get("q")).toBe(phone);
-
-      fireEvent.click(match);
-      fireEvent.click(screen.getByRole("button", { name: /continue/i }));
-      await waitFor(() =>
-        expect(navigate).toHaveBeenCalledWith({
-          to: "/wallet/send/amount",
-          search: { token: "0xtoken", recipient: AMINA, recipientLabel: "amina" },
-        }),
-      );
-      expect(readAddressBookRecipients(OWNER)).toEqual([
-        expect.objectContaining({ address: AMINA, label: "amina", source: "phone" }),
-      ]);
+      expect(
+        fetcher.mock.calls.filter(([url]) => String(url).includes("/recipients")),
+      ).toHaveLength(0);
     },
   );
 
@@ -311,7 +287,7 @@ describe("SendRecipientPage", () => {
     });
     renderWithQueryClient(<SendRecipientPage />);
     const input = screen.getByRole("textbox", {
-      name: /recipient username, pool name, phone or address/i,
+      name: /recipient username, pool name or address/i,
     });
 
     fireEvent.change(input, {
@@ -338,7 +314,7 @@ describe("SendRecipientPage", () => {
     expect(
       (
         screen.getByRole("textbox", {
-          name: /recipient username, pool name, phone or address/i,
+          name: /recipient username, pool name or address/i,
         }) as HTMLInputElement
       ).value,
     ).toBe("0xa316408425cF17F1827483dee621c6C3A9B5fad4");
@@ -354,7 +330,7 @@ describe("SendRecipientPage", () => {
       renderWithQueryClient(<SendRecipientPage token="0xtoken" />);
 
       await screen.findByRole("textbox", {
-        name: /recipient username, pool name, phone or address/i,
+        name: /recipient username, pool name or address/i,
       });
       expect(screen.queryByText("Loading activity…")).toBeNull();
       expect(screen.queryByRole("region", { name: "Recent recipients" })).toBeNull();

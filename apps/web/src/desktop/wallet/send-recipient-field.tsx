@@ -9,12 +9,7 @@ import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { RecipientIdentityText } from "#/components/wallet/recipient-identity-label";
 import type { ResolvedRecipientAddress } from "#/components/wallet/recipient-address-input";
-import {
-  acceptScannedRecipient,
-  isAddress,
-  isPhone,
-  normalizePhone,
-} from "#/components/wallet/recipient-validation";
+import { acceptScannedRecipient, isAddress } from "#/components/wallet/recipient-validation";
 import {
   useRecipientSearch,
   useReverseRecipientResolution,
@@ -23,7 +18,7 @@ import { CHAIN_ID } from "#/lib/chain";
 
 /**
  * The Send panel's To field: the phone's `RecipientAddressInput` resolution
- * (exact address, username, phone, pool name, QR scan) in the desktop shape —
+ * (exact address, username, pool name, QR scan) in the desktop shape —
  * search icon leading, scan trailing inside the one 36px field.
  */
 export function SendRecipientField({
@@ -53,7 +48,6 @@ export function SendRecipientField({
   const latestInputChange = useRef<string | undefined>(undefined);
   const recipientChange = useRef(onRecipientChange);
   const trimmedQuery = value.trim();
-  const normalizedPhone = isPhone(value) ? normalizePhone(value) : null;
   const directAddress = isAddress(trimmedQuery) ? (trimmedQuery as `0x${string}`) : null;
   const reverseResolution = useReverseRecipientResolution(directAddress);
   const searchTerm = !directAddress && trimmedQuery !== "" ? trimmedQuery : null;
@@ -69,7 +63,7 @@ export function SendRecipientField({
       ? {
           name: recipientLabel(currentSelection),
           address: currentSelection.address,
-          source: normalizedPhone ? "phone" : "alias",
+          source: "alias",
         }
       : null;
   const matches =

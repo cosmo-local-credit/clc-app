@@ -59,6 +59,9 @@ vi.mock("#/features/wallet/hooks/use-activity-unseen", () => ({
   useActivityVisit: () => () => false,
 }));
 
+vi.mock("#/features/auth/hooks/use-auth-status", () => ({
+  useAuthStatus: () => ({ isAuthenticated: true }),
+}));
 vi.mock("#/features/auth/hooks/use-storage-owner", () => ({
   useStorageOwner: () => ADDRESS.toLowerCase(),
 }));

@@ -101,7 +101,7 @@ describe("VoucherActionCells for a visitor", () => {
 
   it("offers a visible Sign in link that returns to this page", async () => {
     await renderCells();
-    const signIn = screen.getByRole("link", { name: "Sign in" });
+    const signIn = screen.getByRole("link", { name: "Sign In/Up" });
     expect(signIn.getAttribute("href")).toContain("/onboarding");
     expect(signIn.getAttribute("href")).toContain("signin");
   });
@@ -146,7 +146,7 @@ describe("VoucherActionCells for a signed-in viewer", () => {
     expect(
       screen.getByRole("button", { name: "Directions" }).getAttribute("aria-disabled"),
     ).toBeNull();
-    expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Sign In/Up" })).toBeNull();
   });
 
   it("tells a balance still loading, or failed, from an empty one", async () => {
@@ -188,6 +188,6 @@ describe("VoucherActionCells while the session is checked", () => {
     expect(description(screen.getByRole("button", { name: "Send" }))).toBe(
       "Checking your session…",
     );
-    expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Sign In/Up" })).toBeNull();
   });
 });

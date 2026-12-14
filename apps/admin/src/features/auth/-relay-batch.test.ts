@@ -188,6 +188,10 @@ describe("useOperatorKeyStore", () => {
     // a fresh tab. Put the saved value back after blanking the live store so the
     // assertion exercises storage rather than the current in-memory object.
     useOperatorKeyStore.setState({ key: null });
+    window.localStorage.setItem(
+      "clc.session.admin",
+      JSON.stringify({ id: "active", expires: Date.now() + 7200000 }),
+    );
     window.localStorage.setItem(OPERATOR_KEY_STORAGE_KEY, persisted!);
     await useOperatorKeyStore.persist.rehydrate();
 
@@ -196,6 +200,17 @@ describe("useOperatorKeyStore", () => {
       address: privateKeyToAccount(PRIVATE_KEY).address,
       privateKey: PRIVATE_KEY,
     });
+  });
+
+  it("discards a persisted signing key after session expiry", async () => {
+    useOperatorKeyStore.getState().adoptPrivateKey(PRIVATE_KEY);
+    window.localStorage.setItem(
+      "clc.session.admin",
+      JSON.stringify({ id: "expired", expires: Date.now() - 1 }),
+    );
+    await useOperatorKeyStore.persist.rehydrate();
+    expect(useOperatorKeyStore.getState().key).toBeNull();
+    expect(window.localStorage.getItem(OPERATOR_KEY_STORAGE_KEY)).not.toContain(PRIVATE_KEY);
   });
 
   it("does not persist the passkey signing record", () => {

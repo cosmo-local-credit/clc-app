@@ -27,42 +27,28 @@ const preferredCurrencySchema = z
 
 const bioSchema = z.string().trim().max(500, { message: "Bio must be 500 characters or fewer" });
 
-function requireEmailOrPhone(data: { email: string; phone: string }, ctx: z.RefinementCtx) {
-  if (!data.email && !data.phone) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: "Provide an email or phone number",
-      path: ["email"],
-    });
-  }
-}
-
-export const profileSchema = z
-  .object({
-    name: nameSchema,
-    username: usernameSchema.optional(),
-    email: optionalEmailSchema,
-    phone: optionalPhoneSchema,
-    location: locationSchema,
-    preferredCurrency: preferredCurrencySchema,
-    bio: bioSchema,
-    website: optionalWebsiteSchema,
-  })
-  .superRefine(requireEmailOrPhone);
+export const profileSchema = z.object({
+  name: nameSchema,
+  username: usernameSchema.optional(),
+  email: optionalEmailSchema,
+  phone: optionalPhoneSchema,
+  location: locationSchema,
+  preferredCurrency: preferredCurrencySchema,
+  bio: bioSchema,
+  website: optionalWebsiteSchema,
+});
 
 export type ProfileInput = z.infer<typeof profileSchema>;
 
-export const profileEditSchema = z
-  .object({
-    publicProfile: profileVisibilitySchema.optional(),
-    name: nameSchema,
-    email: optionalEmailSchema,
-    phone: optionalPhoneSchema,
-    location: locationSchema.optional(),
-    preferredCurrency: preferredCurrencySchema,
-    bio: bioSchema,
-    website: optionalWebsiteSchema,
-  })
-  .superRefine(requireEmailOrPhone);
+export const profileEditSchema = z.object({
+  publicProfile: profileVisibilitySchema.optional(),
+  name: nameSchema,
+  email: optionalEmailSchema,
+  phone: optionalPhoneSchema,
+  location: locationSchema.optional(),
+  preferredCurrency: preferredCurrencySchema,
+  bio: bioSchema,
+  website: optionalWebsiteSchema,
+});
 
 export type ProfileEditInput = z.infer<typeof profileEditSchema>;

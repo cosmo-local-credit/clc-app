@@ -56,7 +56,7 @@ export function privateKeySigner(privateKey: `0x${string}`): SiweSigner {
  * Fetches a nonce and returns the signed message.
  *
  * Separate from `signInWithSiwe` because signup needs the same signed message
- * alongside a name and email, and re-signing would consume a second nonce.
+ * alongside a name and optional email, and re-signing would consume a second nonce.
  */
 export async function signSiweMessage(
   auth: AuthClient,
@@ -84,8 +84,7 @@ export async function signSiweMessage(
  * placeholders, so any key signs in; the holder fills in their profile later.
  *
  * Throws `BackendApiError`: 403 when the account is PENDING or REJECTED, 400 when
- * the signature or nonce is rejected, 409 (E17) when another account holds the
- * new address's placeholder email.
+ * the signature or nonce is rejected.
  */
 export async function signInWithSiwe(
   auth: AuthClient,

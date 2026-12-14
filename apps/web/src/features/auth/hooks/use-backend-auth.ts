@@ -1,5 +1,4 @@
 import type { ProfileInput } from "@clc/core/features/signup/logic";
-import { placeholderSignupEmail } from "@clc/core/features/wallet/paper-wallet";
 import { useLingui } from "@lingui/react/macro";
 import { useMutation } from "@tanstack/react-query";
 import { signMessage } from "wagmi/actions";
@@ -80,12 +79,12 @@ export function useBackendSignup() {
       const signer = privateKeySigner(privateKey);
       const signed = await signSiweMessage(authClient, signer, siweRequest("Sign up for CLC App"));
 
-      const email = profile.email.trim() || placeholderSignupEmail(signer.address);
+      const email = profile.email.trim();
 
       const result = await authClient.signupWithSiwe({
         ...signed,
         name: profile.name,
-        email,
+        ...(email && { email }),
       });
 
       // signupWithSiwe only persists name + email (and sets the session cookie).

@@ -119,7 +119,7 @@ describe("useBackendSignup", () => {
     expect(payload.message).toContain("testNonce1234");
   });
 
-  it("uses pending+address@clc.local email fallback when email is blank", async () => {
+  it("omits a blank email without inventing a contact", async () => {
     const { result } = renderHook(() => useBackendSignup(), {
       wrapper: createWrapper(),
     });
@@ -135,7 +135,7 @@ describe("useBackendSignup", () => {
       avatarFile: PHOTO,
     });
     const payload = mockSignupWithSiwe.mock.calls[0]?.[0] as { email: string };
-    expect(payload.email).toMatch(/^pending\+[a-f0-9]+@clc\.local$/);
+    expect(payload.email).toBeUndefined();
   });
 
   it("uses the provided email when it is non-blank", async () => {

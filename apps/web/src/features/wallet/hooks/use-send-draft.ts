@@ -14,7 +14,7 @@ import { useViewDraft, type ViewDraft } from "#/lib/view-drafts";
  * the live balance instead of a snapshot of it.
  */
 export type SendDraft = {
-  /** What is in the recipient field: a name, a phone, or an address. */
+  /** What is in the recipient field: a name or an address. */
   query: string;
   /** Who that resolved to or was picked as, when it did. */
   recipient?: ResolvedRecipientAddress;

@@ -86,17 +86,8 @@ describe("profileSchema", () => {
     ).toBe(false);
   });
 
-  it("rejects when both email and phone are empty", () => {
-    const result = profileSchema.safeParse({
-      ...VALID_BASE,
-      email: "",
-      phone: "",
-    });
-    expect(result.success).toBe(false);
-    if (!result.success) {
-      const msgs = result.error.issues.map((i) => i.message);
-      expect(msgs.some((m) => /email|phone/i.test(m))).toBe(true);
-    }
+  it("allows an account without email or phone", () => {
+    expect(profileSchema.safeParse({ ...VALID_BASE, email: "", phone: "" }).success).toBe(true);
   });
 
   it("passes when only email is provided", () => {

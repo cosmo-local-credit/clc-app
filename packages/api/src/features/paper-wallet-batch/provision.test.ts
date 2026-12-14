@@ -41,8 +41,8 @@ describe("provisionPaperWallet", () => {
     const [payload, options] = auth.signupWithSiwe.mock.calls[0] ?? [];
     expect(payload).toMatchObject({
       name: "Sign-in card",
-      email: `pending+${ADDRESS.slice(2).toLowerCase()}@clc.local`,
     });
+    expect(payload).not.toHaveProperty("email");
     expect(payload.message).toContain(ADDRESS);
     expect(options).toEqual({ detached: true });
     expect(admin.updateUserProfile).not.toHaveBeenCalled();
@@ -62,7 +62,7 @@ describe("provisionPaperWallet", () => {
     });
     expect(admin.updateUserProfile).toHaveBeenCalledWith(ADDRESS, {
       name: "Amina",
-      email: `pending+${ADDRESS.slice(2).toLowerCase()}@clc.local`,
+      email: "",
       phone: "+254712345678",
       country: "KE",
       preferredCurrency: "KES",
@@ -78,7 +78,7 @@ describe("provisionPaperWallet", () => {
     });
     expect(result).toEqual({
       address: ADDRESS,
-      profileError: "Phone number already belongs to another account",
+      profileError: "phone taken",
     });
   });
 

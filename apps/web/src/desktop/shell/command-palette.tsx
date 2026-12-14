@@ -1,3 +1,4 @@
+import { isContactQuery } from "@clc/core/lib/contact";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -62,7 +63,7 @@ export function CommandPalette() {
   const [query, setQuery] = useState("");
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const deferred = useDeferredValue(query.trim());
-  const searching = open && deferred.length >= SEARCH_MIN;
+  const searching = open && deferred.length >= SEARCH_MIN && !isContactQuery(deferred);
   const people = useQuery({
     ...recipientSearchQueryOptions(recipientsClient, deferred),
     enabled: searching,

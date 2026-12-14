@@ -382,7 +382,7 @@ function PricingCard({
 
 /**
  * The fee recipient: the typed text stays what was typed, while the form holds
- * the address it resolves to (a username, phone, pasted or scanned address).
+ * the address it resolves to (a username, pasted or scanned address).
  */
 function FeeRecipientDesk({
   value,

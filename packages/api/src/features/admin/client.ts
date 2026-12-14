@@ -1,3 +1,4 @@
+import { isContactQuery } from "@clc/core/lib/contact";
 /**
  * The administrative endpoints under /api/v2/admin.
  *
@@ -176,7 +177,7 @@ export type AdminUserParams = {
   perPage: number;
   cursor?: number;
   next?: boolean;
-  /** Matched by the backend against name, username, email, phone and address. */
+  /** Matched by the backend against name, username and address. */
   q?: string;
   /** One approval state. Omitted means every state. */
   status?: AdminUserStatus;
@@ -805,6 +806,8 @@ export function createAdminClient(http: HttpClient): AdminClient {
 
   return {
     async listUsers(params, signal) {
+      if (params.q && isContactQuery(params.q))
+        return { users: [], first: 0, last: 0, receivedCount: 0 };
       const query = new URLSearchParams(formatCursorQuery(params).replace(/^\?/, ""));
       // Only sent when there is a term: an empty `q` is a request the backend
       // would have to decide about, and there is nothing to decide.

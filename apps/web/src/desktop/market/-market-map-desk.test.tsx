@@ -610,7 +610,7 @@ describe("MarketMapDesk requested output (Get a voucher)", () => {
   it("puts a guest's Sign in over the map, not in the results toolbar", async () => {
     mocks.mapList.mockResolvedValue({ points: [], truncated: false });
     renderMap("/market?view=map");
-    const link = await screen.findByRole("link", { name: "Sign in" });
+    const link = await screen.findByRole("link", { name: "Sign In/Up" });
     expect(link.getAttribute("href")).toBe("/onboarding?step=welcome");
     expect(screen.getByRole("group", { name: "View" }).contains(link)).toBe(false);
   });
@@ -620,7 +620,7 @@ describe("MarketMapDesk requested output (Get a voucher)", () => {
     mocks.mapList.mockResolvedValue({ points: [], truncated: false });
     renderMap("/market?view=map");
     expect(await screen.findByRole("button", { name: "Filters" })).toBeTruthy();
-    expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Sign In/Up" })).toBeNull();
   });
 });
 
