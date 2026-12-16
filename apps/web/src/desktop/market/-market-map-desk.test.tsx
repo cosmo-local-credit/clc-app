@@ -10,9 +10,10 @@ import {
   RouterProvider,
   useSearch,
 } from "@tanstack/react-router";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
+import { stubIntersectionObserver } from "#/lib/-fixtures/intersection-observer";
 import { pickMarketplaceSearch } from "#/lib/navigation/marketplace-search";
 import { parseCredit } from "#/lib/navigation/pool-search";
 import { ownerScopedKey } from "#/lib/storage/owner-tier-key";
@@ -335,6 +336,87 @@ describe("MarketMapDesk retained results", () => {
     expect(await screen.findByText("Showing 1 of 7 in this area")).toBeTruthy();
     expect(screen.getByRole("button", { name: /Bakery voucher/ })).toBeTruthy();
     expect(screen.getByLabelText("Loading marketplace…")).toBeTruthy();
+  });
+});
+
+describe("MarketMapDesk thumbnails", () => {
+  it("loads only nearby images and keeps the row usable while loading or after failure", async () => {
+    const visibility = stubIntersectionObserver();
+    mocks.mapList.mockResolvedValue({ points: [], truncated: false });
+    mocks.viewport.rows = [
+      { ...viewportRow("voucher", VOUCHER, "DRV Seed"), imageUrl: "https://example.com/seed.webp" },
+      { ...viewportRow("want", "12", "Local cheese"), imageUrl: "https://example.com/cheese.webp" },
+      { ...viewportRow("catalog", "23", "Local crafts"), imageUrl: null },
+    ];
+    const router = renderMap("/market?view=map");
+    const voucher = await screen.findByRole("button", { name: /DRV Seed/ });
+    const want = screen.getByRole("button", { name: /Local cheese/ });
+    const catalog = screen.getByRole("button", { name: /Local crafts/ });
+    const initials = within(voucher).getByText("DS");
+    act(() => visibility.hide(initials));
+    expect(voucher.querySelector("img")).toBeNull();
+    act(() => visibility.reveal(initials));
+    const image = within(voucher).getByAltText("");
+    expect(image.getAttribute("src")).toBe("https://example.com/seed.webp");
+    expect(image.getAttribute("loading")).toBe("lazy");
+    expect(image.getAttribute("decoding")).toBe("async");
+    expect(image.getAttribute("fetchpriority")).toBe("low");
+    expect(within(voucher).getByText("DS")).toBeTruthy();
+    expect(want.querySelector("img")).toBeNull();
+
+    fireEvent.load(image);
+    expect(within(voucher).queryByText("DS")).toBeNull();
+    act(() => visibility.reveal(within(want).getByText("LC")));
+    fireEvent.error(within(want).getByAltText(""));
+    expect(within(want).getByText("LC")).toBeTruthy();
+    expect(want.querySelector("img")).toBeNull();
+    expect(within(catalog).getByText("LC")).toBeTruthy();
+    expect(catalog.querySelector("img")).toBeNull();
+    fireEvent.click(image);
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ voucher: VOUCHER }));
+  });
+
+  it("uses each result's own image and native lazy loading without an observer", async () => {
+    mocks.mapList.mockResolvedValue({ points: [], truncated: false });
+    const rows = [
+      viewportRow("voucher", VOUCHER, "Local voucher"),
+      viewportRow("want", "12", "Local want"),
+      viewportRow("pool", POOL_A, "Local pool"),
+      viewportRow("catalog", "23", "Local catalog"),
+      viewportRow("post", "34", "Local post"),
+    ].map((row) => ({ ...row, imageUrl: `https://example.com/${row.kind}.webp` }));
+    mocks.viewport.rows = rows;
+    renderMap("/market?view=map");
+    for (const row of rows) {
+      const result = await screen.findByRole("button", { name: new RegExp(row.name) });
+      const image = await within(result).findByAltText("");
+      expect(image.getAttribute("src")).toBe(row.imageUrl);
+      expect(image.getAttribute("loading")).toBe("lazy");
+    }
+  });
+
+  it("waits for Back before requesting a replacement image behind the place panel", async () => {
+    const visibility = stubIntersectionObserver();
+    const row = viewportRow("voucher", VOUCHER, "DRV Seed");
+    mocks.mapList.mockResolvedValue({ points: [], truncated: false });
+    mocks.viewport.rows = [{ ...row, imageUrl: "https://example.com/old.webp" }];
+    const router = renderMap("/market?view=map");
+    const voucher = await screen.findByRole("button", { name: /DRV Seed/ });
+    act(() => visibility.reveal(within(voucher).getByText("DS")));
+    fireEvent.error(within(voucher).getByAltText(""));
+
+    mocks.viewport.rows = [{ ...row, imageUrl: "https://example.com/new.webp" }];
+    fireEvent.click(voucher);
+    await waitFor(() => expect(voucher.closest("[inert]")).not.toBeNull());
+    act(() => visibility.reveal(within(voucher).getByText("DS")));
+    expect(voucher.querySelector("img")).toBeNull();
+
+    router.history.back();
+    await waitFor(() => expect(voucher.closest("[inert]")).toBeNull());
+    act(() => visibility.reveal(within(voucher).getByText("DS")));
+    expect(within(voucher).getByAltText("").getAttribute("src")).toBe(
+      "https://example.com/new.webp",
+    );
   });
 });
 
