@@ -103,7 +103,9 @@ const config = defineConfig(({ mode, command }): import("vite-plus").UserConfig 
     lingui(),
     tanstackSerwistPlugin({ brand, buildInfo }),
     codecovVitePlugin({
-      enableBundleAnalysis: process.env.CI === "true",
+      // The local pre-push hook also sets CI=true. Only the dedicated CI step
+      // should publish a minified client under this bundle name.
+      enableBundleAnalysis: process.env.CODECOV_BUNDLE_ANALYSIS === "true" && !fullReactErrors,
       bundleName: "clc-web-client",
       uploadToken: process.env.CODECOV_TOKEN,
       gitService: "github",
