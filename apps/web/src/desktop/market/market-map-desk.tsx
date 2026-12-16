@@ -22,6 +22,7 @@ import { GUEST_STORAGE_OWNER } from "#/lib/storage/owner-tier-key";
 import { parseVoucherAddress } from "#/lib/navigation/voucher-sheet-search";
 import { cn } from "#/lib/utils";
 import { DeskSignInAction } from "#/desktop/auth/sign-in-action";
+import { MapResultThumbnail, useThumbnailObserver } from "#/desktop/market/map-result-thumbnail";
 import { MarketAvatar, MarketKindBadge } from "#/desktop/market/market-bits";
 import { useClearMarketNarrowing, useClearOutputVoucher } from "#/desktop/market/market-narrowing";
 import { MarketMapNotice, MarketOutputNotice } from "#/desktop/market/market-notices";
@@ -79,6 +80,7 @@ export function MarketMapDesk({
   const [zoomControls, setZoomControls] = useState<MarketMapZoomControls | null>(null);
   const hoverFromMap = useRef(false);
   const listRef = useRef<HTMLDivElement>(null);
+  const observeThumbnail = useThumbnailObserver(listRef);
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -224,6 +226,7 @@ export function MarketMapDesk({
                 <MapResultRow
                   key={`${row.kind}:${row.id}`}
                   row={row}
+                  observeThumbnail={screen.isCardOpen ? null : observeThumbnail}
                   locationId={locationId}
                   realFix={screen.realFix}
                   selected={
@@ -331,6 +334,7 @@ function markerIdForResult(
 
 function MapResultRow({
   row,
+  observeThumbnail,
   locationId,
   realFix,
   selected,
@@ -338,6 +342,7 @@ function MapResultRow({
   onSelect,
 }: {
   row: MarketplaceResult;
+  observeThumbnail: ReturnType<typeof useThumbnailObserver> | null;
   locationId: string | null;
   realFix: { lat: number; lng: number } | null;
   selected: boolean;
@@ -346,6 +351,7 @@ function MapResultRow({
 }) {
   const distance = useMarketDistanceLabel(realFix, { lat: row.geoLat, lng: row.geoLng });
   const kind = row.kind === "voucher" ? row.voucherKind : row.kind;
+  const avatar = <MarketAvatar name={row.name} seed={row.address ?? row.id} kind={kind} />;
   return (
     <button
       type="button"
@@ -360,7 +366,13 @@ function MapResultRow({
       onFocus={() => onHover(true)}
       onClick={onSelect}
     >
-      <MarketAvatar name={row.name} seed={row.address ?? row.id} kind={kind} />
+      {row.imageUrl ? (
+        <MapResultThumbnail key={row.imageUrl} src={row.imageUrl} observe={observeThumbnail}>
+          {avatar}
+        </MapResultThumbnail>
+      ) : (
+        avatar
+      )}
       <span className="min-w-0 flex-1">
         <span dir="auto" className="block truncate text-sm font-semibold">
           {row.name}
