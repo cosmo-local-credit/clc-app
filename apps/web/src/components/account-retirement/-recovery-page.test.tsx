@@ -350,7 +350,7 @@ describe("restoring the account", () => {
 
 describe("signing out of a retiring account", () => {
   it("clears this account's private caches and disconnects", async () => {
-    const { queryClient } = renderRecovery();
+    const { history, queryClient } = renderRecovery();
     await screen.findByRole("heading", { name: "Account retired" });
     queryClient.setQueryData(accountRetirementKeys.preview(ADDRESS), { closesAt: CLOSES_AT });
     queryClient.setQueryData(["clc", "wants", "mine"], ["private"]);
@@ -361,6 +361,8 @@ describe("signing out of a retiring account", () => {
     fireEvent.click(within(sheet).getByRole("button", { name: "Sign out" }));
 
     await waitFor(() => expect(disconnect).toHaveBeenCalled());
+    await screen.findByRole("heading", { name: "Market" });
+    expect(history.location.href).toBe("/?tab=market&view=map");
     expect(logout).toHaveBeenCalled();
     expect(queryClient.getQueryData(accountRetirementKeys.preview(ADDRESS))).toBeUndefined();
     expect(queryClient.getQueryData(["clc", "wants", "mine"])).toBeUndefined();

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { renderInShell } from "./-shell-test-router";
 import { DesktopSidebar } from "./sidebar";
+import { SignOutGuardContext } from "./sign-out-guard";
 
 const ADDRESS = "0xabcdef1234567890abcdef1234567890abcdef12";
 
@@ -114,6 +115,23 @@ describe("the collapsed rail", () => {
 });
 
 describe("desktop app preferences", () => {
+  it("lets a mounted editor defer sign-out until its unsaved changes are resolved", async () => {
+    menuSignOut.mockClear();
+    const guard = vi.fn();
+    const { router } = await renderInShell(
+      <SignOutGuardContext.Provider value={{ current: guard }}>
+        <DesktopSidebar />
+      </SignOutGuardContext.Provider>,
+      "/?tab=posts",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    const dialog = await screen.findByRole("dialog", { name: "Sign out?" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Sign out" }));
+    expect(guard).toHaveBeenCalledWith(menuSignOut);
+    expect(menuSignOut).not.toHaveBeenCalled();
+    expect(router.history.location.href).toBe("/?tab=posts");
+  });
+
   it.each([false, true])("opens sign-out confirmation with collapsed=%s", async (collapsed) => {
     menuSignOut.mockClear();
     if (collapsed) window.localStorage.setItem("clc.desktop.sidebar", "collapsed");

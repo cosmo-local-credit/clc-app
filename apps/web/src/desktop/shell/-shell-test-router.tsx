@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 /** Every place the shell's links and palette can go. Each renders nothing; the tests read the router. */
 const PATHS = [
   "/",
+  "/install",
   "/market",
   "/wallet/send",
   "/wallet/receive",
