@@ -30,7 +30,7 @@ export function SignInPage({ redirectTo }: { redirectTo?: string }) {
       </OnboardingTitle>
       <SignInPanel
         redirectTo={redirectTo}
-        // Session already invalidated in the panel; route-level exit drains history.
+        // The onboarding route replaces this entry once the wallet session matches.
         onAuthenticated={() => {}}
         createAccountStep="profile"
       />

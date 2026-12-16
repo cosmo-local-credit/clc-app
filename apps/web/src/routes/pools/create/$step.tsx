@@ -3,9 +3,11 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { lazy } from "react";
 
 import { AuthenticatedRoute } from "#/components/auth/authenticated-route";
+import { FlowExitBoundary } from "#/components/navigation/flow-exit-boundary";
 import { LayoutSwitch } from "#/desktop/switch";
 import { CreatePoolFlow, type PoolCreateStep } from "#/features/pools/ui";
 import { carriesPrefill, useCreatePrefill } from "#/lib/navigation/create-prefill";
+import { poolCreateExit } from "#/lib/navigation/pool-create-history";
 
 const CreatePoolDesk = lazy(() =>
   import("#/desktop/pools/create-pool-desk").then((module) => ({
@@ -45,10 +47,12 @@ function CreatePoolRoute() {
   if (!isPoolCreateStep(step)) return null;
   return (
     <AuthenticatedRoute>
-      <LayoutSwitch
-        mobile={<CreatePoolFlow step={step} prefill={prefill} />}
-        desktop={<CreatePoolDesk step={step} prefill={prefill} />}
-      />
+      <FlowExitBoundary flow={poolCreateExit}>
+        <LayoutSwitch
+          mobile={<CreatePoolFlow step={step} prefill={prefill} />}
+          desktop={<CreatePoolDesk step={step} prefill={prefill} />}
+        />
+      </FlowExitBoundary>
     </AuthenticatedRoute>
   );
 }

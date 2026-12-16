@@ -240,7 +240,11 @@ export function useCreateVoucherForm({
       }
       const currentListing = review.current;
       if (currentListing?.required && !currentListing.ready) return;
+      // A layout change keeps this entry. Leaving the form ends this visit,
+      // even if a validation or deployment response is still in flight.
+      const entry = router.history.location;
       const check = await suggestedSymbol.confirm(value.name, value.symbol.trim());
+      if (router.history.location !== entry) return;
       if (!check.ok) {
         reportSymbolConflict();
         return;
@@ -264,6 +268,7 @@ export function useCreateVoucherForm({
           displaySymbol: parsed.symbol,
           ...(listingPolicyVersion ? { listingPolicyVersion } : {}),
         });
+        if (router.history.location !== entry) return;
         viewDraft.clear();
         // The opening supply rides along in the URL so the receipt can mint it
         // as soon as the contract confirms, even after a reload loses the draft.
@@ -272,6 +277,7 @@ export function useCreateVoucherForm({
           destination: `/vouchers/create/receipt?trackingId=${encodeURIComponent(result.trackingId)}&mintAmount=${encodeURIComponent(parsed.supply.trim())}`,
         });
       } catch (error) {
+        if (router.history.location !== entry) return;
         if (error instanceof BackendApiError && error.code === "LISTING_POLICY_CHANGED") {
           toast.info(t`The listing requirement changed. Review it and try again.`);
           void currentListing?.query.refetch();

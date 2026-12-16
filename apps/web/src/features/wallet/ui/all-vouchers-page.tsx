@@ -15,7 +15,6 @@ import { MyRetirementRequests } from "#/components/retirement/my-retirement-requ
 import { ResourceQuotaTitle } from "#/components/resource-usage";
 import { useResourceUsage } from "#/hooks/use-resource-usage";
 import { BackChevron } from "#/components/wallet/wallet-kit";
-import { resetVoucherCreateHistory } from "#/lib/navigation/voucher-create-history";
 import { parseVoucherAddress } from "#/lib/navigation/voucher-sheet-search";
 import { VoucherContactDetails } from "./voucher-contact-details";
 import { ListSkeleton } from "#/components/ui/list-skeleton";
@@ -136,10 +135,6 @@ export function AllVouchersPage({
         />
       );
     });
-
-  useEffect(() => {
-    resetVoucherCreateHistory();
-  }, []);
 
   useEffect(() => {
     if (!voucher) return;

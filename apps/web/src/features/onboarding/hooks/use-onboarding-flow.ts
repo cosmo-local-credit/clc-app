@@ -33,7 +33,7 @@ function profileFingerprint(profile: ProfileInput): string {
  *
  * Steps are **pushed** into history so screen Back and native/browser Back
  * both use `history.back()`. Successful exit drains intermediate onboarding
- * entries via `exitOnboarding`.
+ * entries in the onboarding route.
  *
  * What signup gathers (the profile, the photo, the paper-wallet key and what
  * has been registered for it) lives in the route's onboarding session, not in

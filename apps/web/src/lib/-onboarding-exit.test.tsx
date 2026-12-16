@@ -9,16 +9,53 @@ import {
 import { act, render, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
-import {
-  exitOnboarding,
-  getOnboardingHistoryRootIndex,
-  isOnboardingExitInProgress,
-  noteOnboardingHistoryRoot,
-  resetOnboardingExitState,
-} from "./onboarding-exit";
+import { createOnboardingExit } from "./onboarding-exit";
+
+const onboarding = createOnboardingExit();
 
 afterEach(() => {
-  resetOnboardingExitState();
+  onboarding.reset();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+describe("sign-in history", () => {
+  it.each(["welcome", "signin", "profile", "card", "save", "link"] as const)(
+    "replaces a resumed %s visit exactly once without going Back",
+    (step) => {
+      const history = createMemoryHistory({ initialEntries: ["/?tab=settings"] });
+      const go = vi.spyOn(history, "go");
+      const replace = vi.spyOn(history, "replace");
+      const dest = "/wallet/send?address=example#amount";
+      history.push("/onboarding?step=" + step);
+      onboarding.noteRoot(history);
+      onboarding.exit({ history, dest, step });
+      expect(history.location.href).toBe(dest);
+
+      // The desktop shell can remount an old outlet after the URL already changed.
+      const remounted = createOnboardingExit();
+      remounted.noteRoot(history);
+      remounted.exit({ history, dest: "/", step });
+      expect(go).not.toHaveBeenCalled();
+      expect(replace).toHaveBeenCalledTimes(1);
+      expect(history.location.href).toBe(dest);
+      history.back();
+      expect(history.location.href).toBe("/?tab=settings");
+      history.forward();
+      expect(history.location.href).toBe(dest);
+    },
+  );
+
+  it("never rewinds after switching from signup to an existing account", () => {
+    const history = createMemoryHistory({ initialEntries: ["/", "/onboarding"] });
+    const go = vi.spyOn(history, "go");
+    onboarding.noteRoot(history);
+    history.push("/onboarding?step=profile");
+    history.replace("/onboarding?step=signin");
+    onboarding.exit({ history, dest: "/", step: "signin" });
+    expect(go).not.toHaveBeenCalled();
+    expect(history.location.href).toBe("/");
+  });
 });
 
 describe("onboarding exit history drain", () => {
@@ -26,39 +63,39 @@ describe("onboarding exit history drain", () => {
     const history = createMemoryHistory({
       initialEntries: ["/", "/onboarding?step=welcome"],
     });
-    noteOnboardingHistoryRoot(history);
-    const root = getOnboardingHistoryRootIndex();
+    onboarding.noteRoot(history);
+    const root = onboarding.getRootIndex();
     expect(root).toBe(history.location.state.__TSR_index);
 
     history.push("/onboarding?step=profile");
-    noteOnboardingHistoryRoot(history);
-    expect(getOnboardingHistoryRootIndex()).toBe(root);
+    onboarding.noteRoot(history);
+    expect(onboarding.getRootIndex()).toBe(root);
   });
 
   it("goes back before the root then pushes dest via history.push", () => {
     const history = createMemoryHistory({ initialEntries: ["/"] });
     history.push("/onboarding?step=welcome");
-    noteOnboardingHistoryRoot(history);
+    onboarding.noteRoot(history);
     history.push("/onboarding?step=profile");
     history.push("/onboarding?step=card");
 
-    exitOnboarding({ history, dest: "/" });
+    onboarding.exit({ history, dest: "/", step: "card" });
 
     expect(history.location.pathname).toBe("/");
-    expect(getOnboardingHistoryRootIndex()).toBeNull();
+    expect(onboarding.getRootIndex()).toBeNull();
   });
 
   it("is idempotent — a second concurrent exit is ignored", () => {
     const history = createMemoryHistory({ initialEntries: ["/"] });
     history.push("/onboarding?step=welcome");
-    noteOnboardingHistoryRoot(history);
+    onboarding.noteRoot(history);
     history.push("/onboarding?step=card");
 
-    exitOnboarding({ history, dest: "/" });
-    expect(isOnboardingExitInProgress()).toBe(true);
+    onboarding.exit({ history, dest: "/", step: "card" });
+    expect(onboarding.isExitInProgress()).toBe(true);
     const hrefAfterFirst = history.location.href;
 
-    exitOnboarding({ history, dest: "/wallet" });
+    onboarding.exit({ history, dest: "/wallet", step: "card" });
     // Still at first exit destination; second call is a no-op.
     expect(history.location.href).toBe(hrefAfterFirst);
   });
@@ -67,11 +104,11 @@ describe("onboarding exit history drain", () => {
     const history = createMemoryHistory({
       initialEntries: ["/onboarding?step=welcome"],
     });
-    noteOnboardingHistoryRoot(history);
+    onboarding.noteRoot(history);
     history.push("/onboarding?step=profile");
     history.push("/onboarding?step=card");
 
-    exitOnboarding({ history, dest: "/" });
+    onboarding.exit({ history, dest: "/", step: "card" });
 
     expect(history.location.pathname).toBe("/");
     history.forward();
@@ -79,33 +116,118 @@ describe("onboarding exit history drain", () => {
     expect(history.location.href).not.toContain("step=card");
   });
 
-  it("aborts without landing when the target index cannot be reached", () => {
-    const history = createMemoryHistory({ initialEntries: ["/"] });
-    history.push("/onboarding?step=welcome");
-    noteOnboardingHistoryRoot(history);
-    history.push("/onboarding?step=card");
-
-    // Block go so the index never moves toward the target.
-    const originalGo = history.go.bind(history);
-    history.go = () => {
-      /* no-op */
-    };
-
+  function signupHistory() {
     vi.useFakeTimers();
-    exitOnboarding({ history, dest: "/" });
-    // Exhaust poll retries (~50 * 20ms).
-    vi.advanceTimersByTime(1200);
-    vi.useRealTimers();
+    const history = createMemoryHistory({ initialEntries: ["/", "/onboarding"] });
+    onboarding.noteRoot(history);
+    history.push("/onboarding?step=profile");
+    history.push("/onboarding?step=link");
+    return history;
+  }
 
-    // Still on card — did not land from the wrong entry.
-    expect(history.location.href).toContain("step=card");
-    expect(isOnboardingExitInProgress()).toBe(false);
+  it.each([100, 1250, 5000, 10000])("waits for a single traversal delayed by %i ms", (delay) => {
+    const history = signupHistory();
+    const traverse = history.go;
+    const go = vi.spyOn(history, "go").mockImplementation((delta) => {
+      setTimeout(() => traverse(delta), delay);
+    });
+    const push = vi.spyOn(history, "push");
+    const replace = vi.spyOn(history, "replace");
+    onboarding.exit({ history, dest: "/wallet", step: "link" });
+    vi.advanceTimersByTime(delay - 1);
+    expect(history.location.href).toBe("/onboarding?step=link");
+    onboarding.exit({ history, dest: "/", step: "link" });
+    vi.advanceTimersByTime(1);
+    expect(go).toHaveBeenCalledTimes(1);
+    expect(push).toHaveBeenCalledExactlyOnceWith("/wallet");
+    expect(replace).not.toHaveBeenCalled();
+    expect(history.location.href).toBe("/wallet");
+    history.back();
+    expect(history.location.href).toBe("/");
+    history.forward();
+    expect(history.location.href).toBe("/wallet");
+  });
 
-    history.go = originalGo;
+  it("offers manual recovery without queuing more Back operations", () => {
+    const history = signupHistory();
+    const go = vi.spyOn(history, "go").mockImplementation(() => {});
+    const replace = vi.spyOn(history, "replace");
+    onboarding.exit({ history, dest: "/wallet", step: "link" });
+    vi.advanceTimersByTime(30000);
+    expect(history.location.href).toBe("/onboarding?step=link");
+    const recover = onboarding.getPending()?.recover;
+    expect(recover).toBeDefined();
+    recover?.();
+    recover?.();
+    expect(go).toHaveBeenCalledTimes(1);
+    expect(replace).toHaveBeenCalledExactlyOnceWith("/wallet");
+    expect(history.location.href).toBe("/wallet");
+  });
+
+  it.each(["delivered", "missed"])(
+    "ignores an old recovery action when the navigation event is %s",
+    (notification) => {
+      const history = signupHistory();
+      vi.spyOn(history, "go").mockImplementation(() => {});
+      onboarding.exit({ history, dest: "/wallet", step: "link" });
+      vi.advanceTimersByTime(10000);
+      const recover = onboarding.getPending()?.recover;
+      expect(recover).toBeDefined();
+      if (notification === "missed") history.subscribers.clear();
+      history.push("/settings/profile");
+      recover?.();
+      expect(onboarding.getPending()).toBeNull();
+      expect(history.location.href).toBe("/settings/profile");
+    },
+  );
+
+  it("falls back to replacement if the browser lost the history index", () => {
+    const history = signupHistory();
+    const go = vi.spyOn(history, "go");
+    history.location.state.__TSR_index = Number.NaN;
+    onboarding.exit({ history, dest: "/wallet", step: "link" });
+    expect(go).not.toHaveBeenCalled();
+    expect(history.location.href).toBe("/wallet");
+  });
+
+  it("does not overwrite an unexpected traversal with a delayed destination", () => {
+    const history = signupHistory();
+    const traverse = history.go;
+    vi.spyOn(history, "go").mockImplementation(() => {});
+    onboarding.exit({ history, dest: "/wallet", step: "link" });
+    traverse(-1);
+    vi.advanceTimersByTime(10000);
+    expect(history.location.href).toBe("/onboarding?step=profile");
+    expect(onboarding.isExitInProgress()).toBe(false);
+  });
+
+  it.each(["delivered", "missed"])(
+    "keeps the user's new destination when the history notification is %s",
+    (notification) => {
+      const history = signupHistory();
+      vi.spyOn(history, "go").mockImplementation(() => {});
+      onboarding.exit({ history, dest: "/wallet", step: "link" });
+      if (notification === "missed") history.subscribers.clear();
+      history.push("/settings/profile");
+      vi.advanceTimersByTime(10000);
+      expect(history.location.href).toBe("/settings/profile");
+      expect(onboarding.isExitInProgress()).toBe(false);
+    },
+  );
+
+  it("cancels the listener and timeout when a visit ends", () => {
+    const history = signupHistory();
+    const traverse = history.go;
+    vi.spyOn(history, "go").mockImplementation(() => {});
+    onboarding.exit({ history, dest: "/wallet", step: "link" });
+    onboarding.reset();
+    expect(vi.getTimerCount()).toBe(0);
+    traverse(-3);
+    expect(history.location.href).toBe("/");
   });
 
   it("truncates Forward through a real Router after deep-link exit", async () => {
-    resetOnboardingExitState();
+    onboarding.reset();
     const rootRoute = createRootRoute({ component: Outlet });
     const homeRoute = createRoute({
       getParentRoute: () => rootRoute,
@@ -131,7 +253,7 @@ describe("onboarding exit history drain", () => {
     await router.load();
     render(<RouterProvider router={router} />);
 
-    noteOnboardingHistoryRoot(router.history);
+    onboarding.noteRoot(router.history);
     await act(async () => {
       await router.navigate({ to: "/onboarding", search: { step: "profile" } });
     });
@@ -140,7 +262,7 @@ describe("onboarding exit history drain", () => {
     });
 
     await act(async () => {
-      exitOnboarding({ history: router.history, dest: "/" });
+      onboarding.exit({ history: router.history, dest: "/", step: "card" });
     });
 
     await waitFor(() => {

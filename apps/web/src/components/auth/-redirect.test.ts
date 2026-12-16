@@ -10,6 +10,8 @@ describe("sanitizeInternalRedirect", () => {
 
   it("rejects onboarding destinations so sign-in cannot self-loop", () => {
     expect(sanitizeInternalRedirect("/onboarding")).toBeUndefined();
+    expect(sanitizeInternalRedirect("/onboarding/?step=signin")).toBeUndefined();
+    expect(sanitizeInternalRedirect("/other/../Onboarding")).toBeUndefined();
     expect(sanitizeInternalRedirect("/onboarding?step=signin")).toBeUndefined();
     expect(sanitizeInternalRedirect("/onboarding?step=profile&redirect=%2F")).toBeUndefined();
   });
@@ -17,5 +19,6 @@ describe("sanitizeInternalRedirect", () => {
   it("rejects absolute and protocol-relative URLs", () => {
     expect(sanitizeInternalRedirect("https://evil.example/")).toBeUndefined();
     expect(sanitizeInternalRedirect("//evil.example/")).toBeUndefined();
+    expect(sanitizeInternalRedirect("/other/..//evil.example/")).toBeUndefined();
   });
 });
