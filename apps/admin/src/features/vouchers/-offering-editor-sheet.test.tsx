@@ -5,6 +5,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { OfferingEditorSheet } from "./ui/offering-editor-sheet";
+import { VoucherOfferingCard } from "./ui/voucher-offering-card";
 
 const ADDRESS = "0xdD97a5282D11e55d7271d466C80963d6793B276f";
 const PHOTO = "https://cdn.test/offering/new_800_a3f91c2e.webp";
@@ -121,6 +122,15 @@ function offering(overrides: Partial<Offering> = {}): Offering {
     ...overrides,
   };
 }
+
+it("uses the Offer currency until Admin loads the current Voucher currency", () => {
+  const row = offering({ pricePerUnit: "From 100" });
+  const onEdit = vi.fn();
+  const card = render(<VoucherOfferingCard offering={row} voucherUoa={null} onEdit={onEdit} />);
+  expect(screen.getByText("From 100 KES / kg")).toBeTruthy();
+  card.rerender(<VoucherOfferingCard offering={row} voucherUoa="BTN" onEdit={onEdit} />);
+  expect(screen.getByText("From 100 BTN / kg")).toBeTruthy();
+});
 
 function renderSheet(
   editor: Parameters<typeof OfferingEditorSheet>[0]["editor"],

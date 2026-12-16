@@ -608,6 +608,23 @@ function offering(id: string, name: string) {
 }
 
 describe("MarketListDesk Offers", () => {
+  it("distinguishes missing currency from missing price on Offer links", async () => {
+    mocks.offers.mockResolvedValue({
+      offerings: [
+        { ...offering("1", "Fresh bread"), pricePerUnit: "From 50" },
+        offering("2", "Honey"),
+      ],
+      nextCursor: null,
+      tagFacets: [],
+    });
+    renderList("/market?scope=offers&view=list", "offers");
+    const bread = await screen.findByRole("link", { name: /Fresh bread/ });
+    expect(within(bread).getByText("Price unavailable")).toBeTruthy();
+    expect(
+      within(screen.getByRole("link", { name: /Honey/ })).getByText("Price on request"),
+    ).toBeTruthy();
+  });
+
   it("searches offers, draws image tiles in an intrinsic grid, and pages like the other lists", async () => {
     mocks.offers
       .mockResolvedValueOnce({

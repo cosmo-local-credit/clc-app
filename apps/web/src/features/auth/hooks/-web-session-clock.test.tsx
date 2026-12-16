@@ -112,3 +112,38 @@ it("leaves the incoming wallet alone while the original session no longer matche
   expect(disconnect).not.toHaveBeenCalled();
   expect(localStorage.getItem("clc_pk_raw")).toBeTruthy();
 });
+
+it("clears an expired session while the wallet is still reconnecting", () => {
+  const { auth, rerender, cache } = mount();
+  rerender({
+    ...auth,
+    state: "loading",
+    isLoading: true,
+    isAuthenticated: false,
+    address: undefined,
+    session: undefined,
+  });
+  vi.advanceTimersByTime(7200000);
+  expect(disconnect).toHaveBeenCalledOnce();
+  expect(cache.getQueryData(["clc", "profile"])).toBeUndefined();
+  expect(clearMarketDiscoveryArea).not.toHaveBeenCalled();
+});
+
+it("reloads once when another tab replaces this session and keeps the new session intact", () => {
+  mount();
+  const key = "clc.session.web";
+  const replacement = JSON.stringify({ id: "another-session", expires: Date.now() + 7200000 });
+  localStorage.setItem(key, replacement);
+  const tab = window;
+  const reload = vi.fn();
+  vi.stubGlobal("window", { location: { reload } });
+  try {
+    tab.dispatchEvent(new StorageEvent("storage", { key }));
+    tab.dispatchEvent(new StorageEvent("storage", { key }));
+  } finally {
+    vi.stubGlobal("window", tab);
+  }
+  expect(reload).toHaveBeenCalledOnce();
+  expect(localStorage.getItem(key)).toBe(replacement);
+  expect(disconnect).not.toHaveBeenCalled();
+});

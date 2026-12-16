@@ -564,6 +564,28 @@ describe("OnboardingProfileForm Continue", () => {
     expect(page()).toBe("location");
   });
 
+  it("blocks an overlong username locally before asking about availability", async () => {
+    renderForm(vi.fn(), { ...PROFILE, username: "a".repeat(81) }, PHOTO);
+    await pressContinue();
+    expect(screen.getByText("Username must contain 1–80 characters")).toBeTruthy();
+    expect(page()).toBe("profile");
+    expect(mockGetAvailability).not.toHaveBeenCalled();
+  });
+
+  it("blocks a resumed location step if the chosen username is now taken", async () => {
+    mockGetAvailability.mockResolvedValue({ username: { available: false } });
+    const next = vi.fn();
+    renderForm(next, { ...PROFILE, username: "alice" }, PHOTO, { startPage: "location" });
+    expect(await screen.findByText("That username is already taken")).toBeTruthy();
+    expect((screen.getByRole("button", { name: /continue/i }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+    await act(async () => {
+      fireEvent.submit(screen.getByRole("form"));
+    });
+    expect(next).not.toHaveBeenCalled();
+  });
+
   it("disables Continue when the username is already taken", async () => {
     mockGetAvailability.mockResolvedValue({ username: { available: false } });
     renderForm(vi.fn(), undefined, PHOTO);

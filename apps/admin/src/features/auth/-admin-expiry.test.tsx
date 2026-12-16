@@ -1,11 +1,20 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
-import { adminSessionQueryKey, useAdminSessionClock, useAdminSignOut } from "./admin-session";
+import {
+  adminSessionQueryKey,
+  useAdminSession,
+  useAdminSessionClock,
+  useAdminSignOut,
+} from "./admin-session";
 import { getOperatorKey, useOperatorKeyStore } from "./operator-key";
 
-const { recordActivity, logout } = vi.hoisted(() => ({ recordActivity: vi.fn(), logout: vi.fn() }));
-vi.mock("#/lib/api", () => ({ clcApi: { auth: { recordActivity, logout } } }));
+const { recordActivity, logout, getSession } = vi.hoisted(() => ({
+  getSession: vi.fn(),
+  recordActivity: vi.fn(),
+  logout: vi.fn(),
+}));
+vi.mock("#/lib/api", () => ({ clcApi: { auth: { recordActivity, logout, getSession } } }));
 
 const protectedKey = ["clc", "users"];
 const operator = () => ({
@@ -94,4 +103,39 @@ it("does not reset a replacement operator when an old sign-out finishes late", a
     expect(cache.getQueryData(adminSessionQueryKey)).toEqual(next);
     expect(cache.getQueryData(protectedKey)).toEqual(["new"]);
   });
+});
+
+it("discards a delayed session response for an operator already signed out in another tab", async () => {
+  vi.useRealTimers();
+  const cache = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
+  const current = operator();
+  cache.setQueryData(adminSessionQueryKey, current, { updatedAt: Date.now() - 60000 });
+  cache.setQueryData(protectedKey, ["private"]);
+  localStorage.setItem("clc.session.admin", JSON.stringify({ id: current.sessionId, expires: 0 }));
+  getSession.mockResolvedValueOnce(current);
+  const { result } = renderHook(useAdminSession, {
+    wrapper: ({ children }) => <QueryClientProvider client={cache}>{children}</QueryClientProvider>,
+  });
+  await waitFor(() => expect(result.current.status).toBe("unauthenticated"));
+  expect(cache.getQueryData(protectedKey)).toBeUndefined();
+  expect(getOperatorKey()).toBeNull();
+});
+
+it("reloads once when another tab replaces this session and keeps the new session intact", () => {
+  setup();
+  const key = "clc.session.admin";
+  const replacement = JSON.stringify({ id: "another-session", expires: Date.now() + 7200000 });
+  localStorage.setItem(key, replacement);
+  const tab = window;
+  const reload = vi.fn();
+  vi.stubGlobal("window", { location: { reload } });
+  try {
+    tab.dispatchEvent(new StorageEvent("storage", { key }));
+    tab.dispatchEvent(new StorageEvent("storage", { key }));
+  } finally {
+    vi.stubGlobal("window", tab);
+  }
+  expect(reload).toHaveBeenCalledOnce();
+  expect(localStorage.getItem(key)).toBe(replacement);
+  expect(getOperatorKey()).toBeTruthy();
 });
