@@ -17,6 +17,7 @@ const [FIRST, SECOND, NEWCOMER] = [
 
 const security = vi.hoisted(() => ({
   role: "USER",
+  signOut: vi.fn(),
   safes: [] as { kind: "safe"; owner: string; signers: string[]; threshold: number }[],
   signers: { data: undefined as unknown, isError: false, refetch: vi.fn() },
   propose: vi.fn(),
@@ -98,7 +99,7 @@ vi.mock("#/features/auth/hooks/use-profile", () => ({
   useAuthProfile: () => ({ data: { name: "Amina Otieno" }, isPending: false }),
 }));
 vi.mock("#/features/home/hooks/use-sign-out", () => ({
-  useSignOut: () => ({ signOut: vi.fn(), isSigningOut: false }),
+  useSignOut: () => ({ signOut: security.signOut, isSigningOut: false }),
 }));
 vi.mock("#/features/home/hooks/use-notification-settings", () => ({
   useNotificationSettings: () => ({
@@ -176,6 +177,20 @@ beforeEach(() => {
 
 afterEach(() => {
   delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+});
+
+it("only signs out from Settings on confirmation", async () => {
+  const { router } = await renderInShell(<SettingsDesk address={ADDRESS} />, "/?tab=settings");
+  fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+  const confirmation = await screen.findByRole("dialog", { name: "Sign out?" });
+  fireEvent.click(within(confirmation).getByRole("button", { name: "Cancel" }));
+  expect(security.signOut).not.toHaveBeenCalled();
+  expect(router.history.location.href).toBe("/?tab=settings");
+
+  fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+  const dialog = await screen.findByRole("dialog", { name: "Sign out?" });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Sign out" }));
+  expect(security.signOut).toHaveBeenCalledOnce();
 });
 
 describe("the top bar's notification action", () => {

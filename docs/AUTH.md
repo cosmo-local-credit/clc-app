@@ -136,7 +136,7 @@ same hazard, and only one of them involves anyone pressing "Sign out":
 
 | Boundary                  | Where                                                                                                                                                     |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Explicit sign-out         | `features/home/ui/home-page.tsx` — clears secrets and the cache _before_ its first `await`, since the logout and disconnect failures are both swallowed   |
+| Explicit sign-out         | `features/home/hooks/use-sign-out.ts` clears secrets and scoped queries, then replaces the current history entry with `/?tab=market&view=map`.            |
 | Session expiry (any 401)  | `apps/web/src/router.tsx` — one handler on both `QueryCache` and `MutationCache`. Does **not** clear credentials: the cookie lapsed, not the device owner |
 | A different user signs in | The sign-in panel's two branches, the `?w=` switch, onboarding                                                                                            |
 
@@ -175,9 +175,9 @@ flowchart TD
 
   MarketAuth --> PrivateTabs["Wallet / Activity / Pools / Settings"]
   PrivateTabs --> SignOut["Sign out"]
+  SignOut --> MarketGuest
   SignOut --> Logout["POST /auth/logout"]
-  Logout --> Disconnect["wagmi disconnect"]
-  Disconnect --> MarketGuest
+  SignOut --> Disconnect["wagmi disconnect"]
 ```
 
 ## Public Market

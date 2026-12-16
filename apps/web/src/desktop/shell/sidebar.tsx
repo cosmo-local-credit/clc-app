@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { SignOutGuardContext } from "#/desktop/shell/sign-out-guard";
 import { SignOutDialog } from "#/desktop/account/sign-out-dialog";
 import { useSignOut } from "#/features/home/hooks/use-sign-out";
 import { plural } from "@lingui/core/macro";
@@ -419,6 +420,7 @@ function SidebarSignOut({ owner, collapsed }: { owner: string; collapsed: boolea
   const { t } = useLingui();
   const [confirming, setConfirming] = useState(false);
   const { signOut, isSigningOut } = useSignOut(owner);
+  const guard = useContext(SignOutGuardContext);
   const label = t`Sign out`;
   return (
     <>
@@ -434,7 +436,14 @@ function SidebarSignOut({ owner, collapsed }: { owner: string; collapsed: boolea
           {collapsed ? null : <span>{label}</span>}
         </button>
       </RailTip>
-      <SignOutDialog confirming={confirming} setConfirming={setConfirming} signOut={signOut} />
+      <SignOutDialog
+        confirming={confirming}
+        setConfirming={setConfirming}
+        signOut={() => {
+          if (guard?.current) guard.current(signOut);
+          else void signOut();
+        }}
+      />
     </>
   );
 }

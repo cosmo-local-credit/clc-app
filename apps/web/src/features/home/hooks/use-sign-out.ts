@@ -1,5 +1,6 @@
 import { endSession } from "@clc/api/features/auth/session-clock";
 import { useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useDisconnect } from "wagmi";
 
@@ -16,6 +17,7 @@ import { abortWalletSwitch } from "#/lib/wallet-session";
  * even when a later await throws runs before the first await.
  */
 export function useSignOut(locationOwner: string) {
+  const navigate = useNavigate();
   const { mutateAsync: disconnect } = useDisconnect();
   const queryClient = useQueryClient();
   const backendLogout = useBackendLogout();
@@ -32,7 +34,13 @@ export function useSignOut(locationOwner: string) {
     void queryClient.cancelQueries({ queryKey: authSessionQueryKey });
     queryClient.setQueriesData({ queryKey: authSessionQueryKey, type: "active" }, null);
     setIsSigningOut(true);
-    await Promise.allSettled([backendLogout.mutateAsync(id), disconnect()]);
+    // Replace the outgoing account's destination now. A late logout must
+    // never take the next account away from its own page.
+    await Promise.allSettled([
+      navigate({ to: "/", search: { tab: "market", view: "map" }, replace: true }),
+      backendLogout.mutateAsync(id),
+      disconnect(),
+    ]);
     setIsSigningOut(false);
   }
 

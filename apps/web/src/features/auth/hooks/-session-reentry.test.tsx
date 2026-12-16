@@ -1,6 +1,13 @@
 import type { SessionResult } from "@clc/api/features/auth/client";
 import { hasLiveSession, sessionEnded } from "@clc/api/features/auth/session-clock";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  RouterContextProvider,
+} from "@tanstack/react-router";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import { disconnect } from "wagmi/actions";
@@ -70,6 +77,15 @@ async function openWallet({ fromSignup = false } = {}) {
   if (fromSignup) {
     await cache.fetchQuery({ ...authSessionCacheOptions(alice), queryFn: async () => first });
   }
+  const history = createMemoryHistory({
+    initialEntries: ["/?tab=posts", "/?tab=settings&view=list#profile"],
+  });
+  const root = createRootRoute();
+  const router = createRouter({
+    history,
+    routeTree: root.addChildren([createRoute({ getParentRoute: () => root, path: "/" })]),
+  });
+  await router.load();
   const hook = renderHook(
     () => {
       const auth = useAuthStatus();
@@ -80,17 +96,19 @@ async function openWallet({ fromSignup = false } = {}) {
     },
     {
       wrapper: ({ children }) => (
-        <QueryClientProvider client={cache}>{children}</QueryClientProvider>
+        <RouterContextProvider router={router}>
+          <QueryClientProvider client={cache}>{children}</QueryClientProvider>
+        </RouterContextProvider>
       ),
     },
   );
   await waitFor(() => expect(hook.result.current.auth.isAuthenticated).toBe(true));
   expect(hasLiveSession("web")).toBe(true);
-  return { ...hook, cache, first };
+  return { ...hook, cache, first, history };
 }
 
 it("waits for a new session when the same wallet signs in again without a reload", async () => {
-  const { result, rerender, first, cache } = await openWallet();
+  const { result, rerender, first, cache, history } = await openWallet();
   await act(() => result.current.signOut());
   rerender();
   expect(result.current.auth.state).toBe("guest");
@@ -109,6 +127,11 @@ it("waits for a new session when the same wallet signs in again without a reload
   await waitFor(() => expect(result.current.auth.session).toEqual(next));
   expect(result.current.auth.isAuthenticated).toBe(true);
   expect(hasLiveSession("web")).toBe(true);
+  expect(history.location.href).toBe("/?tab=market&view=map");
+  history.back();
+  expect(history.location.href).toBe("/?tab=posts");
+  history.forward();
+  expect(history.location.href).toBe("/?tab=market&view=map");
   expect(getSession).toHaveBeenCalledTimes(2);
   expect(disconnect).not.toHaveBeenCalled();
 });
@@ -129,7 +152,7 @@ it("rechecks a newly registered wallet after a direct A to B to A switch", async
 });
 
 it("leaves the new wallet alone when the previous logout finishes late", async () => {
-  const { result, rerender } = await openWallet();
+  const { result, rerender, history } = await openWallet();
   const pending = deferred<void>();
   logout.mockReturnValueOnce(pending.promise);
   let signingOut!: Promise<void>;
@@ -137,27 +160,32 @@ it("leaves the new wallet alone when the previous logout finishes late", async (
     signingOut = result.current.signOut();
   });
   await waitFor(() => expect(result.current.auth.state).toBe("guest"));
+  expect(history.location.href).toBe("/?tab=market&view=map");
   wallet.address = bob;
   const next = session(bob, "second");
   getSession.mockResolvedValue(next);
   rerender();
   await waitFor(() => expect(result.current.auth.session).toEqual(next));
+  expect(history.location.href).toBe("/?tab=market&view=map");
+  history.push("/?tab=wallet");
   await act(async () => {
     pending.resolve();
     await signingOut;
   });
+  expect(history.location.href).toBe("/?tab=wallet");
   expect(result.current.auth.session).toEqual(next);
   expect(getSession).toHaveBeenCalledTimes(2);
 });
 
 it("drops the verified session even if the connector and server both fail to sign out", async () => {
-  const { result, cache, first } = await openWallet();
+  const { result, cache, first, history } = await openWallet();
   disconnectWallet.mockRejectedValueOnce(new Error("connector unavailable"));
   logout.mockRejectedValueOnce(new Error("offline"));
   await act(() => result.current.signOut());
   await waitFor(() => expect(result.current.auth.isAuthenticated).toBe(false));
   expect(sessionEnded("web", first)).toBe(true);
   expect(cache.getQueryData(aliceKey)).toBeNull();
+  expect(history.location.href).toBe("/?tab=market&view=map");
   expect(getSession).toHaveBeenCalledOnce();
 });
 
