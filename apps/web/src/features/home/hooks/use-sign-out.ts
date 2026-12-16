@@ -28,13 +28,12 @@ export function useSignOut(locationOwner: string) {
     clearPersistedLocation();
     if (locationOwner !== GUEST_STORAGE_OWNER) clearMarketDiscoveryArea(locationOwner);
     clearScopedQueries(queryClient);
+    // Match session expiry. A late refresh must never revive the signed-out wallet.
+    void queryClient.cancelQueries({ queryKey: authSessionQueryKey });
+    queryClient.setQueriesData({ queryKey: authSessionQueryKey, type: "active" }, null);
     setIsSigningOut(true);
     await Promise.allSettled([backendLogout.mutateAsync(id), disconnect()]);
-    try {
-      await queryClient.invalidateQueries({ queryKey: authSessionQueryKey });
-    } finally {
-      setIsSigningOut(false);
-    }
+    setIsSigningOut(false);
   }
 
   return { signOut, isSigningOut };
