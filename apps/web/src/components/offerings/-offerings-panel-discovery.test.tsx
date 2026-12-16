@@ -1,6 +1,6 @@
 import type { Offering } from "@clc/api/features/offerings/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
 
@@ -162,6 +162,30 @@ describe("OfferingsPanel discovery mode", () => {
     );
     expect(screen.getByText("Price on request")).toBeTruthy();
   });
+
+  it.each([
+    ["From 100", "Price unavailable"],
+    [null, "Price on request"],
+  ])(
+    "shows the same fallback on the Offer tile and its details for price %s without a currency",
+    (pricePerUnit, label) => {
+      render(
+        <OfferingsPanel
+          query={queryFor({
+            ...offering,
+            voucherUoa: null,
+            pricePerUnit,
+            priceInUnitOfAccount: null,
+          })}
+          emptyState="No offers"
+        />,
+      );
+      const tile = screen.getByRole("button", { name: "View offering details: Fresh maize" });
+      expect(within(tile).getByText(label)).toBeTruthy();
+      fireEvent.click(tile);
+      expect(within(screen.getByRole("dialog")).getByText(label)).toBeTruthy();
+    },
+  );
 
   it("shows the seller’s text in the current unit even when an old converted amount exists", () => {
     render(

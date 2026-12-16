@@ -3,7 +3,11 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vite-plus/test";
 
-import { OfferingOrderPicker, type OfferingOrderQuantities } from "./offering-order-picker";
+import {
+  OfferingOrderPicker,
+  type OfferingOrderQuantities,
+  selectedOfferingOrderLines,
+} from "./offering-order-picker";
 
 const VOUCHER = "0x1111111111111111111111111111111111111111" as const;
 
@@ -48,6 +52,23 @@ function Picker({ offerings }: { offerings: Offering[] }) {
 }
 
 describe("OfferingOrderPicker", () => {
+  it("keeps a range and its currency in the picker and order when only the Offer supplies the currency", () => {
+    const offers = [{ ...offering("one", "Repair", "100–200"), unit: null, unitLabel: null }];
+    const quantities = { one: "2" };
+    render(
+      <OfferingOrderPicker
+        offerings={offers}
+        quantities={quantities}
+        onQuantitiesChange={() => {}}
+        voucherUoa={null}
+      />,
+    );
+    expect(screen.getByText("100–200 KES")).toBeTruthy();
+    expect(selectedOfferingOrderLines(offers, quantities, { voucherUoa: null })).toMatchObject([
+      { quantity: "2", unitLabel: null, unitPrice: { value: "100–200", unit: "KES" } },
+    ]);
+  });
+
   it("limits an order to three distinct offerings and keeps the per-unit price when quantity changes", () => {
     render(
       <Picker

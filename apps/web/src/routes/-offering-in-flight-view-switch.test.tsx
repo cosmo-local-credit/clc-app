@@ -103,6 +103,25 @@ beforeEach(() => {
 });
 
 describe("Editing an offering across a phone/desktop view switch", () => {
+  it("keeps a desktop price draft intact while the Voucher currency loads", async () => {
+    const client = new QueryClient();
+    const editor = (voucherUoa: string | null) => (
+      <QueryClientProvider client={client}>
+        <VoucherOfferingsDesk
+          address={VOUCHER}
+          voucherUoa={voucherUoa}
+          ownerAddress={OFFERING.sellerAddress}
+          layout="page"
+        />
+      </QueryClientProvider>
+    );
+    const page = render(editor(null));
+    fireEvent.change(await screen.findByLabelText("Price"), { target: { value: "From 100" } });
+    page.rerender(editor("BTN"));
+    expect((screen.getByLabelText("Price (BTN)") as HTMLInputElement).value).toBe("From 100");
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
+
   it("saves a price range and custom sales unit together on desktop", async () => {
     mocks.update.mockResolvedValueOnce(OFFERING);
     render(
