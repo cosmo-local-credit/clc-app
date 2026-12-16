@@ -20,11 +20,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { BackChevron } from "#/components/wallet/wallet-layout";
-import {
-  exitOnboarding,
-  noteOnboardingHistoryRoot,
-  resetOnboardingExitState,
-} from "#/lib/onboarding-exit";
+import { createOnboardingExit } from "#/lib/onboarding-exit";
 import { onboardingSearch, parseOnboardingSearch } from "#/lib/onboarding-search";
 
 const { authState } = vi.hoisted(() => ({
@@ -52,7 +48,7 @@ function AuthGateStub() {
 }
 
 async function renderApp(initialEntries: string[]) {
-  resetOnboardingExitState();
+  const onboarding = createOnboardingExit();
   const rootRoute = createRootRoute({ component: Outlet });
   const marketRoute = createRoute({
     getParentRoute: () => rootRoute,
@@ -80,7 +76,7 @@ async function renderApp(initialEntries: string[]) {
       const { step, redirect } = onboardingRoute.useSearch();
 
       // Route-level note is simulated here for the synthetic tree.
-      noteOnboardingHistoryRoot(router.history);
+      onboarding.noteRoot(router.history);
 
       if (step === "welcome") {
         return (
@@ -133,8 +129,9 @@ async function renderApp(initialEntries: string[]) {
             <button
               type="button"
               onClick={() =>
-                exitOnboarding({
+                onboarding.exit({
                   history: router.history,
+                  step,
                   dest: redirect ?? "/",
                 })
               }
@@ -209,8 +206,9 @@ async function renderApp(initialEntries: string[]) {
           <button
             type="button"
             onClick={() =>
-              exitOnboarding({
+              onboarding.exit({
                 history: router.history,
+                step,
                 dest: redirect ?? "/",
               })
             }
@@ -239,12 +237,10 @@ beforeEach(() => {
     isLoading: false,
     isAuthenticated: false,
   };
-  resetOnboardingExitState();
   vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
 });
 
 afterEach(() => {
-  resetOnboardingExitState();
   vi.restoreAllMocks();
 });
 

@@ -21,7 +21,6 @@ import { useAccountTokensInfinite } from "#/features/wallet/hooks/use-account-ba
 import { usePartitionedVouchers } from "#/features/wallet/hooks/use-partitioned-vouchers";
 import { accountTokenToWalletToken } from "#/features/wallet/logic/account-token-display";
 import { useResourceUsage } from "#/hooks/use-resource-usage";
-import { resetVoucherCreateHistory } from "#/lib/navigation/voucher-create-history";
 import { parseVoucherAddress } from "#/lib/navigation/voucher-sheet-search";
 import { DeskQuotaText } from "#/desktop/ui/quota";
 import { WalletRetirements } from "#/desktop/wallet/wallet-retirements";
@@ -53,9 +52,6 @@ export function AllVouchersDesk() {
   );
   const history = useInspectorHistory(selectedAddress !== undefined, toList);
 
-  useEffect(() => {
-    resetVoucherCreateHistory();
-  }, []);
   useEffect(() => {
     if (selectedAddress) armed.current = null;
   }, [selectedAddress]);

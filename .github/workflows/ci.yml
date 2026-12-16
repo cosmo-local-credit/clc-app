@@ -73,7 +73,7 @@ jobs:
         env:
           # Fork pull requests do not receive repository secrets. They still
           # build the client; only Codecov's bundle upload is disabled.
-          CI: ${{ env.CODECOV_TOKEN != '' && 'true' || 'false' }}
+          CODECOV_BUNDLE_ANALYSIS: ${{ env.CODECOV_TOKEN != '' && 'true' || 'false' }}
           # Compare production browser output across both branches. Staging's
           # deployment still keeps its full React errors and unminified client.
           VITE_FULL_REACT_ERRORS: "false"

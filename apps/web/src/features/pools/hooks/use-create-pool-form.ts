@@ -241,7 +241,11 @@ export function useCreatePoolForm({
         toast.error(t`Connect your wallet before publishing.`);
         return;
       }
+      // A layout change keeps this entry. Leaving the form ends this visit,
+      // even if a validation or deployment response is still in flight.
+      const entry = router.history.location;
       const check = await suggestedSymbol.confirm(value.name, value.symbol);
+      if (router.history.location !== entry) return;
       if (!check.ok) {
         toast.error(t`That symbol is already in use.`);
         return;
@@ -260,12 +264,14 @@ export function useCreatePoolForm({
           ...toPoolDeployPayload(parsed, getAddress(address), chainId),
           ...(listingPolicyVersion ? { listingPolicyVersion } : {}),
         });
+        if (router.history.location !== entry) return;
         viewDraft.clear();
         exitPoolCreateHistory({
           history: router.history,
           destination: `/pools/create/receipt?trackingId=${encodeURIComponent(result.trackingId)}`,
         });
       } catch (error) {
+        if (router.history.location !== entry) return;
         if (error instanceof BackendApiError && error.code === "LISTING_POLICY_CHANGED") {
           toast.info(t`The listing requirement changed. Review it and try again.`);
           void currentListing?.query.refetch();
