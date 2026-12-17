@@ -43,7 +43,7 @@ export function SignInDesk({ redirectTo, context }: { redirectTo?: string; conte
   const { t } = useLingui();
   const signIn = useSignIn({
     redirectTo,
-    // Session already invalidated in the hook; the route's exit drains history.
+    // The onboarding route replaces this entry once the wallet session matches.
     onAuthenticated: () => {},
     createAccountStep: "profile",
   });

@@ -444,10 +444,14 @@ describe("PoolDetailPage", () => {
     expect(within(feeds).queryByText("No feed")).toBeNull();
   });
 
-  it("lists what the pool's vouchers are offered for", async () => {
+  it.each([
+    { inPool: true, voucherUoa: null, priceInUnitOfAccount: null, expected: "150 KES / kg" },
+    { inPool: true, voucherUoa: "BTN", priceInUnitOfAccount: "125", expected: "150 BTN / kg" },
+    { inPool: false, voucherUoa: null, priceInUnitOfAccount: null, expected: "—" },
+  ])("shows the Offer price as $expected", async (example) => {
     getPoolByAddress.mockResolvedValue(pool());
     getPoolVouchers.mockResolvedValue({
-      vouchers: [poolVoucher({ voucherUoa: "KES", voucherValue: "2" })],
+      vouchers: example.inPool ? [poolVoucher({ voucherUoa: "KES", voucherValue: "2" })] : [],
     });
     getPoolOfferings.mockResolvedValue({
       offerings: [
@@ -467,6 +471,8 @@ describe("PoolDetailPage", () => {
           unitLabel: "kg",
           frequency: "week",
           pricePerUnit: "150",
+          voucherUoa: example.voucherUoa,
+          priceInUnitOfAccount: example.priceInUnitOfAccount,
           available: true,
           locationName: null,
           geoLat: null,
@@ -486,7 +492,7 @@ describe("PoolDetailPage", () => {
 
     await waitFor(() => expect(screen.getByText("Maize flour")).toBeTruthy());
     expect(screen.getByText("20 kg")).toBeTruthy();
-    expect(screen.getByText("300 KES / kg")).toBeTruthy();
+    expect(screen.getByText(example.expected)).toBeTruthy();
   });
 
   it("uses the compact remix copy icon", async () => {

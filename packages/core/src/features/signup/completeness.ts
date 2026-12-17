@@ -1,5 +1,4 @@
 import {
-  isPlaceholderSignupEmail,
   LEGACY_PAPER_WALLET_PLACEHOLDER_NAME,
   PAPER_WALLET_PLACEHOLDER_NAME,
 } from "../wallet/paper-wallet";
@@ -11,7 +10,7 @@ export type ProfileCompletenessInput = {
   avatarUrl?: string | null;
 };
 
-export type ProfileGaps = { avatar: boolean; name: boolean; contact: boolean };
+export type ProfileGaps = { avatar: boolean; name: boolean };
 
 /**
  * What an account still lacks for a complete profile. Web onboarding collects
@@ -28,12 +27,9 @@ export function profileGaps(profile: ProfileCompletenessInput): ProfileGaps {
       name === PAPER_WALLET_PLACEHOLDER_NAME ||
       name === LEGACY_PAPER_WALLET_PLACEHOLDER_NAME ||
       /^0x[0-9a-f]{40}$/i.test(name),
-    contact:
-      (profile.email.trim() === "" || isPlaceholderSignupEmail(profile.email)) &&
-      profile.phone.trim() === "",
   };
 }
 
 export function hasProfileGaps(gaps: ProfileGaps): boolean {
-  return gaps.avatar || gaps.name || gaps.contact;
+  return gaps.avatar || gaps.name;
 }

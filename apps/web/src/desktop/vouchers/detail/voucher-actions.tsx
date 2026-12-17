@@ -275,7 +275,7 @@ export function VoucherActionCells({
               replace
               className={cn(deskSectionLinkClass(), "shrink-0")}
             >
-              <Trans>Sign in</Trans>
+              <Trans>Sign In/Up</Trans>
             </Link>
           ) : null}
           <span aria-hidden="true" className="min-w-0 [overflow-wrap:anywhere]">

@@ -4,10 +4,8 @@ import {
   formatCompactUnitOfAccountDisplayValue,
   formatOfferingDisplayPrice,
   formatOfferingDisplayValue,
-  formatOfferingDisplayTotal,
-  formatOfferingPrice,
+  formatVoucherSupplyValue,
   formatOfferingQuantity,
-  formatOfferingTotal,
   formatUnitOfAccountDisplayValue,
   formatVoucherRate,
   formatVoucherUnitValue,
@@ -173,52 +171,35 @@ describe("formatVoucherUnitValue", () => {
   });
 });
 
-describe("formatOfferingPrice", () => {
-  it.each([null, "", "0", "0.00", "ten", "-1"])("treats %s as price on request", (price) => {
-    expect(formatOfferingPrice(price)).toBeNull();
-  });
-
-  it("trims scale without rounding through a double", () => {
-    expect(formatOfferingPrice("10.5000")).toEqual({ value: "10.5" });
-    expect(formatOfferingPrice("9007199254740993.25")).toEqual({
-      value: "9007199254740993.25",
-    });
+describe("formatOfferingDisplayPrice", () => {
+  it.each(["100–200", "From 500", "Free", "10.5000", "مجاني"])(
+    "preserves %s in the current unit",
+    (price) => {
+      expect(formatOfferingDisplayPrice(price, " BTN ")).toEqual({ value: price, unit: "BTN" });
+      expect(formatOfferingDisplayPrice(price, "USD")).toEqual({ value: price, unit: "USD" });
+    },
+  );
+  it("needs both text and a unit of account", () => {
+    expect(formatOfferingDisplayPrice(" ", "KES")).toBeNull();
+    expect(formatOfferingDisplayPrice(null, "KES")).toBeNull();
+    expect(formatOfferingDisplayPrice("150", null)).toBeNull();
   });
 });
 
-describe("formatOfferingDisplayPrice", () => {
-  it("converts a voucher-denominated offering price into its unit of account", () => {
-    expect(formatOfferingDisplayPrice("600", "1", "KES", "MOK")).toEqual({
-      value: "600",
-      unit: "KES",
-    });
-    expect(formatOfferingDisplayPrice("120.50", "0.5", "USD", "MOK")).toEqual({
-      value: "60.25",
-      unit: "USD",
-    });
-  });
-
-  it("multiplies decimal text exactly without losing precision", () => {
-    expect(formatOfferingDisplayPrice("9007199254740993.25", "1.2", "KES", "MOK")).toEqual({
+describe("formatVoucherSupplyValue", () => {
+  it("keeps exact numeric supply valuation and the symbol fallback", () => {
+    expect(formatVoucherSupplyValue("9007199254740993.25", "1.2", "KES", "MOK")).toEqual({
       value: "10808639105689191.9",
       unit: "KES",
     });
-  });
-
-  it("falls back to the voucher symbol when the conversion rate is incomplete", () => {
-    expect(formatOfferingDisplayPrice("600", null, "KES", "MOK")).toEqual({
+    expect(formatVoucherSupplyValue("600.00", null, "KES", "MOK")).toEqual({
       value: "600",
       unit: "MOK",
     });
-    expect(formatOfferingDisplayPrice("600", "1", null, "MOK")).toEqual({
-      value: "600",
-      unit: "MOK",
-    });
+    expect(formatVoucherSupplyValue("600", "1", null, "")).toBeNull();
   });
-
-  it("returns no display price when the offering price is unusable", () => {
-    expect(formatOfferingDisplayPrice(null, "1", "KES", "MOK")).toBeNull();
-    expect(formatOfferingDisplayPrice("0", "1", "KES", "MOK")).toBeNull();
+  it.each([null, "0", "Free", "0.0", ""])("rejects invalid supply %s", (supply) => {
+    expect(formatVoucherSupplyValue(supply, "1", "KES", "MOK")).toBeNull();
   });
 });
 
@@ -238,65 +219,6 @@ describe("formatOfferingQuantity", () => {
   it("omits the synthetic quantity one stored for a new offering write", () => {
     expect(formatOfferingQuantity("1", "hour", true)).toBeNull();
     expect(formatOfferingQuantity("2", "hour", true)).toEqual({ value: "2", unit: "hour" });
-  });
-});
-
-describe("formatOfferingTotal", () => {
-  it("multiplies a whole price by the chosen quantity", () => {
-    expect(formatOfferingTotal("100", 1)).toEqual({ value: "100" });
-    expect(formatOfferingTotal("100", 2)).toEqual({ value: "200" });
-    expect(formatOfferingTotal("100", 13)).toEqual({ value: "1300" });
-  });
-
-  // 0.1 + 0.1 + 0.1 is not 0.3 in binary floating point, and a total the buyer
-  // cannot reproduce by hand is a total they cannot trust.
-  it("multiplies decimals exactly rather than through a double", () => {
-    expect(formatOfferingTotal("0.1", 3)).toEqual({ value: "0.3" });
-    expect(formatOfferingTotal("1.15", 3)).toEqual({ value: "3.45" });
-    expect(formatOfferingTotal("9007199254740993.25", 4)).toEqual({
-      value: "36028797018963973",
-    });
-  });
-
-  it("keeps a leading zero when the product is under one unit", () => {
-    expect(formatOfferingTotal("0.25", 1)).toEqual({ value: "0.25" });
-    expect(formatOfferingTotal("0.25", 2)).toEqual({ value: "0.5" });
-  });
-
-  // The stepper cannot produce these, but the total must not invent a number
-  // if some future caller can.
-  it.each([
-    ["a price on request", null, 2],
-    ["a zero price", "0", 2],
-    ["a non-decimal price", "ten", 2],
-    ["a zero quantity", "100", 0],
-    ["a negative quantity", "100", -1],
-    ["a fractional quantity", "100", 1.5],
-  ])("returns null for %s", (_label, price, count) => {
-    expect(formatOfferingTotal(price, count)).toBeNull();
-  });
-});
-
-describe("formatOfferingDisplayTotal", () => {
-  it("totals the converted unit-of-account price", () => {
-    expect(formatOfferingDisplayTotal("600", "1", "KES", "MOK", 3)).toEqual({
-      value: "1800",
-      unit: "KES",
-    });
-  });
-
-  it("totals the voucher amount when no conversion is available", () => {
-    expect(formatOfferingDisplayTotal("600", null, null, "MOK", 2)).toEqual({
-      value: "1200",
-      unit: "MOK",
-    });
-  });
-
-  it("accepts a canonical integer string without crossing through Number", () => {
-    expect(formatOfferingDisplayTotal("0.5", null, null, "MOK", "9007199254740993")).toEqual({
-      value: "4503599627370496.5",
-      unit: "MOK",
-    });
   });
 });
 

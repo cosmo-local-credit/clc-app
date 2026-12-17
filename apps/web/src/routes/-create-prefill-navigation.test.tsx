@@ -3,8 +3,7 @@
  * `validateSearch` and `beforeLoad`, the prefill read off the location, step
  * navigation, publishing and the signed-out round trip through onboarding.
  */
-import { parsePoolPrefill } from "@clc/core/features/pools/prefill";
-import { parseVoucherPrefill, voucherPrefillHref } from "@clc/core/features/vouchers/prefill";
+import { voucherPrefillHref } from "@clc/core/features/vouchers/prefill";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   createMemoryHistory,
@@ -16,7 +15,8 @@ import {
   useNavigate,
   useSearch,
 } from "@tanstack/react-router";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 const mocks = vi.hoisted(() => ({
@@ -96,12 +96,10 @@ vi.mock("#/lib/api/names", () => ({
   },
 }));
 
-import { AuthenticatedRoute } from "#/components/auth/authenticated-route";
-import { CreatePoolFlow, type PoolCreateStep } from "#/features/pools/ui";
-import { CreateVoucherFlow, type VoucherCreateStep } from "#/features/vouchers/ui";
 import { usePoolCreateDraft } from "#/features/pools/state/pool-create-draft";
 import { useVoucherCreateDraft } from "#/features/vouchers/state/voucher-create-draft";
-import { carriesPrefill, useCreatePrefill } from "#/lib/navigation/create-prefill";
+import { symbolsClient } from "#/lib/api/symbols";
+import { carriesPrefill } from "#/lib/navigation/create-prefill";
 import { resetPoolCreateHistory } from "#/lib/navigation/pool-create-history";
 import { resetVoucherCreateHistory } from "#/lib/navigation/voucher-create-history";
 import { parseOnboardingSearch } from "#/lib/onboarding-search";
@@ -119,7 +117,9 @@ const LINK = voucherPrefillHref({
   location: { locationName: "Kibera", lat: -1.3133, lng: 36.7876, country: "KE" },
 });
 
-type StepGuard = (ctx: { params: { step: string }; search: Record<string, unknown> }) => void;
+const POOL_LINK =
+  "/pools/create/pool?v=1&name=Kibera+Growers&symbol=KBG&description=Growers+in+Kibera." +
+  "&locationName=Kibera&lat=-1.3133&lng=36.7876&country=KE";
 
 async function renderApp(initialEntries: string[]) {
   const rootRoute = createRootRoute({ component: Outlet });
@@ -133,42 +133,24 @@ async function renderApp(initialEntries: string[]) {
     path: "/vouchers/create/receipt",
     component: () => <h1>Voucher receipt</h1>,
   });
-  // The real route's search contract and step guard, around the phone flow
-  // the route renders (the layout switch has its own suite).
-  const voucherRoute = createRoute({
+  const poolReceiptRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/pools/create/receipt",
+    component: () => <h1>Pool receipt</h1>,
+  });
+  const homeRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/",
+    component: () => <h1>Home</h1>,
+  });
+  const voucherRoute = VoucherCreateRoute.update({
     getParentRoute: () => rootRoute,
     path: "/vouchers/create/$step",
-    validateSearch: (search: Record<string, unknown>) =>
-      (VoucherCreateRoute.options.validateSearch as (input: unknown) => Record<string, unknown>)(
-        search,
-      ),
-    beforeLoad: ({ params, search }) =>
-      (VoucherCreateRoute.options.beforeLoad as unknown as StepGuard)({ params, search }),
-    component: function VoucherStep() {
-      const { step } = voucherRoute.useParams();
-      const prefill = useCreatePrefill(parseVoucherPrefill);
-      return (
-        <AuthenticatedRoute>
-          <CreateVoucherFlow step={step as VoucherCreateStep} prefill={prefill} />
-        </AuthenticatedRoute>
-      );
-    },
-  });
-  const poolRoute = createRoute({
+  } as never);
+  const poolRoute = PoolCreateRoute.update({
     getParentRoute: () => rootRoute,
     path: "/pools/create/$step",
-    validateSearch: (search: Record<string, unknown>) =>
-      (PoolCreateRoute.options.validateSearch as (input: unknown) => Record<string, unknown>)(
-        search,
-      ),
-    beforeLoad: ({ params, search }) =>
-      (PoolCreateRoute.options.beforeLoad as unknown as StepGuard)({ params, search }),
-    component: function PoolStep() {
-      const { step } = poolRoute.useParams();
-      const prefill = useCreatePrefill(parsePoolPrefill);
-      return <CreatePoolFlow step={step as PoolCreateStep} prefill={prefill} />;
-    },
-  });
+  } as never);
   // Stands in for sign-in: it finishes by replacing itself with the redirect.
   const onboardingRoute = createRoute({
     getParentRoute: () => rootRoute,
@@ -196,6 +178,8 @@ async function renderApp(initialEntries: string[]) {
     routeTree: rootRoute.addChildren([
       walletRoute,
       receiptRoute,
+      poolReceiptRoute,
+      homeRoute,
       voucherRoute,
       poolRoute,
       onboardingRoute,
@@ -212,11 +196,20 @@ async function renderApp(initialEntries: string[]) {
   return { history, router };
 }
 
+async function publish() {
+  fireEvent.click(screen.getByRole("button", { name: "Next" }));
+  await screen.findByRole("heading", { name: "Where and what for" });
+  fireEvent.click(screen.getByRole("button", { name: "Next" }));
+  fireEvent.click(await screen.findByRole("checkbox", { name: /Accept Terms/ }));
+  fireEvent.click(screen.getByRole("button", { name: /Confirm (&|and) Publish/i }));
+}
+
 const nameField = () => screen.getByLabelText("Voucher Name") as HTMLInputElement;
 
 beforeEach(() => {
   mocks.auth.signedIn = true;
-  mocks.deployVoucher.mockResolvedValue({ trackingId: "track-1" });
+  mocks.deployVoucher.mockClear().mockResolvedValue({ trackingId: "track-1" });
+  mocks.deployPool.mockClear().mockResolvedValue({ trackingId: "track-2" });
   resetVoucherCreateHistory();
   resetPoolCreateHistory();
   clearViewDrafts();
@@ -280,15 +273,104 @@ describe("creation-prefill links", () => {
     expect((screen.getByLabelText("Pool Name") as HTMLInputElement).value).toBe("Kibera Growers");
   });
 
+  describe.each([
+    {
+      kind: "voucher",
+      link: LINK,
+      deploy: mocks.deployVoucher,
+      receipt: "/vouchers/create/receipt?trackingId=track-1&mintAmount=1000",
+      draft: () => useVoucherCreateDraft.getState().draft,
+    },
+    {
+      kind: "pool",
+      link: POOL_LINK,
+      deploy: mocks.deployPool,
+      receipt: "/pools/create/receipt?trackingId=track-2",
+      draft: () => usePoolCreateDraft.getState().draft,
+    },
+  ])("$kind creation visits", ({ kind, link, deploy, receipt, draft }) => {
+    it("forgets an abandoned visit and goes Back to the second launch page", async () => {
+      const { history } = await renderApp(["/?tab=market", link]);
+      await screen.findByRole("heading", { name: "Create " + kind });
+      fireEvent.click(screen.getByRole("button", { name: "Next" }));
+      await screen.findByRole("heading", { name: "Where and what for" });
+      await act(async () => history.go(-2));
+      await screen.findByText("Home");
+      await act(async () => history.push("/?tab=activity"));
+      await act(async () => history.push("/?tab=wallet"));
+      await act(async () => history.push(link));
+      await screen.findByRole("heading", { name: "Create " + kind });
+
+      const traverse = history.go;
+      const go = vi.spyOn(history, "go").mockImplementation(() => {});
+      await publish();
+      await screen.findByText("Loading…");
+      expect(screen.queryByRole("button", { name: /Confirm (&|and) Publish/i })).toBeNull();
+      expect(go).toHaveBeenCalledExactlyOnceWith(-3);
+      await act(async () => traverse(-3));
+      await screen.findByRole("heading", { name: /receipt/i });
+      expect(history.location.href).toBe(receipt);
+      expect(deploy).toHaveBeenCalledTimes(1);
+      expect(draft()).not.toBeNull();
+      await act(async () => history.back());
+      await screen.findByText("Home");
+      expect(history.location.href).toBe("/?tab=wallet");
+      await act(async () => history.forward());
+      expect(history.location.href).toBe(receipt);
+    });
+
+    it("does not start a deployment after leaving during symbol validation", async () => {
+      const { history } = await renderApp(["/wallet/vouchers", link]);
+      await screen.findByRole("heading", { name: "Create " + kind });
+      let finish!: () => void;
+      vi.spyOn(symbolsClient, "getTakenSymbols").mockImplementationOnce(
+        (kind, prefix) =>
+          new Promise((resolve) => {
+            finish = () => resolve({ kind, prefix, taken: [] });
+          }),
+      );
+      await publish();
+      await waitFor(() => expect(finish).toBeDefined());
+      await act(async () => history.push("/?tab=activity"));
+      await screen.findByText("Home");
+      await act(async () => finish());
+      expect(deploy).not.toHaveBeenCalled();
+      expect(history.location.href).toBe("/?tab=activity");
+    });
+
+    it.each(["succeeds", "fails"])(
+      "leaves the new page and draft alone if publishing %s late",
+      async (result) => {
+        const { history } = await renderApp(["/wallet/vouchers", link]);
+        let finish!: () => void;
+        deploy.mockImplementationOnce(
+          () =>
+            new Promise((resolve, reject) => {
+              finish = () =>
+                result === "succeeds"
+                  ? resolve({ trackingId: "late" })
+                  : reject(new Error("late failure"));
+            }),
+        );
+        await screen.findByRole("heading", { name: "Create " + kind });
+        await publish();
+        await waitFor(() => expect(deploy).toHaveBeenCalledTimes(1));
+        const snapshot = draft();
+        expect(snapshot).not.toBeNull();
+        await act(async () => history.push("/?tab=activity"));
+        await screen.findByText("Home");
+        await act(async () => finish());
+        expect(history.location.href).toBe("/?tab=activity");
+        expect(draft()).toBe(snapshot);
+        expect(toast.error).not.toHaveBeenCalledWith("late failure");
+      },
+    );
+  });
+
   it("does not reopen the prefilled form on Back after publishing", async () => {
     const { history } = await renderApp(["/wallet/vouchers", LINK]);
     await screen.findByRole("heading", { name: "Create voucher" });
-    fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    await screen.findByRole("heading", { name: "Where and what for" });
-    fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    await screen.findByRole("heading", { name: "Confirm & publish" });
-    fireEvent.click(screen.getAllByRole("checkbox").at(-1) as HTMLElement);
-    fireEvent.click(screen.getByRole("button", { name: /Confirm (&|and) Publish/i }));
+    await publish();
 
     await screen.findByRole("heading", { name: "Voucher receipt" });
     expect(mocks.deployVoucher).toHaveBeenCalledTimes(1);
@@ -302,12 +384,7 @@ describe("creation-prefill links", () => {
     mocks.deployVoucher.mockRejectedValue(new Error("relay down"));
     await renderApp(["/wallet/vouchers", LINK]);
     await screen.findByRole("heading", { name: "Create voucher" });
-    fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    await screen.findByRole("heading", { name: "Where and what for" });
-    fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    await screen.findByRole("heading", { name: "Confirm & publish" });
-    fireEvent.click(screen.getAllByRole("checkbox").at(-1) as HTMLElement);
-    fireEvent.click(screen.getByRole("button", { name: /Confirm (&|and) Publish/i }));
+    await publish();
 
     await waitFor(() => expect(mocks.deployVoucher).toHaveBeenCalledTimes(1));
     await waitFor(() =>
@@ -320,17 +397,9 @@ describe("creation-prefill links", () => {
 
   it("keeps the retry snapshot a prefilled pool publish wrote when the deploy fails", async () => {
     mocks.deployPool.mockRejectedValue(new Error("relay down"));
-    await renderApp([
-      "/pools/create/pool?v=1&name=Kibera+Growers&symbol=KBG&description=Growers+in+Kibera." +
-        "&locationName=Kibera&lat=-1.3133&lng=36.7876&country=KE",
-    ]);
+    await renderApp([POOL_LINK]);
     await screen.findByRole("heading", { name: "Create pool" });
-    fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    await screen.findByRole("heading", { name: "Where and what for" });
-    fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    const terms = await screen.findByRole("checkbox", { name: /Accept Terms/ });
-    fireEvent.click(terms);
-    fireEvent.click(screen.getByRole("button", { name: /Confirm (&|and) Publish/i }));
+    await publish();
 
     await waitFor(() => expect(mocks.deployPool).toHaveBeenCalledTimes(1));
     await waitFor(() =>

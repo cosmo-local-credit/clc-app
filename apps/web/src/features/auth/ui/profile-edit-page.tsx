@@ -207,6 +207,9 @@ function ProfileEditForm({ profile }: { profile: ProfileResult }) {
                   <div className="flex flex-col gap-1.5">
                     <label htmlFor="profile-email" className="font-medium text-sm">
                       <Trans>Email</Trans>
+                      <span className="ms-1 font-normal text-muted-foreground">
+                        <Trans>Optional</Trans>
+                      </span>
                     </label>
                     <Input
                       id="profile-email"
@@ -237,6 +240,9 @@ function ProfileEditForm({ profile }: { profile: ProfileResult }) {
                   <div className="flex flex-col gap-1.5">
                     <label htmlFor="profile-phone" className="font-medium text-sm">
                       <Trans>Phone</Trans>
+                      <span className="ms-1 font-normal text-muted-foreground">
+                        <Trans>Optional</Trans>
+                      </span>
                     </label>
                     <PhoneInputField
                       id="profile-phone"

@@ -3,7 +3,11 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vite-plus/test";
 
-import { OfferingOrderPicker, type OfferingOrderQuantities } from "./offering-order-picker";
+import {
+  OfferingOrderPicker,
+  type OfferingOrderQuantities,
+  selectedOfferingOrderLines,
+} from "./offering-order-picker";
 
 const VOUCHER = "0x1111111111111111111111111111111111111111" as const;
 
@@ -42,15 +46,30 @@ function Picker({ offerings }: { offerings: Offering[] }) {
       offerings={offerings}
       quantities={quantities}
       onQuantitiesChange={setQuantities}
-      voucherSymbol="MKT"
-      voucherValue="1"
       voucherUoa="KES"
     />
   );
 }
 
 describe("OfferingOrderPicker", () => {
-  it("limits an order to three distinct offerings and calculates exact totals", () => {
+  it("keeps a range and its currency in the picker and order when only the Offer supplies the currency", () => {
+    const offers = [{ ...offering("one", "Repair", "100–200"), unit: null, unitLabel: null }];
+    const quantities = { one: "2" };
+    render(
+      <OfferingOrderPicker
+        offerings={offers}
+        quantities={quantities}
+        onQuantitiesChange={() => {}}
+        voucherUoa={null}
+      />,
+    );
+    expect(screen.getByText("100–200 KES")).toBeTruthy();
+    expect(selectedOfferingOrderLines(offers, quantities, { voucherUoa: null })).toMatchObject([
+      { quantity: "2", unitLabel: null, unitPrice: { value: "100–200", unit: "KES" } },
+    ]);
+  });
+
+  it("limits an order to three distinct offerings and keeps the per-unit price when quantity changes", () => {
     render(
       <Picker
         offerings={[
@@ -69,37 +88,38 @@ describe("OfferingOrderPicker", () => {
     expect(
       screen.getByRole("checkbox", { name: /Add Four to order/ }).getAttribute("aria-disabled"),
     ).toBe("true");
-    expect(screen.getByText("60 KES")).toBeTruthy();
+    expect(screen.getByText("10 KES / item")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Increase One quantity" }));
-    expect(screen.getByText("70 KES")).toBeTruthy();
+    expect(screen.getByLabelText("One quantity").textContent).toBe("2");
+    expect(screen.getByText("10 KES / item")).toBeTruthy();
+    expect(screen.queryByText("70 KES")).toBeNull();
   });
 
-  it("allows an offering without a fixed price and marks its total as price on request", () => {
+  it("allows an offering with price on request", () => {
     render(<Picker offerings={[offering("one", "Price by arrangement", null)]} />);
     const checkbox = screen.getByRole("checkbox", { name: /Add Price by arrangement to order/ });
     expect(checkbox.getAttribute("aria-disabled")).not.toBe("true");
 
     fireEvent.click(checkbox);
-    expect(screen.getAllByText("Price on request").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("Price on request")).toBeTruthy();
     expect(
       screen.getByRole("button", { name: "Increase Price by arrangement quantity" }),
     ).toBeTruthy();
   });
 
-  it("shows a priced subtotal and a price-on-request final total for mixed orders", () => {
+  it("shows authored text without calculated totals for mixed orders", () => {
     render(
       <Picker
-        offerings={[offering("one", "Fixed", "10"), offering("two", "By arrangement", null)]}
+        offerings={[offering("one", "Fixed", "100–200"), offering("two", "By arrangement", null)]}
       />,
     );
 
     fireEvent.click(screen.getByRole("checkbox", { name: /Add Fixed to order/ }));
     fireEvent.click(screen.getByRole("checkbox", { name: /Add By arrangement to order/ }));
 
-    expect(screen.getByText("Priced subtotal").parentElement?.textContent).toContain("10 KES");
-    expect(screen.getByText("Order total").parentElement?.textContent).toContain(
-      "Price on request",
-    );
+    expect(screen.getByText("100–200 KES / item")).toBeTruthy();
+    expect(screen.queryByText("Priced subtotal")).toBeNull();
+    expect(screen.queryByText("Order total")).toBeNull();
   });
 });

@@ -98,6 +98,21 @@ msgstr "{count, plural, other {# 篇貼文}}"
 #~ msgid "Choose a preferred currency"
 #~ msgstr "選擇首選貨幣"
 
+#. js-lingui-explicit-id
+#: apps/web/src/lib/validation-i18n.ts:58
+#~ msgid "Provide an email or phone number"
+#~ msgstr "提供電子郵件或電話號碼"
+
+#. js-lingui-explicit-id
+#: apps/web/src/lib/validation-i18n.ts:43
+#~ msgid "That email is already linked to an account"
+#~ msgstr "此電子郵件地址已連結到一個帳戶"
+
+#. js-lingui-explicit-id
+#: apps/web/src/lib/validation-i18n.ts:48
+#~ msgid "That phone number is already linked to an account"
+#~ msgstr "此電話號碼已連結到一個帳戶"
+
 #. placeholder {0}: activity.length
 #: apps/web/src/desktop/activity/transactions-desk.tsx:479
 #: apps/web/src/features/home/ui/activity-page.tsx:179
@@ -1521,16 +1536,17 @@ msgstr "相機存取被拒絕。"
 #: apps/web/src/components/account-retirement/retire-account-section.tsx:93
 #: apps/web/src/components/auth/sign-in-panel.tsx:167
 #: apps/web/src/components/auth/sign-in-panel.tsx:280
+#: apps/web/src/components/auth/sign-out-sheet.tsx:36
 #: apps/web/src/components/nfc-card-prompt.tsx:117
 #: apps/web/src/components/regions/pool-listing-review.tsx:207
 #: apps/web/src/components/regions/pool-listing-review.tsx:245
-#: apps/web/src/components/regions/resource-listing-panel.tsx:459
+#: apps/web/src/components/regions/resource-listing-panel.tsx:463
 #: apps/web/src/components/reviews/review-editor.tsx:148
 #: apps/web/src/components/ui/photo-source-picker.tsx:128
 #: apps/web/src/components/vouchers/offering-editor-sheet.tsx:263
 #: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:459
-#: apps/web/src/desktop/account/profile-desk.tsx:457
-#: apps/web/src/desktop/account/settings-desk.tsx:203
+#: apps/web/src/desktop/account/profile-desk.tsx:463
+#: apps/web/src/desktop/account/sign-out-dialog.tsx:33
 #: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:183
 #: apps/web/src/desktop/credit/review-dialog.tsx:154
 #: apps/web/src/desktop/messaging/thread-menu-desk.tsx:208
@@ -1553,7 +1569,6 @@ msgstr "相機存取被拒絕。"
 #: apps/web/src/features/auth/ui/profile-username-section.tsx:175
 #: apps/web/src/features/catalogs/ui/catalog-form.tsx:181
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:734
-#: apps/web/src/features/home/ui/settings-page.tsx:177
 #: apps/web/src/features/messaging/ui/thread-menu-sheet.tsx:239
 #: apps/web/src/features/pools/ui/pool-profile-editor-sheet.tsx:144
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:380
@@ -1565,7 +1580,7 @@ msgstr "相機存取被拒絕。"
 #: apps/web/src/features/wallet/ui/collect-page.tsx:231
 #: apps/web/src/features/wallet/ui/send-amount-page.tsx:396
 #: apps/web/src/features/wallet/ui/token-picker-sheet.tsx:88
-#: apps/web/src/routes/__root.tsx:385
+#: apps/web/src/routes/__root.tsx:387
 msgid "Cancel"
 msgstr "取消"
 
@@ -2581,6 +2596,7 @@ msgstr "聯絡網站"
 msgid "Content"
 msgstr "內容"
 
+#: apps/web/src/components/navigation/flow-exit-boundary.tsx:20
 #: apps/web/src/desktop/account/sign-in-card-settings-desk.tsx:55
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:515
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:870
@@ -4515,13 +4531,27 @@ msgid "Enter a password before saving."
 msgstr "下載此卡之前輸入並應用密碼。"
 
 #. js-lingui-explicit-id
+#: apps/web/src/lib/validation-i18n.ts:133
+msgid "Enter a price per unit"
+msgstr "請輸入單價"
+
+#. js-lingui-explicit-id
+#: apps/web/src/lib/validation-i18n.ts:138
+msgid "Enter a single line of up to 64 characters"
+msgstr "請輸入不超過 64 個字元的單行文字"
+
+#. js-lingui-explicit-id
 #: apps/web/src/lib/validation-i18n.ts:275
 msgid "Enter a title for your post"
 msgstr "輸入貼文的標題"
 
 #: apps/web/src/features/wallet/ui/send-recipient-page.tsx:134
-msgid "Enter a username, pool name, phone number or address."
-msgstr "輸入使用者名稱、資金池名稱、電話號碼或地址。"
+msgid "Enter a username, pool name or address."
+msgstr "請輸入使用者名稱、池名稱或地址。"
+
+#: apps/web/src/features/wallet/ui/send-recipient-page.tsx:134
+#~ msgid "Enter a username, pool name, phone number or address."
+#~ msgstr "輸入使用者名稱、資金池名稱、電話號碼或地址。"
 
 #. js-lingui-explicit-id
 #: apps/web/src/lib/validation-i18n.ts:310
@@ -4584,13 +4614,21 @@ msgstr "輸入此代金券支援的金額。"
 #~ msgstr "輸入 ENS、電話號碼或地址。"
 
 #: apps/web/src/components/wallet/recipient-address-input.tsx:195
-msgid "Enter an exact username or full phone number."
-msgstr "請輸入完整使用者名稱或完整電話號碼。"
+#~ msgid "Enter an exact username or full phone number."
+#~ msgstr "請輸入完整使用者名稱或完整電話號碼。"
 
 #: apps/web/src/components/wallet/recipient-address-input.tsx:193
-msgid "Enter an exact username or full phone number. Pool names can be "
-"searched."
-msgstr "請輸入完整使用者名稱或完整電話號碼。可以搜尋資金池名稱。"
+#~ msgid "Enter an exact username or full phone number. Pool names can be "
+#~ "searched."
+#~ msgstr "請輸入完整使用者名稱或完整電話號碼。可以搜尋資金池名稱。"
+
+#: apps/web/src/components/wallet/recipient-address-input.tsx:194
+msgid "Enter an exact username."
+msgstr "請輸入完整的使用者名稱。"
+
+#: apps/web/src/components/wallet/recipient-address-input.tsx:192
+msgid "Enter an exact username. Pool names can be searched."
+msgstr "請輸入完整的使用者名稱。可按名稱搜尋池。"
 
 #. js-lingui-explicit-id
 #: apps/web/src/lib/validation-i18n.ts:415
@@ -5927,8 +5965,9 @@ msgstr "載入更早的訊息"
 #: apps/web/src/components/profile/public-profile-content.tsx:275
 #: apps/web/src/components/regions/listing-notifications.tsx:236
 #: apps/web/src/components/regions/listing-notifications.tsx:329
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:397
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:532
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:438
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:573
+#: apps/web/src/components/vouchers/voucher-holders.tsx:203
 #: apps/web/src/components/vouchers/voucher-wants-panel.tsx:46
 #: apps/web/src/components/wants/want-detail.tsx:311
 #: apps/web/src/desktop/activity/transactions-desk.tsx:563
@@ -6235,6 +6274,7 @@ msgstr "正在載入您的個人資料…"
 
 #: apps/web/src/components/catalogs/my-catalog-section.tsx:54
 #: apps/web/src/components/market-search.tsx:302
+#: apps/web/src/components/navigation/flow-exit-boundary.tsx:25
 #: apps/web/src/components/nearby-catalog.tsx:126
 #: apps/web/src/components/offerings/offerings-panel.tsx:246
 #: apps/web/src/components/profile/public-profile-content.tsx:377
@@ -6244,12 +6284,13 @@ msgstr "正在載入您的個人資料…"
 #: apps/web/src/components/resource-usage.tsx:64
 #: apps/web/src/components/resource-usage.tsx:141
 #: apps/web/src/components/reviews/voucher-reviews-panel.tsx:272
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:397
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:532
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:438
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:573
+#: apps/web/src/components/vouchers/voucher-holders.tsx:141
 #: apps/web/src/components/vouchers/voucher-summary.tsx:143
 #: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:188
 #: apps/web/src/components/wants/want-detail.tsx:295
-#: apps/web/src/desktop/catalogs/catalog-create-desk.tsx:37
+#: apps/web/src/desktop/catalogs/catalog-create-desk.tsx:38
 #: apps/web/src/desktop/catalogs/catalog-desk.tsx:53
 #: apps/web/src/desktop/catalogs/catalog-desk.tsx:308
 #: apps/web/src/desktop/catalogs/catalog-member-picker-desk.tsx:76
@@ -6269,7 +6310,7 @@ msgstr "正在載入您的個人資料…"
 #: apps/web/src/desktop/vouchers/detail/voucher-section-bits.tsx:63
 #: apps/web/src/desktop/wallet/wallet-catalogs.tsx:41
 #: apps/web/src/desktop/wants/want-place-desk.tsx:394
-#: apps/web/src/features/catalogs/ui/catalog-create-page.tsx:27
+#: apps/web/src/features/catalogs/ui/catalog-create-page.tsx:28
 #: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:45
 #: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:135
 #: apps/web/src/features/catalogs/ui/catalog-member-picker.tsx:61
@@ -6695,8 +6736,9 @@ msgstr "MPESA 提示已傳送"
 msgid "MPESA via Pretium"
 msgstr "MPESA 透過 Pretium"
 
-#: apps/web/src/desktop/account/settings-desk.tsx:108
-#: apps/web/src/features/home/ui/settings-page.tsx:81
+#: apps/web/src/components/vouchers/voucher-holders.tsx:259
+#: apps/web/src/desktop/account/settings-desk.tsx:116
+#: apps/web/src/features/home/ui/settings-page.tsx:92
 #: apps/web/src/features/safe/hooks/use-multisig-signer-change.ts:61
 msgid "Multisig"
 msgstr "多簽"
@@ -7941,11 +7983,6 @@ msgstr "訂單"
 msgid "Order (optional)"
 msgstr "訂單（可選）"
 
-#: apps/web/src/components/offerings/offering-order-picker.tsx:191
-#: apps/web/src/features/wallet/hooks/use-send-share-form.ts:90
-msgid "Order total"
-msgstr "訂單總計"
-
 #: apps/web/src/lib/category-label.ts:26
 msgid "Other"
 msgstr "其他"
@@ -8274,6 +8311,13 @@ msgstr "使用者"
 #~ "your current username."
 #~ msgstr "人們可以使用此名稱向您傳送代金券。留空以保留您當前的使用者名稱。"
 
+#: apps/web/src/components/vouchers/offering-editor-sheet.tsx:187
+#: apps/web/src/components/vouchers/offering-editor-sheet.tsx:196
+#: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:555
+#: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:564
+msgid "Per"
+msgstr "每"
+
 #: apps/web/src/lib/category-label.ts:40
 msgid "Permaculture"
 msgstr "樸門永續設計"
@@ -8383,7 +8427,8 @@ msgstr "苗圃"
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:89
 #: apps/web/src/components/market-search.tsx:334
 #: apps/web/src/components/regions/listing-notifications.tsx:111
-#: apps/web/src/components/wallet/recipient-address-input.tsx:211
+#: apps/web/src/components/vouchers/voucher-holders.tsx:254
+#: apps/web/src/components/wallet/recipient-address-input.tsx:210
 #: apps/web/src/desktop/activity/transactions-desk.tsx:873
 #: apps/web/src/desktop/credit/fallback-pools.tsx:42
 #: apps/web/src/desktop/credit/route-details.tsx:89
@@ -8395,8 +8440,8 @@ msgstr "苗圃"
 #: apps/web/src/desktop/pools/pool-swap-column.tsx:124
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:243
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:392
-#: apps/web/src/desktop/shell/command-palette.tsx:85
-#: apps/web/src/desktop/wallet/send-recipient-field.tsx:187
+#: apps/web/src/desktop/shell/command-palette.tsx:86
+#: apps/web/src/desktop/wallet/send-recipient-field.tsx:181
 #: apps/web/src/features/home/ui/activity-page.tsx:453
 #: apps/web/src/features/home/ui/marketplace-page.tsx:443
 #: apps/web/src/features/key-rotation/ui/rotation-labels.ts:11
@@ -8407,7 +8452,7 @@ msgstr "苗圃"
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:697
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:236
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:382
-#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:63
+#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:65
 #: apps/web/src/features/wants/ui/want-detail-page.tsx:26
 msgid "Pool"
 msgstr "資金池"
@@ -8888,14 +8933,15 @@ msgstr "預覽 · 需求"
 msgid "Previous image"
 msgstr "上一張圖片"
 
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:141
-#: apps/web/src/desktop/vouchers/create/details-step.tsx:224
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:52
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:617
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:324
-#: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:29
+#: apps/web/src/components/vouchers/offering-editor-sheet.tsx:168
+#: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:536
 msgid "Price"
 msgstr "價格"
+
+#: apps/web/src/components/vouchers/offering-editor-sheet.tsx:168
+#: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:536
+msgid "Price ({priceCurrency})"
+msgstr "價格 ({priceCurrency})"
 
 #: apps/web/src/features/credit/ui/credit-failure-notice.tsx:64
 msgid "Price couldn't be confirmed"
@@ -8906,11 +8952,6 @@ msgstr "無法確認價格"
 #: apps/web/src/features/pools/ui/pool-voucher-sheet.tsx:632
 msgid "Price feed"
 msgstr "價格來源"
-
-#. js-lingui-explicit-id
-#: apps/web/src/lib/validation-i18n.ts:143
-msgid "Price must be greater than zero"
-msgstr "價格必須大於零"
 
 #: apps/web/src/components/offerings/offering-order-picker.tsx:121
 #: apps/web/src/components/offerings/offering-order-picker.tsx:173
@@ -8924,11 +8965,6 @@ msgstr "價格必須大於零"
 msgid "Price on request"
 msgstr "價格面議"
 
-#: apps/web/src/components/vouchers/offering-editor-sheet.tsx:171
-#: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:541
-msgid "Price per unit in {priceCurrency}"
-msgstr "以 {priceCurrency} 計價的每單位價格"
-
 #: apps/web/src/components/offerings/offerings-panel.tsx:352
 #: apps/web/src/components/offerings/offerings-panel.tsx:614
 #: apps/web/src/desktop/market/market-list-desk.tsx:618
@@ -8936,18 +8972,9 @@ msgstr "以 {priceCurrency} 計價的每單位價格"
 msgid "Price unavailable"
 msgstr "價格無法取得"
 
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:161
-#: apps/web/src/desktop/vouchers/create/details-step.tsx:243
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:637
 #: apps/web/src/features/pools/ui/pool-profile-fields.tsx:83
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:353
 msgid "Priced in"
 msgstr "計價貨幣"
-
-#: apps/web/src/components/offerings/offering-order-picker.tsx:185
-#: apps/web/src/features/wallet/hooks/use-send-share-form.ts:93
-msgid "Priced subtotal"
-msgstr "已定價項目小計"
 
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:323
 #: apps/web/src/desktop/pools/create/pool-step-desk.tsx:224
@@ -8986,7 +9013,8 @@ msgstr "私密附件"
 msgid "Private key"
 msgstr "私鑰"
 
-#: apps/web/src/components/profile/resource-profile-button.tsx:32
+#: apps/web/src/components/profile/resource-profile-button.tsx:42
+#: apps/web/src/components/vouchers/voucher-holders.tsx:295
 msgid "Profile"
 msgstr "個人資料"
 
@@ -9094,11 +9122,6 @@ msgstr "登入卡受到保護。將密碼與卡分開儲存。"
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:300
 msgid "Protocol fee"
 msgstr "協議費"
-
-#. js-lingui-explicit-id
-#: apps/web/src/lib/validation-i18n.ts:58
-msgid "Provide an email or phone number"
-msgstr "提供電子郵件或電話號碼"
 
 #: apps/web/src/components/profile/public-profile-fields.tsx:39
 #: apps/web/src/components/profile/public-profile-fields.tsx:41
@@ -9396,10 +9419,15 @@ msgstr "接收方"
 #~ msgid "Recipient ENS, phone or address"
 #~ msgstr "接收方 ENS、電話或地址"
 
+#: apps/web/src/desktop/wallet/send-desk.tsx:205
+#: apps/web/src/features/wallet/ui/send-recipient-page.tsx:144
+msgid "Recipient username, pool name or address"
+msgstr "收款人使用者名稱、池名稱或地址"
+
 #: apps/web/src/desktop/wallet/send-desk.tsx:203
 #: apps/web/src/features/wallet/ui/send-recipient-page.tsx:144
-msgid "Recipient username, pool name, phone or address"
-msgstr "接收方使用者名稱、資金池名稱、電話或地址"
+#~ msgid "Recipient username, pool name, phone or address"
+#~ msgstr "接收方使用者名稱、資金池名稱、電話或地址"
 
 #: apps/web/src/features/onboarding/ui/onboarding-method-step.tsx:92
 #~ msgid "Recommended"
@@ -9978,14 +10006,15 @@ msgstr "靜修"
 #: apps/web/src/components/regions/pool-edit-draft.tsx:47
 #: apps/web/src/components/regions/pool-listing-preview.tsx:78
 #: apps/web/src/components/regions/pool-listing-review.tsx:66
-#: apps/web/src/components/regions/resource-listing-panel.tsx:381
+#: apps/web/src/components/regions/resource-listing-panel.tsx:385
 #: apps/web/src/components/regions/resource-listing-route.tsx:76
 #: apps/web/src/components/resource-usage.tsx:134
 #: apps/web/src/components/retirement/my-retirement-requests.tsx:29
 #: apps/web/src/components/retirement/retirement-control.tsx:80
 #: apps/web/src/components/retirement/retirement-request-form.tsx:60
 #: apps/web/src/components/ui/unit-of-account-combobox.tsx:61
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:242
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:272
+#: apps/web/src/components/vouchers/voucher-holders.tsx:336
 #: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:268
 #: apps/web/src/components/vouchers/voucher-sheet.tsx:128
 #: apps/web/src/components/vouchers/voucher-summary.tsx:157
@@ -9994,7 +10023,7 @@ msgstr "靜修"
 #: apps/web/src/components/wants/want-detail.tsx:301
 #: apps/web/src/components/wants/want-sheet.tsx:83
 #: apps/web/src/desktop/auth/auth-gate-desk.tsx:103
-#: apps/web/src/desktop/catalogs/catalog-create-desk.tsx:57
+#: apps/web/src/desktop/catalogs/catalog-create-desk.tsx:58
 #: apps/web/src/desktop/catalogs/catalog-desk.tsx:72
 #: apps/web/src/desktop/catalogs/catalog-desk.tsx:159
 #: apps/web/src/desktop/catalogs/catalog-desk.tsx:225
@@ -10006,7 +10035,7 @@ msgstr "靜修"
 #: apps/web/src/desktop/market/market-map-desk.tsx:250
 #: apps/web/src/desktop/market/market-notices.tsx:114
 #: apps/web/src/desktop/market/market-notices.tsx:169
-#: apps/web/src/desktop/market/place-panel.tsx:142
+#: apps/web/src/desktop/market/place-panel.tsx:143
 #: apps/web/src/desktop/messaging/new-message-dialog.tsx:213
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:61
 #: apps/web/src/desktop/pools/create/place-step-desk.tsx:99
@@ -10026,18 +10055,18 @@ msgstr "靜修"
 #: apps/web/src/desktop/posts/post-desk.tsx:86
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:105
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:573
-#: apps/web/src/desktop/shell/command-palette.tsx:407
+#: apps/web/src/desktop/shell/command-palette.tsx:408
 #: apps/web/src/desktop/vouchers/create-voucher-desk.tsx:147
 #: apps/web/src/desktop/vouchers/create/details-step.tsx:304
 #: apps/web/src/desktop/vouchers/create/place-step.tsx:128
 #: apps/web/src/desktop/vouchers/detail/voucher-catalog-button.tsx:29
 #: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:287
 #: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:738
-#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:123
+#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:133
 #: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:101
 #: apps/web/src/desktop/vouchers/detail/voucher-section-bits.tsx:70
 #: apps/web/src/desktop/vouchers/detail/voucher-wants.tsx:36
-#: apps/web/src/desktop/vouchers/voucher-desk.tsx:141
+#: apps/web/src/desktop/vouchers/voucher-desk.tsx:146
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:56
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:130
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:339
@@ -10046,7 +10075,7 @@ msgstr "靜修"
 #: apps/web/src/desktop/wants/want-place-desk.tsx:83
 #: apps/web/src/desktop/wants/want-place-desk.tsx:249
 #: apps/web/src/desktop/wants/want-place-desk.tsx:403
-#: apps/web/src/features/catalogs/ui/catalog-create-page.tsx:42
+#: apps/web/src/features/catalogs/ui/catalog-create-page.tsx:43
 #: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:62
 #: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:138
 #: apps/web/src/features/catalogs/ui/catalog-member-picker.tsx:76
@@ -10060,7 +10089,7 @@ msgstr "靜修"
 #: apps/web/src/features/home/ui/market-map.tsx:1353
 #: apps/web/src/features/home/ui/marketplace-page.tsx:175
 #: apps/web/src/features/home/ui/marketplace-page.tsx:236
-#: apps/web/src/features/home/ui/report-page.tsx:65
+#: apps/web/src/features/home/ui/report-page.tsx:68
 #: apps/web/src/features/home/ui/wallet-page.tsx:161
 #: apps/web/src/features/pools/ui/create-pool-flow.tsx:465
 #: apps/web/src/features/pools/ui/pool-detail-page.tsx:521
@@ -10084,7 +10113,7 @@ msgstr "靜修"
 #: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:506
 #: apps/web/src/features/wallet/ui/send-receipt-page.tsx:347
 #: apps/web/src/features/wallet/ui/send-receipt-page.tsx:401
-#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:159
+#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:164
 #: apps/web/src/features/wants/ui/want-detail-page.tsx:49
 #: apps/web/src/features/wants/ui/want-form-page.tsx:38
 #: apps/web/src/features/wants/ui/wants-page.tsx:121
@@ -11018,8 +11047,8 @@ msgstr "向任何使用此資金池的人展示"
 #: apps/web/src/desktop/market/market-notices.tsx:76
 #: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:269
 #: apps/web/src/routes/__root.tsx:377
-msgid "Sign in"
-msgstr "登入"
+#~ msgid "Sign in"
+#~ msgstr "登入"
 
 #: apps/web/src/components/reviews/voucher-reviews-panel.tsx:129
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:81
@@ -11109,16 +11138,27 @@ msgstr "使用此卡登入？"
 msgid "Sign in with your sign-in card or passkey to replace it."
 msgstr "請使用登入卡或通行金鑰登入後再進行更換。"
 
-#: apps/web/src/desktop/account/settings-desk.tsx:162
+#: apps/web/src/components/creditable-browse-control.tsx:56
+#: apps/web/src/components/market-bar.tsx:140
+#: apps/web/src/desktop/auth/sign-in-action.tsx:21
+#: apps/web/src/desktop/market/market-notices.tsx:76
+#: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:278
+#: apps/web/src/routes/__root.tsx:378
+msgid "Sign In/Up"
+msgstr "登入/註冊"
+
+#: apps/web/src/components/app-menu.tsx:134
+#: apps/web/src/components/auth/sign-out-sheet.tsx:33
 #: apps/web/src/desktop/account/settings-desk.tsx:170
-#: apps/web/src/desktop/account/settings-desk.tsx:199
-#: apps/web/src/features/home/ui/settings-page.tsx:145
-#: apps/web/src/features/home/ui/settings-page.tsx:164
+#: apps/web/src/desktop/account/settings-desk.tsx:178
+#: apps/web/src/desktop/account/sign-out-dialog.tsx:43
+#: apps/web/src/desktop/shell/sidebar.tsx:422
+#: apps/web/src/features/home/ui/settings-page.tsx:156
 msgid "Sign out"
 msgstr "退出登入"
 
-#: apps/web/src/desktop/account/settings-desk.tsx:182
-#: apps/web/src/features/home/ui/settings-page.tsx:151
+#: apps/web/src/components/auth/sign-out-sheet.tsx:20
+#: apps/web/src/desktop/account/sign-out-dialog.tsx:26
 msgid "Sign out?"
 msgstr "退出登入？"
 
@@ -11767,11 +11807,6 @@ msgstr "請先以小額資金測試。"
 msgid "That didn't work. Try again."
 msgstr "操作失敗。請再試一次。"
 
-#. js-lingui-explicit-id
-#: apps/web/src/lib/validation-i18n.ts:43
-msgid "That email is already linked to an account"
-msgstr "此電子郵件地址已連結到一個帳戶"
-
 #: apps/web/src/components/ui/image-upload-field.tsx:90
 #: apps/web/src/components/ui/use-avatar-picker.ts:43
 #: apps/web/src/desktop/vouchers/create/desk-logo-field.tsx:76
@@ -11786,11 +11821,6 @@ msgstr "該連結已新增。"
 #: apps/web/src/lib/recipient-error-i18n.ts:16
 msgid "That name or symbol is already taken"
 msgstr "該名稱或符號已被佔用"
-
-#. js-lingui-explicit-id
-#: apps/web/src/lib/validation-i18n.ts:48
-msgid "That phone number is already linked to an account"
-msgstr "此電話號碼已連結到一個帳戶"
 
 #. js-lingui-explicit-id
 #: apps/web/src/lib/validation-i18n.ts:188
@@ -13116,6 +13146,13 @@ msgstr "使用者名稱已複製"
 msgid "Username must contain 1–80 characters"
 msgstr "使用者名稱必須包含 1–80 個字元"
 
+#: apps/web/src/components/messaging/new-message-sheet.tsx:182
+#: apps/web/src/components/messaging/new-message-sheet.tsx:193
+#: apps/web/src/desktop/messaging/new-message-dialog.tsx:189
+#: apps/web/src/desktop/messaging/new-message-dialog.tsx:190
+msgid "Username or address"
+msgstr "使用者名稱或地址"
+
 #: apps/web/src/components/messaging/new-message-sheet.tsx:98
 #: apps/web/src/components/messaging/new-message-sheet.tsx:109
 #: apps/web/src/desktop/messaging/new-message-dialog.tsx:114
@@ -13131,8 +13168,8 @@ msgstr "使用者名稱已更新"
 #: apps/web/src/components/messaging/new-message-sheet.tsx:193
 #: apps/web/src/desktop/messaging/new-message-dialog.tsx:189
 #: apps/web/src/desktop/messaging/new-message-dialog.tsx:190
-msgid "Username, address, or phone number"
-msgstr "使用者名稱、地址或電話號碼"
+#~ msgid "Username, address, or phone number"
+#~ msgstr "使用者名稱、地址或電話號碼"
 
 #: apps/web/src/desktop/pools/create/pool-step-desk.tsx:239
 #: apps/web/src/features/pools/ui/create-pool-flow.tsx:257
@@ -13143,6 +13180,27 @@ msgstr "使用為此資金池設定的代金券匯率"
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:243
 msgid "Value"
 msgstr "價值"
+
+#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:166
+#: apps/web/src/desktop/vouchers/create/details-step.tsx:226
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:53
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:641
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:337
+#: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:29
+msgid "Value per Voucher"
+msgstr "每張代金券的價值"
+
+#. js-lingui-explicit-id
+#: apps/web/src/lib/validation-i18n.ts:128
+msgid "Value per Voucher must be greater than zero"
+msgstr "每張代金券的價值必須大於零"
+
+#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:186
+#: apps/web/src/desktop/vouchers/create/details-step.tsx:245
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:661
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:366
+msgid "Valued in"
+msgstr "價值單位"
 
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:243
 msgid "Value ({unitLabel})"
@@ -13183,26 +13241,28 @@ msgstr "經由 {bridges}"
 msgid "Vibration"
 msgstr "震動"
 
-#: apps/web/src/desktop/account/settings-desk.tsx:468
+#: apps/web/src/components/vouchers/voucher-holders.tsx:273
+#: apps/web/src/desktop/account/settings-desk.tsx:449
 #: apps/web/src/desktop/market/market-toolbar.tsx:104
 #: apps/web/src/desktop/posts/my-posts-desk.tsx:55
 #: apps/web/src/features/posts/ui/my-posts-page.tsx:111
 msgid "View"
 msgstr "查看"
 
+#: apps/web/src/components/vouchers/voucher-holders.tsx:185
 #: apps/web/src/desktop/pools/detail/pool-posts.tsx:113
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:417
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:420
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:472
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:475
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:532
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:535
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:432
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:435
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:487
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:490
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:547
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:550
 #: apps/web/src/features/home/ui/wallet-page.tsx:124
 #: apps/web/src/features/home/ui/wallet-page.tsx:172
 #: apps/web/src/features/home/ui/wallet-page.tsx:185
 #: apps/web/src/features/home/ui/wallet-page.tsx:227
 #: apps/web/src/features/home/ui/wallet-page.tsx:240
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:449
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:477
 msgid "View all"
 msgstr "查看全部"
 
@@ -14060,8 +14120,8 @@ msgstr "您已花費"
 #~ msgid "You’ll need your paper card or passkey to sign back in."
 #~ msgstr "重新登入需要您的紙本卡片或通行金鑰。"
 
-#: apps/web/src/desktop/account/settings-desk.tsx:185
-#: apps/web/src/features/home/ui/settings-page.tsx:173
+#: apps/web/src/components/auth/sign-out-sheet.tsx:42
+#: apps/web/src/desktop/account/sign-out-dialog.tsx:29
 msgid "You’ll need your sign-in card or passkey to sign back in."
 msgstr "重新登入需要您的紙本卡片或通行金鑰。"
 

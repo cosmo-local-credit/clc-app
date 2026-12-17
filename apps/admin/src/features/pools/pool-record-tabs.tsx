@@ -510,9 +510,7 @@ function OfferingRow({ offering, voucher }: { offering: Offering; voucher?: Pool
   );
   const price = formatOfferingDisplayPrice(
     offering.pricePerUnit,
-    voucher?.voucherValue ?? null,
-    voucher?.voucherUoa ?? null,
-    offering.voucherSymbol ?? "",
+    offering.voucherUoa ?? voucher?.voucherUoa ?? null,
   );
 
   return (
@@ -533,7 +531,7 @@ function OfferingRow({ offering, voucher }: { offering: Offering; voucher?: Pool
       <TableCell className="font-data text-xs">
         {quantity ? `${quantity.value}${quantity.unit ? ` ${quantity.unit}` : ""}` : "—"}
       </TableCell>
-      <TableCell className="font-data text-xs">
+      <TableCell dir="auto" className="font-data max-w-64 wrap-anywhere whitespace-normal text-xs">
         {price
           ? `${price.value} ${price.unit}${offering.unitLabel ? ` / ${offering.unitLabel}` : ""}`
           : "—"}

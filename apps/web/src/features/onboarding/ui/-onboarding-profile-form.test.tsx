@@ -273,8 +273,6 @@ beforeEach(() => {
   // unless a test asks for a suggestion.
   mockSuggest.mockRejectedValue(new Error("offline"));
   mockGetAvailability.mockResolvedValue({
-    email: { available: true },
-    phone: { available: true },
     username: { available: true },
   });
 });
@@ -393,13 +391,15 @@ describe("OnboardingProfileForm Continue", () => {
     expect(textbox(/email/i).getAttribute("aria-invalid")).toBe("false");
   });
 
-  it("keeps Contact until there is an email or a phone", async () => {
-    renderForm(vi.fn(), undefined, PHOTO);
+  it("allows both contact fields to be skipped", async () => {
+    const next = vi.fn();
+    renderForm(next, undefined, PHOTO);
     await completeProfilePage();
     await pressContinue();
-    expect(page()).toBe("contact");
-    expect(screen.getByText("Provide an email or phone number")).toBeTruthy();
-    await waitFor(() => expect(document.activeElement).toBe(textbox(/email/i)));
+    expect(page()).toBe("location");
+    fireEvent.click(screen.getByRole("button", { name: /choose location/i }));
+    await pressContinue();
+    expect(next.mock.calls[0]?.[0]).toMatchObject({ email: "", phone: "" });
   });
 
   it("blocks a consecutive-dot email and continues after it is corrected", async () => {
@@ -549,27 +549,41 @@ describe("OnboardingProfileForm Continue", () => {
     expect(submitted).not.toHaveProperty("username");
   });
 
-  it("disables Continue when the email is already linked to an account", async () => {
-    mockGetAvailability.mockResolvedValue({ email: { available: false } });
-    const mockOnNext = vi.fn();
-    renderForm(mockOnNext, undefined, PHOTO);
+  it("allows shared email and phone without a contact lookup", async () => {
+    renderForm(vi.fn(), undefined, PHOTO);
     await completeProfilePage();
-    fireEvent.change(textbox(/email/i), { target: { value: "odeaperonne@gmail.com" } });
+    fireEvent.change(textbox(/email/i), { target: { value: "shared@example.org" } });
+    fireEvent.change(screen.getByTestId("phone-input"), { target: { value: "+254700009184" } });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 400)));
+    expect(
+      mockGetAvailability.mock.calls.every(([input]) =>
+        Object.keys(input).every((k) => k === "username"),
+      ),
+    ).toBe(true);
+    await pressContinue();
+    expect(page()).toBe("location");
+  });
 
-    expect(await screen.findByText("That email is already linked to an account")).toBeTruthy();
+  it("blocks an overlong username locally before asking about availability", async () => {
+    renderForm(vi.fn(), { ...PROFILE, username: "a".repeat(81) }, PHOTO);
+    await pressContinue();
+    expect(screen.getByText("Username must contain 1–80 characters")).toBeTruthy();
+    expect(page()).toBe("profile");
+    expect(mockGetAvailability).not.toHaveBeenCalled();
+  });
+
+  it("blocks a resumed location step if the chosen username is now taken", async () => {
+    mockGetAvailability.mockResolvedValue({ username: { available: false } });
+    const next = vi.fn();
+    renderForm(next, { ...PROFILE, username: "alice" }, PHOTO, { startPage: "location" });
+    expect(await screen.findByText("That username is already taken")).toBeTruthy();
     expect((screen.getByRole("button", { name: /continue/i }) as HTMLButtonElement).disabled).toBe(
       true,
     );
     await act(async () => {
       fireEvent.submit(screen.getByRole("form"));
     });
-
-    expect(page()).toBe("contact");
-    expect(mockOnNext).not.toHaveBeenCalled();
-    expect(mockGetAvailability).toHaveBeenCalledWith(
-      { email: "odeaperonne@gmail.com" },
-      expect.objectContaining({ signal: expect.any(AbortSignal) }),
-    );
+    expect(next).not.toHaveBeenCalled();
   });
 
   it("disables Continue when the username is already taken", async () => {
@@ -587,20 +601,23 @@ describe("OnboardingProfileForm Continue", () => {
     expect(page()).toBe("profile");
   });
 
-  it("disables Continue when the phone number is already linked to an account", async () => {
-    mockGetAvailability.mockResolvedValue({ phone: { available: false } });
+  it("keeps a username editable after a temporary availability failure", async () => {
+    mockGetAvailability.mockRejectedValueOnce(new Error("offline"));
     renderForm(vi.fn(), undefined, PHOTO);
-    await completeProfilePage();
-    fireEvent.change(screen.getByTestId("phone-input"), { target: { value: "+254700009184" } });
-
-    expect(
-      await screen.findByText("That phone number is already linked to an account"),
-    ).toBeTruthy();
-    expect((screen.getByRole("button", { name: /continue/i }) as HTMLButtonElement).disabled).toBe(
-      true,
+    fireEvent.change(textbox(/^username$/i), { target: { value: "alice-field" } });
+    await waitFor(() =>
+      expect(mockGetAvailability).toHaveBeenCalledWith(
+        { username: "alice-field" },
+        expect.anything(),
+      ),
     );
+    await waitFor(() =>
+      expect(
+        (screen.getByRole("button", { name: /continue/i }) as HTMLButtonElement).disabled,
+      ).toBe(false),
+    );
+    expect(screen.queryByText("That username is already taken")).toBeNull();
   });
-
   it("does not check an invalid phone, and a failed lookup does not block Continue", async () => {
     renderForm(vi.fn(), undefined, PHOTO);
     await completeProfilePage();
@@ -618,19 +635,9 @@ describe("OnboardingProfileForm Continue", () => {
     expect(screen.queryByText(/already linked/i)).toBeNull();
   });
 
-  it("keeps Location from continuing when an earlier email is taken", async () => {
-    mockGetAvailability.mockResolvedValue({ email: { available: false } });
-    const mockOnNext = vi.fn();
-    renderForm(mockOnNext, PROFILE, PHOTO, { startPage: "location" });
-
-    expect(await screen.findByText("That email is already linked to an account")).toBeTruthy();
-    expect((screen.getByRole("button", { name: /continue/i }) as HTMLButtonElement).disabled).toBe(
-      true,
-    );
-    await act(async () => {
-      fireEvent.submit(screen.getByRole("form"));
-    });
-    expect(mockOnNext).not.toHaveBeenCalled();
+  it("allows a profile without contacts to resume at Location", () => {
+    renderForm(vi.fn(), { ...PROFILE, email: "", phone: "" }, PHOTO, { startPage: "location" });
+    expect(page()).toBe("location");
   });
 });
 

@@ -39,25 +39,10 @@ export function translateValidationError(error: string, i18n: I18n) {
         id: "Invalid phone number",
         message: "Invalid phone number",
       });
-    case "That email is already linked to an account":
-      return i18n._({
-        id: "That email is already linked to an account",
-        message: "That email is already linked to an account",
-      });
-    case "That phone number is already linked to an account":
-      return i18n._({
-        id: "That phone number is already linked to an account",
-        message: "That phone number is already linked to an account",
-      });
     case "That username is already taken":
       return i18n._({
         id: "That username is already taken",
         message: "That username is already taken",
-      });
-    case "Provide an email or phone number":
-      return i18n._({
-        id: "Provide an email or phone number",
-        message: "Provide an email or phone number",
       });
     case "Choose a location":
       return i18n._({
@@ -139,10 +124,20 @@ export function translateValidationError(error: string, i18n: I18n) {
         id: "Use only letters and numbers for the voucher symbol",
         message: "Use only letters and numbers for the voucher symbol",
       });
-    case "Price must be greater than zero":
+    case "Value per Voucher must be greater than zero":
       return i18n._({
-        id: "Price must be greater than zero",
-        message: "Price must be greater than zero",
+        id: "Value per Voucher must be greater than zero",
+        message: "Value per Voucher must be greater than zero",
+      });
+    case "Enter a price per unit":
+      return i18n._({
+        id: "Enter a price per unit",
+        message: "Enter a price per unit",
+      });
+    case "Enter a single line of up to 64 characters":
+      return i18n._({
+        id: "Enter a single line of up to 64 characters",
+        message: "Enter a single line of up to 64 characters",
       });
     case "Voucher description is required":
       return i18n._({

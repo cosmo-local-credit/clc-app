@@ -141,9 +141,7 @@ function validateRecipient(recipient: PaperWalletRecipient): string[] {
  * Parses and validates an operator's CSV. Header names are matched loosely
  * ("Phone Number", "phone_number" and "mobile" all map to phone) and unknown
  * columns are ignored. Blank lines are skipped. International phones with a
- * spreadsheet-stripped leading `+` have it restored. Emails and phones must be
- * unique within the file, because the backend rejects a second account
- * claiming either.
+ * spreadsheet-stripped leading `+` have it restored.
  */
 export function parsePaperWalletCsv(text: string): PaperWalletCsvResult {
   const records = parseCsv(text);
@@ -196,17 +194,6 @@ export function parsePaperWalletCsv(text: string): PaperWalletCsvResult {
       ok: false,
       error: `A batch is limited to ${MAX_PAPER_WALLET_BATCH} wallets; this file has ${rows.length}.`,
     };
-  }
-
-  for (const key of ["email", "phone"] as const) {
-    const firstLine = new Map<string, number>();
-    for (const row of rows) {
-      const value = row.recipient[key];
-      if (!value) continue;
-      const seen = firstLine.get(value);
-      if (seen === undefined) firstLine.set(value, row.line);
-      else row.errors.push(`Same ${key} as line ${seen}`);
-    }
   }
 
   return { ok: true, rows };

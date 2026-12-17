@@ -1,3 +1,5 @@
+import { hasLiveSession } from "@clc/api/features/auth/session-clock";
+import { clearIdentitySecrets } from "#/features/auth/api/identity-reset";
 import type { QueryClient } from "@tanstack/react-query";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { type ReactNode, useEffect } from "react";
@@ -28,6 +30,13 @@ export function Web3Provider({
 function ReconnectOnMount() {
   const { mutate: reconnect } = useReconnect();
   useEffect(() => {
+    // A closed tab cannot run a timer. Never reconnect old credentials
+    // before checking the last server-confirmed deadline.
+    if (!hasLiveSession("web")) {
+      clearIdentitySecrets("none");
+      markReconnectAttempted();
+      return;
+    }
     reconnect(undefined, { onSettled: markReconnectAttempted });
   }, [reconnect]);
   return null;

@@ -4,7 +4,6 @@ import {
   isPlaceholderSignupEmail,
   isSignInCardPayload,
   parsePaperWalletImportPayload,
-  placeholderSignupEmail,
 } from "./paper-wallet";
 
 const RAW_KEY = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80";
@@ -113,10 +112,9 @@ describe("buildPaperWalletUrl", () => {
   });
 });
 
-describe("placeholderSignupEmail", () => {
-  it("derives a unique lower-case address the app recognises", () => {
-    const email = placeholderSignupEmail("0xABCDEF");
-    expect(email).toBe("pending+abcdef@clc.local");
+describe("isPlaceholderSignupEmail", () => {
+  it("recognises legacy temporary contacts", () => {
+    const email = "pending+abcdef@clc.local";
     expect(isPlaceholderSignupEmail(email)).toBe(true);
     expect(isPlaceholderSignupEmail("a@b.co")).toBe(false);
   });

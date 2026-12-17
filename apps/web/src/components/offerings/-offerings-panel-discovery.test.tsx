@@ -1,6 +1,6 @@
 import type { Offering } from "@clc/api/features/offerings/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
 
@@ -143,7 +143,7 @@ describe("OfferingsPanel discovery mode", () => {
     ).not.toContain("swaps");
   });
 
-  it("distinguishes an unavailable UoA conversion from an unpriced offering", () => {
+  it("distinguishes a missing UoA from an unpriced offering", () => {
     const { rerender } = render(
       <OfferingsPanel
         query={queryFor({ ...offering, voucherUoa: null, priceInUnitOfAccount: null })}
@@ -163,12 +163,37 @@ describe("OfferingsPanel discovery mode", () => {
     expect(screen.getByText("Price on request")).toBeTruthy();
   });
 
-  it("localizes an exact UoA decimal without converting it to Number", () => {
+  it.each([
+    ["From 100", "Price unavailable"],
+    [null, "Price on request"],
+  ])(
+    "shows the same fallback on the Offer tile and its details for price %s without a currency",
+    (pricePerUnit, label) => {
+      render(
+        <OfferingsPanel
+          query={queryFor({
+            ...offering,
+            voucherUoa: null,
+            pricePerUnit,
+            priceInUnitOfAccount: null,
+          })}
+          emptyState="No offers"
+        />,
+      );
+      const tile = screen.getByRole("button", { name: "View offering details: Fresh maize" });
+      expect(within(tile).getByText(label)).toBeTruthy();
+      fireEvent.click(tile);
+      expect(within(screen.getByRole("dialog")).getByText(label)).toBeTruthy();
+    },
+  );
+
+  it("shows the seller’s text in the current unit even when an old converted amount exists", () => {
     render(
       <OfferingsPanel
         query={queryFor({
           ...offering,
-          priceInUnitOfAccount: "9007199254740993.25",
+          pricePerUnit: "From 100",
+          priceInUnitOfAccount: "200",
           unit: "dozen",
           unitLabel: "dozen",
         })}
@@ -176,7 +201,7 @@ describe("OfferingsPanel discovery mode", () => {
         directNavigation
       />,
     );
-    expect(screen.getByText("9,007,199,254,740,993.25 KES / dozen")).toBeTruthy();
+    expect(screen.getByText("From 100 KES / dozen")).toBeTruthy();
   });
 
   it("prefers an offering thumbnail over the parent voucher image", () => {

@@ -33,11 +33,9 @@ export const imageKeys = {
 /**
  * Reads a copy of the session token that JavaScript can send to storage.
  *
- * The token is the 30-day session, so there is no expiry race to manage and
- * nothing to refresh on a timer — hence `staleTime: Infinity`. What matters
- * instead is that the copy never outlives the session it came from: it is removed
- * at every identity boundary, dropped by `gcTime` in an idle tab, and marked
- * `sensitive` so a future persister can exclude it.
+ * The copy expires at the original cookie deadline. An upload can request
+ * a fresh copy after a 401. Drop cached tokens at every identity boundary,
+ * keep the idle GC short, and exclude sensitive results from persistence.
  *
  * Never call this from a route loader or during SSR. apps/web dehydrates
  * successful queries into the HTML, and this one must not appear there.

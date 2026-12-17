@@ -1,8 +1,6 @@
-import type { IdentityAvailability } from "@clc/api/features/identity/client";
 import type { LocationInput } from "@clc/core/features/location/logic";
 import type { ProfileInput } from "@clc/core/features/signup/logic";
 import { profileSchema, usernameSchema } from "@clc/core/features/signup/logic";
-import { optionalEmailSchema, optionalPhoneSchema } from "@clc/core/lib/contact";
 import { useForm, useStore } from "@clc/core/lib/forms";
 import { useLingui } from "@lingui/react/macro";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -74,7 +72,7 @@ const DEFAULT_VALUES: ProfileFormValues = {
 
 const PAGES: readonly ProfilePage[] = ["profile", "contact", "location"];
 
-/** The fields each page asks for. The schema's email-or-phone rule reports on email. */
+/** The fields each page asks for. */
 const PAGE_FIELDS: Record<ProfilePage, readonly (keyof ProfileFormValues)[]> = {
   profile: ["name", "username"],
   contact: ["email", "phone", "website", "bio"],
@@ -83,13 +81,11 @@ const PAGE_FIELDS: Record<ProfilePage, readonly (keyof ProfileFormValues)[]> = {
 
 /**
  * Valid values for every field, standing in for the pages not being checked.
- * zod runs the email-or-phone rule only once every field parses, so checking
- * Contact against an empty Location would never report a missing email.
  */
 const STAND_IN: ProfileFormValues = {
   name: "-",
   username: "",
-  email: "member@example.com",
+  email: "",
   phone: "",
   location: { lat: 0, lng: 0, locationName: "-", country: "KE" },
   preferredCurrency: DEFAULT_PREFERRED_CURRENCY,
@@ -118,51 +114,6 @@ const pageIsValid = (page: ProfilePage, values: ProfileFormValues) =>
   Object.keys(pageErrors(page, values)).length === 0;
 
 const IDENTITY_CHECK_DEBOUNCE_MS = 300;
-
-/** Stable English ids. translateValidationError is what shows them. */
-const TAKEN_IDENTITY = {
-  email: "That email is already linked to an account",
-  phone: "That phone number is already linked to an account",
-  username: "That username is already taken",
-} as const;
-
-type IdentityField = keyof typeof TAKEN_IDENTITY;
-
-type IdentityProbe = {
-  key: string;
-  fields: Partial<Record<IdentityField, string>>;
-};
-
-/** Locally valid, non-empty identities. Invalid text stays on the schema gate. */
-function identityProbe(values: ProfileFormValues): IdentityProbe {
-  const fields: IdentityProbe["fields"] = {};
-  const email = optionalEmailSchema.safeParse(values.email);
-  if (email.success && email.data) fields.email = email.data.toLowerCase();
-  const phone = optionalPhoneSchema.safeParse(values.phone);
-  if (phone.success && phone.data) fields.phone = phone.data;
-  const username = usernameSchema.safeParse(values.username ?? "");
-  if (username.success && username.data) fields.username = username.data;
-  const active = Boolean(fields.email || fields.phone || fields.username);
-  return {
-    key: active
-      ? JSON.stringify([fields.email ?? null, fields.phone ?? null, fields.username ?? null])
-      : "",
-    fields,
-  };
-}
-
-function takenIdentities(
-  result: IdentityAvailability,
-  fields: IdentityProbe["fields"],
-): Partial<Record<IdentityField, string>> {
-  const taken: Partial<Record<IdentityField, string>> = {};
-  if (fields.email && result.email?.available === false) taken.email = TAKEN_IDENTITY.email;
-  if (fields.phone && result.phone?.available === false) taken.phone = TAKEN_IDENTITY.phone;
-  if (fields.username && result.username?.available === false) {
-    taken.username = TAKEN_IDENTITY.username;
-  }
-  return taken;
-}
 
 function isAbortError(error: unknown): boolean {
   return error instanceof Error && error.name === "AbortError";
@@ -300,31 +251,27 @@ export function useOnboardingProfile({
     });
   }, [values, avatarFile, suggestedCountry]);
   const errors = useMemo(() => pageErrors(page, values), [page, values]);
-  const probe = identityProbe(values);
-  const fieldsRef = useRef(probe.fields);
-  fieldsRef.current = probe.fields;
-  const [availability, setAvailability] = useState<{
-    key: string;
-    taken: Partial<Record<IdentityField, string>>;
-  } | null>(null);
+  const parsedUsername = usernameSchema.safeParse(values.username ?? "");
+  const username = parsedUsername.success ? parsedUsername.data : "";
+  const [availability, setAvailability] = useState<{ username: string; taken: boolean } | null>(
+    null,
+  );
 
   // A check that is still settling must not keep the previous value's message,
   // and it must not let Continue through to the sign-in card.
   useEffect(() => {
-    if (!probe.key) return;
-    const key = probe.key;
+    if (!username) return;
     const controller = new AbortController();
     let cancelled = false;
     const timer = window.setTimeout(() => {
-      const fields = fieldsRef.current;
-      void identityClient.getAvailability(fields, { signal: controller.signal }).then(
+      void identityClient.getAvailability({ username }, { signal: controller.signal }).then(
         (result) => {
           if (cancelled) return;
-          setAvailability({ key, taken: takenIdentities(result, fields) });
+          setAvailability({ username, taken: result.username?.available === false });
         },
         (error: unknown) => {
           if (cancelled || isAbortError(error)) return;
-          setAvailability({ key, taken: {} });
+          setAvailability({ username, taken: false });
         },
       );
     }, IDENTITY_CHECK_DEBOUNCE_MS);
@@ -333,22 +280,15 @@ export function useOnboardingProfile({
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [probe.key]);
+  }, [username]);
 
-  const settled = availability?.key === probe.key ? availability.taken : undefined;
-  const checking = probe.key !== "" && availability?.key !== probe.key;
-  const usernameConcern = Boolean(probe.fields.username);
-  const contactConcern = Boolean(probe.fields.email || probe.fields.phone);
+  const checking = Boolean(username && availability?.username !== username);
+  const taken =
+    username && !checking && availability?.taken ? "That username is already taken" : null;
   const continueBlocked =
-    page === "profile"
-      ? usernamePending || (usernameConcern && (checking || Boolean(settled?.username)))
-      : page === "contact"
-        ? contactConcern && (checking || Boolean(settled?.email || settled?.phone))
-        : (usernameConcern || contactConcern) &&
-          (checking || Boolean(settled?.email || settled?.phone || settled?.username));
-  const locationTaken = settled?.email ?? settled?.phone ?? settled?.username;
+    (page === "profile" && usernamePending) || (page !== "contact" && (checking || Boolean(taken)));
   const identityNotice =
-    page === "location" && locationTaken ? translateValidationError(locationTaken, i18n) : null;
+    page === "location" && taken ? translateValidationError(taken, i18n) : null;
 
   async function handleContinue() {
     // Leaving the name, including through Continue, is the end of typing it.
@@ -368,15 +308,7 @@ export function useOnboardingProfile({
 
   /** The translated error a field shows. A taken identity shows immediately. */
   function shownError(name: keyof ProfileFormValues, touched: boolean) {
-    const taken =
-      name === "email"
-        ? settled?.email
-        : name === "phone"
-          ? settled?.phone
-          : name === "username"
-            ? settled?.username
-            : undefined;
-    if (taken) return translateValidationError(taken, i18n);
+    if (name === "username" && taken) return translateValidationError(taken, i18n);
     if (!touched && !attempted.has(page)) return null;
     const err = errors[name];
     if (!err) return null;

@@ -1,16 +1,13 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 
+import { FlowExitBoundary } from "#/components/navigation/flow-exit-boundary";
 import { LayoutSwitch } from "#/desktop/switch";
 import { useAuthStatus } from "#/features/auth/hooks/use-auth-status";
 import { OnboardingSessionProvider } from "#/features/onboarding/state/onboarding-session";
 import { LandingPage } from "#/features/onboarding/ui/landing-page";
 import { SignInPage } from "#/features/onboarding/ui/sign-in-page";
-import {
-  exitOnboarding,
-  noteOnboardingHistoryRoot,
-  resetOnboardingExitState,
-} from "#/lib/onboarding-exit";
+import { createOnboardingExit } from "#/lib/onboarding-exit";
 import { parseOnboardingSearch } from "#/lib/onboarding-search";
 
 const OnboardingFlow = lazy(() =>
@@ -32,30 +29,21 @@ export const Route = createFileRoute("/onboarding")({
 function OnboardingRoutePage() {
   const auth = useAuthStatus();
   const { redirect, step } = Route.useSearch();
-  const router = useRouter();
+  const { history } = useRouter();
+  const [onboarding] = useState(createOnboardingExit);
+  const entry = history.location;
+  const signedInAddress = auth.isAuthenticated ? auth.address : undefined;
 
-  // Remember the first onboarding history entry for this visit so exit can drain
-  // intermediate steps. Reset exit latch when leaving the route entirely.
   useEffect(() => {
-    noteOnboardingHistoryRoot(router.history);
-    return () => {
-      resetOnboardingExitState();
-    };
-  }, [router.history]);
+    onboarding.noteRoot(history);
+  }, [history, onboarding]);
 
-  // Sole history exit for authenticated sessions. Child flows only invalidate
-  // the session query; they must not also call exitOnboarding (that raced).
-  // Landing uses history.push/replace so Forward truncation works even when
-  // dest equals the current path (router.navigate would dedupe that).
+  // All sign-in methods finish here, after the session matches the wallet.
   useEffect(() => {
-    if (!auth.isAuthenticated) return;
-    exitOnboarding({
-      history: router.history,
-      dest: redirect ?? "/",
-    });
-  }, [auth.isAuthenticated, redirect, router.history]);
-
-  if (auth.isLoading || auth.isAuthenticated) return <OnboardingFallback />;
+    if (!signedInAddress || history.location !== entry) return;
+    onboarding.exit({ history, step, dest: redirect ?? "/" });
+    return onboarding.reset;
+  }, [signedInAddress, history, entry, step, redirect, onboarding]);
 
   const mobile =
     step === "welcome" ? (
@@ -70,12 +58,18 @@ function OnboardingRoutePage() {
   // The session sits above the switch: both views run one signup, and a layout
   // switch must not drop it.
   return (
-    <OnboardingSessionProvider step={step}>
-      <LayoutSwitch
-        mobile={mobile}
-        desktop={<OnboardingDesk step={step} redirectTo={redirect} />}
-      />
-    </OnboardingSessionProvider>
+    <FlowExitBoundary flow={onboarding}>
+      {auth.isLoading || auth.isAuthenticated ? (
+        <OnboardingFallback />
+      ) : (
+        <OnboardingSessionProvider step={step}>
+          <LayoutSwitch
+            mobile={mobile}
+            desktop={<OnboardingDesk step={step} redirectTo={redirect} />}
+          />
+        </OnboardingSessionProvider>
+      )}
+    </FlowExitBoundary>
   );
 }
 

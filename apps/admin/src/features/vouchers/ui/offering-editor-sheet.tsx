@@ -182,10 +182,7 @@ function OfferingForm({
     defaultValues: initialValues(offering),
     validators: { onSubmit: offeringWriteSchema },
     onSubmit: async ({ value }) => {
-      // The schema has already narrowed the two selects away from "", so the cast
-      // is the type system catching up with a validated value rather than an
-      // assumption about it.
-      const input = value as OfferingWrite;
+      const input: OfferingWrite = value;
       try {
         if (offering) {
           await update.mutateAsync({ id: offering.id, input });
@@ -268,22 +265,17 @@ function OfferingForm({
             {(field) => (
               <Field
                 htmlFor={field.name}
-                label="Price per unit"
-                hint={`Priced in ${voucher.symbol}.`}
+                label={voucher.voucherUoa ? `Price (${voucher.voucherUoa})` : "Price"}
                 error={getFieldError(field.state.meta.errors)}
               >
-                {/* inputMode, not type="number": a number input lets the browser
-                    localise and round the value, and this one has to reach
-                    NUMERIC as the exact text that was typed. */}
                 <Input
                   id={field.name}
-                  inputMode="decimal"
+                  dir="auto"
                   autoComplete="off"
                   value={field.state.value}
                   onBlur={field.handleBlur}
                   onChange={(event) => field.handleChange(event.target.value)}
                   className="font-data"
-                  maxLength={64}
                 />
               </Field>
             )}
@@ -293,7 +285,7 @@ function OfferingForm({
             {(field) => (
               <Field
                 htmlFor={field.name}
-                label="Unit"
+                label="Per"
                 error={getFieldError(field.state.meta.errors)}
               >
                 <SearchableSelect

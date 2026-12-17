@@ -539,6 +539,9 @@ describe("MarketListDesk resource cards", () => {
         voucherName: "Bakery voucher",
         voucherSymbol: "BAKE",
         name: "Fresh bread",
+        priceText: "From 50",
+        voucherUoa: "KES",
+        unit: "loaf",
         imageUrl: null,
         locationName: "Kilifi",
         geoLat: -4.05,
@@ -549,6 +552,7 @@ describe("MarketListDesk resource cards", () => {
     mocks.list.mockResolvedValue(page(rows));
     const router = renderList("/market?scope=all&view=list", "all");
 
+    expect(await screen.findByText("From 50 KES / loaf")).toBeTruthy();
     expect(await screen.findByText("Bakery voucher")).toBeTruthy();
     expect(
       screen.getByText((content) => content.includes("BAKE") && content.includes("Kilifi")),
@@ -604,6 +608,23 @@ function offering(id: string, name: string) {
 }
 
 describe("MarketListDesk Offers", () => {
+  it("distinguishes missing currency from missing price on Offer links", async () => {
+    mocks.offers.mockResolvedValue({
+      offerings: [
+        { ...offering("1", "Fresh bread"), pricePerUnit: "From 50" },
+        offering("2", "Honey"),
+      ],
+      nextCursor: null,
+      tagFacets: [],
+    });
+    renderList("/market?scope=offers&view=list", "offers");
+    const bread = await screen.findByRole("link", { name: /Fresh bread/ });
+    expect(within(bread).getByText("Price unavailable")).toBeTruthy();
+    expect(
+      within(screen.getByRole("link", { name: /Honey/ })).getByText("Price on request"),
+    ).toBeTruthy();
+  });
+
   it("searches offers, draws image tiles in an intrinsic grid, and pages like the other lists", async () => {
     mocks.offers
       .mockResolvedValueOnce({

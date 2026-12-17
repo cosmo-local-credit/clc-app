@@ -76,32 +76,26 @@ describe("offeringWriteSchema", () => {
     expect(offeringWriteSchema.safeParse({ ...valid, unit }).success).toBe(true);
   });
 
-  it.each([
-    ["an exponent", "1e3"],
-    ["a thousands separator", "1,000.50"],
-    ["an underscore separator", "1_000"],
-    ["a leading plus", "+120.50"],
-    ["a negative value", "-1"],
-    ["zero", "0"],
-    ["padded zero", "0.00"],
-    ["a trailing dot", "120."],
-    ["a leading dot", ".5"],
-    ["words", "free"],
-    ["nothing", ""],
-  ])("rejects a price with %s", (_label, pricePerUnit) => {
-    expect(offeringWriteSchema.safeParse({ ...valid, pricePerUnit }).success).toBe(false);
-  });
+  it.each(["", "  ", "100\n200", "Price\t", "a\u2028b", "a\u2029b", "x".repeat(65)])(
+    "rejects empty, multiline or long prices %j",
+    (pricePerUnit) => {
+      expect(offeringWriteSchema.safeParse({ ...valid, pricePerUnit }).success).toBe(false);
+    },
+  );
 
-  // The whole reason the price is a string. Each of these is a value `Number`
-  // cannot round-trip, and each has to arrive at NUMERIC exactly as typed.
   it.each([
     "120.50",
-    "0.000000000000000001",
     "9007199254740993",
-    "12345678901234567890.12345",
-    "99999999999999999999999999999999",
-  ])("preserves %s digit for digit", (pricePerUnit) => {
-    expect(offeringWriteSchema.parse({ ...valid, pricePerUnit }).pricePerUnit).toBe(pricePerUnit);
+    "100-200",
+    "Free",
+    "Negotiable",
+    "From 500",
+    "རིན་གོང",
+    "🍎".repeat(64),
+  ])("preserves the original text %s", (pricePerUnit) => {
+    expect(
+      offeringWriteSchema.parse({ ...valid, pricePerUnit: ` ${pricePerUnit} ` }).pricePerUnit,
+    ).toBe(pricePerUnit);
   });
 
   it("accepts either photo scheme and treats null as no photo", () => {

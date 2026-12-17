@@ -74,11 +74,13 @@ function useUnitLabel(): (unit: string) => string {
 export function useOfferingForm({
   offering,
   voucherAddress,
+  voucherUoa,
   defaultImageUrl,
   onClose,
 }: {
   offering: Offering | null;
   voucherAddress: string;
+  voucherUoa: string | null;
   /** The issuer's profile photo, used only for a new offering. */
   defaultImageUrl: string | null;
   onClose: () => void;
@@ -134,7 +136,10 @@ export function useOfferingForm({
         !offering ||
         tags.length !== offering.tags.length ||
         tags.some((tag, index) => tag !== offering.tags[index]);
-      const input: OfferingWrite = { ...fields, ...(tagsChanged ? { tags } : {}) };
+      const input: OfferingWrite = {
+        ...fields,
+        ...(tagsChanged ? { tags } : {}),
+      };
       try {
         if (offering) {
           await update.mutateAsync({ id: offering.id, input });
@@ -168,6 +173,7 @@ export function useOfferingForm({
 
   return {
     form,
+    priceCurrency: voucherUoa?.trim(),
     unitOptions,
     saving,
     photoBusy,

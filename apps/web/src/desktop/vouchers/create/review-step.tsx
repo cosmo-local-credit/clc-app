@@ -46,11 +46,11 @@ export function ReviewStep({ wizard }: { wizard: VoucherWizard }) {
           return (
             <>
               <DeskKV
-                labelWidth="140px"
+                labelWidth="160px"
                 rows={[
                   [t`Name`, <Prose key="name">{values.name}</Prose>],
                   [t`Symbol`, values.symbol],
-                  [t`Price`, `${values.price} ${values.unitOfAccount}`],
+                  [t`Value per Voucher`, `${values.price} ${values.unitOfAccount}`],
                   [t`Supply`, `${values.supply} ${values.symbol}`],
                   [t`Type`, <Prose key="type">{t`Standard`}</Prose>],
                   [t`Decimals`, values.decimals],

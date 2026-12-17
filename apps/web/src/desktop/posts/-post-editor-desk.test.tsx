@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render as rtlRender, screen, waitFor } from "@testing-library/react";
-import type { ReactElement, ReactNode } from "react";
+import { createRef, type ReactElement, type ReactNode } from "react";
+import { type SignOutGuard, SignOutGuardContext } from "#/desktop/shell/sign-out-guard";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 const mocks = vi.hoisted(() => ({
@@ -142,6 +143,45 @@ describe("a restored post draft", () => {
 });
 
 describe("leaving a post with unsaved changes", () => {
+  it("checks for a draft before signing out and only proceeds after discard", async () => {
+    const guard = createRef<SignOutGuard>();
+    const signOut = vi.fn();
+    const view = render(
+      <SignOutGuardContext.Provider value={guard}>
+        <PostEditorDesk mode="new" />
+      </SignOutGuardContext.Provider>,
+    );
+
+    typeTitle("Not ready to publish");
+    act(() => guard.current?.(signOut));
+    const warning = await screen.findByRole("dialog", { name: "Leave without saving?" });
+    fireEvent.keyDown(warning, { key: "Escape", code: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(signOut).not.toHaveBeenCalled();
+    expect(screen.getByDisplayValue("Not ready to publish")).toBeTruthy();
+
+    act(() => guard.current?.(signOut));
+    fireEvent.click(await screen.findByRole("button", { name: "Discard changes" }));
+    expect(signOut).toHaveBeenCalledOnce();
+    expect(window.localStorage.getItem(DRAFT_KEY)).toBeNull();
+    expect(mocks.blocker.proceed).not.toHaveBeenCalled();
+    view.unmount();
+    expect(guard.current).toBeNull();
+  });
+
+  it("lets a clean editor sign out without a discard prompt", () => {
+    const guard = createRef<SignOutGuard>();
+    const signOut = vi.fn();
+    render(
+      <SignOutGuardContext.Provider value={guard}>
+        <PostEditorDesk mode="new" />
+      </SignOutGuardContext.Provider>,
+    );
+    act(() => guard.current?.(signOut));
+    expect(signOut).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
   it("asks first, and Discard changes lets navigation through and drops the parked draft", async () => {
     await parkDraft("Half-written");
     mocks.blocker.status = "blocked";

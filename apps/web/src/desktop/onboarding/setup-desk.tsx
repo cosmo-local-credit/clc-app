@@ -368,7 +368,7 @@ function ProfileSteps({ frame, redirectTo, ...options }: ProfileStepsProps) {
                   const err = shownError("email", field.state.meta.isTouched);
                   return (
                     <div className="min-w-0">
-                      <FieldLabel htmlFor="onb-email">
+                      <FieldLabel htmlFor="onb-email" optional>
                         <Trans>Email</Trans>
                       </FieldLabel>
                       <Input
@@ -392,7 +392,7 @@ function ProfileSteps({ frame, redirectTo, ...options }: ProfileStepsProps) {
                   const err = shownError("phone", field.state.meta.isTouched);
                   return (
                     <div className="min-w-0">
-                      <FieldLabel htmlFor="onb-phone">
+                      <FieldLabel htmlFor="onb-phone" optional>
                         <Trans>Phone</Trans>
                       </FieldLabel>
                       <DeskPhoneField

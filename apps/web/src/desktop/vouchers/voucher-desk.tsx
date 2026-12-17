@@ -269,8 +269,6 @@ export function VoucherDesk({ voucherAddress }: { voucherAddress: `0x${string}` 
               <VoucherOfferingsDesk
                 key={address}
                 address={address}
-                symbol={token.symbol}
-                voucherValue={resolvedVoucherValue}
                 voucherUoa={resolvedVoucherUoa}
                 ownerAddress={ownerForControls}
                 canEditDetails={canEdit}

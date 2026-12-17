@@ -158,6 +158,7 @@ vi.mock("#/features/pools/hooks/use-pool-swap-transfer", () => ({
   }),
 }));
 
+import { PoolOfferingsPanel } from "./pool-offerings-panel";
 import { PoolDetailPage } from "./pool-detail-page";
 import { PoolSwapPage } from "./pool-swap-page";
 
@@ -586,7 +587,14 @@ describe("pool voucher UI", () => {
     ).toBeTruthy();
   });
 
-  it("lists every pool offering and shows the voucher symbol each one is priced in", async () => {
+  it("does not guess a currency when the Pool's Voucher list is missing", async () => {
+    mockPoolRequests();
+    renderWithQueryClient(<PoolOfferingsPanel poolAddress={POOL_ADDRESS} vouchers={[]} />);
+    expect(await screen.findByText("Tailoring")).toBeTruthy();
+    expect(screen.getAllByText("Price unavailable")).toHaveLength(2);
+  });
+
+  it("identifies each Offer’s Voucher and keeps the seller’s price when the Voucher value is 2", async () => {
     mockPoolRequests();
     renderWithQueryClient(<PoolDetailPage poolAddress={POOL_ADDRESS} activeTab="offerings" />);
 
@@ -604,7 +612,7 @@ describe("pool voucher UI", () => {
     // The unit rides with the price now, so the tile says what the amount buys.
     expect(within(panel).getByText("25 USD / bag")).toBeTruthy();
     // An offering with no unit keeps the bare price rather than reading "per null".
-    expect(within(panel).getByText("16 KES")).toBeTruthy();
+    expect(within(panel).getByText("8 KES")).toBeTruthy();
     // The pool view is read-only for everyone. `OfferingsPanel` takes management
     // actions as a prop rather than deriving ownership, precisely so this screen
     // — which lists offerings from vouchers the viewer does not own — cannot

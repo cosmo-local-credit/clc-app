@@ -328,7 +328,10 @@ export function EditAccountProfileSheet({
 
             <form.Field name="email">
               {(field) => (
-                <Field label="Email address" error={getFieldError(field.state.meta.errors)}>
+                <Field
+                  label="Email address (optional)"
+                  error={getFieldError(field.state.meta.errors)}
+                >
                   <Input
                     id={field.name}
                     type="email"
@@ -343,7 +346,10 @@ export function EditAccountProfileSheet({
 
             <form.Field name="phone">
               {(field) => (
-                <Field label="Phone number" error={getFieldError(field.state.meta.errors)}>
+                <Field
+                  label="Phone number (optional)"
+                  error={getFieldError(field.state.meta.errors)}
+                >
                   <Input
                     id={field.name}
                     inputMode="tel"

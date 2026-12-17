@@ -26,7 +26,7 @@ export function VoucherDetailsRows({ values }: { values: VoucherDetails }) {
     <>
       <InfoRow label={t`Name`}>{values.name}</InfoRow>
       <InfoRow label={t`Symbol`}>{values.symbol}</InfoRow>
-      <InfoRow label={t`Price`}>
+      <InfoRow label={t`Value per Voucher`}>
         {values.price} {values.unitOfAccount}
       </InfoRow>
       <InfoRow label={t`Supply`}>

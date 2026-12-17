@@ -1,174 +1,131 @@
-/** Minimal history surface from TanStack Router (avoids a direct @tanstack/history import). */
-export type FlowHistory = {
-  location: {
-    state: { __TSR_index?: number };
-  };
-  go: (delta: number) => void;
-  flush: () => void;
-  subscribe: (callback: () => void) => () => void;
-  /** Low-level history ops — used for land/truncate (not router.navigate). */
-  push: (path: string, state?: unknown) => void;
-  replace: (path: string, state?: unknown) => void;
-};
+import type { RouterHistory } from "@tanstack/react-router";
+
+export type FlowHistory = Pick<
+  RouterHistory,
+  "location" | "go" | "flush" | "subscribe" | "push" | "replace"
+>;
+
+const RECOVERY_DELAY_MS = 6_000;
+type PendingExit = { recover?: () => void };
 
 function readHistoryIndex(history: FlowHistory): number | null {
   const index = history.location.state.__TSR_index;
-  return typeof index === "number" ? index : null;
+  return Number.isSafeInteger(index) && index >= 0 ? index : null;
 }
 
 /**
- * Wait until the history index is at or before `targetIndex`, then run `onReady`.
- * Never invokes `onReady` until the index check passes. If the target cannot be
- * reached after retries, calls `onAbort` instead.
- */
-function settleToIndex(
-  history: FlowHistory,
-  targetIndex: number,
-  initialDelta: number,
-  onReady: () => void,
-  onAbort: () => void,
-): void {
-  if (initialDelta <= 0) {
-    onReady();
-    return;
-  }
-
-  let settled = false;
-  let retries = 0;
-  let pollTimer: ReturnType<typeof setInterval> | undefined;
-
-  const cleanup = () => {
-    unsubscribe();
-    if (pollTimer !== undefined) clearInterval(pollTimer);
-  };
-
-  const tryFinish = (): boolean => {
-    if (settled) return true;
-    const index = readHistoryIndex(history);
-    if (index === null || index > targetIndex) return false;
-    settled = true;
-    cleanup();
-    onReady();
-    return true;
-  };
-
-  const unsubscribe = history.subscribe(() => {
-    tryFinish();
-  });
-
-  history.go(-initialDelta);
-  history.flush();
-  if (tryFinish()) return;
-
-  // Poll: re-issue the remaining delta while still above target. Never land early.
-  pollTimer = setInterval(() => {
-    if (tryFinish()) return;
-    retries += 1;
-    const index = readHistoryIndex(history);
-    if (index !== null && index > targetIndex) {
-      history.go(-(index - targetIndex));
-      history.flush();
-      tryFinish();
-    }
-    // Cap retries (~1s). Abort rather than landing from the wrong entry.
-    if (retries < 50) return;
-    if (tryFinish()) return;
-    settled = true;
-    cleanup();
-    onAbort();
-  }, 20);
-}
-
-/**
- * Exit helper for a pushed multi-step flow (onboarding signup, voucher
- * creation): leaves for `destination` while discarding the flow's intermediate
- * **and forward** history entries, so Back cannot re-enter a finished flow.
- *
- * Landing uses **history.push/replace** (not router.navigate) so truncation works
- * even when the destination URL matches the current path after replace — TanStack
- * Router would dedupe a second navigate() to the same location.
- *
- * Strategy:
- * - Prefer: go back to the entry *before* the flow root, then history.push(dest).
- * - Deep-link (root index 0): go to root, history.replace(dest), history.push(dest)
- *   so forward flow slots are spliced away.
- *
- * Settlement waits until the history index actually reaches the target; if it
- * cannot, the exit aborts (latch cleared) so the user stays put and can retry.
- *
- * @param reentrant Release the latch once the exit lands. Flows whose terminal
- * screen exits again (a receipt continuing to a detail page) need this; a
- * one-shot flow keeps the latch set so a late duplicate call is ignored.
+ * Discard pushed steps on completion. A receipt may exit a second time, while
+ * onboarding must ignore duplicate authenticated renders until the visit ends.
  */
 export function createFlowExit({ reentrant }: { reentrant: boolean }) {
-  /**
-   * Index of the first flow history entry for the current visit. Used to pop
-   * intermediate steps on exit.
-   */
   let rootIndex: number | null = null;
-  /** Prevents concurrent / duplicate exit traversals from racing. */
   let exitInProgress = false;
+  let cancelPending: (() => void) | undefined;
+  let pending: PendingExit | null = null;
+  const listeners = new Set<() => void>();
+  const setPending = (next: PendingExit | null) => {
+    pending = next;
+    for (const listener of listeners) listener();
+  };
+
+  const reset = () => {
+    cancelPending?.();
+    rootIndex = null;
+    exitInProgress = false;
+    if (pending) setPending(null);
+  };
 
   return {
-    /** Call while mounted on the flow's first screen so this visit's root is remembered. */
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    getPending: () => pending,
     noteRoot: (history: FlowHistory): void => {
-      if (rootIndex !== null) return;
-      rootIndex = readHistoryIndex(history);
+      rootIndex ??= readHistoryIndex(history);
     },
-
     getRootIndex: (): number | null => rootIndex,
-
     isExitInProgress: (): boolean => exitInProgress,
+    reset,
 
-    /** Reset flow state — on re-entry from the flow's launch screen, and between tests. */
-    reset: (): void => {
-      rootIndex = null;
-      exitInProgress = false;
-    },
-
-    exit: ({ history, destination }: { history: FlowHistory; destination: string }): void => {
+    exit: ({
+      history,
+      destination,
+      replaceOnly = false,
+    }: {
+      history: FlowHistory;
+      destination: string;
+      replaceOnly?: boolean;
+    }): void => {
       if (exitInProgress) return;
 
+      const start = history.location;
       const currentIndex = readHistoryIndex(history);
       const flowRootIndex = rootIndex;
       exitInProgress = true;
 
       const land = (mode: "push-after-root" | "replace-from-root" | "replace-only") => {
+        cancelPending?.();
+        // Keep a submitted form out of the tree while the receipt route loads.
+        if (pending?.recover) setPending({});
         rootIndex = null;
-        if (mode === "push-after-root") {
-          history.push(destination);
-          history.flush();
-        } else {
+        if (mode !== "push-after-root") {
           history.replace(destination);
           history.flush();
-          if (mode === "replace-from-root") {
-            history.push(destination);
-            history.flush();
-          }
+        }
+        // A push truncates Forward, even when the destination matches the root.
+        if (mode !== "replace-only") {
+          history.push(destination);
+          history.flush();
         }
         if (reentrant) exitInProgress = false;
       };
-      const abort = () => {
-        exitInProgress = false;
+
+      if (
+        replaceOnly ||
+        flowRootIndex === null ||
+        currentIndex === null ||
+        currentIndex < flowRootIndex
+      ) {
+        land("replace-only");
+        return;
+      }
+
+      const targetIndex = Math.max(0, flowRootIndex - 1);
+      const mode = flowRootIndex === 0 ? "replace-from-root" : "push-after-root";
+      if (currentIndex === targetIndex) {
+        land(mode);
+        return;
+      }
+
+      // Browser traversal is asynchronous. Repeating go() before popstate can
+      // queue multiple Back operations and take the tab outside the app.
+      const unsubscribe = history.subscribe(({ action }) => {
+        if (action.type !== "GO" || readHistoryIndex(history) !== targetIndex) {
+          reset();
+          return;
+        }
+        land(mode);
+      });
+      // A timeout cannot tell a slow traversal from a blocked one. Offer a
+      // way forward on the original entry, never a second automatic navigation.
+      const recover = () => {
+        if (pending?.recover !== recover) return;
+        if (history.location !== start) return reset();
+        land("replace-only");
       };
-
-      if (flowRootIndex === null || currentIndex === null) {
-        land("replace-only");
-        return;
-      }
-
-      if (flowRootIndex === 0) {
-        settleToIndex(history, 0, currentIndex, () => land("replace-from-root"), abort);
-        return;
-      }
-
-      const targetIndex = flowRootIndex - 1;
-      const delta = currentIndex - targetIndex;
-      if (delta <= 0) {
-        land("replace-only");
-        return;
-      }
-      settleToIndex(history, targetIndex, delta, () => land("push-after-root"), abort);
+      const timeout = setTimeout(() => {
+        if (history.location === start) setPending({ recover });
+        else reset();
+      }, RECOVERY_DELAY_MS);
+      cancelPending = () => {
+        unsubscribe();
+        clearTimeout(timeout);
+        cancelPending = undefined;
+      };
+      setPending({});
+      history.go(targetIndex - currentIndex);
+      history.flush();
     },
   };
 }

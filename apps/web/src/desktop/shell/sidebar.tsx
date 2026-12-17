@@ -1,3 +1,7 @@
+import { useContext, useState } from "react";
+import { SignOutGuardContext } from "#/desktop/shell/sign-out-guard";
+import { SignOutDialog } from "#/desktop/account/sign-out-dialog";
+import { useSignOut } from "#/features/home/hooks/use-sign-out";
 import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { Link, useRouterState } from "@tanstack/react-router";
@@ -8,6 +12,7 @@ import {
   RiFileTextLine,
   RiInformationLine,
   RiMap2Line,
+  RiLogoutBoxRLine,
   RiPulseLine,
   RiSettings3Line,
   RiSideBarLine,
@@ -124,6 +129,10 @@ export function DesktopSidebar() {
   const languageLabel = t`Language`;
   const themeLabel = t`Theme`;
   const termsLabel = t`Terms of Service`;
+  const signOutButton =
+    auth.isAuthenticated && address ? (
+      <SidebarSignOut owner={address.toLowerCase()} collapsed={collapsed} />
+    ) : null;
   const helpdeskLabel = t`Helpdesk`;
   const HelpdeskIcon = ACTIVITY_SECTION_ICONS.helpdesk;
 
@@ -322,6 +331,7 @@ export function DesktopSidebar() {
                 <HelpdeskIcon aria-hidden="true" />
               </Link>
             </RailTip>
+            {signOutButton}
           </div>
         ) : (
           <div
@@ -355,6 +365,7 @@ export function DesktopSidebar() {
               <HelpdeskIcon aria-hidden="true" />
               <span>{helpdeskLabel}</span>
             </Link>
+            {signOutButton}
           </div>
         )}
         {collapsed ? (
@@ -402,5 +413,37 @@ export function DesktopSidebar() {
         )}
       </aside>
     </DeskTooltipProvider>
+  );
+}
+
+function SidebarSignOut({ owner, collapsed }: { owner: string; collapsed: boolean }) {
+  const { t } = useLingui();
+  const [confirming, setConfirming] = useState(false);
+  const { signOut, isSigningOut } = useSignOut(owner);
+  const guard = useContext(SignOutGuardContext);
+  const label = t`Sign out`;
+  return (
+    <>
+      <RailTip show={collapsed} label={label}>
+        <button
+          type="button"
+          aria-label={label}
+          className={collapsed ? FOOTER_ICON : UTILITY_LINK}
+          disabled={isSigningOut}
+          onClick={() => setConfirming(true)}
+        >
+          <RiLogoutBoxRLine aria-hidden="true" />
+          {collapsed ? null : <span>{label}</span>}
+        </button>
+      </RailTip>
+      <SignOutDialog
+        confirming={confirming}
+        setConfirming={setConfirming}
+        signOut={() => {
+          if (guard?.current) guard.current(signOut);
+          else void signOut();
+        }}
+      />
+    </>
   );
 }

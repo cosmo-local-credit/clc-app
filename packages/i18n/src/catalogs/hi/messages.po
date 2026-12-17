@@ -99,6 +99,21 @@ msgstr "{count, plural, one {# पोस्ट} other {# पोस्ट}}"
 #~ msgid "Choose a preferred currency"
 #~ msgstr "पसंदीदा मुद्रा चुनें"
 
+#. js-lingui-explicit-id
+#: apps/web/src/lib/validation-i18n.ts:58
+#~ msgid "Provide an email or phone number"
+#~ msgstr "एक ईमेल या फ़ोन नंबर प्रदान करें"
+
+#. js-lingui-explicit-id
+#: apps/web/src/lib/validation-i18n.ts:43
+#~ msgid "That email is already linked to an account"
+#~ msgstr "यह ईमेल पता पहले से किसी खाते से जुड़ा है"
+
+#. js-lingui-explicit-id
+#: apps/web/src/lib/validation-i18n.ts:48
+#~ msgid "That phone number is already linked to an account"
+#~ msgstr "यह फ़ोन नंबर पहले से किसी खाते से जुड़ा है"
+
 #. placeholder {0}: activity.length
 #: apps/web/src/desktop/activity/transactions-desk.tsx:479
 #: apps/web/src/features/home/ui/activity-page.tsx:179
@@ -1546,16 +1561,17 @@ msgstr "कैमरा पहुंच अस्वीकृत."
 #: apps/web/src/components/account-retirement/retire-account-section.tsx:93
 #: apps/web/src/components/auth/sign-in-panel.tsx:167
 #: apps/web/src/components/auth/sign-in-panel.tsx:280
+#: apps/web/src/components/auth/sign-out-sheet.tsx:36
 #: apps/web/src/components/nfc-card-prompt.tsx:117
 #: apps/web/src/components/regions/pool-listing-review.tsx:207
 #: apps/web/src/components/regions/pool-listing-review.tsx:245
-#: apps/web/src/components/regions/resource-listing-panel.tsx:459
+#: apps/web/src/components/regions/resource-listing-panel.tsx:463
 #: apps/web/src/components/reviews/review-editor.tsx:148
 #: apps/web/src/components/ui/photo-source-picker.tsx:128
 #: apps/web/src/components/vouchers/offering-editor-sheet.tsx:263
 #: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:459
-#: apps/web/src/desktop/account/profile-desk.tsx:457
-#: apps/web/src/desktop/account/settings-desk.tsx:203
+#: apps/web/src/desktop/account/profile-desk.tsx:463
+#: apps/web/src/desktop/account/sign-out-dialog.tsx:33
 #: apps/web/src/desktop/catalogs/catalog-fields-desk.tsx:183
 #: apps/web/src/desktop/credit/review-dialog.tsx:154
 #: apps/web/src/desktop/messaging/thread-menu-desk.tsx:208
@@ -1578,7 +1594,6 @@ msgstr "कैमरा पहुंच अस्वीकृत."
 #: apps/web/src/features/auth/ui/profile-username-section.tsx:175
 #: apps/web/src/features/catalogs/ui/catalog-form.tsx:181
 #: apps/web/src/features/credit/ui/credit-get-page.tsx:734
-#: apps/web/src/features/home/ui/settings-page.tsx:177
 #: apps/web/src/features/messaging/ui/thread-menu-sheet.tsx:239
 #: apps/web/src/features/pools/ui/pool-profile-editor-sheet.tsx:144
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:380
@@ -1590,7 +1605,7 @@ msgstr "कैमरा पहुंच अस्वीकृत."
 #: apps/web/src/features/wallet/ui/collect-page.tsx:231
 #: apps/web/src/features/wallet/ui/send-amount-page.tsx:396
 #: apps/web/src/features/wallet/ui/token-picker-sheet.tsx:88
-#: apps/web/src/routes/__root.tsx:385
+#: apps/web/src/routes/__root.tsx:387
 msgid "Cancel"
 msgstr "रद्द करें"
 
@@ -2621,6 +2636,7 @@ msgstr "वेबसाइट से संपर्क करें"
 msgid "Content"
 msgstr "सामग्री"
 
+#: apps/web/src/components/navigation/flow-exit-boundary.tsx:20
 #: apps/web/src/desktop/account/sign-in-card-settings-desk.tsx:55
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:515
 #: apps/web/src/desktop/onboarding/setup-desk.tsx:870
@@ -4569,13 +4585,27 @@ msgid "Enter a password before saving."
 msgstr "इस कार्ड को डाउनलोड करने से पहले एक पासवर्ड दर्ज करें और लागू करें।"
 
 #. js-lingui-explicit-id
+#: apps/web/src/lib/validation-i18n.ts:133
+msgid "Enter a price per unit"
+msgstr "प्रति इकाई कीमत दर्ज करें"
+
+#. js-lingui-explicit-id
+#: apps/web/src/lib/validation-i18n.ts:138
+msgid "Enter a single line of up to 64 characters"
+msgstr "एक पंक्ति में अधिकतम 64 अक्षर दर्ज करें"
+
+#. js-lingui-explicit-id
 #: apps/web/src/lib/validation-i18n.ts:275
 msgid "Enter a title for your post"
 msgstr "अपनी पोस्ट के लिए एक शीर्षक दर्ज करें"
 
 #: apps/web/src/features/wallet/ui/send-recipient-page.tsx:134
-msgid "Enter a username, pool name, phone number or address."
-msgstr "उपयोगकर्ता नाम, पूल नाम, फ़ोन नंबर या पता दर्ज करें।"
+msgid "Enter a username, pool name or address."
+msgstr "उपयोगकर्ता नाम, पूल का नाम या पता दर्ज करें।"
+
+#: apps/web/src/features/wallet/ui/send-recipient-page.tsx:134
+#~ msgid "Enter a username, pool name, phone number or address."
+#~ msgstr "उपयोगकर्ता नाम, पूल नाम, फ़ोन नंबर या पता दर्ज करें।"
 
 #. js-lingui-explicit-id
 #: apps/web/src/lib/validation-i18n.ts:310
@@ -4638,14 +4668,22 @@ msgstr "वह राशि दर्ज करें जिसका समर�
 #~ msgstr "एक ईएनएस, फ़ोन नंबर या पता दर्ज करें।"
 
 #: apps/web/src/components/wallet/recipient-address-input.tsx:195
-msgid "Enter an exact username or full phone number."
-msgstr "सटीक उपयोगकर्ता नाम या पूरा फ़ोन नंबर दर्ज करें।"
+#~ msgid "Enter an exact username or full phone number."
+#~ msgstr "सटीक उपयोगकर्ता नाम या पूरा फ़ोन नंबर दर्ज करें।"
 
 #: apps/web/src/components/wallet/recipient-address-input.tsx:193
-msgid "Enter an exact username or full phone number. Pool names can be "
-"searched."
-msgstr "सटीक उपयोगकर्ता नाम या पूरा फ़ोन नंबर दर्ज करें। पूल के नाम खोजे जा "
-"सकते हैं।"
+#~ msgid "Enter an exact username or full phone number. Pool names can be "
+#~ "searched."
+#~ msgstr "सटीक उपयोगकर्ता नाम या पूरा फ़ोन नंबर दर्ज करें। पूल के नाम खोजे जा "
+#~ "सकते हैं।"
+
+#: apps/web/src/components/wallet/recipient-address-input.tsx:194
+msgid "Enter an exact username."
+msgstr "सटीक उपयोगकर्ता नाम दर्ज करें।"
+
+#: apps/web/src/components/wallet/recipient-address-input.tsx:192
+msgid "Enter an exact username. Pool names can be searched."
+msgstr "सटीक उपयोगकर्ता नाम दर्ज करें। आप पूल को नाम से खोज सकते हैं।"
 
 #. js-lingui-explicit-id
 #: apps/web/src/lib/validation-i18n.ts:415
@@ -5996,8 +6034,9 @@ msgstr "पिछले संदेश लोड करें"
 #: apps/web/src/components/profile/public-profile-content.tsx:275
 #: apps/web/src/components/regions/listing-notifications.tsx:236
 #: apps/web/src/components/regions/listing-notifications.tsx:329
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:397
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:532
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:438
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:573
+#: apps/web/src/components/vouchers/voucher-holders.tsx:203
 #: apps/web/src/components/vouchers/voucher-wants-panel.tsx:46
 #: apps/web/src/components/wants/want-detail.tsx:311
 #: apps/web/src/desktop/activity/transactions-desk.tsx:563
@@ -6304,6 +6343,7 @@ msgstr "आपकी प्रोफ़ाइल लोड हो रही ह�
 
 #: apps/web/src/components/catalogs/my-catalog-section.tsx:54
 #: apps/web/src/components/market-search.tsx:302
+#: apps/web/src/components/navigation/flow-exit-boundary.tsx:25
 #: apps/web/src/components/nearby-catalog.tsx:126
 #: apps/web/src/components/offerings/offerings-panel.tsx:246
 #: apps/web/src/components/profile/public-profile-content.tsx:377
@@ -6313,12 +6353,13 @@ msgstr "आपकी प्रोफ़ाइल लोड हो रही ह�
 #: apps/web/src/components/resource-usage.tsx:64
 #: apps/web/src/components/resource-usage.tsx:141
 #: apps/web/src/components/reviews/voucher-reviews-panel.tsx:272
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:397
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:532
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:438
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:573
+#: apps/web/src/components/vouchers/voucher-holders.tsx:141
 #: apps/web/src/components/vouchers/voucher-summary.tsx:143
 #: apps/web/src/components/wallet/routed-swap-receipt-body.tsx:188
 #: apps/web/src/components/wants/want-detail.tsx:295
-#: apps/web/src/desktop/catalogs/catalog-create-desk.tsx:37
+#: apps/web/src/desktop/catalogs/catalog-create-desk.tsx:38
 #: apps/web/src/desktop/catalogs/catalog-desk.tsx:53
 #: apps/web/src/desktop/catalogs/catalog-desk.tsx:308
 #: apps/web/src/desktop/catalogs/catalog-member-picker-desk.tsx:76
@@ -6338,7 +6379,7 @@ msgstr "आपकी प्रोफ़ाइल लोड हो रही ह�
 #: apps/web/src/desktop/vouchers/detail/voucher-section-bits.tsx:63
 #: apps/web/src/desktop/wallet/wallet-catalogs.tsx:41
 #: apps/web/src/desktop/wants/want-place-desk.tsx:394
-#: apps/web/src/features/catalogs/ui/catalog-create-page.tsx:27
+#: apps/web/src/features/catalogs/ui/catalog-create-page.tsx:28
 #: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:45
 #: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:135
 #: apps/web/src/features/catalogs/ui/catalog-member-picker.tsx:61
@@ -6765,8 +6806,9 @@ msgstr "MPESA प्रॉम्प्ट भेजा गया"
 msgid "MPESA via Pretium"
 msgstr "Pretium के माध्यम से MPESA"
 
-#: apps/web/src/desktop/account/settings-desk.tsx:108
-#: apps/web/src/features/home/ui/settings-page.tsx:81
+#: apps/web/src/components/vouchers/voucher-holders.tsx:259
+#: apps/web/src/desktop/account/settings-desk.tsx:116
+#: apps/web/src/features/home/ui/settings-page.tsx:92
 #: apps/web/src/features/safe/hooks/use-multisig-signer-change.ts:61
 msgid "Multisig"
 msgstr "मल्टीसिग"
@@ -8018,11 +8060,6 @@ msgstr "ऑर्डर"
 msgid "Order (optional)"
 msgstr "ऑर्डर (वैकल्पिक)"
 
-#: apps/web/src/components/offerings/offering-order-picker.tsx:191
-#: apps/web/src/features/wallet/hooks/use-send-share-form.ts:90
-msgid "Order total"
-msgstr "ऑर्डर का कुल"
-
 #: apps/web/src/lib/category-label.ts:26
 msgid "Other"
 msgstr "अन्य"
@@ -8357,6 +8394,13 @@ msgstr "लोग"
 #~ msgstr "लोग आपको वाउचर भेजने के लिए इस नाम का उपयोग कर सकते हैं। अपना वर्तमान "
 #~ "उपयोक्तानाम रखने के लिए खाली छोड़ दें।"
 
+#: apps/web/src/components/vouchers/offering-editor-sheet.tsx:187
+#: apps/web/src/components/vouchers/offering-editor-sheet.tsx:196
+#: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:555
+#: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:564
+msgid "Per"
+msgstr "प्रति"
+
 #: apps/web/src/lib/category-label.ts:40
 msgid "Permaculture"
 msgstr "स्थायी कृषि"
@@ -8467,7 +8511,8 @@ msgstr "पौधशाला"
 #: apps/web/src/components/activity/account-swap-details-sheet.tsx:89
 #: apps/web/src/components/market-search.tsx:334
 #: apps/web/src/components/regions/listing-notifications.tsx:111
-#: apps/web/src/components/wallet/recipient-address-input.tsx:211
+#: apps/web/src/components/vouchers/voucher-holders.tsx:254
+#: apps/web/src/components/wallet/recipient-address-input.tsx:210
 #: apps/web/src/desktop/activity/transactions-desk.tsx:873
 #: apps/web/src/desktop/credit/fallback-pools.tsx:42
 #: apps/web/src/desktop/credit/route-details.tsx:89
@@ -8479,8 +8524,8 @@ msgstr "पौधशाला"
 #: apps/web/src/desktop/pools/pool-swap-column.tsx:124
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:243
 #: apps/web/src/desktop/pools/swap-receipt-desk.tsx:392
-#: apps/web/src/desktop/shell/command-palette.tsx:85
-#: apps/web/src/desktop/wallet/send-recipient-field.tsx:187
+#: apps/web/src/desktop/shell/command-palette.tsx:86
+#: apps/web/src/desktop/wallet/send-recipient-field.tsx:181
 #: apps/web/src/features/home/ui/activity-page.tsx:453
 #: apps/web/src/features/home/ui/marketplace-page.tsx:443
 #: apps/web/src/features/key-rotation/ui/rotation-labels.ts:11
@@ -8491,7 +8536,7 @@ msgstr "पौधशाला"
 #: apps/web/src/features/pools/ui/pool-swap-page.tsx:697
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:236
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:382
-#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:63
+#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:65
 #: apps/web/src/features/wants/ui/want-detail-page.tsx:26
 msgid "Pool"
 msgstr "पूल"
@@ -8972,14 +9017,15 @@ msgstr "पूर्वावलोकन · मांगें"
 msgid "Previous image"
 msgstr "पिछली छवि"
 
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:141
-#: apps/web/src/desktop/vouchers/create/details-step.tsx:224
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:52
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:617
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:324
-#: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:29
+#: apps/web/src/components/vouchers/offering-editor-sheet.tsx:168
+#: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:536
 msgid "Price"
 msgstr "कीमत"
+
+#: apps/web/src/components/vouchers/offering-editor-sheet.tsx:168
+#: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:536
+msgid "Price ({priceCurrency})"
+msgstr "कीमत ({priceCurrency})"
 
 #: apps/web/src/features/credit/ui/credit-failure-notice.tsx:64
 msgid "Price couldn't be confirmed"
@@ -8990,11 +9036,6 @@ msgstr "कीमत की पुष्टि नहीं हो सकी"
 #: apps/web/src/features/pools/ui/pool-voucher-sheet.tsx:632
 msgid "Price feed"
 msgstr "मूल्य फ़ीड"
-
-#. js-lingui-explicit-id
-#: apps/web/src/lib/validation-i18n.ts:143
-msgid "Price must be greater than zero"
-msgstr "कीमत शून्य से अधिक होनी चाहिए"
 
 #: apps/web/src/components/offerings/offering-order-picker.tsx:121
 #: apps/web/src/components/offerings/offering-order-picker.tsx:173
@@ -9008,11 +9049,6 @@ msgstr "कीमत शून्य से अधिक होनी चाह�
 msgid "Price on request"
 msgstr "अनुरोध पर कीमत"
 
-#: apps/web/src/components/vouchers/offering-editor-sheet.tsx:171
-#: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:541
-msgid "Price per unit in {priceCurrency}"
-msgstr "{priceCurrency} में प्रति यूनिट कीमत"
-
 #: apps/web/src/components/offerings/offerings-panel.tsx:352
 #: apps/web/src/components/offerings/offerings-panel.tsx:614
 #: apps/web/src/desktop/market/market-list-desk.tsx:618
@@ -9020,18 +9056,9 @@ msgstr "{priceCurrency} में प्रति यूनिट कीमत"
 msgid "Price unavailable"
 msgstr "कीमत उपलब्ध नहीं है"
 
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:161
-#: apps/web/src/desktop/vouchers/create/details-step.tsx:243
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:637
 #: apps/web/src/features/pools/ui/pool-profile-fields.tsx:83
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:353
 msgid "Priced in"
 msgstr "कीमत में"
-
-#: apps/web/src/components/offerings/offering-order-picker.tsx:185
-#: apps/web/src/features/wallet/hooks/use-send-share-form.ts:93
-msgid "Priced subtotal"
-msgstr "मूल्य उपकुल"
 
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:323
 #: apps/web/src/desktop/pools/create/pool-step-desk.tsx:224
@@ -9070,7 +9097,8 @@ msgstr "निजी लगाव"
 msgid "Private key"
 msgstr "निजी कुंजी"
 
-#: apps/web/src/components/profile/resource-profile-button.tsx:32
+#: apps/web/src/components/profile/resource-profile-button.tsx:42
+#: apps/web/src/components/vouchers/voucher-holders.tsx:295
 msgid "Profile"
 msgstr "प्रोफ़ाइल"
 
@@ -9180,11 +9208,6 @@ msgstr "साइन-इन कार्ड सुरक्षित है. प
 #: apps/web/src/features/pools/ui/swap-receipt-page.tsx:300
 msgid "Protocol fee"
 msgstr "प्रोटोकॉल शुल्क"
-
-#. js-lingui-explicit-id
-#: apps/web/src/lib/validation-i18n.ts:58
-msgid "Provide an email or phone number"
-msgstr "एक ईमेल या फ़ोन नंबर प्रदान करें"
 
 #: apps/web/src/components/profile/public-profile-fields.tsx:39
 #: apps/web/src/components/profile/public-profile-fields.tsx:41
@@ -9482,10 +9505,15 @@ msgstr "प्राप्तकर्ता"
 #~ msgid "Recipient ENS, phone or address"
 #~ msgstr "प्राप्तकर्ता ईएनएस, फ़ोन या पता"
 
+#: apps/web/src/desktop/wallet/send-desk.tsx:205
+#: apps/web/src/features/wallet/ui/send-recipient-page.tsx:144
+msgid "Recipient username, pool name or address"
+msgstr "प्राप्तकर्ता का उपयोगकर्ता नाम, पूल का नाम या पता"
+
 #: apps/web/src/desktop/wallet/send-desk.tsx:203
 #: apps/web/src/features/wallet/ui/send-recipient-page.tsx:144
-msgid "Recipient username, pool name, phone or address"
-msgstr "प्राप्तकर्ता उपयोगकर्ता नाम, पूल नाम, फ़ोन या पता"
+#~ msgid "Recipient username, pool name, phone or address"
+#~ msgstr "प्राप्तकर्ता उपयोगकर्ता नाम, पूल नाम, फ़ोन या पता"
 
 #: apps/web/src/features/onboarding/ui/onboarding-method-step.tsx:92
 #~ msgid "Recommended"
@@ -10064,14 +10092,15 @@ msgstr "एकांत विश्राम"
 #: apps/web/src/components/regions/pool-edit-draft.tsx:47
 #: apps/web/src/components/regions/pool-listing-preview.tsx:78
 #: apps/web/src/components/regions/pool-listing-review.tsx:66
-#: apps/web/src/components/regions/resource-listing-panel.tsx:381
+#: apps/web/src/components/regions/resource-listing-panel.tsx:385
 #: apps/web/src/components/regions/resource-listing-route.tsx:76
 #: apps/web/src/components/resource-usage.tsx:134
 #: apps/web/src/components/retirement/my-retirement-requests.tsx:29
 #: apps/web/src/components/retirement/retirement-control.tsx:80
 #: apps/web/src/components/retirement/retirement-request-form.tsx:60
 #: apps/web/src/components/ui/unit-of-account-combobox.tsx:61
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:242
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:272
+#: apps/web/src/components/vouchers/voucher-holders.tsx:336
 #: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:268
 #: apps/web/src/components/vouchers/voucher-sheet.tsx:128
 #: apps/web/src/components/vouchers/voucher-summary.tsx:157
@@ -10080,7 +10109,7 @@ msgstr "एकांत विश्राम"
 #: apps/web/src/components/wants/want-detail.tsx:301
 #: apps/web/src/components/wants/want-sheet.tsx:83
 #: apps/web/src/desktop/auth/auth-gate-desk.tsx:103
-#: apps/web/src/desktop/catalogs/catalog-create-desk.tsx:57
+#: apps/web/src/desktop/catalogs/catalog-create-desk.tsx:58
 #: apps/web/src/desktop/catalogs/catalog-desk.tsx:72
 #: apps/web/src/desktop/catalogs/catalog-desk.tsx:159
 #: apps/web/src/desktop/catalogs/catalog-desk.tsx:225
@@ -10092,7 +10121,7 @@ msgstr "एकांत विश्राम"
 #: apps/web/src/desktop/market/market-map-desk.tsx:250
 #: apps/web/src/desktop/market/market-notices.tsx:114
 #: apps/web/src/desktop/market/market-notices.tsx:169
-#: apps/web/src/desktop/market/place-panel.tsx:142
+#: apps/web/src/desktop/market/place-panel.tsx:143
 #: apps/web/src/desktop/messaging/new-message-dialog.tsx:213
 #: apps/web/src/desktop/pools/create/create-pool-parts.tsx:61
 #: apps/web/src/desktop/pools/create/place-step-desk.tsx:99
@@ -10112,18 +10141,18 @@ msgstr "एकांत विश्राम"
 #: apps/web/src/desktop/posts/post-desk.tsx:86
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:105
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:573
-#: apps/web/src/desktop/shell/command-palette.tsx:407
+#: apps/web/src/desktop/shell/command-palette.tsx:408
 #: apps/web/src/desktop/vouchers/create-voucher-desk.tsx:147
 #: apps/web/src/desktop/vouchers/create/details-step.tsx:304
 #: apps/web/src/desktop/vouchers/create/place-step.tsx:128
 #: apps/web/src/desktop/vouchers/detail/voucher-catalog-button.tsx:29
 #: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:287
 #: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:738
-#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:123
+#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:133
 #: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:101
 #: apps/web/src/desktop/vouchers/detail/voucher-section-bits.tsx:70
 #: apps/web/src/desktop/vouchers/detail/voucher-wants.tsx:36
-#: apps/web/src/desktop/vouchers/voucher-desk.tsx:141
+#: apps/web/src/desktop/vouchers/voucher-desk.tsx:146
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:56
 #: apps/web/src/desktop/wallet/send-share-desk.tsx:130
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:339
@@ -10132,7 +10161,7 @@ msgstr "एकांत विश्राम"
 #: apps/web/src/desktop/wants/want-place-desk.tsx:83
 #: apps/web/src/desktop/wants/want-place-desk.tsx:249
 #: apps/web/src/desktop/wants/want-place-desk.tsx:403
-#: apps/web/src/features/catalogs/ui/catalog-create-page.tsx:42
+#: apps/web/src/features/catalogs/ui/catalog-create-page.tsx:43
 #: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:62
 #: apps/web/src/features/catalogs/ui/catalog-detail-page.tsx:138
 #: apps/web/src/features/catalogs/ui/catalog-member-picker.tsx:76
@@ -10146,7 +10175,7 @@ msgstr "एकांत विश्राम"
 #: apps/web/src/features/home/ui/market-map.tsx:1353
 #: apps/web/src/features/home/ui/marketplace-page.tsx:175
 #: apps/web/src/features/home/ui/marketplace-page.tsx:236
-#: apps/web/src/features/home/ui/report-page.tsx:65
+#: apps/web/src/features/home/ui/report-page.tsx:68
 #: apps/web/src/features/home/ui/wallet-page.tsx:161
 #: apps/web/src/features/pools/ui/create-pool-flow.tsx:465
 #: apps/web/src/features/pools/ui/pool-detail-page.tsx:521
@@ -10170,7 +10199,7 @@ msgstr "एकांत विश्राम"
 #: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:506
 #: apps/web/src/features/wallet/ui/send-receipt-page.tsx:347
 #: apps/web/src/features/wallet/ui/send-receipt-page.tsx:401
-#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:159
+#: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:164
 #: apps/web/src/features/wants/ui/want-detail-page.tsx:49
 #: apps/web/src/features/wants/ui/want-form-page.tsx:38
 #: apps/web/src/features/wants/ui/wants-page.tsx:121
@@ -11112,8 +11141,8 @@ msgstr "इस पूल का उपयोग करने वाले कि
 #: apps/web/src/desktop/market/market-notices.tsx:76
 #: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:269
 #: apps/web/src/routes/__root.tsx:377
-msgid "Sign in"
-msgstr "साइन इन करें"
+#~ msgid "Sign in"
+#~ msgstr "साइन इन करें"
 
 #: apps/web/src/components/reviews/voucher-reviews-panel.tsx:129
 #: apps/web/src/desktop/vouchers/detail/voucher-reviews.tsx:81
@@ -11206,16 +11235,27 @@ msgstr "इस कार्ड से साइन इन करें?"
 msgid "Sign in with your sign-in card or passkey to replace it."
 msgstr "इसे बदलने के लिए अपने साइन-इन कार्ड या पासकी से साइन इन करें।"
 
-#: apps/web/src/desktop/account/settings-desk.tsx:162
+#: apps/web/src/components/creditable-browse-control.tsx:56
+#: apps/web/src/components/market-bar.tsx:140
+#: apps/web/src/desktop/auth/sign-in-action.tsx:21
+#: apps/web/src/desktop/market/market-notices.tsx:76
+#: apps/web/src/desktop/vouchers/detail/voucher-actions.tsx:278
+#: apps/web/src/routes/__root.tsx:378
+msgid "Sign In/Up"
+msgstr "साइन इन/पंजीकरण"
+
+#: apps/web/src/components/app-menu.tsx:134
+#: apps/web/src/components/auth/sign-out-sheet.tsx:33
 #: apps/web/src/desktop/account/settings-desk.tsx:170
-#: apps/web/src/desktop/account/settings-desk.tsx:199
-#: apps/web/src/features/home/ui/settings-page.tsx:145
-#: apps/web/src/features/home/ui/settings-page.tsx:164
+#: apps/web/src/desktop/account/settings-desk.tsx:178
+#: apps/web/src/desktop/account/sign-out-dialog.tsx:43
+#: apps/web/src/desktop/shell/sidebar.tsx:422
+#: apps/web/src/features/home/ui/settings-page.tsx:156
 msgid "Sign out"
 msgstr "साइन आउट करें"
 
-#: apps/web/src/desktop/account/settings-desk.tsx:182
-#: apps/web/src/features/home/ui/settings-page.tsx:151
+#: apps/web/src/components/auth/sign-out-sheet.tsx:20
+#: apps/web/src/desktop/account/sign-out-dialog.tsx:26
 msgid "Sign out?"
 msgstr "साइन आउट करें?"
 
@@ -11867,11 +11907,6 @@ msgstr "पहले छोटी राशि से जाँच करें�
 msgid "That didn't work. Try again."
 msgstr "यह काम नहीं किया। पुनः प्रयास करें।"
 
-#. js-lingui-explicit-id
-#: apps/web/src/lib/validation-i18n.ts:43
-msgid "That email is already linked to an account"
-msgstr "यह ईमेल पता पहले से किसी खाते से जुड़ा है"
-
 #: apps/web/src/components/ui/image-upload-field.tsx:90
 #: apps/web/src/components/ui/use-avatar-picker.ts:43
 #: apps/web/src/desktop/vouchers/create/desk-logo-field.tsx:76
@@ -11886,11 +11921,6 @@ msgstr "वह लिंक पहले ही जोड़ा जा चुक
 #: apps/web/src/lib/recipient-error-i18n.ts:16
 msgid "That name or symbol is already taken"
 msgstr "वह नाम या प्रतीक पहले ही लिया जा चुका है"
-
-#. js-lingui-explicit-id
-#: apps/web/src/lib/validation-i18n.ts:48
-msgid "That phone number is already linked to an account"
-msgstr "यह फ़ोन नंबर पहले से किसी खाते से जुड़ा है"
 
 #. js-lingui-explicit-id
 #: apps/web/src/lib/validation-i18n.ts:188
@@ -13247,6 +13277,13 @@ msgstr "उपयोगकर्ता नाम कॉपी किया ग�
 msgid "Username must contain 1–80 characters"
 msgstr "उपयोगकर्ता नाम में 1–80 अक्षर होने चाहिए"
 
+#: apps/web/src/components/messaging/new-message-sheet.tsx:182
+#: apps/web/src/components/messaging/new-message-sheet.tsx:193
+#: apps/web/src/desktop/messaging/new-message-dialog.tsx:189
+#: apps/web/src/desktop/messaging/new-message-dialog.tsx:190
+msgid "Username or address"
+msgstr "उपयोगकर्ता नाम या पता"
+
 #: apps/web/src/components/messaging/new-message-sheet.tsx:98
 #: apps/web/src/components/messaging/new-message-sheet.tsx:109
 #: apps/web/src/desktop/messaging/new-message-dialog.tsx:114
@@ -13262,8 +13299,8 @@ msgstr "उपयोगकर्ता नाम अपडेट किया �
 #: apps/web/src/components/messaging/new-message-sheet.tsx:193
 #: apps/web/src/desktop/messaging/new-message-dialog.tsx:189
 #: apps/web/src/desktop/messaging/new-message-dialog.tsx:190
-msgid "Username, address, or phone number"
-msgstr "उपयोगकर्ता नाम, पता या फ़ोन नंबर"
+#~ msgid "Username, address, or phone number"
+#~ msgstr "उपयोगकर्ता नाम, पता या फ़ोन नंबर"
 
 #: apps/web/src/desktop/pools/create/pool-step-desk.tsx:239
 #: apps/web/src/features/pools/ui/create-pool-flow.tsx:257
@@ -13274,6 +13311,27 @@ msgstr "इस पूल के लिए निर्धारित वाउ�
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:243
 msgid "Value"
 msgstr "मूल्य"
+
+#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:166
+#: apps/web/src/desktop/vouchers/create/details-step.tsx:226
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:53
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:641
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:337
+#: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:29
+msgid "Value per Voucher"
+msgstr "प्रति वाउचर मूल्य"
+
+#. js-lingui-explicit-id
+#: apps/web/src/lib/validation-i18n.ts:128
+msgid "Value per Voucher must be greater than zero"
+msgstr "प्रति वाउचर मूल्य शून्य से अधिक होना चाहिए"
+
+#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:186
+#: apps/web/src/desktop/vouchers/create/details-step.tsx:245
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:661
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:366
+msgid "Valued in"
+msgstr "मूल्य की इकाई"
 
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:243
 msgid "Value ({unitLabel})"
@@ -13314,26 +13372,28 @@ msgstr "{bridges} के माध्यम से"
 msgid "Vibration"
 msgstr "कंपन"
 
-#: apps/web/src/desktop/account/settings-desk.tsx:468
+#: apps/web/src/components/vouchers/voucher-holders.tsx:273
+#: apps/web/src/desktop/account/settings-desk.tsx:449
 #: apps/web/src/desktop/market/market-toolbar.tsx:104
 #: apps/web/src/desktop/posts/my-posts-desk.tsx:55
 #: apps/web/src/features/posts/ui/my-posts-page.tsx:111
 msgid "View"
 msgstr "देखें"
 
+#: apps/web/src/components/vouchers/voucher-holders.tsx:185
 #: apps/web/src/desktop/pools/detail/pool-posts.tsx:113
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:417
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:420
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:472
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:475
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:532
-#: apps/web/src/desktop/wallet/wallet-desk.tsx:535
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:432
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:435
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:487
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:490
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:547
+#: apps/web/src/desktop/wallet/wallet-desk.tsx:550
 #: apps/web/src/features/home/ui/wallet-page.tsx:124
 #: apps/web/src/features/home/ui/wallet-page.tsx:172
 #: apps/web/src/features/home/ui/wallet-page.tsx:185
 #: apps/web/src/features/home/ui/wallet-page.tsx:227
 #: apps/web/src/features/home/ui/wallet-page.tsx:240
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:449
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:477
 msgid "View all"
 msgstr "सभी देखें"
 
@@ -14198,8 +14258,8 @@ msgstr "आपने खर्च किया"
 #~ msgstr "फिर से साइन इन करने के लिए आपको अपने पेपर कार्ड या पासकी की ज़रूरत "
 #~ "होगी."
 
-#: apps/web/src/desktop/account/settings-desk.tsx:185
-#: apps/web/src/features/home/ui/settings-page.tsx:173
+#: apps/web/src/components/auth/sign-out-sheet.tsx:42
+#: apps/web/src/desktop/account/sign-out-dialog.tsx:29
 msgid "You’ll need your sign-in card or passkey to sign back in."
 msgstr "फिर से साइन इन करने के लिए आपको अपने साइन-इन कार्ड या पासकी की ज़रूरत "
 "होगी."

@@ -12,7 +12,10 @@ import {
   BACKEND_SIGNUP_MUTATION_KEY,
   useBackendSignup,
 } from "#/features/auth/hooks/use-backend-auth";
-import { authSessionQueryKey } from "#/features/auth/hooks/use-auth-status";
+import {
+  authSessionCacheOptions,
+  authSessionQueryKey,
+} from "#/features/auth/hooks/use-auth-status";
 import { createRelayerClient } from "@clc/api/features/relayer/client";
 import {
   CALIBUR_DELEGATE_FROM_PK_MUTATION_KEY,
@@ -165,7 +168,7 @@ export function useOnboardingWallet({
    */
   async function verifySession(): Promise<void> {
     const session = await queryClient.fetchQuery({
-      queryKey: [...authSessionQueryKey, address.toLowerCase()],
+      ...authSessionCacheOptions(address),
       queryFn: () => authClient.getSession(),
     });
     if (!session || session.address.toLowerCase() !== address.toLowerCase()) {

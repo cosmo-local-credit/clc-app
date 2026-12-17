@@ -949,3 +949,14 @@ describe("operator desk administration", () => {
     expect(JSON.parse(lastCall().init.body as string)).toEqual({ address: ADDRESS });
   });
 });
+
+it.each(["+1 (212) 555-0123", "user@example.test"])(
+  "keeps contact searches off the network for %s",
+  async (q) => {
+    await expect(client().listUsers({ perPage: 25, q })).resolves.toMatchObject({
+      users: [],
+      receivedCount: 0,
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+  },
+);

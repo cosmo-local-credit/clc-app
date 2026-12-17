@@ -1,3 +1,4 @@
+import { sessionEnded } from "@clc/api/features/auth/session-clock";
 import { useQuery } from "@tanstack/react-query";
 import { useConnection } from "wagmi";
 
@@ -30,16 +31,24 @@ export type AuthStatus = {
 
 export const authSessionQueryKey = ["auth", "session"] as const;
 
-function authSessionQueryKeyForAddress(address: `0x${string}` | undefined) {
-  return [...authSessionQueryKey, address?.toLowerCase() ?? "none"] as const;
+export function authSessionCacheOptions(address: string | undefined) {
+  return {
+    queryKey: [...authSessionQueryKey, address?.toLowerCase() ?? "none"] as const,
+    // AppInner observes the session across navigation. Drop it on disconnect
+    // so a returning wallet waits for a fresh check, including after signup.
+    gcTime: 0,
+  };
 }
 
 export function useAuthStatus(): AuthStatus {
   const reconnectAttempted = useReconnectAttempted();
   const { address, chainId, connector, status } = useConnection();
   const sessionQuery = useQuery({
-    queryKey: authSessionQueryKeyForAddress(address),
-    queryFn: ({ signal }) => authClient.getSession(signal),
+    ...authSessionCacheOptions(address),
+    queryFn: async ({ signal }) => {
+      const result = await authClient.getSession(signal);
+      return result && sessionEnded("web", result) ? null : result;
+    },
     enabled: reconnectAttempted && !!address,
     ...transientBackendReadQueryPolicy,
   });

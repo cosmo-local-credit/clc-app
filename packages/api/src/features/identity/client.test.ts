@@ -19,61 +19,38 @@ afterEach(() => {
 });
 
 describe("identity client", () => {
-  it("sends only the identities it was given, folded the way signup stores them", async () => {
+  it("checks only the username, even with legacy inputs and responses", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       response({
         email: { available: false },
+        phone: { available: false },
         username: { available: true },
       }),
     );
     vi.stubGlobal("fetch", fetchMock);
-
-    await expect(
-      api.getAvailability({
-        email: "  Zqavail-Aude@Example.Test ",
-        username: "  Aude-Péronne ",
-      }),
-    ).resolves.toEqual({
-      email: { available: false },
-      phone: undefined,
-      username: { available: true },
-    });
-
-    const url = String(fetchMock.mock.calls[0]?.[0]);
-    expect(url).toContain("email=zqavail-aude%40example.test");
-    expect(url).toContain(`username=${encodeURIComponent("Aude-Péronne")}`);
-    expect(url).not.toContain("phone=");
+    const legacy = { username: " Alice ", email: "a@example.test", phone: "+254712345678" };
+    await expect(api.getAvailability(legacy)).resolves.toEqual({ username: { available: true } });
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://api.test/api/v2/identity/availability?username=Alice",
+      expect.objectContaining({ credentials: "include", cache: "no-store" }),
+    );
   });
-
-  it("sends the session cookie, so the account onboarding created is not its own conflict", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(response({ email: { available: true } }));
-    vi.stubGlobal("fetch", fetchMock);
-
-    await api.getAvailability({ email: "a@example.com" });
-
-    expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ credentials: "include" });
+  it("requires a username", async () => {
+    await expect(api.getAvailability({ username: " " })).rejects.toThrow("A username");
   });
-
-  it("reads an unusable answer as available", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response({ email: {} })));
-    await expect(api.getAvailability({ email: "a@example.com" })).resolves.toEqual({
-      email: { available: true },
-      phone: undefined,
+  it("keeps unspecified results distinct from taken usernames", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce(response({}))
+        .mockResolvedValueOnce(response({ username: { available: false } })),
+    );
+    await expect(api.getAvailability({ username: "alice" })).resolves.toEqual({
       username: undefined,
     });
-
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response({ phone: { available: "no" } })));
-    await expect(api.getAvailability({ phone: "+254700009184" })).resolves.toMatchObject({
-      phone: { available: true },
+    await expect(api.getAvailability({ username: "alice" })).resolves.toEqual({
+      username: { available: false },
     });
-  });
-
-  it("refuses to ask when every identity is blank", async () => {
-    const fetchMock = vi.fn();
-    vi.stubGlobal("fetch", fetchMock);
-    await expect(api.getAvailability({ email: "  ", username: "" })).rejects.toThrow(
-      "An email, phone, or username to check is required.",
-    );
-    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

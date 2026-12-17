@@ -1,3 +1,4 @@
+import { hasLiveSession, isSessionExpired } from "@clc/api/features/auth/session-clock";
 import type { WebAuthnCredential } from "@clc/core/features/webauthn/index";
 import { privateKeyToAccount } from "viem/accounts";
 import { create } from "zustand";
@@ -50,6 +51,9 @@ export const useOperatorKeyStore = create<OperatorKeyState>()(
     }),
     {
       name: "clc.admin.operator-key",
+      onRehydrateStorage: () => (state) => {
+        if (state?.key && !hasLiveSession("admin")) state.clear();
+      },
       // Persist only the paper-wallet signer. A passkey record is reconstructed
       // after its own authentication flow and must not hitch a ride here.
       partialize: (state): PersistedOperatorKeyState => ({
@@ -61,5 +65,5 @@ export const useOperatorKeyStore = create<OperatorKeyState>()(
 
 /** Reads outside React — the relay path is a plain async function, not a hook. */
 export function getOperatorKey(): OperatorKey | null {
-  return useOperatorKeyStore.getState().key;
+  return isSessionExpired("admin") ? null : useOperatorKeyStore.getState().key;
 }

@@ -14,13 +14,29 @@ A user is authenticated only when both are true:
 `GET /auth/session` is the frontend source of truth for backend auth state:
 
 - `204` means no valid backend session.
-- `200 { address, chainId }` means a valid cookie session exists.
+- `200 { address, chainId, role, sessionId, expiresAt }` means a valid cookie session exists.
 - network/5xx errors are treated as `sessionCheckError`, not as guest state.
 
 The app still supports two wallet connectors:
 
 - `private-key`, backed by a stored paper-wallet key.
 - `calibur-webauthn`, backed by a stored WebAuthn credential.
+
+Web and Admin have separate cookies and inactivity deadlines. Core grants
+two hours at sign-in. Foreground keyboard, pointer, touch and wheel input can
+renew the current cookie through POST /auth/session/activity at most once a
+minute. Session reads, focus changes, polling and reconnects preserve the
+deadline. A role refresh also preserves the original deadline.
+
+Only the session ID and deadline are shared across tabs in local storage.
+Each app enforces expiry independently, including on wake and reload.
+Signing out or reaching the deadline clears local signing credentials and
+private query data. Closed or suspended tabs apply cleanup when they resume.
+A fresh sign-in creates a new session ID. Older long-lived cookies are rejected.
+
+Email and phone are optional profile details and may be shared. Identify
+recipients by username, wallet address, saved recipient or QR code. Account
+creation and recipient searches never check who owns a contact detail.
 
 There are two authentication mechanisms, and they create a backend session differently:
 
@@ -38,13 +54,13 @@ state from `/auth/session`.
 
 ## Auth States
 
-| State                | Meaning                                                                                            | UI behavior                                                                                                         |
-| -------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `loading`            | Reconnect has not been attempted, wagmi is connecting/reconnecting, or `/auth/session` is pending. | Render a minimal skeleton. Do not flash the guest banner.                                                           |
-| `guest`              | Reconnect settled and no wallet is connected.                                                      | Show public market + onboarding banner. Hide private tabs/routes.                                                   |
-| `connectedNoSession` | Wallet is connected but `/auth/session` is missing or belongs to another address.                  | Keep wallet connected and offer re-auth: SIWE for EOA connectors, a fresh passkey assertion for `calibur-webauthn`. |
-| `authenticated`      | Wallet is connected and `/auth/session.address` matches.                                           | Show full app navigation and private routes.                                                                        |
-| `sessionCheckError`  | Session check failed due to network/server error.                                                  | Show retry. Do not silently demote already-mounted private UI to guest.                                             |
+| State                | Meaning                                                                                            | UI behavior                                                                    |
+| -------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `loading`            | Reconnect has not been attempted, wagmi is connecting/reconnecting, or `/auth/session` is pending. | Render a minimal skeleton. Do not flash the guest banner.                      |
+| `guest`              | Reconnect settled and no wallet is connected.                                                      | Show public market + onboarding banner. Hide private tabs/routes.              |
+| `connectedNoSession` | Wallet is connected but `/auth/session` is missing or belongs to another address.                  | Clear an expired session. A newly connected wallet can still complete sign-in. |
+| `authenticated`      | Wallet is connected and `/auth/session.address` matches.                                           | Show full app navigation and private routes.                                   |
+| `sessionCheckError`  | Session check failed due to network/server error.                                                  | Show retry. Do not silently demote already-mounted private UI to guest.        |
 
 ## Storage
 
@@ -120,7 +136,7 @@ same hazard, and only one of them involves anyone pressing "Sign out":
 
 | Boundary                  | Where                                                                                                                                                     |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Explicit sign-out         | `features/home/ui/home-page.tsx` — clears secrets and the cache _before_ its first `await`, since the logout and disconnect failures are both swallowed   |
+| Explicit sign-out         | `features/home/hooks/use-sign-out.ts` clears secrets and scoped queries, then replaces the current history entry with `/?tab=market&view=map`.            |
 | Session expiry (any 401)  | `apps/web/src/router.tsx` — one handler on both `QueryCache` and `MutationCache`. Does **not** clear credentials: the cookie lapsed, not the device owner |
 | A different user signs in | The sign-in panel's two branches, the `?w=` switch, onboarding                                                                                            |
 
@@ -159,9 +175,9 @@ flowchart TD
 
   MarketAuth --> PrivateTabs["Wallet / Activity / Pools / Settings"]
   PrivateTabs --> SignOut["Sign out"]
+  SignOut --> MarketGuest
   SignOut --> Logout["POST /auth/logout"]
-  Logout --> Disconnect["wagmi disconnect"]
-  Disconnect --> MarketGuest
+  SignOut --> Disconnect["wagmi disconnect"]
 ```
 
 ## Public Market
@@ -222,7 +238,10 @@ On successful onboarding, the flow navigates to the validated redirect if presen
 
 ## Re-authentication
 
-When wagmi has a connected EOA-capable wallet but `/auth/session` is missing or stale, the UI offers “Re-authenticate.” This calls `useBackendWalletSignin(address, chainId)` and invalidates the auth session query on success. The wallet is not disconnected automatically when the cookie expires.
+When the inactivity deadline passes, Web disconnects the wallet and clears the saved
+signing key. The user must sign in again. For a newly connected EOA-capable wallet
+without a matching session, `useBackendWalletSignin(address, chainId)` completes SIWE
+and invalidates the auth session query on success.
 
 For Calibur/passkey connectors, re-authentication does not use SIWE (the connector cannot
 sign arbitrary messages). Instead the UI prompts for a fresh WebAuthn assertion and calls

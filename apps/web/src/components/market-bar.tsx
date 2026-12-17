@@ -137,7 +137,7 @@ export function MarketBar({
             {!auth.isLoading && !auth.isAuthenticated ? (
               <Button asChild size="lg">
                 <Link to="/onboarding" search={onboardingSearch("welcome")}>
-                  <Trans>Sign in</Trans>
+                  <Trans>Sign In/Up</Trans>
                 </Link>
               </Button>
             ) : null}

@@ -195,6 +195,9 @@ export function OnboardingProfileForm({ redirectTo, progressTotal, ...options }:
                   <div className="flex flex-col gap-1.5">
                     <label htmlFor="onb-email" className="font-medium text-sm">
                       <Trans>Email</Trans>
+                      <span className="ms-1 font-normal text-muted-foreground">
+                        <Trans>Optional</Trans>
+                      </span>
                     </label>
                     <Input
                       id="onb-email"
@@ -221,6 +224,9 @@ export function OnboardingProfileForm({ redirectTo, progressTotal, ...options }:
                   <div className="flex flex-col gap-1.5">
                     <label htmlFor="onb-phone" className="font-medium text-sm">
                       <Trans>Phone</Trans>
+                      <span className="ms-1 font-normal text-muted-foreground">
+                        <Trans>Optional</Trans>
+                      </span>
                     </label>
                     <PhoneInputField
                       id="onb-phone"

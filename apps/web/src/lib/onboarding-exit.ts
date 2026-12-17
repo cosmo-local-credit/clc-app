@@ -1,21 +1,26 @@
+import { isOnboardingPath } from "#/components/auth/redirect";
 import { createFlowExit, type FlowHistory } from "#/lib/navigation/flow-exit";
+import type { OnboardingStep } from "#/lib/onboarding-search";
 
-export type OnboardingRouterHistory = FlowHistory;
+/** Keep the signup stack and outstanding traversal local to this route visit. */
+export function createOnboardingExit() {
+  const flow = createFlowExit({ reentrant: false });
 
-/**
- * Onboarding leaves for its destination exactly once, so the exit latch stays
- * set: a late duplicate call (racing auth effects) must not push a second entry.
- */
-const onboardingExit = createFlowExit({ reentrant: false });
+  return {
+    ...flow,
+    exit({ history, step, dest }: { history: FlowHistory; step: OnboardingStep; dest: string }) {
+      // The desktop shell can remount the outgoing route after landing.
+      const { pathname, state } = history.location;
+      if (!isOnboardingPath(pathname)) return;
 
-/** Call while mounted on `/onboarding` so the first entry of this visit is remembered. */
-export const noteOnboardingHistoryRoot = onboardingExit.noteRoot;
-export const getOnboardingHistoryRootIndex = onboardingExit.getRootIndex;
-export const isOnboardingExitInProgress = onboardingExit.isExitInProgress;
-/** Test helper — reset global exit latch between cases. */
-export const resetOnboardingExitState = onboardingExit.reset;
-
-/** Leave onboarding for `dest`, discarding intermediate and forward onboarding entries. */
-export function exitOnboarding(opts: { history: OnboardingRouterHistory; dest: string }): void {
-  onboardingExit.exit({ history: opts.history, destination: opts.dest });
+      // Only a multi-step signup has entries to discard. A returning user or
+      // restored session replaces the current entry without visiting its referrer.
+      const completingSignup = step === "card" || step === "save" || step === "link";
+      flow.exit({
+        history,
+        destination: dest,
+        replaceOnly: !completingSignup || state.__TSR_index === flow.getRootIndex(),
+      });
+    },
+  };
 }

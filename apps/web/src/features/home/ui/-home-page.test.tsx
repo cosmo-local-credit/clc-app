@@ -21,7 +21,9 @@ vi.mock("#/features/auth/hooks/use-auth-status", () => ({
 vi.mock("#/features/auth/hooks/use-profile", () => ({
   useAuthProfile: () => ({ data: { geoLat: 0, geoLng: 0 }, isPending: false, isError: false }),
 }));
+const navigate = vi.hoisted(() => vi.fn());
 vi.mock("@tanstack/react-router", () => ({
+  useNavigate: () => navigate,
   Link: ({ children }: { children: ReactNode }) => <a>{children}</a>,
 }));
 
@@ -181,13 +183,18 @@ describe("HomePage guest mode", () => {
 });
 
 describe("HomePage sign-out", () => {
-  it("aborts any pending wallet switch on sign-out", async () => {
+  it("aborts any pending wallet switch and replaces Settings with the map on sign-out", async () => {
     renderHome(<HomePage activeTab="settings" />);
 
     fireEvent.click(screen.getByRole("button", { name: /sign out/i }));
 
     await waitFor(() => {
       expect(mockAbortWalletSwitch).toHaveBeenCalledTimes(1);
+      expect(navigate).toHaveBeenCalledWith({
+        to: "/",
+        search: { tab: "market", view: "map" },
+        replace: true,
+      });
     });
   });
 

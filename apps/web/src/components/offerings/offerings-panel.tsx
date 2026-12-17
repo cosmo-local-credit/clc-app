@@ -1,4 +1,4 @@
-import { formatOfferingPrice, formatOfferingQuantity } from "@clc/core/features/market/logic";
+import { formatOfferingQuantity } from "@clc/core/features/market/logic";
 import { formatDistance, haversineMeters } from "@clc/core/lib/geo/distance";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
@@ -68,11 +68,6 @@ export type OfferingManagement = {
   deletingID?: string | null;
 };
 
-export type OfferingVoucherRate = {
-  value: string | null;
-  unit: string | null;
-};
-
 type PoolOfferingSwapTarget = {
   poolAddress: string;
   voucherAddress: string;
@@ -86,7 +81,7 @@ export function OfferingsPanel({
   fallbackSymbol,
   suppressed = false,
   management,
-  resolveVoucherRate,
+  resolveVoucherUoa,
   maxItems,
   manualPageSize,
   autoLoadMore = true,
@@ -110,8 +105,8 @@ export function OfferingsPanel({
   suppressed?: boolean;
   /** Present only for a voucher's own owner. Absent means read-only. */
   management?: OfferingManagement;
-  /** Resolves the voucher conversion attached to this row's parent voucher. */
-  resolveVoucherRate?: (offering: Offering) => OfferingVoucherRate | null;
+  /** Fallback denomination for rows without their parent Voucher's unit. */
+  resolveVoucherUoa?: (offering: Offering) => string | null;
   /** A compact preview may intentionally show only the first few rows. */
   maxItems?: number;
   /** A continuous detail page reveals this many rows per explicit request. */
@@ -206,7 +201,7 @@ export function OfferingsPanel({
               showVoucher={showVoucher}
               showVoucherName={showVoucherName}
               management={management}
-              voucherRate={resolveVoucherRate?.(offering) ?? null}
+              voucherUoa={resolveVoucherUoa?.(offering) ?? null}
               openVoucherPageAction={openVoucherPageAction}
               directNavigation={directNavigation}
               showLocation={showLocation}
@@ -267,7 +262,7 @@ function OfferingTile({
   showVoucher,
   showVoucherName,
   management,
-  voucherRate,
+  voucherUoa,
   openVoucherPageAction,
   directNavigation,
   showLocation,
@@ -279,7 +274,7 @@ function OfferingTile({
   showVoucher: boolean;
   showVoucherName: boolean;
   management?: OfferingManagement;
-  voucherRate: OfferingVoucherRate | null;
+  voucherUoa: string | null;
   openVoucherPageAction: "navigate" | "close";
   directNavigation: boolean;
   showLocation: boolean;
@@ -292,12 +287,8 @@ function OfferingTile({
   const candidateImageUrl = offering.imageUrl ?? offering.voucherImageUrl ?? null;
   const imageUrl =
     candidateImageUrl && failedImage !== candidateImageUrl ? candidateImageUrl : null;
-  const price = resolveOfferingDisplayPrice(
-    offering,
-    voucherRate,
-    i18n.locales?.[0] ?? i18n.locale,
-  );
-  const hasFixedPrice = formatOfferingPrice(offering.pricePerUnit) !== null;
+  const price = resolveOfferingDisplayPrice(offering, voucherUoa);
+  const hasPrice = Boolean(offering.pricePerUnit);
   const quantity = formatOfferingQuantity(
     offering.quantity,
     offering.unitLabel,
@@ -345,10 +336,13 @@ function OfferingTile({
         <span className="line-clamp-2 text-sm font-semibold leading-tight [overflow-wrap:anywhere]">
           {offering.name}
         </span>
-        <span className="mt-1 block truncate font-mono text-2xs font-semibold text-primary">
+        <span
+          dir="auto"
+          className="mt-1 block wrap-anywhere font-mono text-2xs font-semibold text-primary"
+        >
           {price ? (
             `${price.value} ${price.unit}${offering.unitLabel ? ` / ${offering.unitLabel}` : ""}`
-          ) : hasFixedPrice ? (
+          ) : hasPrice ? (
             <Trans>Price unavailable</Trans>
           ) : (
             <Trans>Price on request</Trans>
@@ -441,7 +435,7 @@ function OfferingTile({
           open={detailsOpen}
           onOpenChange={setDetailsOpen}
           onImageError={() => setFailedImage(imageUrl)}
-          voucherRate={voucherRate}
+          voucherUoa={voucherUoa}
           openVoucherPageAction={openVoucherPageAction}
           poolSwapTarget={poolSwapTarget}
         />
@@ -491,7 +485,7 @@ function OfferingDetailsSheet({
   open,
   onOpenChange,
   onImageError,
-  voucherRate,
+  voucherUoa,
   openVoucherPageAction,
   poolSwapTarget,
 }: {
@@ -501,7 +495,7 @@ function OfferingDetailsSheet({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onImageError: () => void;
-  voucherRate: OfferingVoucherRate | null;
+  voucherUoa: string | null;
   openVoucherPageAction: "navigate" | "close";
   poolSwapTarget?: PoolOfferingSwapTarget;
 }) {
@@ -527,7 +521,7 @@ function OfferingDetailsSheet({
           <div className="min-h-0 flex-1 overflow-y-auto">
             <OfferingDetailsText
               offering={offering}
-              voucherRate={voucherRate}
+              voucherUoa={voucherUoa}
               title={<SheetTitle className="[overflow-wrap:anywhere]">{offering.name}</SheetTitle>}
             />
           </div>
@@ -587,30 +581,28 @@ function OfferingDetailsSheet({
  */
 export function OfferingDetailsText({
   offering,
-  voucherRate,
+  voucherUoa,
   title,
   compact = false,
 }: {
   offering: Offering;
-  voucherRate: OfferingVoucherRate | null;
+  voucherUoa: string | null;
   title: ReactNode;
   compact?: boolean;
 }) {
-  const { i18n } = useLingui();
-  const price = resolveOfferingDisplayPrice(
-    offering,
-    voucherRate,
-    i18n.locales?.[0] ?? i18n.locale,
-  );
-  const hasFixedPrice = formatOfferingPrice(offering.pricePerUnit) !== null;
+  const price = resolveOfferingDisplayPrice(offering, voucherUoa);
+  const hasPrice = Boolean(offering.pricePerUnit);
   return (
     <>
       <div className={compact ? "grid gap-1" : "px-6 pt-4 pb-0"}>
         {title}
-        <p className="font-mono text-sm font-semibold text-primary">
+        <p
+          dir="auto"
+          className="font-mono text-sm font-semibold text-primary [overflow-wrap:anywhere]"
+        >
           {price ? (
             `${price.value} ${price.unit}${offering.unitLabel ? ` / ${offering.unitLabel}` : ""}`
-          ) : hasFixedPrice ? (
+          ) : hasPrice ? (
             <Trans>Price unavailable</Trans>
           ) : (
             <Trans>Price on request</Trans>

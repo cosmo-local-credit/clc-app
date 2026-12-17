@@ -287,7 +287,7 @@ function VoucherForm({ voucher, onClose }: { voucher: MarketVoucherDetail; onClo
               {(field) => (
                 <Field
                   htmlFor={field.name}
-                  label="Unit of account"
+                  label="Valued in"
                   error={getFieldError(field.state.meta.errors)}
                 >
                   <UnitOfAccountCombobox
@@ -304,7 +304,7 @@ function VoucherForm({ voucher, onClose }: { voucher: MarketVoucherDetail; onClo
             {(field) => (
               <Field
                 htmlFor={field.name}
-                label="Value per unit"
+                label="Value per Voucher"
                 error={getFieldError(field.state.meta.errors)}
               >
                 <Input

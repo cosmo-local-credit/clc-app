@@ -131,7 +131,7 @@ export function SendRecipientPage({
         <Trans>Send to</Trans>
       </h1>
       <p className="mt-1 mb-3.5 text-muted-foreground text-sm">
-        <Trans>Enter a username, pool name, phone number or address.</Trans>
+        <Trans>Enter a username, pool name or address.</Trans>
       </p>
 
       <div className="mb-2.5">
@@ -141,7 +141,7 @@ export function SendRecipientPage({
           value={query}
           onValueChange={handleInputChange}
           onRecipientChange={setResolvedRecipient}
-          ariaLabel={t`Recipient username, pool name, phone or address`}
+          ariaLabel={t`Recipient username, pool name or address`}
           className="font-mono text-sm"
         />
       </div>

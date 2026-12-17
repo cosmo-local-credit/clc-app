@@ -1,3 +1,4 @@
+import { SignOutSheet } from "#/components/auth/sign-out-sheet";
 import { IntroductionReplayButton } from "#/components/introduction/introduction-provider";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
@@ -155,34 +156,7 @@ export function SignOutRow({
         label={isSigningOut ? t`Signing out…` : t`Sign out`}
         onClick={() => setOpen(true)}
       />
-      <SettingsSheet
-        open={open}
-        onOpenChange={setOpen}
-        title={t`Sign out?`}
-        footer={
-          <>
-            <Button
-              variant="destructive"
-              tap
-              className="w-full"
-              onClick={() => {
-                setOpen(false);
-                onSignOut();
-              }}
-            >
-              <RiLogoutBoxRLine aria-hidden="true" />
-              <Trans>Sign out</Trans>
-            </Button>
-            <Button variant="outline" tap className="w-full" onClick={() => setOpen(false)}>
-              <Trans>Cancel</Trans>
-            </Button>
-          </>
-        }
-      >
-        <p className="text-sm">
-          <Trans>You’ll need your sign-in card or passkey to sign back in.</Trans>
-        </p>
-      </SettingsSheet>
+      <SignOutSheet open={open} setOpen={setOpen} onSignOut={onSignOut} />
     </>
   );
 }

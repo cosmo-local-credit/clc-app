@@ -1,3 +1,4 @@
+import { offeringKeys } from "@clc/api/features/offerings/queries";
 import type { MarketVoucherDetail, VoucherProfileUpdate } from "@clc/api/features/market/client";
 import { voucherKeys } from "@clc/api/features/market/queries";
 import { adminKeys } from "@clc/api/features/admin/queries";
@@ -37,6 +38,7 @@ export function useUpdateVoucherProfile(address: string) {
           queryKey: adminKeys.all,
           predicate: (query) => query.queryKey[3] !== "detail",
         }),
+        queryClient.invalidateQueries({ queryKey: offeringKeys.all }),
         queryClient.invalidateQueries({ queryKey: deploymentKeys.tokenTags() }),
         queryClient.invalidateQueries({ queryKey: vocabularyKeys.all }),
         ...(profile.displaySymbol === undefined

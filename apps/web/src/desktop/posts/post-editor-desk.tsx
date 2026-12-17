@@ -16,7 +16,14 @@ import {
 import { getFieldError } from "@clc/core/lib/forms";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useBlocker, useSearch } from "@tanstack/react-router";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useContext,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import { RiArrowDownSLine } from "react-icons/ri";
 
 import { PublicLocationWarning } from "#/components/public-location-warning";
@@ -35,6 +42,7 @@ import { MarkdownEditor } from "#/components/ui/markdown-editor";
 import { Skeleton } from "#/components/ui/skeleton";
 import { TagCombobox } from "#/components/ui/tag-combobox";
 import { MarkerStylePicker } from "#/components/vouchers/marker-style-picker";
+import { SignOutGuardContext } from "#/desktop/shell/sign-out-guard";
 import {
   DESK_SELECTED_EDGE,
   DeskCanvas,
@@ -154,14 +162,40 @@ function EditorForm({
   // In-app navigation away from unsaved changes asks first. A submit in flight
   // navigates on success, so it is never held: neither this view's, nor one the
   // phone view started before a layout swap, which navigates once it lands.
+  function needsConfirmation() {
+    const state = form.store.state;
+    return state.isDirty && !state.isSubmitting && !saveUnderway();
+  }
   const blocker = useBlocker({
-    shouldBlockFn: () => {
-      const state = form.store.state;
-      return state.isDirty && !state.isSubmitting && !saveUnderway();
-    },
+    shouldBlockFn: needsConfirmation,
     enableBeforeUnload: false,
     withResolver: true,
   });
+
+  const [pendingSignOut, setPendingSignOut] = useState<(() => void) | null>(null);
+  const guard = useContext(SignOutGuardContext);
+  useImperativeHandle(guard, () => (signOut) => {
+    if (needsConfirmation()) setPendingSignOut(() => signOut);
+    else signOut();
+  });
+
+  function cancelLeave() {
+    setPendingSignOut(null);
+    if (blocker.status === "blocked") blocker.reset();
+  }
+
+  function discardAndLeave() {
+    if (pendingSignOut) {
+      // The map navigation can now pass the same unsaved-changes check.
+      discardDraft();
+      form.reset();
+      setPendingSignOut(null);
+      pendingSignOut();
+    } else if (blocker.status === "blocked") {
+      discardDraft();
+      blocker.proceed();
+    }
+  }
 
   const labels: Record<GroupKey, string> = {
     post: t`Post`,
@@ -617,10 +651,8 @@ function EditorForm({
       </div>
 
       <DialogRoot
-        open={blocker.status === "blocked"}
-        onOpenChange={(next) => {
-          if (!next && blocker.status === "blocked") blocker.reset();
-        }}
+        open={pendingSignOut !== null || blocker.status === "blocked"}
+        onOpenChange={cancelLeave}
       >
         <DialogPortal>
           <DialogBackdrop />
@@ -630,23 +662,10 @@ function EditorForm({
               <Trans>Your unsaved changes to this post will be lost.</Trans>
             </p>
             <div className="mt-6 flex gap-2">
-              <Button
-                variant="outline"
-                className="flex-1"
-                onClick={() => {
-                  if (blocker.status === "blocked") blocker.reset();
-                }}
-              >
+              <Button variant="outline" className="flex-1" onClick={cancelLeave}>
                 <Trans>Cancel</Trans>
               </Button>
-              <Button
-                className="flex-1"
-                onClick={() => {
-                  if (blocker.status !== "blocked") return;
-                  discardDraft();
-                  blocker.proceed();
-                }}
-              >
+              <Button className="flex-1" onClick={discardAndLeave}>
                 {t`Discard changes`}
               </Button>
             </div>

@@ -26,6 +26,16 @@ function waitForPath(history: ReturnType<typeof createMemoryHistory>, pathname: 
 afterEach(() => resetPoolCreateHistory());
 
 describe("pool create history", () => {
+  it("clears abandoned forward steps when completing from the first history entry", async () => {
+    const history = createMemoryHistory({ initialEntries: ["/pools/create/pool"] });
+    beginPoolCreateHistory(history);
+    history.push("/pools/create/place");
+    history.back();
+    exitPoolCreateHistory({ history, destination: "/pools/create/receipt" });
+    history.forward();
+    await waitForPath(history, "/pools/create/receipt");
+  });
+
   it("discards every form step when the receipt exits to the deployed pool", async () => {
     const history = createMemoryHistory({ initialEntries: ["/pools"] });
     history.push("/pools/create/pool");

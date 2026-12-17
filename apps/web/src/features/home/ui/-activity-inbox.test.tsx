@@ -368,7 +368,7 @@ describe("Messages section", () => {
     mocks.search.mockReturnValue(search);
     mountAt("/?tab=activity&section=messages");
     fireEvent.click(await screen.findByRole("button", { name: "New message" }));
-    fireEvent.change(await screen.findByPlaceholderText("Username, address, or phone number"), {
+    fireEvent.change(await screen.findByPlaceholderText("Username or address"), {
       target: { value: "amina" },
     });
     expect(await screen.findByText(message)).toBeTruthy();
@@ -487,7 +487,7 @@ describe("Messages section", () => {
     );
     const { router } = mountAt("/?tab=activity&section=messages");
     fireEvent.click(await screen.findByRole("button", { name: "New message" }));
-    fireEvent.change(await screen.findByPlaceholderText("Username, address, or phone number"), {
+    fireEvent.change(await screen.findByPlaceholderText("Username or address"), {
       target: { value: "amina" },
     });
     const results = await screen.findByRole("list", { name: "Matching people" });
@@ -640,7 +640,7 @@ describe("Messages section", () => {
     });
     mountAt("/?tab=activity&section=messages");
     fireEvent.click(await screen.findByRole("button", { name: "New message" }));
-    fireEvent.change(await screen.findByPlaceholderText("Username, address, or phone number"), {
+    fireEvent.change(await screen.findByPlaceholderText("Username or address"), {
       target: { value: VIEWER },
     });
     fireEvent.click(screen.getByRole("button", { name: "Message" }));

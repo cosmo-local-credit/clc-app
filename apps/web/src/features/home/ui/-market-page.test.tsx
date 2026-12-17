@@ -777,7 +777,7 @@ describe("MarketPage guest entry", () => {
     const menu = screen.getByRole("button", { name: "Open menu" });
     const search = screen.getByRole("button", { name: "Search the marketplace" });
     const filters = screen.getByRole("button", { name: "Filters" });
-    const signIn = screen.getByRole("link", { name: "Sign in" });
+    const signIn = screen.getByRole("link", { name: "Sign In/Up" });
 
     expect(menu.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(search.compareDocumentPosition(filters) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

@@ -98,7 +98,7 @@ describe("RecipientAddressInput", () => {
     },
   );
 
-  it("searches exact username or full-phone candidates and clears selection", async () => {
+  it("searches usernames and clears selection", async () => {
     const fetcher = vi.fn((_url: string) =>
       Promise.resolve(
         json({
@@ -114,18 +114,18 @@ describe("RecipientAddressInput", () => {
     vi.stubGlobal("fetch", fetcher);
     const onRecipientChange = renderInput();
     const input = screen.getByRole("textbox", { name: "Recipient" });
-    for (const value of ["+0 (7)", "0x123"]) {
+    for (const value of ["alice", "0x123"]) {
       fireEvent.change(input, { target: { value } });
       await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
       expect(fetcher).toHaveBeenCalled();
       expect(new URL(String(fetcher.mock.calls.at(-1)?.[0])).searchParams.get("q")).toBe(value);
     }
-    fireEvent.change(input, { target: { value: "007" } });
+    fireEvent.change(input, { target: { value: "ali" } });
     fireEvent.click(await screen.findByRole("button", { name: /alice/ }));
     expect(onRecipientChange).toHaveBeenLastCalledWith({
       address: ADDRESS,
       name: "alice",
-      source: "phone",
+      source: "alias",
     });
     fireEvent.change(input, { target: { value: "00" } });
     expect(onRecipientChange).toHaveBeenLastCalledWith(null);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { PAPER_WALLET_PLACEHOLDER_NAME, placeholderSignupEmail } from "../wallet/paper-wallet";
+import { PAPER_WALLET_PLACEHOLDER_NAME } from "../wallet/paper-wallet";
 import { hasProfileGaps, profileGaps } from "./completeness";
 
 const ADDRESS = "0xAbCdEf0000000000000000000000000000000001";
@@ -8,11 +8,11 @@ describe("profileGaps", () => {
   it("treats a bulk-issued account's placeholders as missing", () => {
     const gaps = profileGaps({
       name: PAPER_WALLET_PLACEHOLDER_NAME,
-      email: placeholderSignupEmail(ADDRESS),
+      email: "",
       phone: "",
       avatarUrl: null,
     });
-    expect(gaps).toEqual({ avatar: true, name: true, contact: true });
+    expect(gaps).toEqual({ avatar: true, name: true });
     expect(hasProfileGaps(gaps)).toBe(true);
   });
 
@@ -26,25 +26,25 @@ describe("profileGaps", () => {
         phone: "",
         avatarUrl: null,
       }),
-    ).toEqual({ avatar: true, name: true, contact: true });
+    ).toEqual({ avatar: true, name: true });
   });
 
   it("keeps recognizing the legacy bulk-issued account name", () => {
     expect(
       profileGaps({
         name: "Paper wallet",
-        email: placeholderSignupEmail(ADDRESS),
+        email: "",
         phone: "",
         avatarUrl: null,
       }).name,
     ).toBe(true);
   });
 
-  it("accepts a phone in place of an email", () => {
+  it("does not prompt for optional contact details", () => {
     const gaps = profileGaps({
       name: "Amina",
-      email: placeholderSignupEmail(ADDRESS),
-      phone: "+254712345678",
+      email: "",
+      phone: "",
       avatarUrl: "https://storage.example/a.webp",
     });
     expect(hasProfileGaps(gaps)).toBe(false);
@@ -54,10 +54,10 @@ describe("profileGaps", () => {
     expect(
       profileGaps({
         name: ADDRESS,
-        email: placeholderSignupEmail(ADDRESS),
+        email: "",
         phone: "",
         avatarUrl: null,
       }),
-    ).toEqual({ avatar: true, name: true, contact: true });
+    ).toEqual({ avatar: true, name: true });
   });
 });

@@ -6,9 +6,11 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { lazy } from "react";
 
 import { AuthenticatedRoute } from "#/components/auth/authenticated-route";
+import { FlowExitBoundary } from "#/components/navigation/flow-exit-boundary";
 import { LayoutSwitch } from "#/desktop/switch";
 import { type VoucherCreateStep, CreateVoucherFlow } from "#/features/vouchers/ui";
 import { carriesPrefill, useCreatePrefill } from "#/lib/navigation/create-prefill";
+import { voucherCreateExit } from "#/lib/navigation/voucher-create-history";
 
 const CreateVoucherDesk = lazy(() =>
   import("#/desktop/vouchers/create-voucher-desk").then((module) => ({
@@ -52,10 +54,12 @@ function CreateVoucherRoute() {
   if (!isVoucherCreateStep(step)) return null;
   return (
     <AuthenticatedRoute>
-      <LayoutSwitch
-        mobile={<CreateVoucherFlow step={step} prefill={prefill} />}
-        desktop={<CreateVoucherDesk step={step} prefill={prefill} />}
-      />
+      <FlowExitBoundary flow={voucherCreateExit}>
+        <LayoutSwitch
+          mobile={<CreateVoucherFlow step={step} prefill={prefill} />}
+          desktop={<CreateVoucherDesk step={step} prefill={prefill} />}
+        />
+      </FlowExitBoundary>
     </AuthenticatedRoute>
   );
 }

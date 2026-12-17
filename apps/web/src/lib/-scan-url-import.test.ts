@@ -32,6 +32,20 @@ afterEach(() => {
 });
 
 describe("useScanUrlImport", () => {
+  it("strips a card link in place and stays there when the import is cancelled", () => {
+    setSearch(`?w=${ENCRYPTED_KEY}&tab=wallet#holdings`);
+    const length = window.history.length;
+    const go = vi.spyOn(window.history, "go");
+    const back = vi.spyOn(window.history, "back");
+    const { result } = renderSession();
+    expect(result.current.pendingEncryptedKey).toBe(ENCRYPTED_KEY);
+    act(() => result.current.clearPendingImport());
+    expect(window.location.href).toBe(`${window.location.origin}/signup?tab=wallet#holdings`);
+    expect(window.history.length).toBe(length);
+    expect(go).not.toHaveBeenCalled();
+    expect(back).not.toHaveBeenCalled();
+  });
+
   it("returns null pendingKey when no ?w= is present", () => {
     const { result } = renderHook(() => useScanUrlImport(GUEST));
     expect(result.current.pendingKey).toBeNull();

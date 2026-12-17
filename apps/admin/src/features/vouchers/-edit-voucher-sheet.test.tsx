@@ -208,7 +208,7 @@ describe("EditVoucherSheet", () => {
   it("shows the unit of account as a searchable named currency", async () => {
     renderSheet();
 
-    const currency = await waitFor(() => screen.getByLabelText("Unit of account"));
+    const currency = await waitFor(() => screen.getByLabelText("Valued in"));
     expect((currency as HTMLInputElement).value).toBe("KES - Kenyan Shillings");
     fireEvent.click(currency);
     fireEvent.change(currency, { target: { value: "Ugandan" } });
@@ -258,7 +258,7 @@ describe("EditVoucherSheet", () => {
   it("sends a cleared value as null rather than zero", async () => {
     renderSheet();
 
-    const value = await waitFor(() => screen.getByLabelText("Value per unit"));
+    const value = await waitFor(() => screen.getByLabelText("Value per Voucher"));
     fireEvent.change(value, { target: { value: "" } });
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
 

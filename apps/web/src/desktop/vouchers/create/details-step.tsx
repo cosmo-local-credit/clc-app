@@ -1,4 +1,4 @@
-import { formatOfferingDisplayPrice } from "@clc/core/features/market/logic";
+import { formatVoucherSupplyValue } from "@clc/core/features/market/logic";
 import {
   voucherDescriptionSchema,
   voucherNameSchema,
@@ -115,7 +115,7 @@ export function DetailsStep({
               }
             >
               {([supply, price, unit, name]) => {
-                const value = formatOfferingDisplayPrice(supply, price, unit, name);
+                const value = formatVoucherSupplyValue(supply, price, unit, name);
                 return value ? (
                   <p className="font-mono text-xs text-muted-foreground tabular-nums">
                     <Trans>
@@ -223,7 +223,7 @@ export function DetailsStep({
               >
                 {(field) => (
                   <Field
-                    label={t`Price`}
+                    label={t`Value per Voucher`}
                     htmlFor="voucher-price"
                     error={getFieldError(field.state.meta.errors)}
                   >
@@ -242,7 +242,7 @@ export function DetailsStep({
               </form.Field>
               <form.Field name="unitOfAccount">
                 {(field) => (
-                  <Field label={t`Priced in`} htmlFor="voucher-currency">
+                  <Field label={t`Valued in`} htmlFor="voucher-currency">
                     <UnitPicker value={field.state.value} onValueChange={field.handleChange} />
                   </Field>
                 )}

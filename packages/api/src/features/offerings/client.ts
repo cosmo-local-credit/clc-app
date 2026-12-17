@@ -23,16 +23,7 @@ export type OfferingFrequency = "day" | "week" | "month" | "year";
 
 export type { OfferingWrite };
 
-/**
- * One offering, in the app's vocabulary.
- *
- * The backend wire keeps the names the Sarafu import gave it — `commodityName`,
- * `price`, free-text `unit` — and it stays that way on purpose: a previous
- * service-worker-controlled web bundle may outlive any deploy, and renaming a
- * response key would break it. So the rename lives here, in the one place both
- * apps read the backend through, rather than as a second server representation
- * with a compatibility window to close.
- */
+/** Both apps use pricePerUnit for the seller's original price text. */
 export type Offering = {
   id: string;
   sourceId: string | null;
@@ -76,7 +67,7 @@ export type Offering = {
    */
   unitLabel: string | null;
   frequency: OfferingFrequency | null;
-  /** Backend `price`. Decimal text, never a number. */
+  /** Per sales unit, in the current voucher UoA. */
   pricePerUnit: string | null;
   available: boolean;
   locationName: string | null;
@@ -137,6 +128,7 @@ type BackendOffering = Partial<{
   voucherName: string | null;
   voucherSymbol: string | null;
   voucherUoa: string | null;
+  priceText?: string | null;
   priceInUnitOfAccount: string | number | null;
   voucherDecimals: string | number | null;
   voucherImageUrl: string | null;
@@ -381,6 +373,15 @@ function offeringItemPath(voucherAddress: string, id: string): string {
   return `/api/v2/vouchers/${encodeURIComponent(voucherAddress)}/offerings/${encodeURIComponent(id)}`;
 }
 
+// Older servers return the original amount in price and a derived amount in
+// priceInUnitOfAccount. Only the original describes what the seller entered.
+function offeringPrice(offering: BackendOffering): string | null {
+  const text = normalizeText(offering.priceText);
+  if (text) return text;
+  const original = normalizeNumericText(offering.price);
+  return original && /^\d+(\.\d+)?$/.test(original) && /[1-9]/.test(original) ? original : null;
+}
+
 function normalizeOffering(offering: BackendOffering): Offering | null {
   const voucherAddress = normalizeHex(offering.voucherAddress);
   const sellerAddress = normalizeHex(offering.sellerAddress);
@@ -419,7 +420,7 @@ function normalizeOffering(offering: BackendOffering): Offering | null {
     unit: unitLabel,
     unitLabel,
     frequency: normalizeOfferingFrequency(offering.frequency),
-    pricePerUnit: normalizeNumericText(offering.price),
+    pricePerUnit: offeringPrice(offering),
     available: offering.available !== false,
     locationName: normalizeText(offering.locationName),
     geoLat: normalizeNumber(offering.geoLat),
@@ -479,8 +480,7 @@ function normalizeOfferingTagFacet(value: {
 /**
  * The app model translated back to the wire the backend reads.
  *
- * One direction only, and in one place: nothing else in either app should know
- * that `pricePerUnit` is called `price` on the network. An absent photo is sent
+ * The parent Voucher supplies the denomination. An absent photo is sent
  * as an explicit `null` rather than omitted, because `PUT` is assign-all and a
  * missing key would be indistinguishable from a client that forgot the field.
  *
@@ -497,7 +497,7 @@ function toOfferingWriteBody(input: OfferingWrite) {
     commodityName: normalized.name,
     description: normalized.description,
     unit: normalized.unit,
-    price: normalized.pricePerUnit,
+    priceText: normalized.pricePerUnit,
     imageUrl: normalized.imageUrl,
     ...(normalized.tags === undefined ? {} : { tags: normalized.tags }),
   };

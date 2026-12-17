@@ -3,11 +3,7 @@ import type { ActivityKind } from "@clc/api/features/accounts/client";
 import type { Offering } from "@clc/api/features/offerings/client";
 import type { PoolVoucher, UserPool } from "@clc/api/features/pools/client";
 import { poolWantsInfiniteQueryOptions } from "@clc/api/features/wants/queries";
-import {
-  formatOfferingDisplayPrice,
-  formatOfferingDisplayValue,
-  formatOfferingPrice,
-} from "@clc/core/features/market/logic";
+import { resolveOfferingDisplayPrice } from "#/components/offerings/offering-display";
 import { formatPoolRate, POOL_PRICE_INDEX_DECIMALS } from "@clc/core/features/pool-admin/logic";
 import type { Want } from "@clc/core/features/wants/logic";
 import { formatTokenAmount, formatTokenAmountFixed } from "@clc/core/features/wallet/logic";
@@ -199,10 +195,12 @@ export function PoolOfferingsGrid({
             key={offering.id}
             offering={offering}
             poolAddress={poolAddress}
-            rate={vouchers.find(
-              (voucher) =>
-                voucher.tokenAddress.toLowerCase() === offering.voucherAddress.toLowerCase(),
-            )}
+            voucherUoa={
+              vouchers.find(
+                (voucher) =>
+                  voucher.tokenAddress.toLowerCase() === offering.voucherAddress.toLowerCase(),
+              )?.voucherUoa ?? null
+            }
           />
         ))}
       </div>
@@ -221,33 +219,18 @@ export function PoolOfferingsGrid({
 function OfferingTile({
   offering,
   poolAddress,
-  rate,
+  voucherUoa,
 }: {
   offering: Offering;
   poolAddress: string;
-  rate: PoolVoucher | undefined;
+  voucherUoa: string | null;
 }) {
-  const locale = useLocale();
   const { t } = useLingui();
   const [failed, setFailed] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const candidate = offering.imageUrl ?? offering.voucherImageUrl ?? null;
   const imageUrl = candidate && failed !== candidate ? candidate : null;
-  // The price in the pool's terms: the voucher's own conversion where the pool
-  // lists it, else the unit-of-account price the catalog computed.
-  let price: { value: string; unit: string } | null = null;
-  if (formatOfferingPrice(offering.pricePerUnit)) {
-    const converted = rate
-      ? formatOfferingDisplayPrice(offering.pricePerUnit, rate.voucherValue, rate.voucherUoa, "")
-      : offering.priceInUnitOfAccount && offering.voucherUoa
-        ? {
-            value: formatOfferingPrice(offering.priceInUnitOfAccount)?.value ?? "",
-            unit: offering.voucherUoa.trim(),
-          }
-        : null;
-    const value = converted?.value ? formatOfferingDisplayValue(converted.value, locale) : null;
-    if (value && converted?.unit) price = { value, unit: converted.unit };
-  }
+  const price = resolveOfferingDisplayPrice(offering, voucherUoa);
   const initials = offering.name
     .split(/\s+/)
     .filter(Boolean)
@@ -298,7 +281,7 @@ function OfferingTile({
             {offering.name}
           </span>
           {price ? (
-            <span dir="ltr" className="truncate text-start font-mono text-xs font-semibold">
+            <span dir="auto" className="wrap-anywhere text-start font-mono text-xs font-semibold">
               {price.value} {price.unit}
               {offering.unitLabel ? ` / ${offering.unitLabel}` : ""}
             </span>
@@ -333,7 +316,7 @@ function OfferingTile({
             </span>
             <OfferingDetailsText
               offering={offering}
-              voucherRate={rate ? { value: rate.voucherValue, unit: rate.voucherUoa } : null}
+              voucherUoa={voucherUoa}
               title={<DialogTitle>{offering.name}</DialogTitle>}
               compact
             />

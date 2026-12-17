@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { partitionCoverage, prepareCoverage } from "./coverage.ts";
 
 const web = "apps/web/src/features/home/ui/market-page.tsx";
@@ -53,6 +53,11 @@ describe("workspace coverage reports", () => {
   it("runs CI preparation from the checkout root and fails for missing or invalid reports", () => {
     const root = mkdtempSync(join(tmpdir(), "clc-coverage-"));
     try {
+      // A commit hook can export its own Git directory and index to the test runner.
+      const localVars = execFileSync("git", ["rev-parse", "--local-env-vars"], {
+        encoding: "utf8",
+      });
+      for (const name of localVars.trim().split("\n")) vi.stubEnv(name, undefined);
       execFileSync("git", ["init", "--quiet"], { cwd: root });
       for (const file of sources) {
         mkdirSync(dirname(join(root, file)), { recursive: true });
@@ -69,6 +74,7 @@ describe("workspace coverage reports", () => {
       writeFileSync(join(root, "coverage/lcov.info"), report + record("apps/web/src/stale.ts"));
       expect(() => prepareCoverage(root)).toThrow(/unexpected source/);
     } finally {
+      vi.unstubAllEnvs();
       rmSync(root, { recursive: true, force: true });
     }
   });

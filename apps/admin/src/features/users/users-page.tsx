@@ -1,3 +1,5 @@
+import { isContactQuery } from "@clc/core/lib/contact";
+import { toast } from "sonner";
 import { formatVoucherAddress } from "@clc/core/features/catalog/logic";
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { ColumnDef } from "@tanstack/react-table";
@@ -151,13 +153,18 @@ export function UsersPage({ search }: { search: AccountSearch }) {
           <>
             <ListToolbar
               search={search.q}
-              onSearchChange={(value) =>
+              onSearchChange={(value) => {
+                // Keep unverified contact details out of the URL and browser history.
+                if (isContactQuery(value)) {
+                  toast.error("Search by name, username or wallet address.");
+                  return;
+                }
                 void navigate({
                   to: "/users",
                   search: filterSearch(search, { q: value || undefined }),
-                })
-              }
-              searchPlaceholder="Name, username, email, phone, address"
+                });
+              }}
+              searchPlaceholder="Name, username, address"
             />
             <Select
               items={STATUS_OPTIONS}

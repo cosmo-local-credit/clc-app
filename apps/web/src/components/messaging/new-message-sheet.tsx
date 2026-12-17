@@ -179,7 +179,7 @@ export function NewMessageSheet({
                   {!directed ? (
                     <>
                       <label htmlFor="new-message-search" className="sr-only">
-                        {t`Username, address, or phone number`}
+                        {t`Username or address`}
                       </label>
                       <Input
                         id="new-message-search"
@@ -190,7 +190,7 @@ export function NewMessageSheet({
                         autoCorrect="off"
                         autoComplete="off"
                         spellCheck={false}
-                        placeholder={t`Username, address, or phone number`}
+                        placeholder={t`Username or address`}
                         onChange={(event) => flow.setQuery(event.target.value)}
                       />
                     </>

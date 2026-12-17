@@ -1,14 +1,10 @@
 import type { Offering } from "@clc/api/features/offerings/client";
 import {
   buildOfferingOrderLine,
-  offeringOrderSummary,
   OFFERING_ORDER_MAX_ITEMS,
   type OfferingOrderLine,
 } from "@clc/core/features/offerings/order";
-import {
-  formatOfferingDisplayPrice,
-  formatOfferingDisplayValue,
-} from "@clc/core/features/market/logic";
+import { formatOfferingDisplayPrice } from "@clc/core/features/market/logic";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { RiAddLine, RiSubtractLine } from "react-icons/ri";
 
@@ -18,8 +14,6 @@ import { Checkbox } from "#/components/ui/checkbox";
 export type OfferingOrderQuantities = Record<string, string>;
 
 type OfferingOrderContext = {
-  voucherSymbol: string;
-  voucherValue: string | null;
   voucherUoa: string | null;
 };
 
@@ -37,9 +31,7 @@ export function selectedOfferingOrderLines(
       quantity,
       unitLabel: offering.unitLabel,
       pricePerUnit: offering.pricePerUnit,
-      voucherValue: context.voucherValue,
-      voucherUoa: context.voucherUoa,
-      voucherSymbol: offering.voucherSymbol ?? context.voucherSymbol,
+      voucherUoa: context.voucherUoa ?? offering.voucherUoa,
     });
     return line ? [line] : [];
   });
@@ -49,8 +41,6 @@ export function OfferingOrderPicker({
   offerings,
   quantities,
   onQuantitiesChange,
-  voucherSymbol,
-  voucherValue,
   voucherUoa,
 }: {
   offerings: readonly Offering[];
@@ -59,10 +49,9 @@ export function OfferingOrderPicker({
 } & OfferingOrderContext) {
   const { i18n, t } = useLingui();
   const locale = i18n.locales?.[0] ?? i18n.locale;
-  const context = { voucherSymbol, voucherValue, voucherUoa };
+  const context = { voucherUoa };
   const selectedLines = selectedOfferingOrderLines(offerings, quantities, context);
   const selectedCount = Object.keys(quantities).length;
-  const summary = offeringOrderSummary(selectedLines);
 
   function select(offering: Offering, checked: boolean) {
     const next = { ...quantities };
@@ -96,9 +85,7 @@ export function OfferingOrderPicker({
           const checked = quantities[offering.id] !== undefined;
           const price = formatOfferingDisplayPrice(
             offering.pricePerUnit,
-            voucherValue,
-            voucherUoa,
-            offering.voucherSymbol ?? voucherSymbol,
+            voucherUoa ?? offering.voucherUoa,
           );
           const line = selectedLines.find((candidate) => candidate.offeringId === offering.id);
           const disabled = !checked && selectedCount >= OFFERING_ORDER_MAX_ITEMS;
@@ -114,9 +101,12 @@ export function OfferingOrderPicker({
                   <span dir="auto" className="block font-semibold text-sm [overflow-wrap:anywhere]">
                     {offering.name}
                   </span>
-                  <span className="mt-0.5 block font-mono text-primary text-xs">
+                  <span
+                    dir="auto"
+                    className="mt-0.5 block font-mono text-primary text-xs [overflow-wrap:anywhere]"
+                  >
                     {price ? (
-                      `${formatOfferingDisplayValue(price.value, locale) ?? price.value} ${price.unit}${offering.unitLabel ? ` / ${offering.unitLabel}` : ""}`
+                      `${price.value} ${price.unit}${offering.unitLabel ? ` / ${offering.unitLabel}` : ""}`
                     ) : (
                       <Trans>Price on request</Trans>
                     )}
@@ -162,49 +152,12 @@ export function OfferingOrderPicker({
                       <RiAddLine aria-hidden="true" />
                     </Button>
                   </div>
-                  <span className="text-end font-mono text-primary text-xs">
-                    {line.pricing === "fixed" ? (
-                      <>
-                        {formatOfferingDisplayValue(line.lineTotal.value, locale) ??
-                          line.lineTotal.value}{" "}
-                        {line.lineTotal.unit}
-                      </>
-                    ) : (
-                      <Trans>Price on request</Trans>
-                    )}
-                  </span>
                 </div>
               ) : null}
             </div>
           );
         })}
       </div>
-
-      {summary?.kind === "price-on-request" && summary.pricedSubtotal ? (
-        <OrderSummaryRow
-          label={<Trans>Priced subtotal</Trans>}
-          value={`${formatOfferingDisplayValue(summary.pricedSubtotal.value, locale) ?? summary.pricedSubtotal.value} ${summary.pricedSubtotal.unit}`}
-        />
-      ) : null}
-      {summary ? (
-        <OrderSummaryRow
-          label={<Trans>Order total</Trans>}
-          value={
-            summary.kind === "exact"
-              ? `${formatOfferingDisplayValue(summary.total.value, locale) ?? summary.total.value} ${summary.total.unit}`
-              : t`Price on request`
-          }
-        />
-      ) : null}
     </fieldset>
-  );
-}
-
-function OrderSummaryRow({ label, value }: { label: React.ReactNode; value: string }) {
-  return (
-    <div className="flex min-h-11 items-center justify-between gap-3 border border-border bg-card px-3 py-2">
-      <span className="font-semibold text-sm">{label}</span>
-      <span className="text-end font-mono font-semibold text-primary text-sm">{value}</span>
-    </div>
   );
 }

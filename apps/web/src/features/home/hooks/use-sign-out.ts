@@ -1,4 +1,6 @@
+import { endSession } from "@clc/api/features/auth/session-clock";
 import { useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useDisconnect } from "wagmi";
 
@@ -15,33 +17,31 @@ import { abortWalletSwitch } from "#/lib/wallet-session";
  * even when a later await throws runs before the first await.
  */
 export function useSignOut(locationOwner: string) {
+  const navigate = useNavigate();
   const { mutateAsync: disconnect } = useDisconnect();
   const queryClient = useQueryClient();
   const backendLogout = useBackendLogout();
   const [isSigningOut, setIsSigningOut] = useState(false);
 
   async function signOut() {
+    const id = endSession("web");
     abortWalletSwitch();
     clearIdentitySecrets("none");
     clearPersistedLocation();
     if (locationOwner !== GUEST_STORAGE_OWNER) clearMarketDiscoveryArea(locationOwner);
     clearScopedQueries(queryClient);
+    // Match session expiry. A late refresh must never revive the signed-out wallet.
+    void queryClient.cancelQueries({ queryKey: authSessionQueryKey });
+    queryClient.setQueriesData({ queryKey: authSessionQueryKey, type: "active" }, null);
     setIsSigningOut(true);
-    try {
-      await backendLogout.mutateAsync();
-    } catch {
-      // Local disconnect must still happen if the session cookie is already gone.
-    }
-    try {
-      await disconnect();
-    } catch {
-      // A dead connector must not strand the user in a signed-in-looking UI.
-    }
-    try {
-      await queryClient.invalidateQueries({ queryKey: authSessionQueryKey });
-    } finally {
-      setIsSigningOut(false);
-    }
+    // Replace the outgoing account's destination now. A late logout must
+    // never take the next account away from its own page.
+    await Promise.allSettled([
+      navigate({ to: "/", search: { tab: "market", view: "map" }, replace: true }),
+      backendLogout.mutateAsync(id),
+      disconnect(),
+    ]);
+    setIsSigningOut(false);
   }
 
   return { signOut, isSigningOut };

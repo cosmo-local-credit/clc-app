@@ -103,6 +103,97 @@ beforeEach(() => {
 });
 
 describe("Editing an offering across a phone/desktop view switch", () => {
+  it("keeps a desktop price draft intact while the Voucher currency loads", async () => {
+    const client = new QueryClient();
+    const editor = (voucherUoa: string | null) => (
+      <QueryClientProvider client={client}>
+        <VoucherOfferingsDesk
+          address={VOUCHER}
+          voucherUoa={voucherUoa}
+          ownerAddress={OFFERING.sellerAddress}
+          layout="page"
+        />
+      </QueryClientProvider>
+    );
+    const page = render(editor(null));
+    fireEvent.change(await screen.findByLabelText("Price"), { target: { value: "From 100" } });
+    page.rerender(editor("BTN"));
+    expect((screen.getByLabelText("Price (BTN)") as HTMLInputElement).value).toBe("From 100");
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
+
+  it("saves a price range and custom sales unit together on desktop", async () => {
+    mocks.update.mockResolvedValueOnce(OFFERING);
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <VoucherOfferingsDesk
+          address={VOUCHER}
+          voucherUoa="KES"
+          ownerAddress={OFFERING.sellerAddress}
+          layout="page"
+        />
+      </QueryClientProvider>,
+    );
+    const dialog = within(await screen.findByRole("dialog"));
+    fireEvent.change(dialog.getByLabelText("Price (KES)"), { target: { value: "100–200" } });
+    const unit = dialog.getByRole("combobox", { name: "Per" });
+    fireEvent.focus(unit);
+    fireEvent.change(unit, { target: { value: "produce crate" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Use “Produce Crate”" }));
+    fireEvent.click(dialog.getByRole("button", { name: "Save changes" }));
+    await waitFor(() =>
+      expect(mocks.update).toHaveBeenCalledExactlyOnceWith(
+        VOUCHER,
+        OFFERING.id,
+        expect.objectContaining({ pricePerUnit: "100–200", unit: "Produce Crate" }),
+      ),
+    );
+  });
+
+  it("keeps a range intact when the Voucher's unit changes while editing", async () => {
+    const client = new QueryClient();
+    const editor = { kind: "edit" as const, offering: OFFERING };
+    const view = (voucherUoa: string) => (
+      <QueryClientProvider client={client}>
+        <OfferingEditorSheet
+          editor={editor}
+          voucherAddress={VOUCHER}
+          voucherUoa={voucherUoa}
+          defaultImageUrl={null}
+          onClose={vi.fn()}
+        />
+      </QueryClientProvider>
+    );
+    const page = render(view("BTN"));
+    const price = (await screen.findByLabelText("Price (BTN)")) as HTMLInputElement;
+    expect(price.value).toBe("50");
+    fireEvent.change(price, { target: { value: "100–200" } });
+    page.rerender(view("USD"));
+    expect((screen.getByLabelText("Price (USD)") as HTMLInputElement).value).toBe("100–200");
+  });
+
+  it("keeps the original price without fabricating a currency when the unit is missing", async () => {
+    mocks.update.mockResolvedValue(OFFERING);
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <OfferingEditorSheet
+          editor={{ kind: "edit", offering: { ...OFFERING, voucherUoa: null } }}
+          voucherAddress={VOUCHER}
+          voucherUoa={null}
+          defaultImageUrl={null}
+          onClose={vi.fn()}
+        />
+      </QueryClientProvider>,
+    );
+    const sheet = await screen.findByRole("dialog");
+    expect(within(sheet).getByLabelText("Price")).toBeTruthy();
+    fireEvent.click(within(sheet).getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(mocks.update).toHaveBeenCalledTimes(1));
+    const submitted = mocks.update.mock.calls[0]?.[2];
+    expect(submitted).toMatchObject({ pricePerUnit: "50" });
+    expect(submitted).not.toHaveProperty("voucherUoa");
+  });
+
   it("submits empty tags when the last category is explicitly removed", async () => {
     mocks.update.mockResolvedValue(OFFERING);
     render(
@@ -110,7 +201,7 @@ describe("Editing an offering across a phone/desktop view switch", () => {
         <OfferingEditorSheet
           editor={{ kind: "edit", offering: { ...OFFERING, tags: ["Food"] } }}
           voucherAddress={VOUCHER}
-          priceCurrency="KES"
+          voucherUoa={"KES"}
           defaultImageUrl={null}
           onClose={vi.fn()}
         />
@@ -124,7 +215,7 @@ describe("Editing an offering across a phone/desktop view switch", () => {
       expect(mocks.update).toHaveBeenCalledWith(
         VOUCHER,
         OFFERING.id,
-        expect.objectContaining({ tags: [] }),
+        expect.objectContaining({ pricePerUnit: "50", tags: [] }),
       ),
     );
   });
@@ -150,7 +241,7 @@ describe("Editing an offering across a phone/desktop view switch", () => {
         <OfferingEditorSheet
           editor={{ kind: "edit", offering: { ...OFFERING, tags } }}
           voucherAddress={VOUCHER}
-          priceCurrency="KES"
+          voucherUoa={"KES"}
           defaultImageUrl={null}
           onClose={vi.fn()}
         />
@@ -191,7 +282,7 @@ describe("Editing an offering across a phone/desktop view switch", () => {
         <OfferingEditorSheet
           editor={{ kind: "edit", offering: OFFERING }}
           voucherAddress={VOUCHER}
-          priceCurrency="KES"
+          voucherUoa={"KES"}
           defaultImageUrl={null}
           onClose={vi.fn()}
         />,
@@ -207,8 +298,6 @@ describe("Editing an offering across a phone/desktop view switch", () => {
       withClient(
         <VoucherOfferingsDesk
           address={VOUCHER}
-          symbol="MALII"
-          voucherValue="10"
           voucherUoa="KES"
           ownerAddress={OFFERING.sellerAddress}
           layout="page"

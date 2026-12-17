@@ -15,10 +15,7 @@
  */
 
 import type { PaperWalletRecipient } from "@clc/core/features/paper-wallet-batch/logic";
-import {
-  PAPER_WALLET_PLACEHOLDER_NAME,
-  placeholderSignupEmail,
-} from "@clc/core/features/wallet/paper-wallet";
+import { PAPER_WALLET_PLACEHOLDER_NAME } from "@clc/core/features/wallet/paper-wallet";
 
 import { BackendApiError } from "../../client/errors";
 import type { AdminClient } from "../admin/client";
@@ -52,13 +49,13 @@ export async function provisionPaperWallet({
 }: ProvisionPaperWalletInput): Promise<ProvisionedPaperWallet> {
   const signer = privateKeySigner(privateKey);
   const name = recipient.name.trim() || PAPER_WALLET_PLACEHOLDER_NAME;
-  const email = recipient.email.trim() || placeholderSignupEmail(signer.address);
+  const email = recipient.email.trim();
 
   // A 409 for this address means a previous attempt registered it and its
   // response was lost; `signupWithSiwe` reports that rather than throwing, so a
   // retry carries on to the profile step.
   await auth.signupWithSiwe(
-    { ...(await signSiweMessage(auth, signer, siwe)), name, email },
+    { ...(await signSiweMessage(auth, signer, siwe)), name, ...(email && { email }) },
     { detached: true },
   );
 
@@ -83,8 +80,6 @@ export async function provisionPaperWallet({
 /** Operator-facing reason for a failed step, naming the field when the backend does. */
 export function describeProvisionError(error: unknown): string {
   if (error instanceof BackendApiError) {
-    if (error.code === "E17") return "Email already belongs to another account";
-    if (error.code === "E18") return "Phone number already belongs to another account";
     return error.message;
   }
   return error instanceof Error ? error.message : "Unknown error";

@@ -18,7 +18,7 @@ export function DeskSignInAction() {
   return (
     <Button asChild>
       <Link to="/onboarding" search={onboardingSearch("welcome")}>
-        <Trans>Sign in</Trans>
+        <Trans>Sign In/Up</Trans>
       </Link>
     </Button>
   );
