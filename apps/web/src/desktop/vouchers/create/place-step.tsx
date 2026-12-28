@@ -3,20 +3,17 @@ import { resolveMarkerStyle } from "@clc/core/features/markers/logic";
 import {
   optionalEmailSchema,
   optionalPhoneSchema,
-  optionalTermsTextSchema,
-  optionalTermsUrlSchema,
   optionalWebsiteSchema,
-  TERMS_TEXT_MAX,
 } from "@clc/core/lib/contact";
+import { voucherTermsValidators } from "@clc/core/features/vouchers/terms";
 import { getFieldError } from "@clc/core/lib/forms";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
 
 import { Button } from "#/components/ui/button";
-import { Field, FieldError } from "#/components/ui/field";
+import { Field } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
-import { MarkdownEditor } from "#/components/ui/markdown-editor";
-import { Switch } from "#/components/ui/switch";
+import { VoucherTermsField } from "#/components/vouchers/voucher-terms-field";
 import { DeskTitle } from "#/desktop/ui/page";
 import { isStorageConfigured } from "#/lib/api/storage";
 import { translateValidationError } from "#/lib/validation-i18n";
@@ -222,84 +219,18 @@ export function PlaceStep({ wizard }: { wizard: VoucherWizard }) {
 
       <form.Field name="termsMode">
         {(modeField) => (
-          <div className="grid gap-1.5">
-            <p className="text-sm font-medium">
-              <Trans>Terms</Trans>
-            </p>
-            <label className="flex w-fit items-center gap-2 text-sm">
-              <Switch
-                checked={modeField.state.value === "text"}
-                onCheckedChange={(checked) => {
-                  modeField.handleChange(checked ? "text" : "url");
-                  // A link and a body of text are different things; one does
-                  // not become the other by flipping the switch.
-                  form.setFieldValue("terms", "");
-                }}
+          <form.Field name="terms" validators={voucherTermsValidators(modeField.state.value)}>
+            {(field) => (
+              <VoucherTermsField
+                mode={modeField.state.value}
+                value={field.state.value}
+                error={getFieldError(field.state.meta.errors)}
+                onModeChange={modeField.handleChange}
+                onChange={field.handleChange}
+                onBlur={field.handleBlur}
               />
-              <Trans>Write my own</Trans>
-            </label>
-            {modeField.state.value === "text" ? (
-              <form.Field
-                name="terms"
-                validators={{ onBlur: optionalTermsTextSchema, onSubmit: optionalTermsTextSchema }}
-              >
-                {(field) => {
-                  const error = getFieldError(field.state.meta.errors);
-                  return (
-                    <div className="grid gap-1">
-                      <MarkdownEditor
-                        id="voucher-terms-text"
-                        aria-labelledby="voucher-terms-text-label"
-                        aria-invalid={field.state.meta.errors.length > 0}
-                        maxLength={TERMS_TEXT_MAX}
-                        value={field.state.value}
-                        onChange={field.handleChange}
-                        onBlur={field.handleBlur}
-                        placeholder={t`Redeemable at our stall on market days...`}
-                      />
-                      {error ? <FieldError error={error} /> : null}
-                      {/* `htmlFor` alone does not name a `contentEditable`, so the
-                          editor points back at this line by id. */}
-                      <label
-                        id="voucher-terms-text-label"
-                        htmlFor="voucher-terms-text"
-                        className="text-xs text-muted-foreground"
-                      >
-                        <Trans>Shown to anyone holding this voucher</Trans>
-                      </label>
-                    </div>
-                  );
-                }}
-              </form.Field>
-            ) : (
-              <form.Field
-                name="terms"
-                validators={{ onBlur: optionalTermsUrlSchema, onSubmit: optionalTermsUrlSchema }}
-              >
-                {(field) => {
-                  const error = getFieldError(field.state.meta.errors);
-                  return (
-                    <div>
-                      <Input
-                        id="voucher-terms-url"
-                        dir="ltr"
-                        type="url"
-                        inputMode="url"
-                        autoComplete="url"
-                        aria-label={t`Terms URL`}
-                        value={field.state.value}
-                        onChange={(event) => field.handleChange(event.target.value)}
-                        onBlur={field.handleBlur}
-                        placeholder="https://example.com/terms"
-                        aria-invalid={field.state.meta.errors.length > 0}
-                      />
-                      {error ? <FieldError error={error} /> : null}
-                    </div>
-                  );
-                }}
-              </form.Field>
             )}
-          </div>
+          </form.Field>
         )}
       </form.Field>
 

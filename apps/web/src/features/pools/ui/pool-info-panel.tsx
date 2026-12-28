@@ -1,3 +1,5 @@
+import { DEFAULT_POOL_TERMS_URL } from "@clc/core/features/pools/terms";
+import { DefaultPoolTermsLink } from "#/components/pools/pool-terms-notice";
 import type { UserPool } from "@clc/api/features/pools/client";
 import { isHttpUrl } from "@clc/core/lib/contact";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -94,14 +96,18 @@ export function PoolInfoPanel({ pool }: { pool: UserPool }) {
         ) : null}
         {pool.terms && isHttpUrl(pool.terms) ? (
           <InfoRow label={t`Terms`}>
-            <a
-              href={pool.terms}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="max-w-full truncate underline underline-offset-2"
-            >
-              {pool.terms}
-            </a>
+            {pool.terms === DEFAULT_POOL_TERMS_URL ? (
+              <DefaultPoolTermsLink />
+            ) : (
+              <a
+                href={pool.terms}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="max-w-full truncate underline underline-offset-2"
+              >
+                {pool.terms}
+              </a>
+            )}
           </InfoRow>
         ) : null}
       </dl>

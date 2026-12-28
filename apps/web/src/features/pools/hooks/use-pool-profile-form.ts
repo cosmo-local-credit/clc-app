@@ -6,7 +6,7 @@ import type { UserPool } from "@clc/api/features/pools/client";
 import type { LocationInput } from "@clc/core/features/location/logic";
 import type { PoolListingSnapshot } from "@clc/core/features/regions/logic";
 import { poolProfileTextSchema } from "@clc/core/features/pools/logic";
-import { isHttpUrl } from "@clc/core/lib/contact";
+import { poolTermsMode, poolTermsModes } from "@clc/core/features/pools/terms";
 import { useForm, useStore } from "@clc/core/lib/forms";
 import { useLingui } from "@lingui/react/macro";
 import { useIsMutating } from "@tanstack/react-query";
@@ -34,7 +34,7 @@ const profileFormSchema = poolProfileTextSchema.extend({
     })
     .or(z.undefined()),
   tags: z.array(z.string()),
-  termsMode: z.enum(["url", "text"]),
+  termsMode: z.enum(poolTermsModes),
 });
 
 /**
@@ -78,7 +78,7 @@ export function usePoolProfileForm({
       website: pool.website ?? "",
       phone: pool.phone ?? "",
       terms: edit.terms ?? "",
-      termsMode: (edit.terms && !isHttpUrl(edit.terms) ? "text" : "url") as "url" | "text",
+      termsMode: poolTermsMode(edit.terms),
     },
     validators: { onSubmit: profileFormSchema },
     onSubmit: async ({ value }) => {

@@ -12,6 +12,11 @@ import {
   voucherDescriptionSchema,
   voucherNameSchema,
 } from "@clc/core/features/vouchers/logic";
+import {
+  DEFAULT_VOUCHER_TERMS_URL,
+  voucherTermsMode,
+  type VoucherTermsMode,
+} from "@clc/core/features/vouchers/terms";
 import { isHttpUrl } from "@clc/core/lib/contact";
 import { useForm, useStore } from "@clc/core/lib/forms";
 import { useLingui } from "@lingui/react/macro";
@@ -59,8 +64,8 @@ type VoucherFormValues = {
   website: string;
   phone: string;
   terms: string;
-  /** Form-only: whether `terms` is a link or the terms themselves. */
-  termsMode: "url" | "text";
+  /** Form-only choice. The API receives the selected link or written terms. */
+  termsMode: VoucherTermsMode;
   iconUrl: string;
   /** Form-only: the icon import a prefill link started, until it lands or is replaced. */
   iconImport: PendingImageImport | null;
@@ -84,8 +89,8 @@ export const VOUCHER_FORM_DEFAULTS: VoucherFormValues = {
   email: "",
   website: "",
   phone: "",
-  terms: "",
-  termsMode: "url",
+  terms: DEFAULT_VOUCHER_TERMS_URL,
+  termsMode: "default",
   iconUrl: "",
   iconImport: null,
   markerIcon: null,
@@ -116,7 +121,7 @@ function voucherFormFromPrefill(prefill: VoucherPrefill): VoucherFormValues {
   return {
     ...VOUCHER_FORM_DEFAULTS,
     ...fields,
-    ...(terms ? { terms, termsMode: "url" as const } : {}),
+    ...(terms ? { terms, termsMode: voucherTermsMode(terms) } : {}),
     iconImport:
       iconSource && isStorageConfigured
         ? { source: iconSource, uploadId: imageImportUploadId(iconSource) }
@@ -203,7 +208,7 @@ export function useCreateVoucherForm({
             decimals: "6",
             iconUrl: draft.iconUrl ?? "",
             iconImport: null,
-            termsMode: draft.terms && !isHttpUrl(draft.terms) ? "text" : "url",
+            termsMode: voucherTermsMode(draft.terms),
             acceptedTerms: false,
           }
         : VOUCHER_FORM_DEFAULTS,

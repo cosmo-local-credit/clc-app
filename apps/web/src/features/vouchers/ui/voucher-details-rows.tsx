@@ -1,9 +1,11 @@
 import { resolveMarkerStyle } from "@clc/core/features/markers/logic";
 import type { VoucherCreateInput } from "@clc/core/features/vouchers/logic";
+import { DEFAULT_VOUCHER_TERMS_URL } from "@clc/core/features/vouchers/terms";
 import { isHttpUrl } from "@clc/core/lib/contact";
 import { useLingui } from "@lingui/react/macro";
 
 import { InfoRow } from "#/components/ui/info-row";
+import { DefaultVoucherTermsLink } from "#/components/vouchers/voucher-terms-field";
 import { MarkerPin } from "#/components/vouchers/marker-style-picker";
 import { useMarkerLabels } from "#/components/vouchers/voucher-labels";
 
@@ -62,7 +64,15 @@ export function VoucherDetailsRows({ values }: { values: VoucherDetails }) {
         {values.phone || "—"}
       </InfoRow>
       <InfoRow label={t`Terms`} muted>
-        {values.terms === "" ? "—" : isHttpUrl(values.terms) ? values.terms : t`Written below`}
+        {values.terms === DEFAULT_VOUCHER_TERMS_URL ? (
+          <DefaultVoucherTermsLink />
+        ) : values.terms === "" ? (
+          "—"
+        ) : isHttpUrl(values.terms) ? (
+          values.terms
+        ) : (
+          t`Written below`
+        )}
       </InfoRow>
     </>
   );

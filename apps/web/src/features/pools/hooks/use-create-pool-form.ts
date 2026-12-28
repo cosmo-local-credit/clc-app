@@ -1,3 +1,8 @@
+import {
+  DEFAULT_POOL_TERMS_URL,
+  type PoolTermsMode,
+  poolTermsMode,
+} from "@clc/core/features/pools/terms";
 import { type LocationInput, locationSchema } from "@clc/core/features/location/logic";
 import {
   type PoolCreateInput,
@@ -19,8 +24,6 @@ import {
   isHttpUrl,
   optionalEmailSchema,
   optionalPhoneSchema,
-  optionalTermsTextSchema,
-  optionalTermsUrlSchema,
   optionalWebsiteSchema,
 } from "@clc/core/lib/contact";
 import { type PoolPrefill, poolPrefillForChain } from "@clc/core/features/pools/prefill";
@@ -58,8 +61,8 @@ export type PoolCreateStep = "pool" | "place" | "review";
 
 type PoolFormValues = Omit<PoolCreateInput, "location" | "acceptedTerms"> & {
   location: LocationInput | undefined;
-  /** Form-only: whether `terms` is a link or the terms themselves. */
-  termsMode: "url" | "text";
+  /** Form-only. The API receives the selected URL or written terms. */
+  termsMode: PoolTermsMode;
   /** Form-only: the logo import a prefill link started, until it lands or is replaced. */
   imageImport: PendingImageImport | null;
   acceptedTerms: boolean;
@@ -79,8 +82,8 @@ const DEFAULT_VALUES: PoolFormValues = {
   email: "",
   website: "",
   phone: "",
-  terms: "",
-  termsMode: "url",
+  terms: DEFAULT_POOL_TERMS_URL,
+  termsMode: "default",
   imageUrl: "",
   imageImport: null,
   acceptedTerms: false,
@@ -96,7 +99,7 @@ function poolFormFromPrefill(prefill: PoolPrefill, chainId: number): PoolFormVal
   return {
     ...DEFAULT_VALUES,
     ...fields,
-    ...(terms ? { terms, termsMode: "url" as const } : {}),
+    ...(terms ? { terms, termsMode: poolTermsMode(terms) } : {}),
     imageImport:
       imageSource && isStorageConfigured
         ? { source: imageSource, uploadId: imageImportUploadId(imageSource) }
@@ -203,7 +206,7 @@ export function useCreatePoolForm({
       : draft
         ? {
             ...draft,
-            termsMode: draft.terms && !isHttpUrl(draft.terms) ? "text" : "url",
+            termsMode: poolTermsMode(draft.terms),
             imageImport: null,
             acceptedTerms: false,
           }
@@ -556,8 +559,6 @@ export function useCreatePoolForm({
     email: { onBlur: optionalEmailSchema, onSubmit: optionalEmailSchema },
     website: { onBlur: optionalWebsiteSchema, onSubmit: optionalWebsiteSchema },
     phone: { onBlur: optionalPhoneSchema, onSubmit: optionalPhoneSchema },
-    termsText: { onBlur: optionalTermsTextSchema, onSubmit: optionalTermsTextSchema },
-    termsUrl: { onBlur: optionalTermsUrlSchema, onSubmit: optionalTermsUrlSchema },
     acceptedTerms: { onSubmit: poolTermsSchema },
   };
 

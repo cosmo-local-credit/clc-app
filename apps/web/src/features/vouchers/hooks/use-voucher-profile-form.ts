@@ -3,7 +3,7 @@ import { isVoucherDisplaySymbolConflict } from "@clc/api/features/symbols/client
 import type { LocationInput } from "@clc/core/features/location/logic";
 import { markerColorSchema, markerIconSchema } from "@clc/core/features/markers/logic";
 import { voucherProfileTextSchema } from "@clc/core/features/vouchers/logic";
-import { isHttpUrl } from "@clc/core/lib/contact";
+import { voucherTermsMode, voucherTermsModes } from "@clc/core/features/vouchers/terms";
 import { useForm } from "@clc/core/lib/forms";
 import { parseVoucherDisplaySymbol } from "@clc/core/lib/symbol";
 import { useLingui } from "@lingui/react/macro";
@@ -29,7 +29,7 @@ const profileFormSchema = voucherProfileTextSchema.extend({
     })
     .or(z.undefined()),
   tags: z.array(z.string()),
-  termsMode: z.enum(["url", "text"]),
+  termsMode: z.enum(voucherTermsModes),
   markerIcon: markerIconSchema.nullable(),
   markerColor: markerColorSchema.nullable(),
 });
@@ -71,7 +71,7 @@ export function useVoucherProfileForm(voucher: MarketVoucherDetail, onClose: () 
       website: voucher.website ?? "",
       phone: voucher.phone ?? "",
       terms: voucher.terms ?? "",
-      termsMode: (voucher.terms && !isHttpUrl(voucher.terms) ? "text" : "url") as "url" | "text",
+      termsMode: voucherTermsMode(voucher.terms),
       markerIcon: voucher.markerIcon,
       markerColor: voucher.markerColor,
     },

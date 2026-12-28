@@ -282,8 +282,18 @@ describe("CreateVoucherDesk layout", () => {
 });
 
 describe("CreateVoucherDesk copy", () => {
+  it("previews the default and allows a custom link in the desktop wizard", () => {
+    renderDesk(<CreateVoucherDesk step="place" />);
+    expect(
+      screen.getByRole("link", { name: "View default voucher terms" }).getAttribute("href"),
+    ).toBe("https://docs.cosmolocal.credit/governance/voucher-terms/v1/");
+    fireEvent.click(screen.getByRole("radio", { name: "Provide a link to my own terms" }));
+    expect(screen.getByLabelText("Terms URL")).toHaveProperty("value", "");
+  });
+
   it("confirms the value per Voucher with its unit", () => {
     renderDesk(<CreateVoucherDesk step="review" />);
+    expect(screen.getByRole("link", { name: "View default voucher terms" })).toBeTruthy();
     expect(screen.getByText("Value per Voucher").nextElementSibling?.textContent).toBe("1 KES");
   });
 

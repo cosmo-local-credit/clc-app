@@ -1,14 +1,10 @@
 import type { MarketVoucherDetail } from "@clc/api/features/market/client";
 import { resourceRetirementRequestsQueryOptions } from "@clc/api/features/retirement/queries";
-import {
-  optionalTermsTextSchema,
-  optionalTermsUrlSchema,
-  TERMS_TEXT_MAX,
-} from "@clc/core/lib/contact";
+import { voucherTermsValidators } from "@clc/core/features/vouchers/terms";
 import { getFieldError } from "@clc/core/lib/forms";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
-import { useId, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   RiArchiveLine,
   RiArrowRightSLine,
@@ -25,13 +21,12 @@ import { RetirementRequestForm } from "#/components/retirement/retirement-reques
 import { RetirementRequestList } from "#/components/retirement/retirement-request-list";
 import { RecipientOwnerNotice } from "#/components/safe/recipient-owner-notice";
 import { Button } from "#/components/ui/button";
-import { Field, FieldError } from "#/components/ui/field";
+import { Field } from "#/components/ui/field";
 import { ImageUploadField } from "#/components/ui/image-upload-field";
 import { Input } from "#/components/ui/input";
 import { LocationPicker } from "#/components/ui/location-picker";
-import { MarkdownEditor } from "#/components/ui/markdown-editor";
 import { DeskPhoneField } from "#/desktop/ui/phone-field";
-import { Switch } from "#/components/ui/switch";
+import { VoucherTermsField } from "#/components/vouchers/voucher-terms-field";
 import { TagCombobox } from "#/components/ui/tag-combobox";
 import { Textarea } from "#/components/ui/textarea";
 import { UnitOfAccountCombobox } from "#/components/ui/unit-of-account-combobox";
@@ -560,7 +555,6 @@ function OwnershipForm({
 /** The phone sheet's fields, two columns where a pair belongs together. */
 function ProfileForm({ voucher, onClose }: { voucher: MarketVoucherDetail; onClose: () => void }) {
   const { t, i18n } = useLingui();
-  const termsLabelId = useId();
   const {
     form,
     update,
@@ -820,86 +814,18 @@ function ProfileForm({ voucher, onClose }: { voucher: MarketVoucherDetail; onClo
         </form.Field>
         <form.Field name="termsMode">
           {(modeField) => (
-            <div className="grid gap-1.5">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-sm font-medium">
-                  <Trans>Terms</Trans>
-                </p>
-                <label className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <Trans>Write my own</Trans>
-                  <Switch
-                    checked={modeField.state.value === "text"}
-                    onCheckedChange={(checked) => {
-                      modeField.handleChange(checked ? "text" : "url");
-                      form.setFieldValue("terms", "");
-                    }}
-                  />
-                </label>
-              </div>
-              {modeField.state.value === "text" ? (
-                <form.Field
-                  name="terms"
-                  validators={{
-                    onBlur: optionalTermsTextSchema,
-                    onSubmit: optionalTermsTextSchema,
-                  }}
-                >
-                  {(field) => {
-                    const error = getFieldError(field.state.meta.errors);
-                    return (
-                      <div>
-                        <label
-                          id={termsLabelId}
-                          htmlFor="desk-voucher-terms-text"
-                          className="mb-1.5 block text-xs text-muted-foreground"
-                        >
-                          <Trans>Shown to anyone holding this voucher</Trans>
-                        </label>
-                        <MarkdownEditor
-                          id="desk-voucher-terms-text"
-                          aria-labelledby={termsLabelId}
-                          aria-invalid={field.state.meta.errors.length > 0}
-                          maxLength={TERMS_TEXT_MAX}
-                          value={field.state.value}
-                          onChange={field.handleChange}
-                          onBlur={field.handleBlur}
-                          placeholder={t`Redeemable at our stall on market days...`}
-                        />
-                        {error ? <FieldError error={error} /> : null}
-                      </div>
-                    );
-                  }}
-                </form.Field>
-              ) : (
-                <form.Field
-                  name="terms"
-                  validators={{ onBlur: optionalTermsUrlSchema, onSubmit: optionalTermsUrlSchema }}
-                >
-                  {(field) => {
-                    const error = getFieldError(field.state.meta.errors);
-                    return (
-                      <div>
-                        <Input
-                          id="desk-voucher-terms-url"
-                          dir="ltr"
-                          type="url"
-                          inputMode="url"
-                          autoComplete="url"
-                          className="bg-card"
-                          aria-label={t`Terms URL`}
-                          value={field.state.value}
-                          onChange={(event) => field.handleChange(event.target.value)}
-                          onBlur={field.handleBlur}
-                          placeholder="https://example.com/terms"
-                          aria-invalid={field.state.meta.errors.length > 0}
-                        />
-                        {error ? <FieldError error={error} /> : null}
-                      </div>
-                    );
-                  }}
-                </form.Field>
+            <form.Field name="terms" validators={voucherTermsValidators(modeField.state.value)}>
+              {(field) => (
+                <VoucherTermsField
+                  mode={modeField.state.value}
+                  value={field.state.value}
+                  error={getFieldError(field.state.meta.errors)}
+                  onModeChange={modeField.handleChange}
+                  onChange={field.handleChange}
+                  onBlur={field.handleBlur}
+                />
               )}
-            </div>
+            </form.Field>
           )}
         </form.Field>
       </div>

@@ -1,3 +1,4 @@
+import { usePoolTermsReview } from "#/features/pools/hooks/use-pool-terms-review";
 import {
   type CreditQuote,
   type CreditQuoteRequest,
@@ -93,6 +94,7 @@ export function useCreditGet(targetAddress: `0x${string}`) {
   /** The route the person picked for a voucher under "Other ways", by lower-case voucher. */
   const [routeChoices, setRouteChoices] = useState<Record<string, string>>({});
   const [review, setReview] = useState<Review | null>(null);
+  const poolTerms = usePoolTermsReview(review?.quote.hops.map((hop) => hop.pool) ?? []);
   const [problem, setProblem] = useState<string | null>(null);
   const [requoted, setRequoted] = useState(false);
 
@@ -267,7 +269,7 @@ export function useCreditGet(targetAddress: `0x${string}`) {
   };
 
   const confirm = async () => {
-    if (!review || relaying) return;
+    if (!review || relaying || !poolTerms.ready) return;
     // An expired quote is asked again for the same request, never signed: its
     // deadline would fail the checks, and the terms may have moved.
     if (review.quote.expiresAt <= Math.floor(Date.now() / 1000) + QUOTE_EXPIRY_MARGIN_S) {
@@ -351,6 +353,7 @@ export function useCreditGet(targetAddress: `0x${string}`) {
     problem,
 
     review,
+    poolTerms,
     /** The review was refreshed because its quote expired; the amounts may differ. */
     requoted,
     closeReview: () => {

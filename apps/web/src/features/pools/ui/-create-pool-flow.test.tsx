@@ -385,17 +385,35 @@ describe("CreatePoolFlow", () => {
     );
   });
 
-  it("collects an optional pool terms URL", () => {
+  it("defaults to the permanent edition and preserves a custom link across modes", () => {
     renderFlow(<CreatePoolFlow step="place" />);
 
+    expect(
+      screen
+        .getByRole("radio", { name: "Use default pool terms and conditions" })
+        .hasAttribute("data-checked"),
+    ).toBe(true);
+    expect(screen.getByRole("link", { name: "View default pool terms" }).getAttribute("href")).toBe(
+      "https://docs.cosmolocal.credit/governance/pool-terms/v1/",
+    );
+    expect(screen.getByText(/become the property of the pool owner/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", { name: "Provide a link to my own terms" }));
     const terms = screen.getByLabelText("Terms URL");
     expect(terms.getAttribute("type")).toBe("url");
+    fireEvent.change(terms, { target: { value: "https://example.org/owners" } });
+    fireEvent.click(screen.getByRole("radio", { name: "Use default pool terms and conditions" }));
+    expect(screen.queryByLabelText("Terms URL")).toBeNull();
+    fireEvent.click(screen.getByRole("radio", { name: "Provide a link to my own terms" }));
+    expect(screen.getByLabelText("Terms URL")).toHaveProperty(
+      "value",
+      "https://example.org/owners",
+    );
   });
 
   it("lets the steward write pool terms in the rich text editor instead of linking", async () => {
     renderFlow(<CreatePoolFlow step="place" />);
 
-    fireEvent.click(screen.getByRole("switch", { name: "Write my own" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Write my own terms" }));
     const terms = await screen.findByRole("textbox", { name: "Shown to anyone joining this pool" });
     await writeTerms(
       "Shown to anyone joining this pool",
@@ -404,6 +422,12 @@ describe("CreatePoolFlow", () => {
 
     expect(terms.querySelector("h1")?.textContent).toBe("House rules");
     expect(terms.querySelector("strong")?.textContent).toBe("Friday");
+    fireEvent.click(screen.getByRole("radio", { name: "Use default pool terms and conditions" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Write my own terms" }));
+    const restored = await screen.findByRole("textbox", {
+      name: "Shown to anyone joining this pool",
+    });
+    await waitFor(() => expect(restored.querySelector("strong")?.textContent).toBe("Friday"));
     expect(screen.queryByRole("button", { name: "Preview" })).toBeNull();
     expect(screen.queryByText(/Markdown: \*\*bold\*\*/)).toBeNull();
   });
@@ -492,6 +516,7 @@ describe("CreatePoolFlow", () => {
     expect(screen.getByRole("link", { name: "Terms and Conditions" }).getAttribute("href")).toBe(
       "https://docs.cosmolocal.credit/governance/terms",
     );
+    expect(screen.getByRole("link", { name: "View default pool terms" })).toBeTruthy();
     expect(screen.queryByText("SPROUT License")).toBeNull();
     expect((publish as HTMLButtonElement).disabled).toBe(true);
 
@@ -531,6 +556,7 @@ describe("CreatePoolFlow", () => {
     fireEvent.change(screen.getByLabelText("Contact Website"), {
       target: { value: "https://kilifi.example" },
     });
+    fireEvent.click(screen.getByRole("radio", { name: "Provide a link to my own terms" }));
     fireEvent.change(screen.getByLabelText("Terms URL"), {
       target: { value: "https://kilifi.example/terms" },
     });
@@ -686,7 +712,13 @@ describe("CreatePoolFlow", () => {
     for (const checkbox of screen.getAllByRole("checkbox")) fireEvent.click(checkbox);
     fireEvent.click(screen.getByRole("button", { name: "Confirm & Publish" }));
 
-    await waitFor(() => expect(deployMutateAsync).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(deployMutateAsync).toHaveBeenCalledWith(
+        expect.objectContaining({
+          terms: "https://docs.cosmolocal.credit/governance/pool-terms/v1/",
+        }),
+      ),
+    );
     await waitFor(() =>
       expect(navigateMock).toHaveBeenCalledWith({
         to: "/pools/create/$step",

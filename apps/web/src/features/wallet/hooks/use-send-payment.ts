@@ -1,3 +1,5 @@
+import { usePoolTermsReview } from "#/features/pools/hooks/use-pool-terms-review";
+import { useReverseRecipientResolution } from "#/features/wallet/hooks/use-recipient-resolution";
 import {
   formatUnitOfAccountDisplayValue,
   formatVoucherUnitValue,
@@ -139,6 +141,15 @@ export function useSendPayment({
   });
   const recipientAddress = recipient?.address ?? null;
   const { recipientLabel, returnPool } = seededRecipientContext(recipient, seed);
+  // A pool can open Send for a deposit or for redemption with the issuer.
+  // Check the actual destination, including typed and scanned pool addresses.
+  const isDepositLink =
+    !!recipientAddress && recipientAddress.toLowerCase() === returnPool?.toLowerCase();
+  const identity = useReverseRecipientResolution(isDepositLink ? null : recipientAddress);
+  const deposit = usePoolTermsReview(
+    recipientAddress && (isDepositLink || identity.data?.kind === "pool") ? [recipientAddress] : [],
+  );
+  const poolTerms = { ...deposit, ready: deposit.ready && !identity.isLoading };
   const contractAddress = selectedToken?.contractAddress;
   const tokenAddress =
     contractAddress && isAddress(contractAddress, { strict: false })
@@ -196,6 +207,7 @@ export function useSendPayment({
       // before the button re-renders as pending must not relay twice.
       queryClient.isMutating({ mutationKey: SEND_VOUCHER_MUTATION_KEY }) > 0 ||
       !canSend ||
+      !poolTerms.ready ||
       !sender ||
       !selectedToken ||
       !amountRaw ||
@@ -263,6 +275,7 @@ export function useSendPayment({
     exceedsBalance,
     recipientAddress,
     recipientLabel,
+    poolTerms,
     canSend,
     inFlight,
     error: sendVoucher.error instanceof Error ? sendVoucher.error.message : null,

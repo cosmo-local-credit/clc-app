@@ -1,22 +1,17 @@
+import { poolTermsValidators } from "@clc/core/features/pools/terms";
+import { PoolTermsField } from "./pool-terms-field";
 import type { UserPool } from "@clc/api/features/pools/client";
-import {
-  optionalTermsTextSchema,
-  optionalTermsUrlSchema,
-  TERMS_TEXT_MAX,
-} from "@clc/core/lib/contact";
 import { getFieldError } from "@clc/core/lib/forms";
 import { Trans, useLingui } from "@lingui/react/macro";
 
 import { PublicContactWarning } from "#/components/public-contact-warning";
 import { PublicLocationWarning } from "#/components/public-location-warning";
 import { Button } from "#/components/ui/button";
-import { Field, FieldError } from "#/components/ui/field";
+import { Field } from "#/components/ui/field";
 import { ImageUploadField } from "#/components/ui/image-upload-field";
 import { Input } from "#/components/ui/input";
 import { LocationPicker } from "#/components/ui/location-picker";
-import { MarkdownEditor } from "#/components/ui/markdown-editor";
 import { PhoneInputField } from "#/components/ui/phone-input";
-import { Switch } from "#/components/ui/switch";
 import { TagCombobox } from "#/components/ui/tag-combobox";
 import { Textarea } from "#/components/ui/textarea";
 import { UnitOfAccountCombobox } from "#/components/ui/unit-of-account-combobox";
@@ -242,89 +237,19 @@ export function PoolProfileFields({
 
       <form.Field name="termsMode">
         {(modeField) => (
-          <div>
-            <div className="flex items-center justify-between gap-3">
-              <p className="font-medium text-sm">
-                <Trans>Terms</Trans>
-              </p>
-              <label className="flex items-center gap-2 text-muted-foreground text-xs">
-                <Trans>Write my own</Trans>
-                <Switch
-                  checked={modeField.state.value === "text"}
-                  onCheckedChange={(checked) => {
-                    modeField.handleChange(checked ? "text" : "url");
-                    form.setFieldValue("terms", "");
-                  }}
-                />
-              </label>
-            </div>
-
-            {modeField.state.value === "text" ? (
-              <form.Field
-                name="terms"
-                validators={{
-                  onBlur: optionalTermsTextSchema,
-                  onSubmit: optionalTermsTextSchema,
-                }}
-              >
-                {(field) => {
-                  const error = getFieldError(field.state.meta.errors);
-                  return (
-                    <div className="mt-1.5">
-                      {/* `htmlFor` alone does not name a `contentEditable`,
-                        which is not a labelable element, so the editor is
-                        pointed back at this label by id. */}
-                      <label
-                        id="pool-terms-text-label"
-                        htmlFor="pool-terms-text"
-                        className="mb-1.5 block text-muted-foreground text-xs"
-                      >
-                        <Trans>Shown to anyone using this pool</Trans>
-                      </label>
-                      <MarkdownEditor
-                        id="pool-terms-text"
-                        aria-labelledby="pool-terms-text-label"
-                        aria-invalid={field.state.meta.errors.length > 0}
-                        maxLength={TERMS_TEXT_MAX}
-                        value={field.state.value}
-                        onChange={field.handleChange}
-                        onBlur={field.handleBlur}
-                        placeholder={t`Swaps settle within the market association...`}
-                      />
-                      {error ? <FieldError error={error} /> : null}
-                    </div>
-                  );
-                }}
-              </form.Field>
-            ) : (
-              <form.Field
-                name="terms"
-                validators={{ onBlur: optionalTermsUrlSchema, onSubmit: optionalTermsUrlSchema }}
-              >
-                {(field) => {
-                  const error = getFieldError(field.state.meta.errors);
-                  return (
-                    <div className="mt-1.5">
-                      <Input
-                        id="pool-terms-url"
-                        dir="ltr"
-                        type="url"
-                        inputMode="url"
-                        autoComplete="url"
-                        aria-label={t`Terms URL`}
-                        value={field.state.value}
-                        onChange={(event) => field.handleChange(event.target.value)}
-                        onBlur={field.handleBlur}
-                        placeholder="https://example.com/terms"
-                        aria-invalid={field.state.meta.errors.length > 0}
-                      />
-                      {error ? <FieldError error={error} /> : null}
-                    </div>
-                  );
-                }}
-              </form.Field>
+          <form.Field name="terms" validators={poolTermsValidators(modeField.state.value)}>
+            {(field) => (
+              <PoolTermsField
+                editing
+                mode={modeField.state.value}
+                value={field.state.value}
+                error={getFieldError(field.state.meta.errors)}
+                onModeChange={modeField.handleChange}
+                onChange={field.handleChange}
+                onBlur={field.handleBlur}
+              />
             )}
-          </div>
+          </form.Field>
         )}
       </form.Field>
     </>

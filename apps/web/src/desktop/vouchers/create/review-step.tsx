@@ -1,5 +1,6 @@
 import { resolveMarkerStyle } from "@clc/core/features/markers/logic";
 import { voucherTermsSchema } from "@clc/core/features/vouchers/logic";
+import { DEFAULT_VOUCHER_TERMS_URL } from "@clc/core/features/vouchers/terms";
 import { isHttpUrl } from "@clc/core/lib/contact";
 import { getFieldError } from "@clc/core/lib/forms";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -10,6 +11,7 @@ import { PoolListingPreviewNotice } from "#/components/regions/pool-listing-prev
 import { TermsAcceptanceField } from "#/components/terms-acceptance-field";
 import { Button } from "#/components/ui/button";
 import { MarkdownContent } from "#/components/ui/markdown-content";
+import { DefaultVoucherTermsLink } from "#/components/vouchers/voucher-terms-field";
 import { MarkerPin } from "#/components/vouchers/marker-style-picker";
 import { useMarkerLabels } from "#/components/vouchers/voucher-labels";
 import { DeskKV } from "#/desktop/ui/kv";
@@ -72,7 +74,9 @@ export function ReviewStep({ wizard }: { wizard: VoucherWizard }) {
                   [t`Phone`, values.phone || "—"],
                   [
                     t`Terms`,
-                    values.terms === "" ? (
+                    values.terms === DEFAULT_VOUCHER_TERMS_URL ? (
+                      <DefaultVoucherTermsLink />
+                    ) : values.terms === "" ? (
                       "—"
                     ) : isHttpUrl(values.terms) ? (
                       values.terms

@@ -1,3 +1,5 @@
+import { DEFAULT_POOL_TERMS_URL } from "@clc/core/features/pools/terms";
+import { DefaultPoolTermsLink } from "#/components/pools/pool-terms-notice";
 import type { PoolCreateInput } from "@clc/core/features/pools/logic";
 import { isHttpUrl } from "@clc/core/lib/contact";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -356,7 +358,13 @@ export function PoolSummaryDesk({
         full && values.terms !== ""
           ? [
               <Trans key="label">Terms</Trans>,
-              isHttpUrl(values.terms) ? values.terms : sans("value", t`Written below`),
+              values.terms === DEFAULT_POOL_TERMS_URL ? (
+                <DefaultPoolTermsLink key="value" />
+              ) : isHttpUrl(values.terms) ? (
+                values.terms
+              ) : (
+                sans("value", t`Written below`)
+              ),
             ]
           : null,
       ]}

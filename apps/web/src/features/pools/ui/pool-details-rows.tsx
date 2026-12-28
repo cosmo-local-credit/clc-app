@@ -1,3 +1,5 @@
+import { DEFAULT_POOL_TERMS_URL } from "@clc/core/features/pools/terms";
+import { DefaultPoolTermsLink } from "#/components/pools/pool-terms-notice";
 import type { PoolCreateInput } from "@clc/core/features/pools/logic";
 import { isHttpUrl } from "@clc/core/lib/contact";
 import { useLingui } from "@lingui/react/macro";
@@ -76,7 +78,15 @@ export function PoolDetailsRows({
         {values.phone || "—"}
       </InfoRow>
       <InfoRow label={t`Terms`} muted>
-        {values.terms === "" ? "—" : isHttpUrl(values.terms) ? values.terms : t`Written below`}
+        {values.terms === "" ? (
+          "—"
+        ) : values.terms === DEFAULT_POOL_TERMS_URL ? (
+          <DefaultPoolTermsLink />
+        ) : isHttpUrl(values.terms) ? (
+          values.terms
+        ) : (
+          t`Written below`
+        )}
       </InfoRow>
     </>
   );

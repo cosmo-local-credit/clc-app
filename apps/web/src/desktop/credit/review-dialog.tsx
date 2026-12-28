@@ -1,3 +1,4 @@
+import { TransactionPoolTerms } from "#/components/pools/transaction-pool-terms";
 import { formatFeePpm } from "@clc/core/features/credit-router/logic";
 import { Trans } from "@lingui/react/macro";
 
@@ -84,6 +85,7 @@ export function CreditReviewDialog({
                   ],
                 ]}
               />
+              <TransactionPoolTerms review={get.poolTerms} />
               <section className="grid gap-3">
                 <SectionHeading as="h2" variant="section">
                   <Trans>Route details</Trans>
@@ -155,7 +157,7 @@ export function CreditReviewDialog({
             </Button>
             <Button
               pending={get.relaying}
-              disabled={get.relayError instanceof CreditQuoteRefusedError}
+              disabled={!get.poolTerms.ready || get.relayError instanceof CreditQuoteRefusedError}
               onClick={() => void get.confirm()}
             >
               {get.relaying ? <Trans>Signing…</Trans> : <Trans>Confirm</Trans>}

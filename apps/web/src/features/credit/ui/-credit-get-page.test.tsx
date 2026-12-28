@@ -1,3 +1,16 @@
+vi.mock("#/lib/api/pools", () => ({
+  poolsClient: {
+    getPoolByAddress: async (address: string) => ({
+      address,
+      name: "Pool " + address.slice(-4),
+      terms:
+        address.toLowerCase() === FIXTURE.pool1.toLowerCase()
+          ? "https://docs.cosmolocal.credit/governance/pool-terms/v1/"
+          : "Custom terms",
+    }),
+  },
+}));
+
 import { BackendApiError } from "@clc/api/client/errors";
 import type { CreditRoutesParams } from "@clc/api/features/credit-router/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

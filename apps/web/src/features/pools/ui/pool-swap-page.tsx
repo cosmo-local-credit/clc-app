@@ -1,3 +1,5 @@
+import { DEFAULT_POOL_TERMS_URL } from "@clc/core/features/pools/terms";
+import { PoolTermsNotice } from "#/components/pools/pool-terms-notice";
 import type { PoolSwapFeeBreakdownRaw } from "@clc/core/features/pool-swaps/logic";
 import { formatTokenAmountFixed } from "@clc/core/features/wallet/logic";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -268,6 +270,7 @@ export function PoolSwapPage({
         feeDecimals={swap.toDecimals}
         locale={locale}
         poolName={pool.name}
+        poolTerms={pool.terms}
         error={swap.confirmError}
         isPending={swap.inFlight}
         onConfirm={swap.confirm}
@@ -289,6 +292,7 @@ function SwapConfirmationSheet({
   feeDecimals,
   locale,
   poolName,
+  poolTerms,
   error,
   isPending,
   onConfirm,
@@ -305,6 +309,7 @@ function SwapConfirmationSheet({
   feeDecimals: number | null;
   locale: string;
   poolName: string;
+  poolTerms?: string | null;
   error: string | null;
   isPending: boolean;
   onConfirm: () => Promise<void>;
@@ -319,7 +324,7 @@ function SwapConfirmationSheet({
               <Trans>Confirm swap</Trans>
             </SheetTitle>
           </SheetHeader>
-          <div className="px-6 pb-2">
+          <div className="min-h-0 overflow-y-auto px-6 pb-2">
             <div className="border border-border bg-card">
               <SwapConfirmationRow label={<Trans>You receive</Trans>}>
                 {toAmount} {toSymbol}
@@ -360,6 +365,11 @@ function SwapConfirmationSheet({
                 {poolName}
               </SwapConfirmationRow>
             </div>
+            {poolTerms === DEFAULT_POOL_TERMS_URL ? (
+              <div className="pt-3">
+                <PoolTermsNotice />
+              </div>
+            ) : null}
           </div>
           {error ? (
             <p className="px-6 pb-2 text-destructive text-xs" role="alert">
