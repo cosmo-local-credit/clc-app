@@ -17,8 +17,9 @@ export function termsMode(terms: string | null | undefined): TermsMode {
 // Never hide another edition, an unrelated URL or a written agreement.
 export function additionalTerms(kind: TermsKind, stored: string | null | undefined) {
   const url = minimumTermsUrls[kind];
-  const value = stored?.trim();
-  return !value || value === url || value === url.slice(0, -1) ? "" : (stored ?? "");
+  if (!stored) return "";
+  const value = stored.trim();
+  return !value || value === url || value === url.slice(0, -1) ? "" : stored;
 }
 
 // Editing another field must not remove a previously stored minimum link.

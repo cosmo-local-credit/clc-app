@@ -14,7 +14,15 @@ vi.mock("#/lib/api/pools", () => ({
 import { BackendApiError } from "@clc/api/client/errors";
 import type { CreditRoutesParams } from "@clc/api/features/credit-router/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import type { ReactNode } from "react";
 import { getAddress } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
@@ -93,6 +101,7 @@ vi.mock("@clc/api/features/relayer/client", async (importOriginal) => ({
 }));
 
 import { creditQuoteFixture, FIXTURE } from "#/features/credit/api/-credit-quote-fixture";
+import { poolsClient } from "#/lib/api/pools";
 import { useCreditGet } from "#/features/credit/hooks/use-credit-get";
 import { CreditGetPage } from "./credit-get-page";
 
@@ -827,6 +836,49 @@ describe("CreditGetPage", () => {
     );
     await waitFor(() => expect(screen.queryByRole("button", { name: "Load more" })).toBeNull());
     expect(screen.getByRole("radio", { name: /^AAA/ })).toBeTruthy();
+  });
+
+  it("blocks confirmation when one pool fails, retries just that pool and requires a current review", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const lookup = vi
+      .spyOn(poolsClient, "getPoolByAddress")
+      .mockRejectedValueOnce(new Error("Offline"));
+    const fixture = creditQuoteFixture({
+      wallet: WALLET,
+      nowSeconds: Math.floor(Date.now() / 1000),
+    });
+    mocks.quote.mockResolvedValue(fixture.quote);
+    const { result, unmount } = renderHook(() => useCreditGet(FIXTURE.voucherC), {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    });
+    try {
+      act(() => result.current.setAmount("5"));
+      await pricedAt("5000000", "exactOutput");
+      act(() => result.current.selectVoucher(FIXTURE.voucherA));
+      await waitFor(() => expect(result.current.canQuote).toBe(true));
+      await act(async () => result.current.requestQuote());
+      await waitFor(() => expect(result.current.poolTerms.failed).toBe(true));
+      expect(result.current.poolTerms.ready).toBe(false);
+      await act(async () => result.current.confirm());
+      expect(mocks.relay).not.toHaveBeenCalled();
+      expect(lookup).toHaveBeenCalledTimes(2);
+      act(() => result.current.poolTerms.retry());
+      await waitFor(() => expect(result.current.poolTerms.ready).toBe(true));
+      expect(lookup.mock.calls.map(([address]) => address.toLowerCase())).toEqual([
+        FIXTURE.pool1.toLowerCase(),
+        FIXTURE.pool2.toLowerCase(),
+        FIXTURE.pool1.toLowerCase(),
+      ]);
+      act(() => result.current.closeReview());
+      await act(async () => result.current.confirm());
+      expect(mocks.relay).not.toHaveBeenCalled();
+    } finally {
+      lookup.mockRestore();
+      unmount();
+      client.clear();
+    }
   });
 
   it("quotes the chosen route, reviews it, checks it and relays the app's own signature", async () => {

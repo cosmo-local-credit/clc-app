@@ -185,6 +185,38 @@ describe("VoucherPublishPage", () => {
     });
   });
 
+  it.each(["url", "text"] as const)(
+    "publishes only the active additional terms in %s mode",
+    async (mode) => {
+      renderPage();
+      await screen.findByRole("heading", { name: "Publish voucher" });
+      await fillRequiredFields();
+      const url = "https://kilifi.test/pickup";
+      const text = "Collect at the market on Friday.";
+      const input = () => screen.getByLabelText("Additional Terms and Conditions (optional)");
+      fireEvent.change(input(), { target: { value: url } });
+      fireEvent.click(screen.getByRole("radio", { name: "Write additional terms" }));
+      expect(input()).toHaveProperty("value", "");
+      fireEvent.change(input(), { target: { value: text } });
+      if (mode === "url") fireEvent.click(screen.getByRole("radio", { name: "Provide a link" }));
+      const selected = mode === "url" ? url : text;
+      expect(input()).toHaveProperty("value", selected);
+      expect(screen.getByRole("definition", { name: "Additional terms" }).textContent).toBe(
+        selected,
+      );
+      const minimum = screen.getAllByRole("link", { name: "Minimum Voucher Terms and Conditions" });
+      expect(minimum).toHaveLength(2);
+      for (const link of minimum)
+        expect(link.getAttribute("href")).toBe(
+          "https://docs.cosmolocal.credit/governance/voucher-terms/v1/",
+        );
+      fireEvent.click(screen.getByRole("button", { name: "Publish voucher" }));
+      await waitFor(() =>
+        expect(deployVoucher).toHaveBeenCalledWith(expect.objectContaining({ terms: selected })),
+      );
+    },
+  );
+
   it("publishes the deploy payload and opens the new record", async () => {
     const { router } = renderPage();
 

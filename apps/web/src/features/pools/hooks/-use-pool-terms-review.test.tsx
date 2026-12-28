@@ -62,6 +62,27 @@ describe("pool agreement before signing", () => {
     client.clear();
   });
 
+  it("identifies an unnamed pool by address and shows the ownership notice once for a mixed route", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    load
+      .mockResolvedValueOnce({ name: "", address: poolA, terms: null })
+      .mockResolvedValueOnce({ name: "Market", address: poolB, terms: "Local rules" });
+    const view = render(
+      <QueryClientProvider client={client}>
+        <Review addresses={[poolA, poolB, poolA]} />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText(poolA)).toBeTruthy();
+    expect(screen.getByText("Market")).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Minimum Pool Terms and Conditions" }).getAttribute("href"),
+    ).toBe(minimumTermsUrls.pool);
+    expect(screen.getByText(/become the property of the pool owner/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Sign" })).toHaveProperty("disabled", false);
+    view.unmount();
+    client.clear();
+  });
+
   it("waits for current terms when the cache still holds a different agreement", async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     client.setQueryData(poolKeys.detail(poolA), { address: poolA, terms: "Earlier rules" });

@@ -111,6 +111,58 @@ it("filters and compares the exact version of a Catalog edit and keeps Pool IDs 
   );
 });
 
+it("distinguishes a voucher's existing minimum from newly proposed terms during review", async () => {
+  const minimum = "https://docs.cosmolocal.credit/governance/voucher-terms/v1/";
+  const voucher = {
+    ...review,
+    kind: "voucher",
+    name: "Rice voucher",
+    action: "edit",
+    resourceRef: address,
+  };
+  api.listingReviews.mockResolvedValue({ reviews: [voucher], next: null });
+  api.resourceListing.mockResolvedValue({
+    review: voucher,
+    canDecide: true,
+    selfReview: false,
+    published: { name: voucher.name, terms: minimum },
+    proposed: { name: voucher.name, terms: "Collect at the mill." },
+  });
+  mount();
+  fireEvent.click(await screen.findByRole("button", { name: "Review listing" }));
+  expect(
+    (
+      await screen.findByRole("link", { name: "Minimum Voucher Terms and Conditions" })
+    ).getAttribute("href"),
+  ).toBe(minimum);
+  expect(screen.getByText("Additional terms")).toBeTruthy();
+  expect(screen.queryByText(minimum)).toBeNull();
+  expect(screen.getByText("None")).toBeTruthy();
+  expect(screen.getByText("Collect at the mill.")).toBeTruthy();
+});
+
+it("shows the minimum once when a proposed pool edit removes the additional terms", async () => {
+  const minimum = "https://docs.cosmolocal.credit/governance/pool-terms/v1/";
+  const edit = { ...review, action: "edit" };
+  api.listingReviews.mockResolvedValue({ reviews: [edit], next: null });
+  api.poolListingReview.mockResolvedValue({
+    ...detail,
+    review: edit,
+    proposed: { ...detail.pool, terms: minimum },
+  });
+  mount();
+  fireEvent.click(await screen.findByRole("button", { name: "Review listing" }));
+  expect(
+    (await screen.findByRole("link", { name: "Minimum Pool Terms and Conditions" })).getAttribute(
+      "href",
+    ),
+  ).toBe(minimum);
+  expect(screen.getByText("Additional terms")).toBeTruthy();
+  expect(screen.getByText("Local terms")).toBeTruthy();
+  expect(screen.queryByText(minimum)).toBeNull();
+  expect(screen.getByText("—")).toBeTruthy();
+});
+
 it("reviews a new Want with the submitted details and a reasoned denial", async () => {
   const want = {
     ...review,

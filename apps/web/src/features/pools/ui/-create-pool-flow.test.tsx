@@ -409,7 +409,7 @@ describe("CreatePoolFlow", () => {
   });
 
   it("lets the steward write pool terms in the rich text editor instead of linking", async () => {
-    renderFlow(<CreatePoolFlow step="place" />);
+    const view = renderFlow(<CreatePoolFlow step="place" />);
 
     fireEvent.click(screen.getByRole("radio", { name: "Write additional terms" }));
     const terms = await screen.findByRole("textbox", { name: "Shown to anyone joining this pool" });
@@ -428,6 +428,10 @@ describe("CreatePoolFlow", () => {
     await waitFor(() => expect(restored.querySelector("strong")?.textContent).toBe("Friday"));
     expect(screen.queryByRole("button", { name: "Preview" })).toBeNull();
     expect(screen.queryByText(/Markdown: \*\*bold\*\*/)).toBeNull();
+    view.rerender(<CreatePoolFlow step="review" />);
+    expect(screen.getByText("Written below")).toBeTruthy();
+    expect(screen.getByText("Friday").tagName).toBe("STRONG");
+    expect(screen.getByRole("link", { name: "Minimum Pool Terms and Conditions" })).toBeTruthy();
   });
 
   it("defaults to relative pricing and offers equal and oracle pricing in Advanced", () => {

@@ -104,7 +104,15 @@ vi.mock("#/hooks/use-deployment", () => ({
 vi.mock("#/hooks/use-vocabulary", () => ({
   useUnitsOfAccount: () => ({ data: [], isError: false, refetch: vi.fn() }),
 }));
-vi.mock("#/components/ui/markdown-editor", () => ({ MarkdownEditor: () => <div /> }));
+vi.mock("#/components/ui/markdown-editor", () => ({
+  MarkdownEditor: ({ value, onChange }: { value: string; onChange: (text: string) => void }) => (
+    <textarea
+      aria-label="Written terms"
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+    />
+  ),
+}));
 vi.mock("#/components/ui/location-picker", () => ({
   LocationPicker: ({ value }: { value?: { locationName: string } }) => (
     <output data-testid="location">{value?.locationName ?? "none"}</output>
@@ -289,6 +297,60 @@ afterEach(() => {
   clearViewDrafts();
   usePoolCreateDraft.getState().clearDraft();
   useVoucherCreateDraft.getState().clearDraft();
+});
+
+describe.each(["pool", "voucher"] as const)("%s additional terms across layouts", (kind) => {
+  const title =
+    kind === "pool" ? "Minimum Pool Terms and Conditions" : "Minimum Voucher Terms and Conditions";
+  const minimum = "https://docs.cosmolocal.credit/governance/" + kind + "-terms/v1/";
+  const extra = "https://kilifi.example/terms";
+  const start = (terms: string) =>
+    kind === "pool" ? (
+      <PoolWizard step="pool" prefill={{ name: "Kilifi Market", terms }} />
+    ) : (
+      <VoucherWizard step="voucher" prefill={{ ...LINK, terms }} />
+    );
+  const show = (step: "place" | "review") =>
+    kind === "pool" ? <PoolWizard step={step} /> : <VoucherWizard step={step} />;
+
+  it("keeps a linked agreement separate from the minimum on desktop review", () => {
+    const view = render(start(extra));
+    view.rerender(show("place"));
+    expect(screen.getByLabelText("Terms URL")).toHaveProperty("value", extra);
+    setViewport(true);
+    view.rerender(show("review"));
+    expect(screen.getByRole("link", { name: title }).getAttribute("href")).toBe(minimum);
+    expect(screen.getByText("Additional terms")).toBeTruthy();
+    expect(screen.getByText(extra)).toBeTruthy();
+    expect(
+      screen
+        .getByRole("checkbox", { name: "Accept Terms and Conditions" })
+        .getAttribute("aria-checked"),
+    ).toBe("false");
+  });
+
+  it("keeps written conditions when changing layout and omits the hidden URL", () => {
+    const view = render(start(extra));
+    view.rerender(show("place"));
+    fireEvent.click(screen.getByRole("radio", { name: "Write additional terms" }));
+    fireEvent.change(screen.getByLabelText("Written terms"), {
+      target: { value: "## Market days" },
+    });
+    setViewport(true);
+    expect(screen.getByLabelText("Written terms")).toHaveProperty("value", "## Market days");
+    view.rerender(show("review"));
+    expect(screen.getByRole("link", { name: title }).getAttribute("href")).toBe(minimum);
+    expect(screen.getByRole("heading", { name: "Market days" })).toBeTruthy();
+    expect(screen.getByText("Written below")).toBeTruthy();
+    expect(screen.queryByText(extra)).toBeNull();
+  });
+
+  it("leaves the optional field blank when a link supplies only the minimum edition", () => {
+    const view = render(start(minimum));
+    view.rerender(show("place"));
+    expect(screen.getByLabelText("Terms URL")).toHaveProperty("value", "");
+    expect(screen.getByRole("link", { name: title }).getAttribute("href")).toBe(minimum);
+  });
 });
 
 describe("voucher prefill", () => {

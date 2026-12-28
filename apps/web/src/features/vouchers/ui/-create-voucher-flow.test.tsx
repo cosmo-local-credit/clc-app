@@ -492,6 +492,20 @@ describe("CreateVoucherFlow", () => {
     );
   });
 
+  it("shows a URL error on blur and clears it after a correction without hiding the minimum", async () => {
+    renderFlow(<CreateVoucherFlow step="place" />);
+    const input = screen.getByLabelText("Terms URL");
+    fireEvent.change(input, { target: { value: "invalid.example" } });
+    fireEvent.blur(input);
+    expect((await screen.findByRole("alert")).textContent).toMatch(/valid terms URL/i);
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(screen.getByRole("link", { name: "Minimum Voucher Terms and Conditions" })).toBeTruthy();
+    fireEvent.change(input, { target: { value: "https://kilifi.example/terms" } });
+    fireEvent.blur(input);
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+    expect(input.getAttribute("aria-invalid")).toBe("false");
+  });
+
   it("collects an optional voucher terms URL", () => {
     renderFlow(<CreateVoucherFlow step="place" />);
 

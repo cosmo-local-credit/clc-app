@@ -47,6 +47,9 @@ describe.each(["pool", "voucher"] as const)("%s minimum and additional terms", (
       expect(termsForUpdate(kind, old, "")).toBe("");
     }
     expect(additionalTerms(kind, null)).toBe("");
+    expect(additionalTerms(kind, "   ")).toBe("");
+    expect(additionalTerms(kind, "  " + minimum + " ")).toBe("");
+    expect(additionalTerms(kind, "  Local terms  ")).toBe("  Local terms  ");
     expect(termsForUpdate(kind, undefined, "")).toBe("");
   });
 });
