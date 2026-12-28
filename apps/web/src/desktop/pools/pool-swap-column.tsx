@@ -1,4 +1,3 @@
-import { DEFAULT_POOL_TERMS_URL } from "@clc/core/features/pools/terms";
 import { PoolTermsNotice } from "#/components/pools/pool-terms-notice";
 import type { PoolSwapFeeBreakdownRaw } from "@clc/core/features/pool-swaps/logic";
 import { formatTokenAmountFixed } from "@clc/core/features/wallet/logic";
@@ -130,7 +129,7 @@ export function PoolSwapColumn({
             ],
           ]}
         />
-        {pool.terms === DEFAULT_POOL_TERMS_URL ? <PoolTermsNotice /> : null}
+        <PoolTermsNotice />
         {swap.confirmError ? (
           <p className="text-xs text-destructive" role="alert">
             {swap.confirmError}

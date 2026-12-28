@@ -21,8 +21,6 @@ export type TermsFieldProps = {
 /** Both create and edit use one stored value. Switching modes keeps drafts
  * separate and never submits the hidden editor's content. */
 export function TermsField({
-  defaultUrl,
-  defaultLabel,
   preview,
   textLabel,
   placeholder,
@@ -33,8 +31,6 @@ export function TermsField({
   onChange,
   onBlur,
 }: TermsFieldProps & {
-  defaultUrl: string;
-  defaultLabel: ReactNode;
   preview: ReactNode;
   textLabel: ReactNode;
   placeholder: string;
@@ -46,26 +42,24 @@ export function TermsField({
   return (
     <div className="grid gap-1.5">
       <p id={id} className="text-sm font-medium">
-        <Trans>Terms and Conditions</Trans>
+        <Trans>Additional Terms and Conditions (optional)</Trans>
       </p>
+      <div className="grid gap-1 text-xs text-muted-foreground">{preview}</div>
       <RadioGroup
         aria-labelledby={id}
         value={mode}
         onValueChange={(next) => {
-          if (next === mode || (next !== "default" && next !== "url" && next !== "text")) return;
-          if (mode !== "default") drafts.current[mode] = value;
+          if (next === mode || (next !== "url" && next !== "text")) return;
+          drafts.current[mode] = value;
           onModeChange(next);
-          onChange(next === "default" ? defaultUrl : drafts.current[next]);
+          onChange(drafts.current[next]);
         }}
         className="gap-0 border border-border bg-card"
       >
-        <RadioGroupRow value="default" label={defaultLabel} />
-        <RadioGroupRow value="url" label={<Trans>Provide a link to my own terms</Trans>} />
-        <RadioGroupRow value="text" label={<Trans>Write my own terms</Trans>} />
+        <RadioGroupRow value="url" label={<Trans>Provide a link</Trans>} />
+        <RadioGroupRow value="text" label={<Trans>Write additional terms</Trans>} />
       </RadioGroup>
-      {mode === "default" ? (
-        <div className="py-1">{preview}</div>
-      ) : mode === "text" ? (
+      {mode === "text" ? (
         <div>
           <label
             id={`${id}-label`}

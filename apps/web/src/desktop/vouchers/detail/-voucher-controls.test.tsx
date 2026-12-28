@@ -138,9 +138,9 @@ it("replaces a Voucher's legacy ticker in the desktop details dialog", async () 
   fireEvent.click(screen.getByRole("button", { name: "Edit details" }));
   const dialog = screen.getByRole("dialog", { name: "Edit voucher details" });
   expect(within(dialog).getByLabelText("Terms URL")).toHaveProperty("value", "");
-  fireEvent.click(
-    within(dialog).getByRole("radio", { name: "Use default voucher terms and conditions" }),
-  );
+  expect(
+    within(dialog).getByRole("link", { name: "Minimum Voucher Terms and Conditions" }),
+  ).toBeTruthy();
   expect(within(dialog).getByLabelText("Value per Voucher")).toHaveProperty("value", "10");
   expect(within(dialog).getByLabelText("Valued in")).toHaveProperty(
     "value",
@@ -154,7 +154,7 @@ it("replaces a Voucher's legacy ticker in the desktop details dialog", async () 
     expect(mocks.updateProfile).toHaveBeenCalledWith(
       expect.objectContaining({
         displaySymbol: "NEW1",
-        terms: "https://docs.cosmolocal.credit/governance/voucher-terms/v1/",
+        terms: "",
       }),
     ),
   );

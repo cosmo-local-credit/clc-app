@@ -1,3 +1,11 @@
+import {
+  additionalTerms,
+  termsForUpdate,
+  termsMode,
+  type TermsMode,
+  termsValidators,
+} from "@clc/core/lib/terms";
+import { AdditionalTermsInput } from "#/components/admin/additional-terms";
 import { tokenTagsQueryOptions } from "@clc/api/features/deployments/queries";
 import type { MarketVoucherDetail } from "@clc/api/features/market/client";
 import { isVoucherDisplaySymbolConflict } from "@clc/api/features/symbols/client";
@@ -132,6 +140,9 @@ function VoucherForm({ voucher, onClose }: { voucher: MarketVoucherDetail; onClo
   const initialClaim = parseVoucherDisplaySymbol(initialSymbolValue);
   const [symbolError, setSymbolError] = useState<string>();
 
+  const [mode, setMode] = useState<TermsMode>(() =>
+    termsMode(additionalTerms("voucher", voucher.terms)),
+  );
   const form = useForm({
     defaultValues: {
       displayName: voucher.name,
@@ -142,7 +153,7 @@ function VoucherForm({ voucher, onClose }: { voucher: MarketVoucherDetail; onClo
       email: voucher.email ?? "",
       website: voucher.website ?? "",
       phone: voucher.phone ?? "",
-      terms: voucher.terms ?? "",
+      terms: additionalTerms("voucher", voucher.terms),
       iconUrl: voucher.iconUrl ?? "",
       bannerUrl: voucher.bannerUrl ?? "",
       locationName: voucher.locationName ?? "",
@@ -181,7 +192,7 @@ function VoucherForm({ voucher, onClose }: { voucher: MarketVoucherDetail; onClo
           website: value.website,
           phone: value.phone,
           ...(clearContactFields.length > 0 ? { clearContactFields } : {}),
-          terms: value.terms,
+          terms: termsForUpdate("voucher", voucher.terms, value.terms),
           // Unlike every other field here, these preserve on omission — so they
           // are sent only when the operator changed one. "" is how this endpoint
           // removes an image; omitting it would leave the stored one in place.
@@ -380,20 +391,22 @@ function VoucherForm({ voucher, onClose }: { voucher: MarketVoucherDetail; onClo
             )}
           </form.Field>
 
-          <form.Field name="terms">
+          <form.Field name="terms" validators={termsValidators(mode)}>
             {(field) => (
               <Field
                 htmlFor={field.name}
-                label="Terms"
+                label="Additional Terms and Conditions (optional)"
                 error={getFieldError(field.state.meta.errors)}
               >
-                <Textarea
+                <AdditionalTermsInput
+                  kind="voucher"
+                  mode={mode}
+                  onModeChange={setMode}
                   id={field.name}
-                  rows={3}
                   value={field.state.value}
                   onBlur={field.handleBlur}
-                  onChange={(event) => field.handleChange(event.target.value)}
-                  aria-invalid={field.state.meta.isTouched && field.state.meta.errors.length > 0}
+                  onChange={field.handleChange}
+                  invalid={field.state.meta.isTouched && field.state.meta.errors.length > 0}
                 />
               </Field>
             )}

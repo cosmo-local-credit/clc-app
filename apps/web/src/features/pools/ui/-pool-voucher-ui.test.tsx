@@ -1224,7 +1224,9 @@ describe("pool voucher UI", () => {
     expect(within(dialog).getByRole("heading", { name: /confirm swap/i })).toBeTruthy();
     expect(within(dialog).getByText(/become the property of the pool owner/)).toBeTruthy();
     expect(
-      within(dialog).getByRole("link", { name: "View default pool terms" }).getAttribute("href"),
+      within(dialog)
+        .getByRole("link", { name: "Minimum Pool Terms and Conditions" })
+        .getAttribute("href"),
     ).toBe("https://docs.cosmolocal.credit/governance/pool-terms/v1/");
     const receiveRow = within(dialog).getByText("You receive").parentElement;
     const sendRow = within(dialog).getByText("You send").parentElement;

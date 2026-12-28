@@ -1,3 +1,4 @@
+import { additionalTerms, termsForUpdate } from "@clc/core/lib/terms";
 import { BackendApiError } from "@clc/api/client/errors";
 import { useRef } from "react";
 import { usePoolListingPreview } from "#/components/regions/pool-listing-preview";
@@ -77,7 +78,7 @@ export function usePoolProfileForm({
       email: pool.email ?? "",
       website: pool.website ?? "",
       phone: pool.phone ?? "",
-      terms: edit.terms ?? "",
+      terms: additionalTerms("pool", edit.terms),
       termsMode: poolTermsMode(edit.terms),
     },
     validators: { onSubmit: profileFormSchema },
@@ -109,7 +110,7 @@ export function usePoolProfileForm({
           website: value.website,
           phone: value.phone,
           ...(clearContactFields.length > 0 ? { clearContactFields } : {}),
-          terms: value.terms,
+          terms: termsForUpdate("pool", edit.terms, value.terms),
           // Preserved on omission by clc-core, so sent only when it changed; ""
           // is how the stored logo is removed.
           ...(value.imageUrl === (pool.imageUrl ?? "") ? {} : { imageUrl: value.imageUrl }),

@@ -1,5 +1,5 @@
-import { DEFAULT_POOL_TERMS_URL } from "@clc/core/features/pools/terms";
-import { DefaultPoolTermsLink } from "#/components/pools/pool-terms-notice";
+import { MinimumTermsLink } from "#/components/minimum-terms-link";
+import { additionalTerms } from "@clc/core/lib/terms";
 import type { UserPool } from "@clc/api/features/pools/client";
 import { isHttpUrl } from "@clc/core/lib/contact";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -76,7 +76,8 @@ function PoolInfoBody({ pool }: { pool: UserPool }) {
       .then(() => toast.success(t`Contract address copied`))
       .catch(() => toast.error(t`Couldn't copy contract address`));
   };
-  const termsUrl = pool.terms && isHttpUrl(pool.terms) ? pool.terms : null;
+  const terms = additionalTerms("pool", pool.terms);
+  const termsUrl = terms && isHttpUrl(terms) ? terms : null;
 
   return (
     <div className="grid grid-cols-1 items-start gap-6 @min-[44rem]:grid-cols-2">
@@ -149,31 +150,28 @@ function PoolInfoBody({ pool }: { pool: UserPool }) {
                     </a>,
                   ]
                 : null,
+              [<Trans key="label">Terms</Trans>, <MinimumTermsLink key="value" kind="pool" />],
               termsUrl
                 ? [
-                    <Trans key="label">Terms</Trans>,
-                    termsUrl === DEFAULT_POOL_TERMS_URL ? (
-                      <DefaultPoolTermsLink key="value" />
-                    ) : (
-                      <a
-                        key="value"
-                        href={termsUrl}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                        className={linkClass}
-                      >
-                        {termsUrl}
-                      </a>
-                    ),
+                    <Trans key="label">Additional terms</Trans>,
+                    <a
+                      key="value"
+                      href={termsUrl}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className={linkClass}
+                    >
+                      {termsUrl}
+                    </a>,
                   ]
                 : null,
             ]}
           />
         </DeskSection>
-        {pool.terms && !termsUrl ? (
-          <DeskSection title={<Trans>Terms</Trans>}>
+        {terms && !termsUrl ? (
+          <DeskSection title={<Trans>Additional terms</Trans>}>
             <DeskPanel>
-              <MarkdownContent>{pool.terms}</MarkdownContent>
+              <MarkdownContent>{terms}</MarkdownContent>
             </DeskPanel>
           </DeskSection>
         ) : null}

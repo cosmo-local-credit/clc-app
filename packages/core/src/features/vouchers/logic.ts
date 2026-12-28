@@ -1,3 +1,4 @@
+import { additionalTerms } from "../../lib/terms";
 import { encodeFunctionData, isAddress, parseAbi, zeroAddress } from "viem";
 import { z } from "zod";
 import {
@@ -227,7 +228,7 @@ export function toVoucherDeployPayload(
     ...(input.email.trim() ? { email: input.email.trim() } : {}),
     ...(input.website.trim() ? { website: input.website.trim() } : {}),
     ...(input.phone.trim() ? { phone: input.phone.trim() } : {}),
-    ...(input.terms.trim() ? { terms: input.terms.trim() } : {}),
+    ...(additionalTerms("voucher", input.terms) ? { terms: input.terms.trim() } : {}),
     ...(input.iconUrl?.trim() ? { iconUrl: input.iconUrl.trim() } : {}),
     ...(input.bannerUrl?.trim() ? { bannerUrl: input.bannerUrl.trim() } : {}),
     ...(input.markerIcon ? { markerIcon: input.markerIcon } : {}),

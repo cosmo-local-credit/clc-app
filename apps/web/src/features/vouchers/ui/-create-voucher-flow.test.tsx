@@ -467,23 +467,23 @@ describe("CreateVoucherFlow", () => {
     );
   });
 
-  it("previews the pinned default, keeping the issuer's own link separate", () => {
+  it("keeps the minimum visible and preserves an additional link across modes", () => {
     renderFlow(<CreateVoucherFlow step="place" />);
-    const defaults = screen.getByRole("radio", {
-      name: "Use default voucher terms and conditions",
-    });
-    expect(defaults.getAttribute("aria-checked")).toBe("true");
+    expect(screen.queryByRole("radio", { name: /Use default/ })).toBeNull();
+    const link = screen.getByRole("radio", { name: "Provide a link" });
+    expect(link.getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByText("Additional Terms and Conditions (optional)")).toBeTruthy();
     expect(
-      screen.getByRole("link", { name: "View default voucher terms" }).getAttribute("href"),
+      screen
+        .getByRole("link", { name: "Minimum Voucher Terms and Conditions" })
+        .getAttribute("href"),
     ).toBe("https://docs.cosmolocal.credit/governance/voucher-terms/v1/");
-    expect(screen.queryByLabelText("Terms URL")).toBeNull();
-    const link = screen.getByRole("radio", { name: "Provide a link to my own terms" });
-    fireEvent.click(link);
     expect(screen.getByLabelText("Terms URL")).toHaveProperty("value", "");
     fireEvent.change(screen.getByLabelText("Terms URL"), {
       target: { value: "https://kilifi.example/terms" },
     });
-    fireEvent.click(defaults);
+    fireEvent.click(screen.getByRole("radio", { name: "Write additional terms" }));
+    expect(screen.getByRole("link", { name: "Minimum Voucher Terms and Conditions" })).toBeTruthy();
     expect(screen.queryByLabelText("Terms URL")).toBeNull();
     fireEvent.click(link);
     expect(screen.getByLabelText("Terms URL")).toHaveProperty(
@@ -495,7 +495,7 @@ describe("CreateVoucherFlow", () => {
   it("collects an optional voucher terms URL", () => {
     renderFlow(<CreateVoucherFlow step="place" />);
 
-    fireEvent.click(screen.getByRole("radio", { name: "Provide a link to my own terms" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Provide a link" }));
     const terms = screen.getByLabelText("Terms URL");
     expect(terms.getAttribute("type")).toBe("url");
     expect(screen.queryByLabelText("Shown to anyone holding this voucher")).toBeNull();
@@ -519,11 +519,11 @@ describe("CreateVoucherFlow", () => {
     );
     view.rerender(<CreateVoucherFlow step="place" />);
 
-    fireEvent.click(screen.getByRole("radio", { name: "Provide a link to my own terms" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Provide a link" }));
     fireEvent.change(screen.getByLabelText("Terms URL"), {
       target: { value: "https://kilifi.example/terms" },
     });
-    fireEvent.click(screen.getByRole("radio", { name: "Write my own terms" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Write additional terms" }));
 
     // The editor starts with an independent draft.
     const editor = await screen.findByRole("textbox", {
@@ -644,7 +644,9 @@ describe("CreateVoucherFlow", () => {
       "https://docs.cosmolocal.credit/governance/terms",
     );
     expect(
-      screen.getByRole("link", { name: "View default voucher terms" }).getAttribute("href"),
+      screen
+        .getByRole("link", { name: "Minimum Voucher Terms and Conditions" })
+        .getAttribute("href"),
     ).toBe("https://docs.cosmolocal.credit/governance/voucher-terms/v1/");
     expect(screen.queryByText("PATH License")).toBeNull();
     expect((publish as HTMLButtonElement).disabled).toBe(true);
@@ -653,11 +655,11 @@ describe("CreateVoucherFlow", () => {
     expect((publish as HTMLButtonElement).disabled).toBe(false);
   });
 
-  it.each(["default", "custom"])(
+  it.each(["minimum", "custom"])(
     "keeps %s terms across all three routes and deploys only after confirmation",
     async (choice) => {
       const terms =
-        choice === "default"
+        choice === "minimum"
           ? "https://docs.cosmolocal.credit/governance/voucher-terms/v1/"
           : "https://kilifi.example/terms";
       deployMutateAsync.mockResolvedValue({ trackingId: "tracking-1" });
@@ -687,7 +689,7 @@ describe("CreateVoucherFlow", () => {
         target: { value: "https://kilifi.example" },
       });
       if (choice === "custom") {
-        fireEvent.click(screen.getByRole("radio", { name: "Provide a link to my own terms" }));
+        fireEvent.click(screen.getByRole("radio", { name: "Provide a link" }));
         fireEvent.change(screen.getByLabelText("Terms URL"), {
           target: { value: "https://kilifi.example/terms" },
         });
@@ -709,10 +711,11 @@ describe("CreateVoucherFlow", () => {
       expect(screen.getByText("KHV")).toBeTruthy();
       expect(screen.getByText("Agriculture")).toBeTruthy();
       if (choice === "custom") expect(screen.getByText(terms)).toBeTruthy();
-      else
-        expect(
-          screen.getByRole("link", { name: "View default voucher terms" }).getAttribute("href"),
-        ).toBe(terms);
+      expect(
+        screen
+          .getByRole("link", { name: "Minimum Voucher Terms and Conditions" })
+          .getAttribute("href"),
+      ).toBe("https://docs.cosmolocal.credit/governance/voucher-terms/v1/");
 
       fireEvent.click(screen.getByRole("checkbox", { name: "Accept Terms and Conditions" }));
       await publishReviewedVoucher();
@@ -734,7 +737,7 @@ describe("CreateVoucherFlow", () => {
           tags: ["Agriculture"],
           email: "issuer@example.org",
           website: "https://kilifi.example",
-          terms,
+          ...(choice === "custom" ? { terms } : {}),
           phone: "+254712345678",
           iconUrl: "https://cdn.test/voucher/icon.webp",
         }),

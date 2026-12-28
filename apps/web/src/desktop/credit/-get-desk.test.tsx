@@ -296,9 +296,9 @@ describe("desktop Get", () => {
     );
     expect(within(dialog).getByText("Quote valid until")).toBeTruthy();
     expect(await within(dialog).findByText(/become the property of the pool owner/)).toBeTruthy();
-    expect(within(dialog).getAllByRole("link", { name: "View default pool terms" })).toHaveLength(
-      1,
-    );
+    expect(
+      within(dialog).getAllByRole("link", { name: "Minimum Pool Terms and Conditions" }),
+    ).toHaveLength(1);
     expect(dialog.querySelector("summary")).toBeNull();
     expect(mocks.relay).not.toHaveBeenCalled();
     fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));

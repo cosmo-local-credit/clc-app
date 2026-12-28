@@ -124,7 +124,7 @@ describe("PoolInfoPanel", () => {
     expect(screen.getByTestId("location-map").textContent).toBe("-3.63,39.85");
   });
 
-  it("omits location and terms when neither a label nor coordinates are available", () => {
+  it("keeps minimum terms when the pool has no location or additional terms", () => {
     render(
       <PoolInfoPanel
         pool={{
@@ -139,7 +139,10 @@ describe("PoolInfoPanel", () => {
     );
 
     expect(screen.queryByRole("button", { name: "Open in Maps" })).toBeNull();
-    expect(screen.queryByText("Terms")).toBeNull();
+    expect(
+      screen.getByRole("link", { name: "Minimum Pool Terms and Conditions" }).getAttribute("href"),
+    ).toBe("https://docs.cosmolocal.credit/governance/pool-terms/v1/");
+    expect(screen.queryByText("Additional terms")).toBeNull();
     expect(screen.queryByTestId("location-map")).toBeNull();
   });
 });

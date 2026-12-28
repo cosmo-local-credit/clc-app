@@ -348,9 +348,9 @@ describe("SendAmountPage", () => {
     fireEvent.change(screen.getByRole("textbox", { name: /amount/i }), { target: { value: "5" } });
     fireEvent.click(screen.getByRole("button", { name: /^send$/i }));
     expect(await screen.findByText(/become the property of the pool owner/)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "View default pool terms" }).getAttribute("href")).toBe(
-      "https://docs.cosmolocal.credit/governance/pool-terms/v1/",
-    );
+    expect(
+      screen.getByRole("link", { name: "Minimum Pool Terms and Conditions" }).getAttribute("href"),
+    ).toBe("https://docs.cosmolocal.credit/governance/pool-terms/v1/");
     fireEvent.click(screen.getByRole("button", { name: /confirm and send/i }));
 
     await waitFor(() => {

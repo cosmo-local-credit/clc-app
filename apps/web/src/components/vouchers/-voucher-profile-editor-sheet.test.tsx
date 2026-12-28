@@ -122,7 +122,7 @@ async function writeTerms(text: string) {
 
 async function writeMyOwn() {
   await act(async () => {
-    fireEvent.click(screen.getByRole("radio", { name: "Write my own terms" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Write additional terms" }));
   });
 }
 
@@ -230,33 +230,32 @@ describe("editable Voucher symbol", () => {
   });
 });
 
-describe("default voucher terms", () => {
+describe("minimum voucher terms", () => {
   const url = "https://docs.cosmolocal.credit/governance/voucher-terms/v1/";
 
   it("recognizes the version on an existing voucher and leaves it unchanged on save", async () => {
     open(detail({ terms: url }));
+    expect(screen.getByRole("radio", { name: "Provide a link" }).getAttribute("aria-checked")).toBe(
+      "true",
+    );
     expect(
       screen
-        .getByRole("radio", { name: "Use default voucher terms and conditions" })
-        .getAttribute("aria-checked"),
-    ).toBe("true");
-    expect(
-      screen.getByRole("link", { name: "View default voucher terms" }).getAttribute("href"),
+        .getByRole("link", { name: "Minimum Voucher Terms and Conditions" })
+        .getAttribute("href"),
     ).toBe(url);
     await save();
     expect(mocks.updateProfile.mock.calls[0]?.[0]).toMatchObject({ terms: url });
   });
 
-  it("switches a custom link to the pinned default even after a validation error", async () => {
+  it("keeps the minimum when an invalid custom link is cleared", async () => {
     open();
     fireEvent.change(screen.getByLabelText("Terms URL"), { target: { value: "invalid link" } });
     await save();
     expect(mocks.updateProfile).not.toHaveBeenCalled();
-    fireEvent.click(
-      screen.getByRole("radio", { name: "Use default voucher terms and conditions" }),
-    );
+    fireEvent.change(screen.getByLabelText("Terms URL"), { target: { value: "" } });
+    expect(screen.getByRole("link", { name: "Minimum Voucher Terms and Conditions" })).toBeTruthy();
     await save();
-    expect(mocks.updateProfile.mock.calls[0]?.[0]).toMatchObject({ terms: url });
+    expect(mocks.updateProfile.mock.calls[0]?.[0]).toMatchObject({ terms: "" });
   });
 
   it.each([null, "", "https://docs.cosmolocal.credit/governance/voucher-terms/v0/"])(

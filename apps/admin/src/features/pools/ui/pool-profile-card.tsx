@@ -1,5 +1,5 @@
+import { TermsRows } from "#/components/admin/additional-terms";
 import type { UserPool } from "@clc/api/features/pools/client";
-import { isHttpUrl } from "@clc/core/lib/contact";
 
 import { ContractAddress } from "#/components/admin/chain-cells";
 import {
@@ -65,13 +65,7 @@ export function PoolProfileCard({ pool }: { pool: UserPool }) {
           <RecordRow label="Website">
             <RecordExternalLink href={pool.website} />
           </RecordRow>
-          <RecordRow label="Terms">
-            {pool.terms && !isHttpUrl(pool.terms) ? (
-              <RecordData>{pool.terms}</RecordData>
-            ) : (
-              <RecordExternalLink href={pool.terms} />
-            )}
-          </RecordRow>
+          <TermsRows kind="pool" value={pool.terms} />
           <RecordRow label="Tags">
             {pool.tags.length > 0 ? (
               <span className="flex flex-wrap justify-end gap-1">

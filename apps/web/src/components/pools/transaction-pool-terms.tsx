@@ -21,12 +21,15 @@ export function TransactionPoolTerms({ review }: { review: PoolTermsReview }) {
         <Trans>Loading pool…</Trans>
       </p>
     );
-  return review.defaults.map((pool) => (
-    <div key={pool.address} className="grid gap-1 break-words border border-border bg-card p-3">
-      <p dir="auto" className="text-sm font-medium">
-        {pool.name || pool.address}
-      </p>
+  if (!review.pools.length) return null;
+  return (
+    <div className="grid gap-1 break-words border border-border bg-card p-3">
+      {review.pools.map((pool) => (
+        <p key={pool.address} dir="auto" className="text-sm font-medium">
+          {pool.name || pool.address}
+        </p>
+      ))}
       <PoolTermsNotice />
     </div>
-  ));
+  );
 }

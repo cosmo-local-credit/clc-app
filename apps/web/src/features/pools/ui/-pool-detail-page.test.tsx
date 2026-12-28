@@ -864,19 +864,18 @@ describe("PoolDetailPage pool details editor", () => {
     expect(mocks.updateProfile).not.toHaveBeenCalled();
   });
 
-  it("reopens only the permanent pool edition as the ownership default", async () => {
+  it("keeps an existing minimum link out of the additional terms field", async () => {
     mocks.poolResult.data = pool({
       terms: "https://docs.cosmolocal.credit/governance/pool-terms/v1/",
     });
     render(<PoolDetailPage poolAddress={ADDRESS} activeTab="offerings" />);
     fireEvent.click(screen.getByRole("button", { name: "Edit details" }));
     const dialog = within(await screen.findByRole("dialog"));
-    expect(
-      dialog
-        .getByRole("radio", { name: "Use default pool terms and conditions" })
-        .hasAttribute("data-checked"),
-    ).toBe(true);
-    expect(dialog.queryByLabelText("Terms URL")).toBeNull();
+    expect(dialog.getByRole("radio", { name: "Provide a link" }).hasAttribute("data-checked")).toBe(
+      true,
+    );
+    expect(dialog.getByLabelText("Terms URL")).toHaveProperty("value", "");
+    expect(dialog.getByRole("link", { name: "Minimum Pool Terms and Conditions" })).toBeTruthy();
     expect(dialog.getByText(/become the property of the pool owner/)).toBeTruthy();
   });
 
@@ -901,7 +900,7 @@ describe("PoolDetailPage pool details editor", () => {
     const dialog = await screen.findByRole("dialog");
 
     // A new text draft starts empty even when a link already exists.
-    fireEvent.click(within(dialog).getByRole("radio", { name: "Write my own terms" }));
+    fireEvent.click(within(dialog).getByRole("radio", { name: "Write additional terms" }));
     const terms = (await within(dialog).findByRole("textbox", {
       name: "Shown to anyone using this pool",
     })) as HTMLElement & { __lexicalEditor: LexicalEditor };

@@ -1161,7 +1161,15 @@ describe("VoucherDetailPage", () => {
     expect(description.parentElement?.className).toContain("bg-card");
 
     const labels = Array.from(panel.querySelectorAll("dt"), (node) => node.textContent);
-    expect(labels).toEqual(["Contract address", "Email", "Website", "Phone", "Terms", "Issuer"]);
+    expect(labels).toEqual([
+      "Contract address",
+      "Email",
+      "Website",
+      "Phone",
+      "Terms",
+      "Additional terms",
+      "Issuer",
+    ]);
     expect(within(panel).getAllByText("Issuer")).toHaveLength(1);
     expect(
       Array.from(panel.querySelectorAll("dl > div")).every((row) => row.className.includes("h-12")),
@@ -1210,10 +1218,15 @@ describe("VoucherDetailPage", () => {
 
     const panel = screen.getByRole("region", { name: "Info" });
     const labels = Array.from(panel.querySelectorAll("dt"), (node) => node.textContent);
-    expect(labels).not.toContain("Terms");
+    expect(labels).toContain("Terms");
+    expect(
+      screen
+        .getByRole("link", { name: "Minimum Voucher Terms and Conditions" })
+        .getAttribute("href"),
+    ).toBe("https://docs.cosmolocal.credit/governance/voucher-terms/v1/");
     expect(screen.getByRole("heading", { name: "House rules" })).toBeTruthy();
     expect(screen.getByText("Saturday").tagName).toBe("STRONG");
-    expect(screen.getByText("Terms").closest("div")?.className).toContain("bg-card");
+    expect(screen.getByText("Additional terms").closest("div")?.className).toContain("bg-card");
   });
 
   it("omits absent email and phone rows", () => {

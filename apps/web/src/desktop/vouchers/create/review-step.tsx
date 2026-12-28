@@ -1,6 +1,7 @@
+import { MinimumTermsLink } from "#/components/minimum-terms-link";
+import { additionalTerms } from "@clc/core/lib/terms";
 import { resolveMarkerStyle } from "@clc/core/features/markers/logic";
 import { voucherTermsSchema } from "@clc/core/features/vouchers/logic";
-import { DEFAULT_VOUCHER_TERMS_URL } from "@clc/core/features/vouchers/terms";
 import { isHttpUrl } from "@clc/core/lib/contact";
 import { getFieldError } from "@clc/core/lib/forms";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -11,7 +12,6 @@ import { PoolListingPreviewNotice } from "#/components/regions/pool-listing-prev
 import { TermsAcceptanceField } from "#/components/terms-acceptance-field";
 import { Button } from "#/components/ui/button";
 import { MarkdownContent } from "#/components/ui/markdown-content";
-import { DefaultVoucherTermsLink } from "#/components/vouchers/voucher-terms-field";
 import { MarkerPin } from "#/components/vouchers/marker-style-picker";
 import { useMarkerLabels } from "#/components/vouchers/voucher-labels";
 import { DeskKV } from "#/desktop/ui/kv";
@@ -72,24 +72,23 @@ export function ReviewStep({ wizard }: { wizard: VoucherWizard }) {
                   [t`Email`, values.email || "—"],
                   [t`Website`, values.website || "—"],
                   [t`Phone`, values.phone || "—"],
-                  [
-                    t`Terms`,
-                    values.terms === DEFAULT_VOUCHER_TERMS_URL ? (
-                      <DefaultVoucherTermsLink />
-                    ) : values.terms === "" ? (
-                      "—"
-                    ) : isHttpUrl(values.terms) ? (
-                      values.terms
-                    ) : (
-                      <Prose key="terms">{t`Written below`}</Prose>
-                    ),
-                  ],
+                  [t`Terms`, <MinimumTermsLink key="minimum" kind="voucher" />],
+                  additionalTerms("voucher", values.terms)
+                    ? [
+                        t`Additional terms`,
+                        isHttpUrl(values.terms) ? (
+                          values.terms
+                        ) : (
+                          <Prose key="terms">{t`Written below`}</Prose>
+                        ),
+                      ]
+                    : null,
                 ]}
               />
               {values.terms !== "" && !isHttpUrl(values.terms) ? (
                 <div className="grid gap-2 border border-border bg-card p-4">
                   <p className="text-sm font-semibold">
-                    <Trans>Terms</Trans>
+                    <Trans>Additional terms</Trans>
                   </p>
                   <MarkdownContent>{values.terms}</MarkdownContent>
                 </div>

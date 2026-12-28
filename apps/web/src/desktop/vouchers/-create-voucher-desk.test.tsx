@@ -285,15 +285,17 @@ describe("CreateVoucherDesk copy", () => {
   it("previews the default and allows a custom link in the desktop wizard", () => {
     renderDesk(<CreateVoucherDesk step="place" />);
     expect(
-      screen.getByRole("link", { name: "View default voucher terms" }).getAttribute("href"),
+      screen
+        .getByRole("link", { name: "Minimum Voucher Terms and Conditions" })
+        .getAttribute("href"),
     ).toBe("https://docs.cosmolocal.credit/governance/voucher-terms/v1/");
-    fireEvent.click(screen.getByRole("radio", { name: "Provide a link to my own terms" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Provide a link" }));
     expect(screen.getByLabelText("Terms URL")).toHaveProperty("value", "");
   });
 
   it("confirms the value per Voucher with its unit", () => {
     renderDesk(<CreateVoucherDesk step="review" />);
-    expect(screen.getByRole("link", { name: "View default voucher terms" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Minimum Voucher Terms and Conditions" })).toBeTruthy();
     expect(screen.getByText("Value per Voucher").nextElementSibling?.textContent).toBe("1 KES");
   });
 

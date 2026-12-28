@@ -1,5 +1,5 @@
-import { DEFAULT_POOL_TERMS_URL } from "@clc/core/features/pools/terms";
-import { DefaultPoolTermsLink } from "#/components/pools/pool-terms-notice";
+import { MinimumTermsLink } from "#/components/minimum-terms-link";
+import { additionalTerms } from "@clc/core/lib/terms";
 import type { UserPool } from "@clc/api/features/pools/client";
 import { isHttpUrl } from "@clc/core/lib/contact";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -18,6 +18,7 @@ import { openDefaultMaps } from "#/lib/default-maps";
 
 export function PoolInfoPanel({ pool }: { pool: UserPool }) {
   const { t } = useLingui();
+  const terms = additionalTerms("pool", pool.terms);
   const hasCoordinates = typeof pool.geoLat === "number" && typeof pool.geoLng === "number";
   const locationLabel =
     pool.locationName ?? (hasCoordinates ? `${pool.geoLat}, ${pool.geoLng}` : null);
@@ -94,30 +95,29 @@ export function PoolInfoPanel({ pool }: { pool: UserPool }) {
             </a>
           </InfoRow>
         ) : null}
-        {pool.terms && isHttpUrl(pool.terms) ? (
-          <InfoRow label={t`Terms`}>
-            {pool.terms === DEFAULT_POOL_TERMS_URL ? (
-              <DefaultPoolTermsLink />
-            ) : (
-              <a
-                href={pool.terms}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="max-w-full truncate underline underline-offset-2"
-              >
-                {pool.terms}
-              </a>
-            )}
+        <InfoRow label={t`Terms`}>
+          <MinimumTermsLink kind="pool" />
+        </InfoRow>
+        {terms && isHttpUrl(terms) ? (
+          <InfoRow label={t`Additional terms`}>
+            <a
+              href={terms}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="max-w-full truncate underline underline-offset-2"
+            >
+              {terms}
+            </a>
           </InfoRow>
         ) : null}
       </dl>
 
-      {pool.terms && !isHttpUrl(pool.terms) ? (
+      {terms && !isHttpUrl(terms) ? (
         <div className="border border-border bg-card p-4">
           <p className="text-sm font-semibold leading-snug">
-            <Trans>Terms</Trans>
+            <Trans>Additional terms</Trans>
           </p>
-          <MarkdownContent className="mt-2">{pool.terms}</MarkdownContent>
+          <MarkdownContent className="mt-2">{terms}</MarkdownContent>
         </div>
       ) : null}
 

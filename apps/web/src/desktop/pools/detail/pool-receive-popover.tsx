@@ -1,4 +1,3 @@
-import { DEFAULT_POOL_TERMS_URL } from "@clc/core/features/pools/terms";
 import { PoolTermsNotice } from "#/components/pools/pool-terms-notice";
 import type { UserPool } from "@clc/api/features/pools/client";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -26,7 +25,7 @@ export function PoolReceivePopover({ pool }: { pool: UserPool }) {
         <PopoverTitle className="justify-self-start font-heading text-base font-semibold">
           <Trans>Receive vouchers</Trans>
         </PopoverTitle>
-        {pool.terms === DEFAULT_POOL_TERMS_URL ? <PoolTermsNotice /> : null}
+        <PoolTermsNotice />
         <AddressQRCode value={qrValue} size={184} />
         <div className="grid w-full gap-1.5">
           <span className="text-xs text-muted-foreground">

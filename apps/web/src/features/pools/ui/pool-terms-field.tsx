@@ -1,4 +1,3 @@
-import { DEFAULT_POOL_TERMS_URL } from "@clc/core/features/pools/terms";
 import { Trans, useLingui } from "@lingui/react/macro";
 
 import { TermsField, type TermsFieldProps } from "#/components/terms-field";
@@ -9,9 +8,16 @@ export function PoolTermsField({ editing, ...props }: TermsFieldProps & { editin
   return (
     <TermsField
       {...props}
-      defaultUrl={DEFAULT_POOL_TERMS_URL}
-      defaultLabel={<Trans>Use default pool terms and conditions</Trans>}
-      preview={<PoolTermsNotice />}
+      preview={
+        <>
+          <PoolTermsNotice />
+          <p>
+            <Trans>
+              These terms apply to every pool. Any additional terms must be consistent with them.
+            </Trans>
+          </p>
+        </>
+      }
       textLabel={
         editing ? (
           <Trans>Shown to anyone using this pool</Trans>

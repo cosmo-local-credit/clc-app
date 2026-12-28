@@ -40,7 +40,7 @@ export function ReviewStepDesk({ pool }: { pool: CreatePoolController }) {
           <>
             <PoolSummaryDesk values={values} full />
             {values.terms !== "" && !isHttpUrl(values.terms) ? (
-              <DeskSection title={<Trans>Terms</Trans>}>
+              <DeskSection title={<Trans>Additional terms</Trans>}>
                 <DeskPanel>
                   <MarkdownContent>{values.terms}</MarkdownContent>
                 </DeskPanel>

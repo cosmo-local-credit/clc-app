@@ -1,8 +1,5 @@
-import {
-  DEFAULT_POOL_TERMS_URL,
-  type PoolTermsMode,
-  poolTermsMode,
-} from "@clc/core/features/pools/terms";
+import { additionalTerms } from "@clc/core/lib/terms";
+import { type PoolTermsMode, poolTermsMode } from "@clc/core/features/pools/terms";
 import { type LocationInput, locationSchema } from "@clc/core/features/location/logic";
 import {
   type PoolCreateInput,
@@ -82,8 +79,8 @@ const DEFAULT_VALUES: PoolFormValues = {
   email: "",
   website: "",
   phone: "",
-  terms: DEFAULT_POOL_TERMS_URL,
-  termsMode: "default",
+  terms: "",
+  termsMode: "url",
   imageUrl: "",
   imageImport: null,
   acceptedTerms: false,
@@ -99,7 +96,7 @@ function poolFormFromPrefill(prefill: PoolPrefill, chainId: number): PoolFormVal
   return {
     ...DEFAULT_VALUES,
     ...fields,
-    ...(terms ? { terms, termsMode: poolTermsMode(terms) } : {}),
+    ...(terms ? { terms: additionalTerms("pool", terms), termsMode: poolTermsMode(terms) } : {}),
     imageImport:
       imageSource && isStorageConfigured
         ? { source: imageSource, uploadId: imageImportUploadId(imageSource) }
@@ -206,6 +203,7 @@ export function useCreatePoolForm({
       : draft
         ? {
             ...draft,
+            terms: additionalTerms("pool", draft.terms),
             termsMode: poolTermsMode(draft.terms),
             imageImport: null,
             acceptedTerms: false,
@@ -222,7 +220,15 @@ export function useCreatePoolForm({
   const form = useForm({
     // A draft carried over a view swap is newer than a retry snapshot: it holds
     // what was typed since, so it goes on top.
-    defaultValues: restored ? { ...pristine, ...restored, acceptedTerms: false } : pristine,
+    defaultValues: restored
+      ? ({
+          ...pristine,
+          ...restored,
+          terms: additionalTerms("pool", restored.terms),
+          termsMode: restored.termsMode === "text" ? "text" : "url",
+          acceptedTerms: false,
+        } satisfies PoolFormValues)
+      : pristine,
     validators: {
       // The form-only terms mode is deliberately absent from the persisted
       // create input, so translate the Standard Schema issues by field.

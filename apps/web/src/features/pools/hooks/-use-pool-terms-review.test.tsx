@@ -1,5 +1,5 @@
 import { poolKeys } from "@clc/api/features/pools/queries";
-import { DEFAULT_POOL_TERMS_URL } from "@clc/core/features/pools/terms";
+import { minimumTermsUrls } from "@clc/core/lib/terms";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vite-plus/test";
@@ -35,7 +35,7 @@ describe("pool agreement before signing", () => {
     );
     load
       .mockRejectedValueOnce(new Error("Unavailable"))
-      .mockResolvedValueOnce({ name: "Rice market", address: poolA, terms: DEFAULT_POOL_TERMS_URL })
+      .mockResolvedValueOnce({ name: "Rice market", address: poolA, terms: minimumTermsUrls.pool })
       .mockResolvedValueOnce({ name: "Local market", address: poolB, terms: "Independent rules" });
     const view = render(show([poolA, poolA.toUpperCase()]));
     const sign = screen.getByRole("button", { name: "Sign" });
@@ -43,15 +43,19 @@ describe("pool agreement before signing", () => {
     expect(sign.hasAttribute("disabled")).toBe(true);
     expect(load).toHaveBeenCalledTimes(1);
     fireEvent.click(retry);
-    const link = await screen.findByRole("link", { name: "View default pool terms" });
-    expect(link.getAttribute("href")).toBe(DEFAULT_POOL_TERMS_URL);
+    const link = await screen.findByRole("link", { name: "Minimum Pool Terms and Conditions" });
+    expect(link.getAttribute("href")).toBe(minimumTermsUrls.pool);
     expect(sign.hasAttribute("disabled")).toBe(false);
     expect(load).toHaveBeenCalledTimes(2);
     view.rerender(show([poolB]));
     expect(screen.queryByRole("link")).toBeNull();
     await waitFor(() => expect(sign.hasAttribute("disabled")).toBe(false));
-    expect(screen.queryByText(/become the property of the pool owner/)).toBeNull();
+    expect(screen.getByText("Local market")).toBeTruthy();
+    expect(screen.queryByText("Rice market")).toBeNull();
+    expect(screen.getByText(/become the property of the pool owner/)).toBeTruthy();
+    expect(screen.getByRole("link").getAttribute("href")).toBe(minimumTermsUrls.pool);
     view.rerender(show([]));
+    expect(screen.queryByRole("link")).toBeNull();
     expect(sign.hasAttribute("disabled")).toBe(false);
     expect(load).toHaveBeenCalledTimes(3);
     view.unmount();
@@ -64,7 +68,7 @@ describe("pool agreement before signing", () => {
     load.mockResolvedValueOnce({
       name: "Rice market",
       address: poolA,
-      terms: DEFAULT_POOL_TERMS_URL,
+      terms: minimumTermsUrls.pool,
     });
     const view = render(
       <QueryClientProvider client={client}>
@@ -73,7 +77,9 @@ describe("pool agreement before signing", () => {
     );
     const sign = screen.getByRole("button", { name: "Sign" });
     expect(sign.hasAttribute("disabled")).toBe(true);
-    expect(await screen.findByRole("link", { name: "View default pool terms" })).toBeTruthy();
+    expect(
+      await screen.findByRole("link", { name: "Minimum Pool Terms and Conditions" }),
+    ).toBeTruthy();
     expect(sign.hasAttribute("disabled")).toBe(false);
     view.unmount();
     client.clear();

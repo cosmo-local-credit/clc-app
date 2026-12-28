@@ -1,3 +1,6 @@
+import { additionalTerms, type TermsMode, termsValidators } from "@clc/core/lib/terms";
+import { AdditionalTermsInput, MinimumTermsLink } from "#/components/admin/additional-terms";
+import { useState } from "react";
 import { tokenTagsQueryOptions } from "@clc/api/features/deployments/queries";
 import { formatVoucherAddress } from "@clc/core/features/catalog/logic";
 import type { PoolDeployPayload } from "@clc/core/features/pools/logic";
@@ -179,6 +182,7 @@ export function PoolPublishPage() {
   const deployment = usePoolPublishDeployment();
   const owner = session.status === "authenticated" ? session.operator.address : "";
 
+  const [mode, setMode] = useState<TermsMode>("url");
   const form = useForm({
     defaultValues: DEFAULT_VALUES,
     validators: { onChange: poolPublishSchema, onSubmit: poolPublishSchema },
@@ -563,18 +567,22 @@ export function PoolPublishPage() {
                   </Field>
                 )}
               </form.Field>
-              <form.Field name="terms">
+              <form.Field name="terms" validators={termsValidators(mode)}>
                 {(field) => (
-                  <Field label="Terms" htmlFor={field.name} error={fieldError(field)}>
-                    <Textarea
+                  <Field
+                    label="Additional Terms and Conditions (optional)"
+                    htmlFor={field.name}
+                    error={fieldError(field)}
+                  >
+                    <AdditionalTermsInput
+                      kind="pool"
+                      mode={mode}
+                      onModeChange={setMode}
                       id={field.name}
-                      rows={3}
                       value={field.state.value}
                       onBlur={field.handleBlur}
-                      onChange={(event) => field.handleChange(event.target.value)}
-                      aria-invalid={
-                        field.state.meta.isTouched && field.state.meta.errors.length > 0
-                      }
+                      onChange={field.handleChange}
+                      invalid={field.state.meta.isTouched && field.state.meta.errors.length > 0}
                     />
                   </Field>
                 )}
@@ -632,7 +640,10 @@ export function PoolPublishPage() {
                   <BoundRow label="Email" value={values.email} />
                   <BoundRow label="Phone" value={values.phone} />
                   <BoundRow label="Website" value={values.website} />
-                  <BoundRow label="Terms" value={values.terms} />
+                  <MinimumTermsLink kind="pool" />
+                  {additionalTerms("pool", values.terms) && (
+                    <BoundRow label="Additional terms" value={values.terms} />
+                  )}
                 </dl>
                 {deployment.started ? (
                   <ul className="mt-4 space-y-1.5" aria-label="Deployment status">

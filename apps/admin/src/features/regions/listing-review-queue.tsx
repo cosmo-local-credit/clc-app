@@ -14,6 +14,8 @@ import {
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Suspense, useState } from "react";
 
+import { additionalTerms } from "@clc/core/lib/terms";
+import { MinimumTermsLink } from "#/components/admin/additional-terms";
 import { LoadingBlock } from "#/components/admin/loading-block";
 import { PageHeader } from "#/components/admin/page-header";
 import { Button } from "#/components/ui/button";
@@ -155,6 +157,7 @@ function ReviewDecision({
   if (!data.canDecide || data.review?.id !== version)
     return <p role="status">This listing no longer needs your review.</p>;
   const poolData = kind === "pool" ? pool.data : undefined;
+  const extra = additionalTerms("pool", poolData?.pool.terms);
   const changes = poolData?.proposed ? poolListingChanges(poolData.pool, poolData.proposed) : [];
   const needsConfirmation = decision === "approved" && data.selfReview;
   const blocked = decision === "denied" ? !reason.trim() : needsConfirmation && !confirmed;
@@ -175,6 +178,7 @@ function ReviewDecision({
     >
       <h2 className="font-semibold">{data.review.name}</h2>
       <p className="font-data text-xs text-muted-foreground">{ref}</p>
+      {kind === "pool" || kind === "voucher" ? <MinimumTermsLink kind={kind} /> : null}
       {poolData?.proposed ? (
         <section className="space-y-2">
           <p className="text-sm">
@@ -218,7 +222,9 @@ function ReviewDecision({
                           referrerPolicy="no-referrer"
                         />
                       ) : (
-                        <p className="whitespace-pre-wrap break-words">{value || "—"}</p>
+                        <p className="whitespace-pre-wrap break-words">
+                          {(field === "terms" ? additionalTerms("pool", value) : value) || "—"}
+                        </p>
                       )}
                     </div>
                   ))}
@@ -233,8 +239,11 @@ function ReviewDecision({
       {!poolData?.proposed && poolData?.pool.locationName ? (
         <p className="text-sm">{poolData.pool.locationName}</p>
       ) : null}
-      {!poolData?.proposed && poolData?.pool.terms ? (
-        <p className="whitespace-pre-wrap text-sm">{poolData.pool.terms}</p>
+      {!poolData?.proposed && extra ? (
+        <div className="text-sm">
+          <p className="font-semibold">Additional terms</p>
+          <p className="whitespace-pre-wrap break-words">{extra}</p>
+        </div>
       ) : null}
       {kind !== "pool" && resource.data ? (
         <ResourcePreview
@@ -311,7 +320,7 @@ function ReviewDecision({
 const comparisonLabels = {
   name: "Display name",
   description: "Description",
-  terms: "Terms",
+  terms: "Additional terms",
   unitOfAccount: "Unit of account",
   locationName: "Location",
   pin: "Map pin",
@@ -387,6 +396,8 @@ function ResourceValue({
   value: unknown;
   showPins: boolean;
 }) {
+  if (field === "terms" && typeof value === "string" && !additionalTerms("voucher", value))
+    return <span>None</span>;
   if (field === "pin" && Array.isArray(value)) {
     const [lng, lat]: unknown[] = value;
     if (typeof lat === "number" && typeof lng === "number") {

@@ -1,3 +1,5 @@
+import { MinimumTermsLink } from "#/components/minimum-terms-link";
+import { additionalTerms } from "@clc/core/lib/terms";
 import type { MarketVoucherDetail } from "@clc/api/features/market/client";
 import { formatVoucherRate } from "@clc/core/features/market/logic";
 import { isAdminRole } from "@clc/core/features/users/roles";
@@ -144,7 +146,7 @@ function VoucherInfoBody({
   const lng = detail.lng;
   const hasCoordinates = typeof lat === "number" && typeof lng === "number";
   const locationLabel = detail.locationName ?? (hasCoordinates ? `${lat}, ${lng}` : null);
-  const terms = detail.terms;
+  const terms = additionalTerms("voucher", detail.terms);
   // Contact details and links are what a person opens this panel to check:
   // they wrap instead of being cut.
   const link = "[overflow-wrap:anywhere] underline-offset-2 hover:underline";
@@ -222,9 +224,10 @@ function VoucherInfoBody({
                 </a>,
               ]
             : null,
+          [t`Terms`, <MinimumTermsLink key="minimum" kind="voucher" />],
           terms && isHttpUrl(terms)
             ? [
-                t`Terms`,
+                t`Additional terms`,
                 <a
                   key="terms"
                   href={terms}
@@ -258,7 +261,7 @@ function VoucherInfoBody({
       {terms && !isHttpUrl(terms) ? (
         <DeskPanel>
           <SectionHeading as="h3" variant="group">
-            <Trans>Terms</Trans>
+            <Trans>Additional terms</Trans>
           </SectionHeading>
           <MarkdownContent className="mt-2">{terms}</MarkdownContent>
         </DeskPanel>

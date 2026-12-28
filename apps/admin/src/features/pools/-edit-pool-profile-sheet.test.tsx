@@ -299,7 +299,10 @@ describe("EditPoolProfileSheet", () => {
       quoterType: "relative",
     });
     expect(await screen.findByLabelText("Description")).toHaveProperty("value", "");
-    expect(screen.getByLabelText("Terms")).toHaveProperty("value", "");
+    expect(screen.getByLabelText("Additional Terms and Conditions (optional)")).toHaveProperty(
+      "value",
+      "",
+    );
     const save = screen.getByRole("button", { name: "Save changes" });
     await waitFor(() => expect(save).toHaveProperty("disabled", false));
     fireEvent.click(save);

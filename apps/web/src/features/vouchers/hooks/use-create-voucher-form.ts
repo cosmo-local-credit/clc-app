@@ -1,3 +1,4 @@
+import { additionalTerms } from "@clc/core/lib/terms";
 import { BackendApiError, formatBackendApiError } from "@clc/api/client/errors";
 import type { LocationInput } from "@clc/core/features/location/logic";
 import type { MarkerColor, MarkerIcon } from "@clc/core/features/markers/logic";
@@ -12,11 +13,7 @@ import {
   voucherDescriptionSchema,
   voucherNameSchema,
 } from "@clc/core/features/vouchers/logic";
-import {
-  DEFAULT_VOUCHER_TERMS_URL,
-  voucherTermsMode,
-  type VoucherTermsMode,
-} from "@clc/core/features/vouchers/terms";
+import { voucherTermsMode, type VoucherTermsMode } from "@clc/core/features/vouchers/terms";
 import { isHttpUrl } from "@clc/core/lib/contact";
 import { useForm, useStore } from "@clc/core/lib/forms";
 import { useLingui } from "@lingui/react/macro";
@@ -89,8 +86,8 @@ export const VOUCHER_FORM_DEFAULTS: VoucherFormValues = {
   email: "",
   website: "",
   phone: "",
-  terms: DEFAULT_VOUCHER_TERMS_URL,
-  termsMode: "default",
+  terms: "",
+  termsMode: "url",
   iconUrl: "",
   iconImport: null,
   markerIcon: null,
@@ -121,7 +118,9 @@ function voucherFormFromPrefill(prefill: VoucherPrefill): VoucherFormValues {
   return {
     ...VOUCHER_FORM_DEFAULTS,
     ...fields,
-    ...(terms ? { terms, termsMode: voucherTermsMode(terms) } : {}),
+    ...(terms
+      ? { terms: additionalTerms("voucher", terms), termsMode: voucherTermsMode(terms) }
+      : {}),
     iconImport:
       iconSource && isStorageConfigured
         ? { source: iconSource, uploadId: imageImportUploadId(iconSource) }
@@ -208,6 +207,7 @@ export function useCreateVoucherForm({
             decimals: "6",
             iconUrl: draft.iconUrl ?? "",
             iconImport: null,
+            terms: additionalTerms("voucher", draft.terms),
             termsMode: voucherTermsMode(draft.terms),
             acceptedTerms: false,
           }
@@ -221,7 +221,15 @@ export function useCreateVoucherForm({
   const form = useForm({
     // A draft carried over a view swap is newer than a retry snapshot: it holds
     // what was typed since, so it goes on top.
-    defaultValues: restored ? { ...pristine, ...restored, acceptedTerms: false } : pristine,
+    defaultValues: restored
+      ? ({
+          ...pristine,
+          ...restored,
+          terms: additionalTerms("voucher", restored.terms),
+          termsMode: restored.termsMode === "text" ? "text" : "url",
+          acceptedTerms: false,
+        } satisfies VoucherFormValues)
+      : pristine,
     validators: {
       // A function rather than the schema itself: the form carries `termsMode`,
       // which the schema neither knows nor needs, so the two types differ.

@@ -1,5 +1,4 @@
 import { poolQueryOptions } from "@clc/api/features/pools/queries";
-import { DEFAULT_POOL_TERMS_URL } from "@clc/core/features/pools/terms";
 import { useQueries } from "@tanstack/react-query";
 
 import { poolsClient } from "#/lib/api/pools";
@@ -24,7 +23,7 @@ export function usePoolTermsReview(addresses: readonly string[]) {
         if (result.isError) void result.refetch();
       }
     },
-    defaults: results.flatMap(({ data }) => (data?.terms === DEFAULT_POOL_TERMS_URL ? [data] : [])),
+    pools: results.flatMap(({ data }) => (data ? [data] : [])),
   };
 }
 

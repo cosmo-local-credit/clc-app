@@ -1,9 +1,17 @@
 import {
+  additionalTerms,
+  termsForUpdate,
+  termsMode,
+  type TermsMode,
+  termsValidators,
+} from "@clc/core/lib/terms";
+import { AdditionalTermsInput } from "#/components/admin/additional-terms";
+import {
   poolListingPreviewQueryOptions,
   poolListingReviewQueryOptions,
 } from "@clc/api/features/regions/queries";
 import { useAdminSession } from "#/features/auth/admin-session";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { tokenTagsQueryOptions } from "@clc/api/features/deployments/queries";
 import type { UserPool } from "@clc/api/features/pools/client";
 import { isUnlisted, type PoolListingSnapshot } from "@clc/core/features/regions/logic";
@@ -170,6 +178,7 @@ function EditPoolRecord({
     refresh: () => {},
   });
   const edit = proposed ?? pool;
+  const [mode, setMode] = useState<TermsMode>(() => termsMode(additionalTerms("pool", edit.terms)));
   const form = useForm({
     defaultValues: {
       description: edit.description ?? "",
@@ -177,7 +186,7 @@ function EditPoolRecord({
       email: pool.email ?? "",
       website: pool.website ?? "",
       phone: pool.phone ?? "",
-      terms: edit.terms ?? "",
+      terms: additionalTerms("pool", edit.terms),
       imageUrl: edit.imageUrl ?? "",
       bannerUrl: edit.bannerUrl ?? "",
       locationName: edit.locationName ?? "",
@@ -208,7 +217,7 @@ function EditPoolRecord({
           website: value.website,
           phone: value.phone,
           ...(clearContactFields.length > 0 ? { clearContactFields } : {}),
-          terms: value.terms,
+          terms: termsForUpdate("pool", edit.terms, value.terms),
           // Unlike every other field here, these preserve on omission — so they
           // are sent only when the operator changed one. "" is how this endpoint
           // removes an image; omitting it would leave the stored one in place.
@@ -393,19 +402,22 @@ function EditPoolRecord({
                 )}
               </form.Field>
 
-              <form.Field name="terms">
+              <form.Field name="terms" validators={termsValidators(mode)}>
                 {(field) => (
                   <Field
                     htmlFor={field.name}
-                    label="Terms"
+                    label="Additional Terms and Conditions (optional)"
                     error={getFieldError(field.state.meta.errors)}
                   >
-                    <Textarea
+                    <AdditionalTermsInput
+                      kind="pool"
+                      mode={mode}
+                      onModeChange={setMode}
                       id={field.name}
-                      rows={4}
                       value={field.state.value}
                       onBlur={field.handleBlur}
-                      onChange={(event) => field.handleChange(event.target.value)}
+                      onChange={field.handleChange}
+                      invalid={field.state.meta.isTouched && field.state.meta.errors.length > 0}
                     />
                   </Field>
                 )}

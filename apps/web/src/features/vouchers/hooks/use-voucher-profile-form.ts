@@ -1,3 +1,4 @@
+import { additionalTerms, termsForUpdate } from "@clc/core/lib/terms";
 import type { MarketVoucherDetail } from "@clc/api/features/market/client";
 import { isVoucherDisplaySymbolConflict } from "@clc/api/features/symbols/client";
 import type { LocationInput } from "@clc/core/features/location/logic";
@@ -70,7 +71,7 @@ export function useVoucherProfileForm(voucher: MarketVoucherDetail, onClose: () 
       email: voucher.email ?? "",
       website: voucher.website ?? "",
       phone: voucher.phone ?? "",
-      terms: voucher.terms ?? "",
+      terms: additionalTerms("voucher", voucher.terms),
       termsMode: voucherTermsMode(voucher.terms),
       markerIcon: voucher.markerIcon,
       markerColor: voucher.markerColor,
@@ -111,7 +112,7 @@ export function useVoucherProfileForm(voucher: MarketVoucherDetail, onClose: () 
           website: value.website,
           phone: value.phone,
           ...(clearContactFields.length > 0 ? { clearContactFields } : {}),
-          terms: value.terms,
+          terms: termsForUpdate("voucher", voucher.terms, value.terms),
           // Preserved on omission by clc-core, so sent only when it changed; ""
           // is how the stored logo is removed.
           ...(value.iconUrl === (voucher.iconUrl ?? "") ? {} : { iconUrl: value.iconUrl }),

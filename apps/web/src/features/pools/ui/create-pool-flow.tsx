@@ -597,7 +597,7 @@ export function CreatePoolFlow({
                   {values.terms !== "" && !isHttpUrl(values.terms) ? (
                     <div className="mt-3.5 border border-border bg-card p-4">
                       <p className="text-sm font-semibold leading-snug">
-                        <Trans>Terms</Trans>
+                        <Trans>Additional terms</Trans>
                       </p>
                       <MarkdownContent className="mt-2">{values.terms}</MarkdownContent>
                     </div>
