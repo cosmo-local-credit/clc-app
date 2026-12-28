@@ -1,3 +1,4 @@
+import { ResourceTermsLink, TransactionVoucherTerms } from "#/components/transaction-terms";
 import { PoolTermsNotice } from "#/components/pools/pool-terms-notice";
 import type { PoolSwapFeeBreakdownRaw } from "@clc/core/features/pool-swaps/logic";
 import { formatTokenAmountFixed } from "@clc/core/features/wallet/logic";
@@ -269,6 +270,9 @@ export function PoolSwapPage({
         feeDecimals={swap.toDecimals}
         locale={locale}
         poolName={pool.name}
+        poolAddress={poolAddress}
+        fromAddress={selectedFrom?.token.contractAddress}
+        toAddress={selectedTo?.token.contractAddress}
         error={swap.confirmError}
         isPending={swap.inFlight}
         onConfirm={swap.confirm}
@@ -290,6 +294,9 @@ function SwapConfirmationSheet({
   feeDecimals,
   locale,
   poolName,
+  poolAddress,
+  fromAddress,
+  toAddress,
   error,
   isPending,
   onConfirm,
@@ -306,6 +313,9 @@ function SwapConfirmationSheet({
   feeDecimals: number | null;
   locale: string;
   poolName: string;
+  poolAddress: string;
+  fromAddress?: string;
+  toAddress?: string;
   error: string | null;
   isPending: boolean;
   onConfirm: () => Promise<void>;
@@ -358,10 +368,16 @@ function SwapConfirmationSheet({
                 />
               </SwapConfirmationRow>
               <SwapConfirmationRow label={<Trans>Pool</Trans>} last>
-                {poolName}
+                <ResourceTermsLink kind="pool" address={poolAddress} name={poolName} />
               </SwapConfirmationRow>
             </div>
-            <div className="pt-3">
+            <div className="grid gap-3 pt-3">
+              <TransactionVoucherTerms
+                vouchers={[
+                  { contractAddress: fromAddress, symbol: fromSymbol },
+                  { contractAddress: toAddress, symbol: toSymbol },
+                ]}
+              />
               <PoolTermsNotice />
             </div>
           </div>

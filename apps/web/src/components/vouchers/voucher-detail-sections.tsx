@@ -1,3 +1,4 @@
+import { MinimumTermsLink } from "#/components/minimum-terms-link";
 import type { MarketVoucherDetail } from "@clc/api/features/market/client";
 import type { VoucherRef } from "@clc/core/features/catalog/logic";
 import { formatVoucherRate } from "@clc/core/features/market/logic";
@@ -180,7 +181,7 @@ export function VoucherDetailSections({
       </VoucherSection>
 
       <VoucherSection id="info" title={<Trans>Info</Trans>} {...{ idPrefix, headingLevel }}>
-        <AuthenticatedDetailsGate>
+        <AuthenticatedDetailsGate guestContent={<MinimumTermsLink kind="voucher" />}>
           <AuthenticatedVoucherInfo
             address={address}
             symbol={symbol}

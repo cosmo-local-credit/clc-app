@@ -906,6 +906,19 @@ describe("CreditGetPage", () => {
     expect(sheet.textContent).toContain("You spend5.00 AAA");
     expect(sheet.textContent).toContain("You get5.00 CCC");
     expect(sheet.textContent).toContain("Fee0.04%");
+    expect(
+      within(sheet).getByRole("link", { name: "Minimum Voucher Terms and Conditions" }),
+    ).toBeTruthy();
+    const terms = within(sheet).getAllByRole("link", { name: / · Terms$/ });
+    expect(
+      terms
+        .filter((link) => link.getAttribute("href")?.startsWith("/vouchers/"))
+        .map((link) => link.getAttribute("href")),
+    ).toEqual(
+      [FIXTURE.voucherA, FIXTURE.voucherB, FIXTURE.voucherC].map(
+        (address) => "/vouchers/" + address + "?tab=info",
+      ),
+    );
     // Getting an exact amount guarantees it: no minimum, and no extra when there is none.
     expect(sheet.textContent).not.toContain("Minimum received");
     expect(sheet.textContent).not.toContain("Extra received");

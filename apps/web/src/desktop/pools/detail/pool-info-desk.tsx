@@ -39,7 +39,10 @@ export function PoolInfoDesk({
 }) {
   return (
     <div className="grid gap-4">
-      <AuthenticatedDetailsGate className="border border-border bg-card p-4">
+      <AuthenticatedDetailsGate
+        guestContent={<MinimumTermsLink kind="pool" />}
+        className="border border-border bg-card p-4"
+      >
         {privateInfo?.isPending ? (
           <p aria-busy="true" className="text-sm text-muted-foreground">
             <Trans>Loading pool information…</Trans>

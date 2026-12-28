@@ -1,4 +1,4 @@
-import type { CreditRoute } from "@clc/api/features/credit-router/client";
+import type { CreditQuote, CreditRoute } from "@clc/api/features/credit-router/client";
 import { formatCreditRate, type CreditQuoteMode } from "@clc/core/features/credit-router/logic";
 import { formatTokenAmountFixed } from "@clc/core/features/wallet/logic";
 
@@ -9,6 +9,13 @@ export type Labels = Map<string, VoucherLabel>;
 
 export function symbolOf(labels: Labels, address: string): string {
   return labels.get(address.toLowerCase())?.symbol ?? `${address.slice(0, 6)}…`;
+}
+
+export function creditTermsVouchers(quote: CreditQuote, labels: Labels) {
+  return creditRouteVouchers(quote).map((contractAddress) => ({
+    contractAddress,
+    symbol: symbolOf(labels, contractAddress),
+  }));
 }
 
 export function amountOf(

@@ -263,6 +263,12 @@ describe("Pool swap across a phone/desktop view switch", () => {
       await enterReceiveAmount();
       await waitFor(() => expect(swapButton().hasAttribute("disabled")).toBe(false));
       fireEvent.click(swapButton());
+      expect(screen.getByRole("link", { name: "Trade Pool · Terms" }).getAttribute("href")).toBe(
+        "/pools/" + POOL + "?tab=info",
+      );
+      for (const token of [TTX, RAMBO]) {
+        expect(document.querySelector('a[href="/vouchers/' + token + '?tab=info"]')).toBeTruthy();
+      }
       fireEvent.click(screen.getByRole("button", { name: /^confirm swap$/i }));
       await waitFor(() => expect(mocks.relay).toHaveBeenCalledTimes(1));
 

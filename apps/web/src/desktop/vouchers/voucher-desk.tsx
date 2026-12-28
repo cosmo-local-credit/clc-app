@@ -1,3 +1,4 @@
+import { MinimumTermsLink } from "#/components/minimum-terms-link";
 import type { VoucherRef } from "@clc/core/features/catalog/logic";
 import { isUnlisted } from "@clc/core/features/regions/logic";
 import {
@@ -245,6 +246,7 @@ export function VoucherDesk({ voucherAddress }: { voucherAddress: `0x${string}` 
               active={detail?.active}
             />
             <ResourceListingPanel kind="voucher" resourceRef={address} />
+            {!privateNav ? <MinimumTermsLink kind="voucher" /> : null}
             <VoucherActionCells
               address={address}
               name={token.name}

@@ -1,3 +1,4 @@
+import { TransactionVoucherTerms } from "#/components/transaction-terms";
 import { TransactionPoolTerms } from "#/components/pools/transaction-pool-terms";
 import type { PoolTermsReview } from "#/features/pools/hooks/use-pool-terms-review";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -131,6 +132,7 @@ export function SendReviewDialog({
                 ],
               ]}
             />
+            <TransactionVoucherTerms vouchers={[{ contractAddress: voucherAddress, symbol }]} />
             <TransactionPoolTerms review={poolTerms} />
             {error ? (
               <p className="text-xs text-destructive" role="alert">

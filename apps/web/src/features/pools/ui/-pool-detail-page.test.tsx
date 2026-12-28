@@ -542,6 +542,10 @@ describe("PoolDetailPage pool details editor", () => {
     expect(screen.getByText("Sign in")).toBeTruthy();
     expect(screen.queryByText("steward@example.org")).toBeNull();
     expect(screen.queryByText("Open in Maps")).toBeNull();
+    expect(
+      screen.getByRole("link", { name: "Minimum Pool Terms and Conditions" }).getAttribute("href"),
+    ).toBe("https://docs.cosmolocal.credit/governance/pool-terms/v1/");
+    expect(screen.queryByText("https://example.org/terms")).toBeNull();
     guest.unmount();
 
     mocks.auth.isAuthenticated = true;

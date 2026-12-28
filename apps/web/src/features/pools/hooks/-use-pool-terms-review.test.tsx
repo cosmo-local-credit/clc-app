@@ -53,7 +53,12 @@ describe("pool agreement before signing", () => {
     expect(screen.getByText("Local market")).toBeTruthy();
     expect(screen.queryByText("Rice market")).toBeNull();
     expect(screen.getByText(/become the property of the pool owner/)).toBeTruthy();
-    expect(screen.getByRole("link").getAttribute("href")).toBe(minimumTermsUrls.pool);
+    expect(
+      screen.getByRole("link", { name: "Minimum Pool Terms and Conditions" }).getAttribute("href"),
+    ).toBe(minimumTermsUrls.pool);
+    expect(screen.getByRole("link", { name: /Local market/ }).getAttribute("href")).toBe(
+      "/pools/" + poolB + "?tab=info",
+    );
     view.rerender(show([]));
     expect(screen.queryByRole("link")).toBeNull();
     expect(sign.hasAttribute("disabled")).toBe(false);

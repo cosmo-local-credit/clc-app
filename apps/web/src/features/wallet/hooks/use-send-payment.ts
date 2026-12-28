@@ -149,7 +149,21 @@ export function useSendPayment({
   const deposit = usePoolTermsReview(
     recipientAddress && (isDepositLink || identity.data?.kind === "pool") ? [recipientAddress] : [],
   );
-  const poolTerms = { ...deposit, ready: deposit.ready && !identity.isLoading };
+  // A 404 resolves successfully to null. A failed or paused request leaves
+  // the destination unknown, so it cannot rule out a pool deposit.
+  const needsLookup = !!recipientAddress && !isDepositLink;
+  const recipientFailed = needsLookup && identity.isError;
+  const poolTerms = {
+    ...deposit,
+    ready:
+      deposit.ready && (!needsLookup || (identity.isSuccess && identity.fetchStatus === "idle")),
+    failed: recipientFailed || deposit.failed,
+    recipientFailed,
+    retry: () => {
+      if (recipientFailed) void identity.refetch();
+      else deposit.retry();
+    },
+  };
   const contractAddress = selectedToken?.contractAddress;
   const tokenAddress =
     contractAddress && isAddress(contractAddress, { strict: false })

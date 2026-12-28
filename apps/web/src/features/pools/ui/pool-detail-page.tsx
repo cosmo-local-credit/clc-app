@@ -1,3 +1,4 @@
+import { MinimumTermsLink } from "#/components/minimum-terms-link";
 import { isUnlisted } from "@clc/core/features/regions/logic";
 import { PoolListingReview } from "#/components/regions/pool-listing-review";
 import {
@@ -359,7 +360,10 @@ export function PoolDetailPage({
       {selectedTab === "activity" ? <PoolActivityPanel pool={pool} /> : null}
 
       {selectedTab === "info" ? (
-        <AuthenticatedDetailsGate className="border border-border bg-card p-4">
+        <AuthenticatedDetailsGate
+          guestContent={<MinimumTermsLink kind="pool" />}
+          className="border border-border bg-card p-4"
+        >
           <AuthenticatedPoolInfo
             pool={pool}
             privateInfo={

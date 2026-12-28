@@ -165,6 +165,11 @@ describe("Voucher desktop heading", () => {
 
     const heading = screen.getByRole("heading", { level: 1, name: "Community voucher LOCAL" });
     expect(within(heading).getByText("LOCAL").getAttribute("dir")).toBe("ltr");
+    expect(
+      screen
+        .getByRole("link", { name: "Minimum Voucher Terms and Conditions" })
+        .getAttribute("href"),
+    ).toBe("https://docs.cosmolocal.credit/governance/voucher-terms/v1/");
   });
 
   it.each([null, undefined])(

@@ -518,7 +518,7 @@ environments' values.
 | Pages environment        | production                  | preview, branch `develop`          |
 | Wrangler block           | `[vars]`                    | `[env.preview.vars]`               |
 | Web host                 | `cosmolocal.credit`         | `test.cosmolocal.credit`           |
-| Admin host               | `admin.cosmolocal.credit`   | `admin.test.cosmolocal.credit`     |
+| Admin host               | `admin.cosmolocal.credit`   | `admin-test.cosmolocal.credit`     |
 | API                      | `api.cosmolocal.credit`     | `gnosis-staging.cosmolocal.credit` |
 | Storage                  | `storage.cosmolocal.credit` | `gnosis-storage.cosmolocal.credit` |
 | `VITE_BRAND`             | `prod` (green)              | `staging` (red)                    |
@@ -621,7 +621,7 @@ unminified bundle running development React. It is `true` in
 |              | Project     | Config                     | Production (`master`)     | Preview (`develop`)            |
 | ------------ | ----------- | -------------------------- | ------------------------- | ------------------------------ |
 | `apps/web`   | `clc-app`   | `wrangler.toml` (root)     | `cosmolocal.credit`       | `test.cosmolocal.credit`       |
-| `apps/admin` | `clc-admin` | `apps/admin/wrangler.toml` | `admin.cosmolocal.credit` | `admin.test.cosmolocal.credit` |
+| `apps/admin` | `clc-admin` | `apps/admin/wrangler.toml` | `admin.cosmolocal.credit` | `admin-test.cosmolocal.credit` |
 
 Both deploy from Git. Branch control builds `master` as production and `develop`
 as the only preview branch; no other branch builds. The staging hosts are custom
@@ -723,11 +723,10 @@ relying party included:
 | `clc-app`   | `cosmolocal.credit`   | `test.cosmolocal.credit` |
 | `clc-admin` | `cosmolocal.credit`   | `test.cosmolocal.credit` |
 
-`resolveRelyingPartyId` honours a configured value only when it is a suffix of
-the serving host, so `test.` and `admin.test.` share staging's passkeys while the
-bare alias `develop.clc-app.pages.dev` falls back to its own hostname. Turning
-feature-branch previews back on gives each `<branch>.clc-app.pages.dev` staging's
-values and its own credentials the same way.
+`resolveRelyingPartyId` uses the configured domain for that host and its
+subdomains. The staging Admin host `admin-test.cosmolocal.credit` and the
+Pages preview aliases each fall back to their own hostname. Check the backend
+origin and relying-party configuration before testing passkeys on a new host.
 
 **`vars` is non-inheritable**, so an `[env.preview.vars]` block must restate _every_
 variable, not only the one that differs. Overriding it while omitting the rest fails

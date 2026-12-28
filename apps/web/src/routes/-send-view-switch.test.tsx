@@ -102,7 +102,7 @@ vi.mock("#/features/home/hooks/use-market-voucher-detail", () => ({
   useMarketVoucherDetail: () => ({ data: undefined, isPending: false }),
 }));
 vi.mock("#/features/wallet/hooks/use-recipient-resolution", () => ({
-  useReverseRecipientResolution: () => ({ data: undefined }),
+  useReverseRecipientResolution: () => ({ data: null, isSuccess: true, fetchStatus: "idle" }),
 }));
 
 /** Recipient resolution is its own component; this stands in for a resolved name. */
