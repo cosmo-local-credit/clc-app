@@ -2,8 +2,13 @@ import type { UserPool } from "@clc/api/features/pools/client";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-vi.mock("#/components/auth/authenticated-details-gate", () => ({
-  AuthenticatedDetailsGate: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+const { auth } = vi.hoisted(() => ({
+  auth: vi.fn(() => ({ isAuthenticated: true, isLoading: false })),
+}));
+vi.mock("#/features/auth/hooks/use-auth-status", () => ({ useAuthStatus: auth }));
+vi.mock("@tanstack/react-router", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@tanstack/react-router")>()),
+  Link: ({ children }: { children: React.ReactNode }) => <a href="/onboarding">{children}</a>,
 }));
 vi.mock("#/components/messaging/resource-owner-contact", () => ({
   ResourceOwnerContactValue: ({ ownerAddress }: { ownerAddress: string }) => (
@@ -49,6 +54,14 @@ const pool = {
 } satisfies UserPool;
 
 describe("PoolInfoDesk", () => {
+  it("offers guests the minimum terms while gating additional terms and contacts", () => {
+    auth.mockReturnValueOnce({ isAuthenticated: false, isLoading: false });
+    render(<PoolInfoDesk pool={{ ...pool, terms: "Private additions", phone: "5550123" }} />);
+    expect(screen.getByRole("link", { name: "Minimum Pool Terms and Conditions" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Sign in" })).toBeTruthy();
+    expect(screen.queryByText("Private additions")).toBeNull();
+    expect(screen.queryByText("5550123")).toBeNull();
+  });
   it("distinguishes linked and written additions while keeping the pool minimum visible", () => {
     const url = "https://kilifi.test/rules";
     const minimum = "https://docs.cosmolocal.credit/governance/pool-terms/v1/";

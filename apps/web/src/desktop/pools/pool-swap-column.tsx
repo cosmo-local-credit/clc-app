@@ -1,3 +1,4 @@
+import { ResourceTermsLink, TransactionVoucherTerms } from "#/components/transaction-terms";
 import { PoolTermsNotice } from "#/components/pools/pool-terms-notice";
 import type { PoolSwapFeeBreakdownRaw } from "@clc/core/features/pool-swaps/logic";
 import { formatTokenAmountFixed } from "@clc/core/features/wallet/logic";
@@ -124,11 +125,12 @@ export function PoolSwapColumn({
             [
               <Trans key="label">Pool</Trans>,
               <span key="value" dir="auto" className="font-sans">
-                {pool.name}
+                <ResourceTermsLink kind="pool" address={poolAddress} name={pool.name} />
               </span>,
             ],
           ]}
         />
+        <TransactionVoucherTerms vouchers={[selectedFrom?.token, selectedTo?.token]} />
         <PoolTermsNotice />
         {swap.confirmError ? (
           <p className="text-xs text-destructive" role="alert">

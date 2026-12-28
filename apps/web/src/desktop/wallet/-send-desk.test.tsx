@@ -84,7 +84,7 @@ vi.mock("#/features/home/hooks/use-market-voucher-detail", () => ({
   useMarketVoucherDetail: () => ({ data: undefined, isPending: false }),
 }));
 vi.mock("#/features/wallet/hooks/use-recipient-resolution", () => ({
-  useReverseRecipientResolution: () => ({ data: undefined }),
+  useReverseRecipientResolution: () => ({ data: null, isSuccess: true, fetchStatus: "idle" }),
 }));
 // Recipient resolution is its own component; this stands in for a resolved name.
 vi.mock("#/desktop/wallet/send-recipient-field", () => ({
@@ -221,6 +221,9 @@ describe("Send page", () => {
     const dialog = await screen.findByRole("dialog");
     expect(mocks.send.mutateAsync).not.toHaveBeenCalled();
 
+    expect(within(dialog).getByRole("link", { name: "RIV · Terms" }).getAttribute("href")).toBe(
+      "/vouchers/" + TOKEN + "?tab=info",
+    );
     // Cancel closes it without a payment.
     fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());

@@ -1,3 +1,4 @@
+import { TransactionVoucherTerms } from "#/components/transaction-terms";
 import { TransactionPoolTerms } from "#/components/pools/transaction-pool-terms";
 import { formatFeePpm } from "@clc/core/features/credit-router/logic";
 import { Trans } from "@lingui/react/macro";
@@ -14,7 +15,12 @@ import { SectionHeading } from "#/components/ui/section-heading";
 import { DeskKV } from "#/desktop/ui/kv";
 import { CreditQuoteRefusedError } from "#/features/credit/api/relay-credit-quote";
 import type { CreditGet } from "#/features/credit/hooks/use-credit-get";
-import { amountOf, symbolOf, type Labels } from "#/features/credit/logic/credit-display";
+import {
+  amountOf,
+  creditTermsVouchers,
+  symbolOf,
+  type Labels,
+} from "#/features/credit/logic/credit-display";
 import { CreditFailureNotice } from "#/features/credit/ui/credit-failure-notice";
 import { CreditPoolLink } from "#/features/credit/ui/credit-pool-link";
 import { formatPoolSwapFee } from "#/features/pools/logic/pool-swap-fees";
@@ -85,6 +91,7 @@ export function CreditReviewDialog({
                   ],
                 ]}
               />
+              <TransactionVoucherTerms vouchers={creditTermsVouchers(quote, labels)} />
               <TransactionPoolTerms review={get.poolTerms} />
               <section className="grid gap-3">
                 <SectionHeading as="h2" variant="section">

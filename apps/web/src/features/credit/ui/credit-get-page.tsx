@@ -1,3 +1,4 @@
+import { TransactionVoucherTerms } from "#/components/transaction-terms";
 import { TransactionPoolTerms } from "#/components/pools/transaction-pool-terms";
 import type {
   CreditFallbackPool,
@@ -39,6 +40,7 @@ import {
 } from "#/features/credit/logic/credit-routes";
 import {
   amountOf,
+  creditTermsVouchers,
   figureOf,
   rateOf,
   symbolOf,
@@ -799,6 +801,7 @@ function CreditReviewBody({
           {formatFeePpm(quote.fees.effectiveFeePpm, locale) ?? "—"}
         </ReviewRow>
       </div>
+      <TransactionVoucherTerms vouchers={creditTermsVouchers(quote, labels)} />
       <TransactionPoolTerms review={poolTerms} />
       <details className="group border border-border bg-card">
         {/* The sheet's swipe would capture a mouse press here and swallow the toggle. */}

@@ -957,6 +957,12 @@ describe("VoucherDetailPage", () => {
     expect(within(actions).queryByRole("link", { name: "Website" })).toBeNull();
     const info = screen.getByRole("region", { name: "Info" });
     expect(within(info).getByRole("link", { name: "Sign in" })).toBeTruthy();
+    expect(
+      within(info)
+        .getByRole("link", { name: "Minimum Voucher Terms and Conditions" })
+        .getAttribute("href"),
+    ).toBe("https://docs.cosmolocal.credit/governance/voucher-terms/v1/");
+    expect(within(info).queryByText("https://example.org/terms")).toBeNull();
     expect(within(info).queryByText("Fresh vegetables from the farm.")).toBeNull();
   });
 

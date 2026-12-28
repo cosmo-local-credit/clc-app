@@ -20,9 +20,11 @@ const LINK_CLASS =
  */
 export function AuthenticatedDetailsGate({
   children,
+  guestContent,
   className,
 }: {
   children: ReactNode;
+  guestContent?: ReactNode;
   className?: string;
 }) {
   const { t } = useLingui();
@@ -63,6 +65,7 @@ export function AuthenticatedDetailsGate({
 
   return (
     <p className={cn("text-muted-foreground text-sm", className)}>
+      {guestContent ? <span className="mb-2 block">{guestContent}</span> : null}
       <Trans>
         <Link
           to="/onboarding"

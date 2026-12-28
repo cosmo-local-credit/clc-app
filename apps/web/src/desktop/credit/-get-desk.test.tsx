@@ -295,6 +295,19 @@ describe("desktop Get", () => {
       `/pools/${FIXTURE.pool2}`,
     );
     expect(within(dialog).getByText("Quote valid until")).toBeTruthy();
+    expect(
+      within(dialog).getByRole("link", { name: "Minimum Voucher Terms and Conditions" }),
+    ).toBeTruthy();
+    const terms = within(dialog).getAllByRole("link", { name: / · Terms$/ });
+    expect(
+      terms
+        .filter((link) => link.getAttribute("href")?.startsWith("/vouchers/"))
+        .map((link) => link.getAttribute("href")),
+    ).toEqual(
+      [FIXTURE.voucherA, FIXTURE.voucherB, FIXTURE.voucherC].map(
+        (address) => "/vouchers/" + address + "?tab=info",
+      ),
+    );
     expect(await within(dialog).findByText(/become the property of the pool owner/)).toBeTruthy();
     expect(
       within(dialog).getAllByRole("link", { name: "Minimum Pool Terms and Conditions" }),

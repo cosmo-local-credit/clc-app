@@ -5,6 +5,7 @@ import type * as VoucherSectionBits from "./detail/voucher-section-bits";
 
 const ADDRESS = "0x2222222222222222222222222222222222222222" as const;
 const state = vi.hoisted(() => ({
+  signedIn: false,
   hasDetail: true,
   hasHolderAccess: false,
   listingStatus: undefined as "pending" | undefined,
@@ -26,7 +27,11 @@ const state = vi.hoisted(() => ({
 
 vi.mock("wagmi", () => ({ useConnection: () => ({ address: undefined }) }));
 vi.mock("#/features/auth/hooks/use-auth-status", () => ({
-  useAuthStatus: () => ({ state: "guest", isAuthenticated: false, isLoading: false }),
+  useAuthStatus: () => ({
+    state: state.signedIn ? "authenticated" : "guest",
+    isAuthenticated: state.signedIn,
+    isLoading: false,
+  }),
 }));
 vi.mock("#/features/wallet/hooks/use-account-balances", () => ({
   useAllAccountTokens: () => ({ tokens: [], isPending: false }),
@@ -113,6 +118,7 @@ vi.mock("#/features/wants/hooks/use-voucher-wants", () => ({
 import { VoucherDesk } from "./voucher-desk";
 
 beforeEach(() => {
+  state.signedIn = false;
   state.hasDetail = true;
   state.hasHolderAccess = false;
   state.listingStatus = undefined;
@@ -165,6 +171,21 @@ describe("Voucher desktop heading", () => {
 
     const heading = screen.getByRole("heading", { level: 1, name: "Community voucher LOCAL" });
     expect(within(heading).getByText("LOCAL").getAttribute("dir")).toBe("ltr");
+    expect(
+      screen
+        .getByRole("link", { name: "Minimum Voucher Terms and Conditions" })
+        .getAttribute("href"),
+    ).toBe("https://docs.cosmolocal.credit/governance/voucher-terms/v1/");
+    expect(screen.queryByRole("region", { name: "Info" })).toBeNull();
+  });
+
+  it("leaves the minimum terms to the Info panel when signed in", async () => {
+    state.signedIn = true;
+    await renderInShell(<VoucherDesk voucherAddress={ADDRESS} />, `/vouchers/${ADDRESS}`);
+
+    const info = screen.getByRole("region", { name: "Info" });
+    expect(within(info).getByText("Voucher information")).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Minimum Voucher Terms and Conditions" })).toBeNull();
   });
 
   it.each([null, undefined])(

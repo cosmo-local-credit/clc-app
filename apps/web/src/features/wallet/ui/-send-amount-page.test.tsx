@@ -1,16 +1,14 @@
-vi.mock("#/lib/api/pools", () => ({
-  poolsClient: {
-    getPoolByAddress: async (address: string) => ({
-      address,
-      name: "Trade Pool",
-      terms: "https://docs.cosmolocal.credit/governance/pool-terms/v1/",
-    }),
-  },
-}));
-
+import { BackendApiError } from "@clc/api/client/errors";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+
+const { reverse, getPoolByAddress } = vi.hoisted(() => ({
+  reverse: vi.fn(),
+  getPoolByAddress: vi.fn(),
+}));
+vi.mock("#/lib/api/pools", () => ({ poolsClient: { getPoolByAddress } }));
+vi.mock("#/lib/api/recipients", () => ({ recipientsClient: { reverse } }));
 
 const { delegationStatus, navigate, sendMutateAsync, sendVoucherState, voucherDetails } =
   vi.hoisted(() => ({
@@ -141,6 +139,12 @@ function getTokenSelector(): HTMLButtonElement {
 }
 
 beforeEach(() => {
+  reverse.mockReset().mockRejectedValue(new BackendApiError(404, "Unknown address"));
+  getPoolByAddress.mockReset().mockImplementation(async (address: string) => ({
+    address,
+    name: "Trade Pool",
+    terms: "https://docs.cosmolocal.credit/governance/pool-terms/v1/",
+  }));
   delegationStatus.value = "delegated";
   sendVoucherState.error = null;
   sendVoucherState.isPending = false;
@@ -157,6 +161,43 @@ afterEach(() => {
 });
 
 describe("SendAmountPage", () => {
+  it("requires a successful recipient check after a failure before sending to a pool", async () => {
+    mockTokens();
+    reverse.mockRejectedValue(new BackendApiError(503, "Unavailable"));
+    renderWithQueryClient(<SendAmountPage token={USDC} recipient={RECIPIENT} amount="5" />);
+    await screen.findByRole("button", { name: /use max · 245/i });
+    fireEvent.click(screen.getByRole("button", { name: /^send$/i }));
+    const dialog = within(await screen.findByRole("dialog"));
+    const confirm = dialog.getByRole("button", { name: /confirm and send/i });
+    const retry = await dialog.findByRole("button", { name: "Retry" });
+    const terms = dialog.getByRole("link", { name: /USDC · Terms/ });
+    expect(terms.getAttribute("href")).toBe("/vouchers/" + USDC + "?tab=info");
+    expect(terms.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(dialog.getByRole("link", { name: "Minimum Voucher Terms and Conditions" })).toBeTruthy();
+    expect(confirm).toHaveProperty("disabled", true);
+    fireEvent.click(confirm);
+    expect(sendMutateAsync).not.toHaveBeenCalled();
+
+    reverse.mockResolvedValue({
+      kind: "pool",
+      address: RECIPIENT,
+      alias: "Trade Pool",
+      name: "Trade Pool",
+    });
+    fireEvent.click(retry);
+    expect(await dialog.findByText(/become the property of the pool owner/)).toBeTruthy();
+    expect(dialog.getByRole("link", { name: /Trade Pool · Terms/ }).getAttribute("href")).toBe(
+      "/pools/" + RECIPIENT.toLowerCase() + "?tab=info",
+    );
+    expect(confirm).toHaveProperty("disabled", false);
+    fireEvent.click(confirm);
+    await waitFor(() =>
+      expect(sendMutateAsync).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ recipientAddress: RECIPIENT, amountRaw: "5000000" }),
+      ),
+    );
+  });
+
   it("keeps the chosen voucher name visible when two options have the same ticker", async () => {
     mockTokens({ sharedTicker: true });
     renderWithQueryClient(<SendAmountPage token={USDC} recipient={RECIPIENT} amount="5" />);
@@ -333,8 +374,11 @@ describe("SendAmountPage", () => {
     expect(label?.contains(input)).toBe(false);
   });
 
-  it("carries the originating pool through to the receipt", async () => {
+  it("retries a failed deposit lookup and carries the originating pool through to the receipt", async () => {
     mockTokens();
+    // A direct deposit identifies the Pool even if its display-name lookup fails.
+    reverse.mockRejectedValue(new BackendApiError(503, "Unavailable"));
+    getPoolByAddress.mockRejectedValueOnce(new BackendApiError(503, "Unavailable"));
     renderWithQueryClient(
       <SendAmountPage
         token={USDC}
@@ -347,7 +391,15 @@ describe("SendAmountPage", () => {
     await screen.findByRole("button", { name: /use max · 245/i });
     fireEvent.change(screen.getByRole("textbox", { name: /amount/i }), { target: { value: "5" } });
     fireEvent.click(screen.getByRole("button", { name: /^send$/i }));
+    expect(await screen.findByText("Couldn't load pool information.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /confirm and send/i })).toHaveProperty(
+      "disabled",
+      true,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
     expect(await screen.findByText(/become the property of the pool owner/)).toBeTruthy();
+    expect(getPoolByAddress).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText("Couldn't load recipients.")).toBeNull();
     expect(
       screen.getByRole("link", { name: "Minimum Pool Terms and Conditions" }).getAttribute("href"),
     ).toBe("https://docs.cosmolocal.credit/governance/pool-terms/v1/");

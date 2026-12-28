@@ -54,7 +54,9 @@ export function creditRouteHopRefs(route: Pick<CreditRoute, "hops">): CreditRout
 }
 
 /** Every voucher a route touches, in order: input, bridges, output. */
-export function creditRouteVouchers(route: Pick<CreditRoute, "hops">): `0x${string}`[] {
+export function creditRouteVouchers(route: {
+  hops: readonly Pick<CreditRouteHopRef, "tokenIn" | "tokenOut">[];
+}): `0x${string}`[] {
   return [route.hops[0]!.tokenIn, ...route.hops.map((hop) => hop.tokenOut)];
 }
 

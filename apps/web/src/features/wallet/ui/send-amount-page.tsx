@@ -1,3 +1,4 @@
+import { TransactionVoucherTerms } from "#/components/transaction-terms";
 import { TransactionPoolTerms } from "#/components/pools/transaction-pool-terms";
 import type { PoolTermsReview } from "#/features/pools/hooks/use-pool-terms-review";
 import { RecipientIdentityLabel } from "#/components/wallet/recipient-identity-label";
@@ -379,6 +380,7 @@ function SendConfirmationSheet({
                 ) : null}
               </div>
             </div>
+            <TransactionVoucherTerms vouchers={[{ contractAddress: voucherAddress, symbol }]} />
             <TransactionPoolTerms review={poolTerms} />
           </div>
 
