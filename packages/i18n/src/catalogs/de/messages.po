@@ -11858,27 +11858,18 @@ msgstr "Erzählen Sie den Leuten von Ihrem Geschäft ..."
 
 #: apps/web/src/components/regions/pool-edit-comparison.tsx:23
 #: apps/web/src/components/regions/resource-listing-panel.tsx:508
-#: apps/web/src/components/vouchers/voucher-about.tsx:124
-#: apps/web/src/components/vouchers/voucher-about.tsx:157
-#: apps/web/src/desktop/pools/create/create-pool-parts.tsx:360
-#: apps/web/src/desktop/pools/create/review-step-desk.tsx:43
-#: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:154
-#: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:174
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:76
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:92
+#: apps/web/src/components/vouchers/voucher-about.tsx:126
+#: apps/web/src/desktop/pools/create/create-pool-parts.tsx:359
+#: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:153
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:75
 #: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:227
-#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:261
-#: apps/web/src/features/pools/ui/create-pool-flow.tsx:600
 #: apps/web/src/features/pools/ui/pool-details-rows.tsx:80
 #: apps/web/src/features/pools/ui/pool-info-panel.tsx:98
-#: apps/web/src/features/pools/ui/pool-info-panel.tsx:118
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:650
 #: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:66
 msgid "Terms"
 msgstr "Bedingungen"
 
 #: apps/web/src/components/terms-acceptance-field.tsx:37
-#: apps/web/src/components/terms-field.tsx:49
 msgid "Terms and Conditions"
 msgstr "Bedingungen und Bedingungen"
 
@@ -14592,24 +14583,24 @@ msgid "Zoom out"
 msgstr "Verkleinern"
 
 #: apps/web/src/components/terms-field.tsx:63
-msgid "Provide a link to my own terms"
-msgstr "Eigene Bedingungen verlinken"
+#~ msgid "Provide a link to my own terms"
+#~ msgstr "Eigene Bedingungen verlinken"
 
 #: apps/web/src/features/pools/ui/pool-terms-field.tsx:13
-msgid "Use default pool terms and conditions"
-msgstr "Standardbedingungen für den Fonds verwenden"
+#~ msgid "Use default pool terms and conditions"
+#~ msgstr "Standardbedingungen für den Fonds verwenden"
 
 #: apps/web/src/components/vouchers/voucher-terms-field.tsx:25
-msgid "Use default voucher terms and conditions"
-msgstr "Standardbedingungen für Gutscheine verwenden"
+#~ msgid "Use default voucher terms and conditions"
+#~ msgstr "Standardbedingungen für Gutscheine verwenden"
 
 #: apps/web/src/components/pools/pool-terms-notice.tsx:12
-msgid "View default pool terms"
-msgstr "Standardbedingungen des Fonds ansehen"
+#~ msgid "View default pool terms"
+#~ msgstr "Standardbedingungen des Fonds ansehen"
 
 #: apps/web/src/components/vouchers/voucher-terms-field.tsx:14
-msgid "View default voucher terms"
-msgstr "Standardbedingungen für Gutscheine ansehen"
+#~ msgid "View default voucher terms"
+#~ msgstr "Standardbedingungen für Gutscheine ansehen"
 
 #: apps/web/src/components/pools/pool-terms-notice.tsx:21
 msgid "Vouchers deposited or exchanged into this pool become the property of "
@@ -14617,5 +14608,54 @@ msgid "Vouchers deposited or exchanged into this pool become the property of "
 msgstr "Gutscheine, die in diesen Fonds eingezahlt werden oder durch Tausch in ihn gelangen, gehen in das Eigentum des Fondsinhabers oder der Fondsinhaber über."
 
 #: apps/web/src/components/terms-field.tsx:64
-msgid "Write my own terms"
-msgstr "Eigene Bedingungen schreiben"
+#~ msgid "Write my own terms"
+#~ msgstr "Eigene Bedingungen schreiben"
+
+#: apps/web/src/components/vouchers/voucher-about.tsx:130
+#: apps/web/src/components/vouchers/voucher-about.tsx:163
+#: apps/web/src/desktop/pools/create/create-pool-parts.tsx:363
+#: apps/web/src/desktop/pools/create/review-step-desk.tsx:43
+#: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:156
+#: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:172
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:78
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:91
+#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:230
+#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:264
+#: apps/web/src/features/pools/ui/create-pool-flow.tsx:600
+#: apps/web/src/features/pools/ui/pool-details-rows.tsx:84
+#: apps/web/src/features/pools/ui/pool-info-panel.tsx:102
+#: apps/web/src/features/pools/ui/pool-info-panel.tsx:118
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:650
+#: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:70
+msgid "Additional terms"
+msgstr "Zusätzliche Bedingungen"
+
+#: apps/web/src/components/terms-field.tsx:45
+msgid "Additional Terms and Conditions (optional)"
+msgstr "Zusätzliche Geschäftsbedingungen (optional)"
+
+#: apps/web/src/components/minimum-terms-link.tsx:15
+msgid "Minimum Pool Terms and Conditions"
+msgstr "Mindestbedingungen für Fonds"
+
+#: apps/web/src/components/minimum-terms-link.tsx:13
+msgid "Minimum Voucher Terms and Conditions"
+msgstr "Mindestbedingungen für Gutscheine"
+
+#: apps/web/src/components/terms-field.tsx:59
+msgid "Provide a link"
+msgstr "Link angeben"
+
+#: apps/web/src/features/pools/ui/pool-terms-field.tsx:15
+msgid "These terms apply to every pool. Any additional terms must be consistent "
+"with them."
+msgstr "Diese Bedingungen gelten für jeden Fonds. Zusätzliche Bedingungen müssen damit vereinbar sein."
+
+#: apps/web/src/components/vouchers/voucher-terms-field.tsx:15
+msgid "These terms apply to every voucher. Any additional terms must be "
+"consistent with them."
+msgstr "Diese Bedingungen gelten für jeden Gutschein. Zusätzliche Bedingungen müssen damit vereinbar sein."
+
+#: apps/web/src/components/terms-field.tsx:60
+msgid "Write additional terms"
+msgstr "Zusätzliche Bedingungen eingeben"
