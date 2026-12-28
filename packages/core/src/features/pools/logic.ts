@@ -1,3 +1,4 @@
+import { additionalTerms } from "../../lib/terms";
 import { getAddress, isAddress, zeroAddress } from "viem";
 import { z } from "zod";
 import {
@@ -294,7 +295,7 @@ export function toPoolDeployPayload(
     ...(input.email.trim() ? { email: input.email.trim() } : {}),
     ...(input.website.trim() ? { website: input.website.trim() } : {}),
     ...(input.phone.trim() ? { phone: input.phone.trim() } : {}),
-    ...(input.terms.trim() ? { terms: input.terms.trim() } : {}),
+    ...(additionalTerms("pool", input.terms) ? { terms: input.terms.trim() } : {}),
     ...(input.imageUrl?.trim() ? { imageUrl: input.imageUrl.trim() } : {}),
     locationName: input.location.locationName,
     geoLat: input.location.lat,

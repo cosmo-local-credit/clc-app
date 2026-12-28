@@ -1,3 +1,5 @@
+import { additionalTerms } from "@clc/core/lib/terms";
+import { type PoolTermsMode, poolTermsMode } from "@clc/core/features/pools/terms";
 import { type LocationInput, locationSchema } from "@clc/core/features/location/logic";
 import {
   type PoolCreateInput,
@@ -19,8 +21,6 @@ import {
   isHttpUrl,
   optionalEmailSchema,
   optionalPhoneSchema,
-  optionalTermsTextSchema,
-  optionalTermsUrlSchema,
   optionalWebsiteSchema,
 } from "@clc/core/lib/contact";
 import { type PoolPrefill, poolPrefillForChain } from "@clc/core/features/pools/prefill";
@@ -58,8 +58,8 @@ export type PoolCreateStep = "pool" | "place" | "review";
 
 type PoolFormValues = Omit<PoolCreateInput, "location" | "acceptedTerms"> & {
   location: LocationInput | undefined;
-  /** Form-only: whether `terms` is a link or the terms themselves. */
-  termsMode: "url" | "text";
+  /** Form-only. The API receives the selected URL or written terms. */
+  termsMode: PoolTermsMode;
   /** Form-only: the logo import a prefill link started, until it lands or is replaced. */
   imageImport: PendingImageImport | null;
   acceptedTerms: boolean;
@@ -96,7 +96,7 @@ function poolFormFromPrefill(prefill: PoolPrefill, chainId: number): PoolFormVal
   return {
     ...DEFAULT_VALUES,
     ...fields,
-    ...(terms ? { terms, termsMode: "url" as const } : {}),
+    ...(terms ? { terms: additionalTerms("pool", terms), termsMode: poolTermsMode(terms) } : {}),
     imageImport:
       imageSource && isStorageConfigured
         ? { source: imageSource, uploadId: imageImportUploadId(imageSource) }
@@ -203,7 +203,8 @@ export function useCreatePoolForm({
       : draft
         ? {
             ...draft,
-            termsMode: draft.terms && !isHttpUrl(draft.terms) ? "text" : "url",
+            terms: additionalTerms("pool", draft.terms),
+            termsMode: poolTermsMode(draft.terms),
             imageImport: null,
             acceptedTerms: false,
           }
@@ -219,7 +220,15 @@ export function useCreatePoolForm({
   const form = useForm({
     // A draft carried over a view swap is newer than a retry snapshot: it holds
     // what was typed since, so it goes on top.
-    defaultValues: restored ? { ...pristine, ...restored, acceptedTerms: false } : pristine,
+    defaultValues: restored
+      ? ({
+          ...pristine,
+          ...restored,
+          terms: additionalTerms("pool", restored.terms),
+          termsMode: restored.termsMode === "text" ? "text" : "url",
+          acceptedTerms: false,
+        } satisfies PoolFormValues)
+      : pristine,
     validators: {
       // The form-only terms mode is deliberately absent from the persisted
       // create input, so translate the Standard Schema issues by field.
@@ -556,8 +565,6 @@ export function useCreatePoolForm({
     email: { onBlur: optionalEmailSchema, onSubmit: optionalEmailSchema },
     website: { onBlur: optionalWebsiteSchema, onSubmit: optionalWebsiteSchema },
     phone: { onBlur: optionalPhoneSchema, onSubmit: optionalPhoneSchema },
-    termsText: { onBlur: optionalTermsTextSchema, onSubmit: optionalTermsTextSchema },
-    termsUrl: { onBlur: optionalTermsUrlSchema, onSubmit: optionalTermsUrlSchema },
     acceptedTerms: { onSubmit: poolTermsSchema },
   };
 

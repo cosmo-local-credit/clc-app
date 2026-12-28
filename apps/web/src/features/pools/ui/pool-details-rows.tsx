@@ -1,3 +1,5 @@
+import { MinimumTermsLink } from "#/components/minimum-terms-link";
+import { additionalTerms } from "@clc/core/lib/terms";
 import type { PoolCreateInput } from "@clc/core/features/pools/logic";
 import { isHttpUrl } from "@clc/core/lib/contact";
 import { useLingui } from "@lingui/react/macro";
@@ -75,9 +77,14 @@ export function PoolDetailsRows({
       <InfoRow label={t`Phone`} muted>
         {values.phone || "—"}
       </InfoRow>
-      <InfoRow label={t`Terms`} muted>
-        {values.terms === "" ? "—" : isHttpUrl(values.terms) ? values.terms : t`Written below`}
+      <InfoRow label={t`Terms`}>
+        <MinimumTermsLink kind="pool" />
       </InfoRow>
+      {additionalTerms("pool", values.terms) ? (
+        <InfoRow label={t`Additional terms`} muted>
+          {isHttpUrl(values.terms) ? values.terms : t`Written below`}
+        </InfoRow>
+      ) : null}
     </>
   );
 }

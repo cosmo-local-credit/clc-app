@@ -1,3 +1,4 @@
+import { TransactionPoolTerms } from "#/components/pools/transaction-pool-terms";
 import type {
   CreditFallbackPool,
   CreditQuote,
@@ -694,6 +695,7 @@ function CreditReviewSheet({
           {quote && get.review ? (
             <CreditReviewBody
               quote={quote}
+              poolTerms={get.poolTerms}
               pools={get.review.route.hops.map((hop) => hop.pool)}
               labels={labels}
               locale={locale}
@@ -719,7 +721,7 @@ function CreditReviewSheet({
               tap
               className="w-full"
               pending={get.relaying}
-              disabled={get.relayError instanceof CreditQuoteRefusedError}
+              disabled={!get.poolTerms.ready || get.relayError instanceof CreditQuoteRefusedError}
               onClick={() => void get.confirm()}
             >
               {get.relaying ? <Trans>Signing…</Trans> : <Trans>Confirm</Trans>}
@@ -747,11 +749,13 @@ function CreditReviewSheet({
  */
 function CreditReviewBody({
   quote,
+  poolTerms,
   pools,
   labels,
   locale,
 }: {
   quote: CreditQuote;
+  poolTerms: CreditGet["poolTerms"];
   pools: { address: string; name: string }[];
   labels: Labels;
   locale: string;
@@ -795,6 +799,7 @@ function CreditReviewBody({
           {formatFeePpm(quote.fees.effectiveFeePpm, locale) ?? "—"}
         </ReviewRow>
       </div>
+      <TransactionPoolTerms review={poolTerms} />
       <details className="group border border-border bg-card">
         {/* The sheet's swipe would capture a mouse press here and swallow the toggle. */}
         <summary

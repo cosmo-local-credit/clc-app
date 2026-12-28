@@ -14,11 +14,9 @@ import {
   isHttpUrl,
   optionalEmailSchema,
   optionalPhoneSchema,
-  optionalTermsTextSchema,
-  optionalTermsUrlSchema,
   optionalWebsiteSchema,
-  TERMS_TEXT_MAX,
 } from "@clc/core/lib/contact";
+import { voucherTermsValidators } from "@clc/core/features/vouchers/terms";
 import { getFieldError } from "@clc/core/lib/forms";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useRouter } from "@tanstack/react-router";
@@ -30,15 +28,14 @@ import { PoolListingPreviewNotice } from "#/components/regions/pool-listing-prev
 import { ResourceUsage } from "#/components/resource-usage";
 import { TermsAcceptanceField } from "#/components/terms-acceptance-field";
 import { Button } from "#/components/ui/button";
-import { Field, FieldError } from "#/components/ui/field";
+import { Field } from "#/components/ui/field";
 import { ImageUploadField } from "#/components/ui/image-upload-field";
 import { Input } from "#/components/ui/input";
 import { LocationPicker } from "#/components/ui/location-picker";
 import { MarkdownContent } from "#/components/ui/markdown-content";
-import { MarkdownEditor } from "#/components/ui/markdown-editor";
 import { PhoneInputField } from "#/components/ui/phone-input";
 import { StepProgress } from "#/components/ui/step-progress";
-import { Switch } from "#/components/ui/switch";
+import { VoucherTermsField } from "#/components/vouchers/voucher-terms-field";
 import { TagCombobox } from "#/components/ui/tag-combobox";
 import { Textarea } from "#/components/ui/textarea";
 import { UnitOfAccountCombobox } from "#/components/ui/unit-of-account-combobox";
@@ -602,94 +599,21 @@ export function CreateVoucherFlow({
 
               <form.Field name="termsMode">
                 {(modeField) => (
-                  <div>
-                    <div className="flex items-center justify-between gap-3">
-                      <p className="font-medium text-sm">
-                        <Trans>Terms</Trans>
-                      </p>
-                      <label className="flex items-center gap-2 text-muted-foreground text-xs">
-                        <Trans>Write my own</Trans>
-                        <Switch
-                          checked={modeField.state.value === "text"}
-                          onCheckedChange={(checked) => {
-                            modeField.handleChange(checked ? "text" : "url");
-                            // A link and a body of text are different things;
-                            // one does not become the other by flipping the switch.
-                            form.setFieldValue("terms", "");
-                          }}
-                        />
-                      </label>
-                    </div>
-
-                    {modeField.state.value === "text" ? (
-                      <form.Field
-                        name="terms"
-                        validators={{
-                          onBlur: optionalTermsTextSchema,
-                          onSubmit: optionalTermsTextSchema,
-                        }}
-                      >
-                        {(field) => {
-                          const error = getFieldError(field.state.meta.errors);
-                          return (
-                            <div className="mt-1.5">
-                              {/* `htmlFor` alone does not name a `contentEditable`,
-                                  which is not a labelable element, so the editor is
-                                  pointed back at this label by id. */}
-                              <label
-                                id="voucher-terms-text-label"
-                                htmlFor="voucher-terms-text"
-                                className="mb-1.5 block text-muted-foreground text-xs"
-                              >
-                                <Trans>Shown to anyone holding this voucher</Trans>
-                              </label>
-                              <MarkdownEditor
-                                id="voucher-terms-text"
-                                aria-labelledby="voucher-terms-text-label"
-                                aria-invalid={field.state.meta.errors.length > 0}
-                                maxLength={TERMS_TEXT_MAX}
-                                value={field.state.value}
-                                onChange={field.handleChange}
-                                onBlur={field.handleBlur}
-                                placeholder={t`Redeemable at our stall on market days...`}
-                              />
-                              {error ? <FieldError error={error} /> : null}
-                            </div>
-                          );
-                        }}
-                      </form.Field>
-                    ) : (
-                      <form.Field
-                        name="terms"
-                        validators={{
-                          onBlur: optionalTermsUrlSchema,
-                          onSubmit: optionalTermsUrlSchema,
-                        }}
-                      >
-                        {(field) => {
-                          const error = getFieldError(field.state.meta.errors);
-                          return (
-                            <div className="mt-1.5">
-                              <Input
-                                id="voucher-terms-url"
-                                dir="ltr"
-                                type="url"
-                                inputMode="url"
-                                autoComplete="url"
-                                aria-label={t`Terms URL`}
-                                value={field.state.value}
-                                onChange={(event) => field.handleChange(event.target.value)}
-                                onBlur={field.handleBlur}
-                                placeholder="https://example.com/terms"
-                                aria-invalid={field.state.meta.errors.length > 0}
-                              />
-                              {error ? <FieldError error={error} /> : null}
-                            </div>
-                          );
-                        }}
-                      </form.Field>
+                  <form.Field
+                    name="terms"
+                    validators={voucherTermsValidators(modeField.state.value)}
+                  >
+                    {(field) => (
+                      <VoucherTermsField
+                        mode={modeField.state.value}
+                        value={field.state.value}
+                        error={getFieldError(field.state.meta.errors)}
+                        onModeChange={modeField.handleChange}
+                        onChange={field.handleChange}
+                        onBlur={field.handleBlur}
+                      />
                     )}
-                  </div>
+                  </form.Field>
                 )}
               </form.Field>
             </div>
@@ -723,7 +647,7 @@ export function CreateVoucherFlow({
                   {values.terms !== "" && !isHttpUrl(values.terms) ? (
                     <div className="mt-3.5 border border-border bg-card p-4">
                       <p className="text-sm font-semibold leading-snug">
-                        <Trans>Terms</Trans>
+                        <Trans>Additional terms</Trans>
                       </p>
                       <MarkdownContent className="mt-2">{values.terms}</MarkdownContent>
                     </div>

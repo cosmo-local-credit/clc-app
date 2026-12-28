@@ -43,7 +43,39 @@ const detail = {
   lng: null,
 } as unknown as MarketVoucherDetail;
 
-describe("VoucherInfoDesk owner contact", () => {
+describe("VoucherInfoDesk", () => {
+  it("keeps the minimum alongside linked or written issuer terms without repeating a saved minimum", () => {
+    const minimum = "https://docs.cosmolocal.credit/governance/voucher-terms/v1/";
+    const show = (terms: string) => (
+      <VoucherInfoDesk
+        address={ADDRESS}
+        symbol="KLP"
+        decimals={6}
+        ownerAddress={OWNER}
+        detail={{ ...detail, terms }}
+      />
+    );
+    const view = render(show("https://kilifi.test/pickup"));
+    expect(
+      screen
+        .getByRole("link", { name: "Minimum Voucher Terms and Conditions" })
+        .getAttribute("href"),
+    ).toBe(minimum);
+    expect(screen.getByRole("link", { name: "kilifi.test/pickup" }).getAttribute("href")).toBe(
+      "https://kilifi.test/pickup",
+    );
+    view.rerender(show("Collect on **Monday**."));
+    expect(screen.getByText("Monday").tagName).toBe("STRONG");
+    expect(screen.queryByRole("link", { name: "kilifi.test/pickup" })).toBeNull();
+    view.rerender(show(minimum));
+    expect(screen.queryByText("Additional terms")).toBeNull();
+    expect(
+      screen
+        .getByRole("link", { name: "Minimum Voucher Terms and Conditions" })
+        .getAttribute("href"),
+    ).toBe(minimum);
+  });
+
   it("keeps one Issuer row and embeds its messageable identity", () => {
     render(
       <VoucherInfoDesk

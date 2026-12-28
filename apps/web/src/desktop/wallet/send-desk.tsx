@@ -403,6 +403,7 @@ export function SendDesk({
         voucherName={selectedToken?.name}
         voucherAddress={selectedToken?.contractAddress}
         recipient={payment.recipientAddress}
+        poolTerms={payment.poolTerms}
         recipientLabel={payment.recipientLabel}
         error={payment.error}
         isPending={payment.inFlight}

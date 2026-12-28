@@ -1,3 +1,4 @@
+import { PoolTermsNotice } from "#/components/pools/pool-terms-notice";
 import type { PoolSwapFeeBreakdownRaw } from "@clc/core/features/pool-swaps/logic";
 import { formatTokenAmountFixed } from "@clc/core/features/wallet/logic";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -319,7 +320,7 @@ function SwapConfirmationSheet({
               <Trans>Confirm swap</Trans>
             </SheetTitle>
           </SheetHeader>
-          <div className="px-6 pb-2">
+          <div className="min-h-0 overflow-y-auto px-6 pb-2">
             <div className="border border-border bg-card">
               <SwapConfirmationRow label={<Trans>You receive</Trans>}>
                 {toAmount} {toSymbol}
@@ -359,6 +360,9 @@ function SwapConfirmationSheet({
               <SwapConfirmationRow label={<Trans>Pool</Trans>} last>
                 {poolName}
               </SwapConfirmationRow>
+            </div>
+            <div className="pt-3">
+              <PoolTermsNotice />
             </div>
           </div>
           {error ? (

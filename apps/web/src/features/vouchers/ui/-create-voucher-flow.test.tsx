@@ -467,9 +467,49 @@ describe("CreateVoucherFlow", () => {
     );
   });
 
+  it("keeps the minimum visible and preserves an additional link across modes", () => {
+    renderFlow(<CreateVoucherFlow step="place" />);
+    expect(screen.queryByRole("radio", { name: /Use default/ })).toBeNull();
+    const link = screen.getByRole("radio", { name: "Provide a link" });
+    expect(link.getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByText("Additional Terms and Conditions (optional)")).toBeTruthy();
+    expect(
+      screen
+        .getByRole("link", { name: "Minimum Voucher Terms and Conditions" })
+        .getAttribute("href"),
+    ).toBe("https://docs.cosmolocal.credit/governance/voucher-terms/v1/");
+    expect(screen.getByLabelText("Terms URL")).toHaveProperty("value", "");
+    fireEvent.change(screen.getByLabelText("Terms URL"), {
+      target: { value: "https://kilifi.example/terms" },
+    });
+    fireEvent.click(screen.getByRole("radio", { name: "Write additional terms" }));
+    expect(screen.getByRole("link", { name: "Minimum Voucher Terms and Conditions" })).toBeTruthy();
+    expect(screen.queryByLabelText("Terms URL")).toBeNull();
+    fireEvent.click(link);
+    expect(screen.getByLabelText("Terms URL")).toHaveProperty(
+      "value",
+      "https://kilifi.example/terms",
+    );
+  });
+
+  it("shows a URL error on blur and clears it after a correction without hiding the minimum", async () => {
+    renderFlow(<CreateVoucherFlow step="place" />);
+    const input = screen.getByLabelText("Terms URL");
+    fireEvent.change(input, { target: { value: "invalid.example" } });
+    fireEvent.blur(input);
+    expect((await screen.findByRole("alert")).textContent).toMatch(/valid terms URL/i);
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(screen.getByRole("link", { name: "Minimum Voucher Terms and Conditions" })).toBeTruthy();
+    fireEvent.change(input, { target: { value: "https://kilifi.example/terms" } });
+    fireEvent.blur(input);
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+    expect(input.getAttribute("aria-invalid")).toBe("false");
+  });
+
   it("collects an optional voucher terms URL", () => {
     renderFlow(<CreateVoucherFlow step="place" />);
 
+    fireEvent.click(screen.getByRole("radio", { name: "Provide a link" }));
     const terms = screen.getByLabelText("Terms URL");
     expect(terms.getAttribute("type")).toBe("url");
     expect(screen.queryByLabelText("Shown to anyone holding this voucher")).toBeNull();
@@ -493,12 +533,13 @@ describe("CreateVoucherFlow", () => {
     );
     view.rerender(<CreateVoucherFlow step="place" />);
 
+    fireEvent.click(screen.getByRole("radio", { name: "Provide a link" }));
     fireEvent.change(screen.getByLabelText("Terms URL"), {
       target: { value: "https://kilifi.example/terms" },
     });
-    fireEvent.click(screen.getByRole("switch", { name: "Write my own" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Write additional terms" }));
 
-    // Flipping the switch discards the link: a URL is not a body of terms.
+    // The editor starts with an independent draft.
     const editor = await screen.findByRole("textbox", {
       name: "Shown to anyone holding this voucher",
     });
@@ -616,6 +657,11 @@ describe("CreateVoucherFlow", () => {
     expect(screen.getByRole("link", { name: "Terms and Conditions" }).getAttribute("href")).toBe(
       "https://docs.cosmolocal.credit/governance/terms",
     );
+    expect(
+      screen
+        .getByRole("link", { name: "Minimum Voucher Terms and Conditions" })
+        .getAttribute("href"),
+    ).toBe("https://docs.cosmolocal.credit/governance/voucher-terms/v1/");
     expect(screen.queryByText("PATH License")).toBeNull();
     expect((publish as HTMLButtonElement).disabled).toBe(true);
 
@@ -623,84 +669,99 @@ describe("CreateVoucherFlow", () => {
     expect((publish as HTMLButtonElement).disabled).toBe(false);
   });
 
-  it("keeps form state across all three routes and deploys only after confirmation", async () => {
-    deployMutateAsync.mockResolvedValue({ trackingId: "tracking-1" });
-    const view = renderFlow(<CreateVoucherFlow step="voucher" />);
-    fireEvent.click(screen.getByText("Advanced"));
+  it.each(["minimum", "custom"])(
+    "keeps %s terms across all three routes and deploys only after confirmation",
+    async (choice) => {
+      const terms =
+        choice === "minimum"
+          ? "https://docs.cosmolocal.credit/governance/voucher-terms/v1/"
+          : "https://kilifi.example/terms";
+      deployMutateAsync.mockResolvedValue({ trackingId: "tracking-1" });
+      const view = renderFlow(<CreateVoucherFlow step="voucher" />);
+      fireEvent.click(screen.getByText("Advanced"));
 
-    fireEvent.change(screen.getByLabelText("Voucher Name"), {
-      target: { value: "Kilifi Harvest" },
-    });
-    fireEvent.change(screen.getByLabelText("Voucher Symbol"), { target: { value: "khv" } });
-    fireEvent.change(screen.getByLabelText("Voucher Description"), {
-      target: { value: "Fresh food from Kilifi producers." },
-    });
-    fireEvent.change(screen.getByLabelText("Create vouchers"), { target: { value: "10000" } });
-    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+      fireEvent.change(screen.getByLabelText("Voucher Name"), {
+        target: { value: "Kilifi Harvest" },
+      });
+      fireEvent.change(screen.getByLabelText("Voucher Symbol"), { target: { value: "khv" } });
+      fireEvent.change(screen.getByLabelText("Voucher Description"), {
+        target: { value: "Fresh food from Kilifi producers." },
+      });
+      fireEvent.change(screen.getByLabelText("Create vouchers"), { target: { value: "10000" } });
+      fireEvent.click(screen.getByRole("button", { name: "Next" }));
 
-    await waitFor(() =>
-      expect(navigateMock).toHaveBeenCalledWith({
-        to: "/vouchers/create/$step",
-        params: { step: "place" },
-      }),
-    );
+      await waitFor(() =>
+        expect(navigateMock).toHaveBeenCalledWith({
+          to: "/vouchers/create/$step",
+          params: { step: "place" },
+        }),
+      );
 
-    view.rerender(<CreateVoucherFlow step="place" />);
-    fireEvent.click(screen.getByRole("button", { name: "Choose Kilifi, Kenya" }));
-    fireEvent.change(screen.getByLabelText("Contact Website"), {
-      target: { value: "https://kilifi.example" },
-    });
-    fireEvent.change(screen.getByLabelText("Terms URL"), {
-      target: { value: "https://kilifi.example/terms" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Upload Logo" }));
-    fireEvent.click(screen.getByRole("combobox", { name: "Search voucher tags" }));
-    fireEvent.click(await screen.findByRole("option", { name: "Agriculture" }));
-    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+      view.rerender(<CreateVoucherFlow step="place" />);
+      fireEvent.click(screen.getByRole("button", { name: "Choose Kilifi, Kenya" }));
+      fireEvent.change(screen.getByLabelText("Contact Website"), {
+        target: { value: "https://kilifi.example" },
+      });
+      if (choice === "custom") {
+        fireEvent.click(screen.getByRole("radio", { name: "Provide a link" }));
+        fireEvent.change(screen.getByLabelText("Terms URL"), {
+          target: { value: "https://kilifi.example/terms" },
+        });
+      }
+      fireEvent.click(screen.getByRole("button", { name: "Upload Logo" }));
+      fireEvent.click(screen.getByRole("combobox", { name: "Search voucher tags" }));
+      fireEvent.click(await screen.findByRole("option", { name: "Agriculture" }));
+      fireEvent.click(screen.getByRole("button", { name: "Next" }));
 
-    await waitFor(() =>
-      expect(navigateMock).toHaveBeenCalledWith({
-        to: "/vouchers/create/$step",
-        params: { step: "review" },
-      }),
-    );
+      await waitFor(() =>
+        expect(navigateMock).toHaveBeenCalledWith({
+          to: "/vouchers/create/$step",
+          params: { step: "review" },
+        }),
+      );
 
-    view.rerender(<CreateVoucherFlow step="review" />);
-    expect(screen.getByText("Kilifi Harvest")).toBeTruthy();
-    expect(screen.getByText("KHV")).toBeTruthy();
-    expect(screen.getByText("Agriculture")).toBeTruthy();
-    expect(screen.getByText("https://kilifi.example/terms")).toBeTruthy();
+      view.rerender(<CreateVoucherFlow step="review" />);
+      expect(screen.getByText("Kilifi Harvest")).toBeTruthy();
+      expect(screen.getByText("KHV")).toBeTruthy();
+      expect(screen.getByText("Agriculture")).toBeTruthy();
+      if (choice === "custom") expect(screen.getByText(terms)).toBeTruthy();
+      expect(
+        screen
+          .getByRole("link", { name: "Minimum Voucher Terms and Conditions" })
+          .getAttribute("href"),
+      ).toBe("https://docs.cosmolocal.credit/governance/voucher-terms/v1/");
 
-    fireEvent.click(screen.getByRole("checkbox", { name: "Accept Terms and Conditions" }));
-    await publishReviewedVoucher();
+      fireEvent.click(screen.getByRole("checkbox", { name: "Accept Terms and Conditions" }));
+      await publishReviewedVoucher();
 
-    await waitFor(() =>
-      expect(deployMutateAsync).toHaveBeenCalledWith({
-        name: "Kilifi Harvest",
-        symbol: "KHV",
-        displaySymbol: "KHV",
-        listingPolicyVersion: "voucher-policy",
-        decimals: "6",
-        owner: "0x1a3E18f7329bb8b533E5Be0D8B176eE1ed73563d",
-        description: "Fresh food from Kilifi producers.",
-        voucherUoa: "KES",
-        voucherValue: 1,
-        locationName: "Kilifi, Kenya",
-        geoLat: -3.5107,
-        geoLng: 39.9093,
-        tags: ["Agriculture"],
-        email: "issuer@example.org",
-        website: "https://kilifi.example",
-        terms: "https://kilifi.example/terms",
-        phone: "+254712345678",
-        iconUrl: "https://cdn.test/voucher/icon.webp",
-      }),
-    );
-    expect(exitVoucherCreateHistoryMock).toHaveBeenCalledWith({
-      history: expect.any(Object),
-      destination: "/vouchers/create/receipt?trackingId=tracking-1&mintAmount=10000",
-    });
-  });
+      await waitFor(() =>
+        expect(deployMutateAsync).toHaveBeenCalledWith({
+          name: "Kilifi Harvest",
+          symbol: "KHV",
+          displaySymbol: "KHV",
+          listingPolicyVersion: "voucher-policy",
+          decimals: "6",
+          owner: "0x1a3E18f7329bb8b533E5Be0D8B176eE1ed73563d",
+          description: "Fresh food from Kilifi producers.",
+          voucherUoa: "KES",
+          voucherValue: 1,
+          locationName: "Kilifi, Kenya",
+          geoLat: -3.5107,
+          geoLng: 39.9093,
+          tags: ["Agriculture"],
+          email: "issuer@example.org",
+          website: "https://kilifi.example",
+          ...(choice === "custom" ? { terms } : {}),
+          phone: "+254712345678",
+          iconUrl: "https://cdn.test/voucher/icon.webp",
+        }),
+      );
+      expect(exitVoucherCreateHistoryMock).toHaveBeenCalledWith({
+        history: expect.any(Object),
+        destination: "/vouchers/create/receipt?trackingId=tracking-1&mintAmount=10000",
+      });
+    },
+  );
 
   it("lets the issuer choose the map pin, and sends it only when chosen", async () => {
     deployMutateAsync.mockResolvedValue({ trackingId: "tracking-1" });

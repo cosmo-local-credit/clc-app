@@ -1,3 +1,13 @@
+vi.mock("#/lib/api/pools", () => ({
+  poolsClient: {
+    getPoolByAddress: async (address: string) => ({
+      address,
+      name: "Trade Pool",
+      terms: "https://docs.cosmolocal.credit/governance/pool-terms/v1/",
+    }),
+  },
+}));
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
@@ -337,6 +347,10 @@ describe("SendAmountPage", () => {
     await screen.findByRole("button", { name: /use max · 245/i });
     fireEvent.change(screen.getByRole("textbox", { name: /amount/i }), { target: { value: "5" } });
     fireEvent.click(screen.getByRole("button", { name: /^send$/i }));
+    expect(await screen.findByText(/become the property of the pool owner/)).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Minimum Pool Terms and Conditions" }).getAttribute("href"),
+    ).toBe("https://docs.cosmolocal.credit/governance/pool-terms/v1/");
     fireEvent.click(screen.getByRole("button", { name: /confirm and send/i }));
 
     await waitFor(() => {

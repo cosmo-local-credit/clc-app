@@ -1,3 +1,5 @@
+import { TransactionPoolTerms } from "#/components/pools/transaction-pool-terms";
+import type { PoolTermsReview } from "#/features/pools/hooks/use-pool-terms-review";
 import { Trans, useLingui } from "@lingui/react/macro";
 
 import { Button } from "#/components/ui/button";
@@ -38,6 +40,7 @@ export function SendReviewDialog({
   voucherAddress,
   recipient,
   recipientLabel,
+  poolTerms,
   error,
   isPending,
   onConfirm,
@@ -51,6 +54,7 @@ export function SendReviewDialog({
   voucherAddress?: string;
   recipient: `0x${string}` | null;
   recipientLabel?: string;
+  poolTerms: PoolTermsReview;
   error: string | null;
   isPending: boolean;
   onConfirm: () => Promise<void>;
@@ -127,6 +131,7 @@ export function SendReviewDialog({
                 ],
               ]}
             />
+            <TransactionPoolTerms review={poolTerms} />
             {error ? (
               <p className="text-xs text-destructive" role="alert">
                 {error}
@@ -134,7 +139,12 @@ export function SendReviewDialog({
             ) : null}
           </div>
           <div className="grid shrink-0 gap-2 border-border border-t p-5">
-            <Button type="button" pending={isPending} onClick={() => void onConfirm()}>
+            <Button
+              type="button"
+              pending={isPending}
+              disabled={!poolTerms.ready}
+              onClick={() => void onConfirm()}
+            >
               {isPending ? <Trans>Sending…</Trans> : <Trans>Confirm and send</Trans>}
             </Button>
             <Button

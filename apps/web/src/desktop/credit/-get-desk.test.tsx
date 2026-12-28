@@ -1,3 +1,16 @@
+vi.mock("#/lib/api/pools", () => ({
+  poolsClient: {
+    getPoolByAddress: async (address: string) => ({
+      address,
+      name: "Pool " + address.slice(-4),
+      terms:
+        address.toLowerCase() === FIXTURE.pool1.toLowerCase()
+          ? "https://docs.cosmolocal.credit/governance/pool-terms/v1/"
+          : "Custom terms",
+    }),
+  },
+}));
+
 import type { CreditRoutesParams } from "@clc/api/features/credit-router/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -282,6 +295,10 @@ describe("desktop Get", () => {
       `/pools/${FIXTURE.pool2}`,
     );
     expect(within(dialog).getByText("Quote valid until")).toBeTruthy();
+    expect(await within(dialog).findByText(/become the property of the pool owner/)).toBeTruthy();
+    expect(
+      within(dialog).getAllByRole("link", { name: "Minimum Pool Terms and Conditions" }),
+    ).toHaveLength(1);
     expect(dialog.querySelector("summary")).toBeNull();
     expect(mocks.relay).not.toHaveBeenCalled();
     fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));

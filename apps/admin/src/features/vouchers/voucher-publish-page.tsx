@@ -1,3 +1,5 @@
+import { additionalTerms, type TermsMode, termsValidators } from "@clc/core/lib/terms";
+import { AdditionalTermsInput, MinimumTermsLink } from "#/components/admin/additional-terms";
 import { tokenTagsQueryOptions } from "@clc/api/features/deployments/queries";
 import { isVoucherDisplaySymbolConflict } from "@clc/api/features/symbols/client";
 import { formatVoucherAddress } from "@clc/core/features/catalog/logic";
@@ -229,6 +231,7 @@ function VoucherPublishForm({ operator }: { operator: string }) {
   const deployment = useVoucherPublishDeployment();
   const [symbolError, setSymbolError] = useState<string>();
 
+  const [mode, setMode] = useState<TermsMode>("url");
   const form = useForm({
     defaultValues: defaultValues(operator),
     validators: { onChange: voucherPublishSchema, onSubmit: voucherPublishSchema },
@@ -264,7 +267,7 @@ function VoucherPublishForm({ operator }: { operator: string }) {
         ...(value.email.trim() ? { email: value.email.trim() } : {}),
         ...(value.website.trim() ? { website: value.website.trim() } : {}),
         ...(value.phone.trim() ? { phone: value.phone.trim() } : {}),
-        ...(value.terms.trim() ? { terms: value.terms.trim() } : {}),
+        ...(additionalTerms("voucher", value.terms) ? { terms: value.terms.trim() } : {}),
         ...(value.iconUrl ? { iconUrl: value.iconUrl } : {}),
         ...(value.bannerUrl ? { bannerUrl: value.bannerUrl } : {}),
         ...(value.markerIcon ? { markerIcon: value.markerIcon } : {}),
@@ -630,18 +633,22 @@ function VoucherPublishForm({ operator }: { operator: string }) {
                   </Field>
                 )}
               </form.Field>
-              <form.Field name="terms">
+              <form.Field name="terms" validators={termsValidators(mode)}>
                 {(field) => (
-                  <Field htmlFor={field.name} label="Terms" error={fieldError(field)}>
-                    <Textarea
+                  <Field
+                    htmlFor={field.name}
+                    label="Additional Terms and Conditions (optional)"
+                    error={fieldError(field)}
+                  >
+                    <AdditionalTermsInput
+                      kind="voucher"
+                      mode={mode}
+                      onModeChange={setMode}
                       id={field.name}
-                      rows={3}
                       value={field.state.value}
                       onBlur={field.handleBlur}
-                      onChange={(event) => field.handleChange(event.target.value)}
-                      aria-invalid={
-                        field.state.meta.isTouched && field.state.meta.errors.length > 0
-                      }
+                      onChange={field.handleChange}
+                      invalid={field.state.meta.isTouched && field.state.meta.errors.length > 0}
                     />
                   </Field>
                 )}
@@ -699,7 +706,10 @@ function VoucherPublishForm({ operator }: { operator: string }) {
                   <BoundRow label="Email" value={values.email} optional />
                   <BoundRow label="Phone" value={values.phone} optional />
                   <BoundRow label="Website" value={values.website} optional />
-                  <BoundRow label="Terms" value={values.terms} optional />
+                  <MinimumTermsLink kind="voucher" />
+                  {additionalTerms("voucher", values.terms) && (
+                    <BoundRow label="Additional terms" value={values.terms} />
+                  )}
                 </dl>
                 {deployment.started ? (
                   <ul className="mt-4 space-y-1.5" aria-label="Deployment status">

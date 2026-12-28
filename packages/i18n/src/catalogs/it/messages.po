@@ -3286,10 +3286,11 @@ msgstr "Impossibile caricare le notifiche."
 msgid "Couldn't load offerings."
 msgstr "Non è stato possibile caricare le offerte."
 
-#: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:48
-#: apps/web/src/desktop/pools/detail/pool-profile-desk.tsx:30
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:490
-#: apps/web/src/features/pools/ui/pool-profile-editor-sheet.tsx:65
+#: apps/web/src/components/pools/transaction-pool-terms.tsx:11
+#: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:50
+#: apps/web/src/desktop/pools/detail/pool-profile-desk.tsx:33
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:518
+#: apps/web/src/features/pools/ui/pool-profile-editor-sheet.tsx:68
 msgid "Couldn't load pool information."
 msgstr "Impossibile caricare le informazioni del pool."
 
@@ -4209,8 +4210,7 @@ msgstr "Depositati in questo fondo"
 msgid "Deposits"
 msgstr "Depositi"
 
-#: apps/web/src/desktop/pools/create/place-step-desk.tsx:224
-#: apps/web/src/features/pools/ui/create-pool-flow.tsx:593
+#: apps/web/src/features/pools/ui/pool-terms-field.tsx:22
 msgid "Describe the rules for joining and using this pool..."
 msgstr "Descriva le regole per aderire a questo fondo e utilizzarlo..."
 
@@ -6222,10 +6222,11 @@ msgstr "Caricamento delle offerte…"
 msgid "Loading pool information…"
 msgstr "Caricamento delle informazioni del pool…"
 
-#: apps/web/src/desktop/pools/pool-desk.tsx:137
-#: apps/web/src/desktop/pools/pool-swap-column.tsx:75
-#: apps/web/src/features/pools/ui/pool-detail-page.tsx:123
-#: apps/web/src/features/pools/ui/pool-swap-page.tsx:42
+#: apps/web/src/components/pools/transaction-pool-terms.tsx:21
+#: apps/web/src/desktop/pools/pool-desk.tsx:140
+#: apps/web/src/desktop/pools/pool-swap-column.tsx:77
+#: apps/web/src/features/pools/ui/pool-detail-page.tsx:132
+#: apps/web/src/features/pools/ui/pool-swap-page.tsx:44
 msgid "Loading pool…"
 msgstr "Caricamento del fondo…"
 
@@ -9599,10 +9600,7 @@ msgstr "Riscatta questo buono per lasciare una recensione entro sette giorni."
 msgid "Redeem unavailable."
 msgstr "Riscatto non disponibile."
 
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:376
-#: apps/web/src/desktop/vouchers/create/place-step.tsx:258
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:842
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:641
+#: apps/web/src/components/vouchers/voucher-terms-field.tsx:28
 msgid "Redeemable at our stall on market days..."
 msgstr "Riscattabile presso la nostra bancarella nei giorni di mercato..."
 
@@ -10129,6 +10127,7 @@ msgstr "Ritiro"
 #: apps/web/src/components/messaging/voucher-proposal-picker.tsx:161
 #: apps/web/src/components/messaging/voucher-proposal-picker.tsx:181
 #: apps/web/src/components/messaging/voucher-proposal-picker.tsx:199
+#: apps/web/src/components/pools/transaction-pool-terms.tsx:13
 #: apps/web/src/components/profile/public-profile-content.tsx:393
 #: apps/web/src/components/regions/listing-notifications.tsx:199
 #: apps/web/src/components/regions/listing-notifications.tsx:273
@@ -10142,9 +10141,9 @@ msgstr "Ritiro"
 #: apps/web/src/components/retirement/retirement-control.tsx:80
 #: apps/web/src/components/retirement/retirement-request-form.tsx:60
 #: apps/web/src/components/ui/unit-of-account-combobox.tsx:61
-#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:272
+#: apps/web/src/components/vouchers/voucher-detail-sections.tsx:269
 #: apps/web/src/components/vouchers/voucher-holders.tsx:336
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:268
+#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:263
 #: apps/web/src/components/vouchers/voucher-sheet.tsx:128
 #: apps/web/src/components/vouchers/voucher-summary.tsx:157
 #: apps/web/src/components/vouchers/voucher-wants-panel.tsx:23
@@ -10166,10 +10165,10 @@ msgstr "Ritiro"
 #: apps/web/src/desktop/market/market-notices.tsx:169
 #: apps/web/src/desktop/market/place-panel.tsx:143
 #: apps/web/src/desktop/messaging/new-message-dialog.tsx:213
-#: apps/web/src/desktop/pools/create/create-pool-parts.tsx:61
-#: apps/web/src/desktop/pools/create/place-step-desk.tsx:99
+#: apps/web/src/desktop/pools/create/create-pool-parts.tsx:63
+#: apps/web/src/desktop/pools/create/place-step-desk.tsx:98
 #: apps/web/src/desktop/pools/create/unit-combobox-desk.tsx:132
-#: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:51
+#: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:53
 #: apps/web/src/desktop/pools/detail/pool-manage-desk.tsx:717
 #: apps/web/src/desktop/pools/detail/pool-profile-desk.tsx:36
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:135
@@ -10179,7 +10178,7 @@ msgstr "Ritiro"
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:840
 #: apps/web/src/desktop/pools/detail/pool-voucher-editor-desk.tsx:878
 #: apps/web/src/desktop/pools/pool-desk.tsx:152
-#: apps/web/src/desktop/pools/pool-swap-column.tsx:86
+#: apps/web/src/desktop/pools/pool-swap-column.tsx:88
 #: apps/web/src/desktop/posts/my-posts-desk.tsx:99
 #: apps/web/src/desktop/posts/post-desk.tsx:86
 #: apps/web/src/desktop/posts/post-editor-desk.tsx:105
@@ -10187,17 +10186,17 @@ msgstr "Ritiro"
 #: apps/web/src/desktop/shell/command-palette.tsx:408
 #: apps/web/src/desktop/vouchers/create-voucher-desk.tsx:147
 #: apps/web/src/desktop/vouchers/create/details-step.tsx:304
-#: apps/web/src/desktop/vouchers/create/place-step.tsx:128
+#: apps/web/src/desktop/vouchers/create/place-step.tsx:125
 #: apps/web/src/desktop/vouchers/detail/voucher-catalog-button.tsx:29
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:287
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:738
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:282
+#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:732
 #: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:133
-#: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:101
+#: apps/web/src/desktop/vouchers/detail/voucher-offerings.tsx:95
 #: apps/web/src/desktop/vouchers/detail/voucher-section-bits.tsx:70
 #: apps/web/src/desktop/vouchers/detail/voucher-wants.tsx:36
 #: apps/web/src/desktop/vouchers/voucher-desk.tsx:146
-#: apps/web/src/desktop/wallet/send-share-desk.tsx:56
-#: apps/web/src/desktop/wallet/send-share-desk.tsx:130
+#: apps/web/src/desktop/wallet/send-share-desk.tsx:54
+#: apps/web/src/desktop/wallet/send-share-desk.tsx:128
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:339
 #: apps/web/src/desktop/wallet/wallet-desk.tsx:401
 #: apps/web/src/desktop/wants/want-form-desk.tsx:89
@@ -10216,14 +10215,14 @@ msgstr "Ritiro"
 #: apps/web/src/features/home/ui/market-filter-ui.tsx:53
 #: apps/web/src/features/home/ui/market-filter-ui.tsx:69
 #: apps/web/src/features/home/ui/market-map.tsx:1353
-#: apps/web/src/features/home/ui/marketplace-page.tsx:175
-#: apps/web/src/features/home/ui/marketplace-page.tsx:236
+#: apps/web/src/features/home/ui/marketplace-page.tsx:176
+#: apps/web/src/features/home/ui/marketplace-page.tsx:237
 #: apps/web/src/features/home/ui/report-page.tsx:68
 #: apps/web/src/features/home/ui/wallet-page.tsx:161
 #: apps/web/src/features/pools/ui/create-pool-flow.tsx:465
 #: apps/web/src/features/pools/ui/pool-detail-page.tsx:521
 #: apps/web/src/features/pools/ui/pool-profile-editor-sheet.tsx:76
-#: apps/web/src/features/pools/ui/pool-profile-fields.tsx:159
+#: apps/web/src/features/pools/ui/pool-profile-fields.tsx:154
 #: apps/web/src/features/pools/ui/pool-voucher-sheet.tsx:218
 #: apps/web/src/features/pools/ui/pool-voucher-sheet.tsx:276
 #: apps/web/src/features/pools/ui/pool-voucher-sheet.tsx:880
@@ -10239,9 +10238,9 @@ msgstr "Ritiro"
 #: apps/web/src/features/posts/ui/post-pool-picker.tsx:162
 #: apps/web/src/features/posts/ui/post-voucher-picker.tsx:213
 #: apps/web/src/features/safe/ui/safe-queue-notice.tsx:30
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:506
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:347
-#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:401
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:503
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:340
+#: apps/web/src/features/wallet/ui/send-receipt-page.tsx:394
 #: apps/web/src/features/wallet/ui/voucher-detail-page.tsx:164
 #: apps/web/src/features/wants/ui/want-detail-page.tsx:49
 #: apps/web/src/features/wants/ui/want-form-page.tsx:38
@@ -11163,19 +11162,15 @@ msgstr "Sono mostrati solo i buoni recenti."
 #~ msgid "Shown on your voucher page"
 #~ msgstr "Mostrato nella pagina del suo buono"
 
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:366
-#: apps/web/src/desktop/vouchers/create/place-step.tsx:268
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:832
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:631
+#: apps/web/src/components/vouchers/voucher-terms-field.tsx:27
 msgid "Shown to anyone holding this voucher"
 msgstr "Mostrato a chiunque detenga questo buono"
 
-#: apps/web/src/desktop/pools/create/place-step-desk.tsx:214
-#: apps/web/src/features/pools/ui/create-pool-flow.tsx:583
+#: apps/web/src/features/pools/ui/pool-terms-field.tsx:19
 msgid "Shown to anyone joining this pool"
 msgstr "Mostrato a chiunque aderisca a questo fondo"
 
-#: apps/web/src/features/pools/ui/pool-profile-fields.tsx:282
+#: apps/web/src/features/pools/ui/pool-terms-field.tsx:17
 msgid "Shown to anyone using this pool"
 msgstr "Mostrato a chiunque usi questo fondo"
 
@@ -11755,8 +11750,8 @@ msgid "Swaps · 30d"
 msgstr "Scambi · 30 g"
 
 #: apps/web/src/features/pools/ui/pool-profile-fields.tsx:292
-msgid "Swaps settle within the market association..."
-msgstr "Gli scambi vengono regolati all’interno dell’associazione di mercato..."
+#~ msgid "Swaps settle within the market association..."
+#~ msgstr "Gli scambi vengono regolati all’interno dell’associazione di mercato..."
 
 #: apps/web/src/routes/__root.tsx:377
 msgid "Switch wallet"
@@ -11894,30 +11889,15 @@ msgid "Tell people about your business..."
 msgstr "Descriva la sua attività..."
 
 #: apps/web/src/components/regions/pool-edit-comparison.tsx:23
-#: apps/web/src/components/regions/resource-listing-panel.tsx:504
-#: apps/web/src/components/vouchers/voucher-about.tsx:124
-#: apps/web/src/components/vouchers/voucher-about.tsx:157
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:357
-#: apps/web/src/desktop/pools/create/create-pool-parts.tsx:358
-#: apps/web/src/desktop/pools/create/place-step-desk.tsx:190
-#: apps/web/src/desktop/pools/create/review-step-desk.tsx:43
-#: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:152
-#: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:168
-#: apps/web/src/desktop/vouchers/create/place-step.tsx:227
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:74
-#: apps/web/src/desktop/vouchers/create/review-step.tsx:88
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:826
-#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:217
-#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:251
-#: apps/web/src/features/pools/ui/create-pool-flow.tsx:557
-#: apps/web/src/features/pools/ui/create-pool-flow.tsx:662
-#: apps/web/src/features/pools/ui/pool-details-rows.tsx:78
-#: apps/web/src/features/pools/ui/pool-info-panel.tsx:96
-#: apps/web/src/features/pools/ui/pool-info-panel.tsx:112
-#: apps/web/src/features/pools/ui/pool-profile-fields.tsx:248
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:608
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:726
-#: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:64
+#: apps/web/src/components/regions/resource-listing-panel.tsx:508
+#: apps/web/src/components/vouchers/voucher-about.tsx:126
+#: apps/web/src/desktop/pools/create/create-pool-parts.tsx:359
+#: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:153
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:75
+#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:227
+#: apps/web/src/features/pools/ui/pool-details-rows.tsx:80
+#: apps/web/src/features/pools/ui/pool-info-panel.tsx:98
+#: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:66
 msgid "Terms"
 msgstr "Termini"
 
@@ -11930,13 +11910,7 @@ msgstr "Termini e condizioni"
 msgid "Terms of Service"
 msgstr "Termini di servizio"
 
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:398
-#: apps/web/src/desktop/pools/create/place-step-desk.tsx:243
-#: apps/web/src/desktop/vouchers/create/place-step.tsx:289
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:865
-#: apps/web/src/features/pools/ui/create-pool-flow.tsx:612
-#: apps/web/src/features/pools/ui/pool-profile-fields.tsx:314
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:666
+#: apps/web/src/components/terms-field.tsx:94
 msgid "Terms URL"
 msgstr "URL dei termini"
 
@@ -14116,15 +14090,11 @@ msgstr "Scrivi una recensione"
 msgid "Write here"
 msgstr "Scriva qui"
 
-#: apps/web/src/components/vouchers/voucher-profile-editor-sheet.tsx:335
 #: apps/web/src/desktop/pools/create/place-step-desk.tsx:193
-#: apps/web/src/desktop/vouchers/create/place-step.tsx:239
-#: apps/web/src/desktop/vouchers/detail/voucher-controls.tsx:805
-#: apps/web/src/features/pools/ui/create-pool-flow.tsx:558
+#: apps/web/src/features/pools/ui/create-pool-flow.tsx:560
 #: apps/web/src/features/pools/ui/pool-profile-fields.tsx:251
-#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:598
-msgid "Write my own"
-msgstr "Scriva i propri termini"
+#~ msgid "Write my own"
+#~ msgstr "Scriva i propri termini"
 
 #: apps/web/src/desktop/posts/my-posts-desk.tsx:111
 #: apps/web/src/features/posts/ui/my-posts-page.tsx:70
@@ -14630,3 +14600,81 @@ msgstr "Ingrandisci"
 #: apps/web/src/features/home/ui/market-map-controls.tsx:17
 msgid "Zoom out"
 msgstr "Riduci"
+
+#: apps/web/src/components/terms-field.tsx:63
+#~ msgid "Provide a link to my own terms"
+#~ msgstr "Inserisci un link alle tue condizioni"
+
+#: apps/web/src/features/pools/ui/pool-terms-field.tsx:13
+#~ msgid "Use default pool terms and conditions"
+#~ msgstr "Usa i termini e le condizioni predefiniti del fondo"
+
+#: apps/web/src/components/vouchers/voucher-terms-field.tsx:25
+#~ msgid "Use default voucher terms and conditions"
+#~ msgstr "Usa i termini e le condizioni predefiniti del buono"
+
+#: apps/web/src/components/pools/pool-terms-notice.tsx:12
+#~ msgid "View default pool terms"
+#~ msgstr "Vedi le condizioni predefinite del fondo"
+
+#: apps/web/src/components/vouchers/voucher-terms-field.tsx:14
+#~ msgid "View default voucher terms"
+#~ msgstr "Vedi le condizioni predefinite del buono"
+
+#: apps/web/src/components/pools/pool-terms-notice.tsx:21
+msgid "Vouchers deposited or exchanged into this pool become the property of "
+"the pool owner or owners."
+msgstr "I buoni depositati in questo fondo o ricevuti dal fondo tramite uno scambio diventano di proprietà del titolare o dei titolari del fondo."
+
+#: apps/web/src/components/terms-field.tsx:64
+#~ msgid "Write my own terms"
+#~ msgstr "Scrivi le tue condizioni"
+
+#: apps/web/src/components/vouchers/voucher-about.tsx:130
+#: apps/web/src/components/vouchers/voucher-about.tsx:163
+#: apps/web/src/desktop/pools/create/create-pool-parts.tsx:363
+#: apps/web/src/desktop/pools/create/review-step-desk.tsx:43
+#: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:156
+#: apps/web/src/desktop/pools/detail/pool-info-desk.tsx:172
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:78
+#: apps/web/src/desktop/vouchers/create/review-step.tsx:91
+#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:230
+#: apps/web/src/desktop/vouchers/detail/voucher-info.tsx:264
+#: apps/web/src/features/pools/ui/create-pool-flow.tsx:600
+#: apps/web/src/features/pools/ui/pool-details-rows.tsx:84
+#: apps/web/src/features/pools/ui/pool-info-panel.tsx:102
+#: apps/web/src/features/pools/ui/pool-info-panel.tsx:118
+#: apps/web/src/features/vouchers/ui/create-voucher-flow.tsx:650
+#: apps/web/src/features/vouchers/ui/voucher-details-rows.tsx:70
+msgid "Additional terms"
+msgstr "Condizioni aggiuntive"
+
+#: apps/web/src/components/terms-field.tsx:45
+msgid "Additional Terms and Conditions (optional)"
+msgstr "Termini e condizioni aggiuntivi (facoltativi)"
+
+#: apps/web/src/components/minimum-terms-link.tsx:15
+msgid "Minimum Pool Terms and Conditions"
+msgstr "Termini e condizioni minimi dei fondi"
+
+#: apps/web/src/components/minimum-terms-link.tsx:13
+msgid "Minimum Voucher Terms and Conditions"
+msgstr "Termini e condizioni minimi dei buoni"
+
+#: apps/web/src/components/terms-field.tsx:59
+msgid "Provide a link"
+msgstr "Inserisci un link"
+
+#: apps/web/src/features/pools/ui/pool-terms-field.tsx:15
+msgid "These terms apply to every pool. Any additional terms must be consistent "
+"with them."
+msgstr "Queste condizioni si applicano a ogni fondo. Eventuali condizioni aggiuntive devono essere compatibili con esse."
+
+#: apps/web/src/components/vouchers/voucher-terms-field.tsx:15
+msgid "These terms apply to every voucher. Any additional terms must be "
+"consistent with them."
+msgstr "Queste condizioni si applicano a ogni buono. Eventuali condizioni aggiuntive devono essere compatibili con esse."
+
+#: apps/web/src/components/terms-field.tsx:60
+msgid "Write additional terms"
+msgstr "Scrivi condizioni aggiuntive"

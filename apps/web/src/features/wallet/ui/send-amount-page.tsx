@@ -1,3 +1,5 @@
+import { TransactionPoolTerms } from "#/components/pools/transaction-pool-terms";
+import type { PoolTermsReview } from "#/features/pools/hooks/use-pool-terms-review";
 import { RecipientIdentityLabel } from "#/components/wallet/recipient-identity-label";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useNavigate } from "@tanstack/react-router";
@@ -280,6 +282,7 @@ export function SendAmountPage({
         voucherName={selectedToken?.name}
         voucherAddress={selectedToken?.contractAddress}
         recipient={recipientAddress}
+        poolTerms={payment.poolTerms}
         recipientLabel={recipientLabel}
         error={payment.error}
         isPending={payment.inFlight}
@@ -299,6 +302,7 @@ function SendConfirmationSheet({
   voucherAddress,
   recipient,
   recipientLabel,
+  poolTerms,
   error,
   isPending,
   onConfirm,
@@ -312,6 +316,7 @@ function SendConfirmationSheet({
   voucherAddress?: string;
   recipient: `0x${string}` | null;
   recipientLabel?: string;
+  poolTerms: PoolTermsReview;
   error: string | null;
   isPending: boolean;
   onConfirm: () => Promise<void>;
@@ -327,7 +332,7 @@ function SendConfirmationSheet({
             </SheetTitle>
           </SheetHeader>
 
-          <div className="px-6 pb-2">
+          <div className="min-h-0 overflow-y-auto px-6 pb-2">
             <div className="border border-border bg-card">
               {voucherName ? (
                 <div className="flex min-h-11 min-w-0 items-center justify-between gap-3 border-b border-border px-3 py-2.5">
@@ -374,6 +379,7 @@ function SendConfirmationSheet({
                 ) : null}
               </div>
             </div>
+            <TransactionPoolTerms review={poolTerms} />
           </div>
 
           {error ? (
@@ -383,7 +389,13 @@ function SendConfirmationSheet({
           ) : null}
 
           <SheetFooter className="px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-            <Button tap className="w-full" pending={isPending} onClick={() => void onConfirm()}>
+            <Button
+              tap
+              className="w-full"
+              pending={isPending}
+              disabled={!poolTerms.ready}
+              onClick={() => void onConfirm()}
+            >
               {isPending ? <Trans>Sending…</Trans> : <Trans>Confirm and send</Trans>}
             </Button>
             <Button

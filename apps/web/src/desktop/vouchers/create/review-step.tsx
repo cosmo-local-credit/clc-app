@@ -1,3 +1,5 @@
+import { MinimumTermsLink } from "#/components/minimum-terms-link";
+import { additionalTerms } from "@clc/core/lib/terms";
 import { resolveMarkerStyle } from "@clc/core/features/markers/logic";
 import { voucherTermsSchema } from "@clc/core/features/vouchers/logic";
 import { isHttpUrl } from "@clc/core/lib/contact";
@@ -70,22 +72,23 @@ export function ReviewStep({ wizard }: { wizard: VoucherWizard }) {
                   [t`Email`, values.email || "—"],
                   [t`Website`, values.website || "—"],
                   [t`Phone`, values.phone || "—"],
-                  [
-                    t`Terms`,
-                    values.terms === "" ? (
-                      "—"
-                    ) : isHttpUrl(values.terms) ? (
-                      values.terms
-                    ) : (
-                      <Prose key="terms">{t`Written below`}</Prose>
-                    ),
-                  ],
+                  [t`Terms`, <MinimumTermsLink key="minimum" kind="voucher" />],
+                  additionalTerms("voucher", values.terms)
+                    ? [
+                        t`Additional terms`,
+                        isHttpUrl(values.terms) ? (
+                          values.terms
+                        ) : (
+                          <Prose key="terms">{t`Written below`}</Prose>
+                        ),
+                      ]
+                    : null,
                 ]}
               />
               {values.terms !== "" && !isHttpUrl(values.terms) ? (
                 <div className="grid gap-2 border border-border bg-card p-4">
                   <p className="text-sm font-semibold">
-                    <Trans>Terms</Trans>
+                    <Trans>Additional terms</Trans>
                   </p>
                   <MarkdownContent>{values.terms}</MarkdownContent>
                 </div>

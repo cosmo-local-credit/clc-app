@@ -1,3 +1,4 @@
+import { TermsRows } from "#/components/admin/additional-terms";
 import type { MarketVoucherDetail } from "@clc/api/features/market/client";
 
 import {
@@ -101,9 +102,7 @@ export function VoucherProfileCard({ voucher }: { voucher: MarketVoucherDetail }
           <RecordRow label="Website">
             <RecordExternalLink href={voucher.website} />
           </RecordRow>
-          <RecordRow label="Terms">
-            <RecordExternalLink href={voucher.terms} />
-          </RecordRow>
+          <TermsRows kind="voucher" value={voucher.terms} />
           {/* Here rather than beside the unit and value: a tag is catalog prose an
               operator maintains, like the contact rows above it, and the left
               column is what the contract decides. */}

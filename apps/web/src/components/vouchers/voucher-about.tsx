@@ -1,3 +1,5 @@
+import { MinimumTermsLink } from "#/components/minimum-terms-link";
+import { additionalTerms } from "@clc/core/lib/terms";
 import { isHttpUrl } from "@clc/core/lib/contact";
 import type { AssetOwnerInfo } from "@clc/core/features/safe/logic";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -25,7 +27,7 @@ export function VoucherAbout({
   email,
   website,
   phone,
-  terms,
+  terms: storedTerms,
   issuerAddress,
   ownerInfo,
 }: {
@@ -42,6 +44,7 @@ export function VoucherAbout({
   ownerInfo?: AssetOwnerInfo;
 }) {
   const { t } = useLingui();
+  const terms = additionalTerms("voucher", storedTerms);
 
   return (
     <>
@@ -120,8 +123,11 @@ export function VoucherAbout({
             </a>
           </InfoRow>
         ) : null}
+        <InfoRow label={t`Terms`}>
+          <MinimumTermsLink kind="voucher" />
+        </InfoRow>
         {terms && isHttpUrl(terms) ? (
-          <InfoRow label={t`Terms`}>
+          <InfoRow label={t`Additional terms`}>
             <a
               href={terms}
               target="_blank"
@@ -154,7 +160,7 @@ export function VoucherAbout({
       {terms && !isHttpUrl(terms) ? (
         <div className="border border-border bg-card p-4">
           <p className="text-sm font-semibold leading-snug">
-            <Trans>Terms</Trans>
+            <Trans>Additional terms</Trans>
           </p>
           <MarkdownContent className="mt-2">{terms}</MarkdownContent>
         </div>

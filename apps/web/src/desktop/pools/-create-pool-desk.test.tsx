@@ -191,6 +191,18 @@ describe("CreatePoolDesk help", () => {
     expect(screen.queryByText("What's a pool?")).toBeNull();
   });
 
+  it("offers the same versioned agreement on the desktop form and review", () => {
+    const { rerender } = renderDesk(<CreatePoolDesk step="place" />);
+    expect(screen.getByText(/become the property of the pool owner/)).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "Provide a link" }).hasAttribute("data-checked")).toBe(
+      true,
+    );
+    rerender(<CreatePoolDesk step="review" />);
+    expect(
+      screen.getByRole("link", { name: "Minimum Pool Terms and Conditions" }).getAttribute("href"),
+    ).toBe("https://docs.cosmolocal.credit/governance/pool-terms/v1/");
+  });
+
   it("explains the concept when asked", async () => {
     renderDesk(<CreatePoolDesk step="pool" />);
     fireEvent.click(screen.getByRole("button", { name: "What's a pool?" }));

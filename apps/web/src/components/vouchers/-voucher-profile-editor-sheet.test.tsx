@@ -122,7 +122,7 @@ async function writeTerms(text: string) {
 
 async function writeMyOwn() {
   await act(async () => {
-    fireEvent.click(screen.getByRole("switch"));
+    fireEvent.click(screen.getByRole("radio", { name: "Write additional terms" }));
   });
 }
 
@@ -228,6 +228,45 @@ describe("editable Voucher symbol", () => {
     open();
     expect(screen.queryByLabelText("Symbol")).toBeNull();
   });
+});
+
+describe("minimum voucher terms", () => {
+  const url = "https://docs.cosmolocal.credit/governance/voucher-terms/v1/";
+
+  it("recognizes the version on an existing voucher and leaves it unchanged on save", async () => {
+    open(detail({ terms: url }));
+    expect(screen.getByRole("radio", { name: "Provide a link" }).getAttribute("aria-checked")).toBe(
+      "true",
+    );
+    expect(
+      screen
+        .getByRole("link", { name: "Minimum Voucher Terms and Conditions" })
+        .getAttribute("href"),
+    ).toBe(url);
+    await save();
+    expect(mocks.updateProfile.mock.calls[0]?.[0]).toMatchObject({ terms: url });
+  });
+
+  it("keeps the minimum when an invalid custom link is cleared", async () => {
+    open();
+    fireEvent.change(screen.getByLabelText("Terms URL"), { target: { value: "invalid link" } });
+    await save();
+    expect(mocks.updateProfile).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText("Terms URL"), { target: { value: "" } });
+    expect(screen.getByRole("link", { name: "Minimum Voucher Terms and Conditions" })).toBeTruthy();
+    await save();
+    expect(mocks.updateProfile.mock.calls[0]?.[0]).toMatchObject({ terms: "" });
+  });
+
+  it.each([null, "", "https://docs.cosmolocal.credit/governance/voucher-terms/v0/"])(
+    "keeps previous terms %s when editing without a new selection",
+    async (terms) => {
+      open(detail({ terms }));
+      expect(screen.getByLabelText("Terms URL")).toHaveProperty("value", terms ?? "");
+      await save();
+      expect(mocks.updateProfile.mock.calls[0]?.[0]).toMatchObject({ terms: terms ?? "" });
+    },
+  );
 });
 
 describe("terms as a link", () => {

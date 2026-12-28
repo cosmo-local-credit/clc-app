@@ -47,13 +47,18 @@ describe("PoolReceiveSheet", () => {
   it("displays and copies the pool name while retaining the address in the QR", async () => {
     render(
       <PoolReceiveSheet
-        pool={{ address: ADDRESS, name: "Community Pool" }}
+        pool={{
+          address: ADDRESS,
+          name: "Community Pool",
+          terms: "https://docs.cosmolocal.credit/governance/pool-terms/v1/",
+        }}
         open
         onClose={vi.fn()}
       />,
     );
 
     expect(screen.getByText("Community Pool")).toBeTruthy();
+    expect(screen.getByText(/become the property of the pool owner/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Copy pool name" }));
 
     await waitFor(() => expect(writeText).toHaveBeenCalledWith("Community Pool"));

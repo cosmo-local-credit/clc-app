@@ -353,6 +353,7 @@ function mockPoolRequests({
           response({
             address: POOL_ADDRESS,
             name: "Trade Pool",
+            terms: "https://docs.cosmolocal.credit/governance/pool-terms/v1/",
             symbol: "TRD",
             unitOfAccount: "USD",
             limiterAddress: LIMITER_ADDRESS,
@@ -1221,6 +1222,12 @@ describe("pool voucher UI", () => {
 
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByRole("heading", { name: /confirm swap/i })).toBeTruthy();
+    expect(within(dialog).getByText(/become the property of the pool owner/)).toBeTruthy();
+    expect(
+      within(dialog)
+        .getByRole("link", { name: "Minimum Pool Terms and Conditions" })
+        .getAttribute("href"),
+    ).toBe("https://docs.cosmolocal.credit/governance/pool-terms/v1/");
     const receiveRow = within(dialog).getByText("You receive").parentElement;
     const sendRow = within(dialog).getByText("You send").parentElement;
     expect(receiveRow?.textContent).toContain("2.00 TTX");

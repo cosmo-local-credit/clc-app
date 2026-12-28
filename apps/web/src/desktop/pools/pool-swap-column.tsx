@@ -1,3 +1,4 @@
+import { PoolTermsNotice } from "#/components/pools/pool-terms-notice";
 import type { PoolSwapFeeBreakdownRaw } from "@clc/core/features/pool-swaps/logic";
 import { formatTokenAmountFixed } from "@clc/core/features/wallet/logic";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -128,6 +129,7 @@ export function PoolSwapColumn({
             ],
           ]}
         />
+        <PoolTermsNotice />
         {swap.confirmError ? (
           <p className="text-xs text-destructive" role="alert">
             {swap.confirmError}

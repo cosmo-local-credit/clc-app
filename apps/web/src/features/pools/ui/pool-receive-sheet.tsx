@@ -1,3 +1,4 @@
+import { PoolTermsNotice } from "#/components/pools/pool-terms-notice";
 import type { UserPool } from "@clc/api/features/pools/client";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { RiFileCopyLine } from "react-icons/ri";
@@ -21,7 +22,7 @@ export function PoolReceiveSheet({
   open,
   onClose,
 }: {
-  pool: Pick<UserPool, "address"> & Partial<Pick<UserPool, "name">>;
+  pool: Pick<UserPool, "address"> & Partial<Pick<UserPool, "name" | "terms">>;
   open: boolean;
   onClose: () => void;
 }) {
@@ -47,6 +48,7 @@ export function PoolReceiveSheet({
               </SheetHeader>
 
               <div className="flex flex-col items-center px-4 pb-2">
+                <PoolTermsNotice />
                 <AddressQRCode value={qrValue} size={184} />
                 <p className="mt-4 mb-1.5 w-full text-muted-foreground text-xs">
                   {poolName ? <Trans>Pool name</Trans> : <Trans>Pool address</Trans>}

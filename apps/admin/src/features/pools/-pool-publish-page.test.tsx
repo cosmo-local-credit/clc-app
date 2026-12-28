@@ -142,9 +142,12 @@ async function fillRequiredFields() {
   fireEvent.change(screen.getByRole("textbox", { name: "Website" }), {
     target: { value: "https://kilifi.test" },
   });
-  fireEvent.change(screen.getByRole("textbox", { name: "Terms" }), {
-    target: { value: "https://kilifi.test/terms" },
-  });
+  fireEvent.change(
+    screen.getByRole("textbox", { name: "Additional Terms and Conditions (optional)" }),
+    {
+      target: { value: "https://kilifi.test/terms" },
+    },
+  );
 }
 
 describe("PoolPublishPage", () => {
@@ -340,9 +343,16 @@ describe("PoolPublishPage", () => {
     renderPage();
     expect(await screen.findByRole("heading", { name: "Publish pool" })).toBeTruthy();
     await fillRequiredFields();
-    fireEvent.change(screen.getByRole("textbox", { name: "Terms" }), {
-      target: { value: "# Rules\n\nSettle every Friday." },
-    });
+    fireEvent.click(screen.getByRole("radio", { name: "Write additional terms" }));
+    expect(
+      screen.getAllByRole("link", { name: "Minimum Pool Terms and Conditions" }).length,
+    ).toBeGreaterThan(0);
+    fireEvent.change(
+      screen.getByRole("textbox", { name: "Additional Terms and Conditions (optional)" }),
+      {
+        target: { value: "# Rules\n\nSettle every Friday." },
+      },
+    );
     fireEvent.click(screen.getByRole("button", { name: "Publish pool" }));
 
     await waitFor(() => expect(deployPool).toHaveBeenCalledTimes(1));

@@ -1,3 +1,5 @@
+import { MinimumTermsLink } from "#/components/minimum-terms-link";
+import { additionalTerms } from "@clc/core/lib/terms";
 import type { PoolCreateInput } from "@clc/core/features/pools/logic";
 import { isHttpUrl } from "@clc/core/lib/contact";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -353,9 +355,12 @@ export function PoolSummaryDesk({
         full && values.email ? [<Trans key="label">Email</Trans>, values.email] : null,
         full && values.website ? [<Trans key="label">Website</Trans>, values.website] : null,
         full && values.phone ? [<Trans key="label">Phone</Trans>, values.phone] : null,
-        full && values.terms !== ""
+        full
+          ? [<Trans key="label">Terms</Trans>, <MinimumTermsLink key="value" kind="pool" />]
+          : null,
+        full && additionalTerms("pool", values.terms)
           ? [
-              <Trans key="label">Terms</Trans>,
+              <Trans key="label">Additional terms</Trans>,
               isHttpUrl(values.terms) ? values.terms : sans("value", t`Written below`),
             ]
           : null,

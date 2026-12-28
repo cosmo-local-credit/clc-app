@@ -1,3 +1,4 @@
+import { additionalTerms, termsForUpdate } from "@clc/core/lib/terms";
 import { BackendApiError } from "@clc/api/client/errors";
 import { useRef } from "react";
 import { usePoolListingPreview } from "#/components/regions/pool-listing-preview";
@@ -6,7 +7,7 @@ import type { UserPool } from "@clc/api/features/pools/client";
 import type { LocationInput } from "@clc/core/features/location/logic";
 import type { PoolListingSnapshot } from "@clc/core/features/regions/logic";
 import { poolProfileTextSchema } from "@clc/core/features/pools/logic";
-import { isHttpUrl } from "@clc/core/lib/contact";
+import { poolTermsMode, poolTermsModes } from "@clc/core/features/pools/terms";
 import { useForm, useStore } from "@clc/core/lib/forms";
 import { useLingui } from "@lingui/react/macro";
 import { useIsMutating } from "@tanstack/react-query";
@@ -34,7 +35,7 @@ const profileFormSchema = poolProfileTextSchema.extend({
     })
     .or(z.undefined()),
   tags: z.array(z.string()),
-  termsMode: z.enum(["url", "text"]),
+  termsMode: z.enum(poolTermsModes),
 });
 
 /**
@@ -77,8 +78,8 @@ export function usePoolProfileForm({
       email: pool.email ?? "",
       website: pool.website ?? "",
       phone: pool.phone ?? "",
-      terms: edit.terms ?? "",
-      termsMode: (edit.terms && !isHttpUrl(edit.terms) ? "text" : "url") as "url" | "text",
+      terms: additionalTerms("pool", edit.terms),
+      termsMode: poolTermsMode(edit.terms),
     },
     validators: { onSubmit: profileFormSchema },
     onSubmit: async ({ value }) => {
@@ -109,7 +110,7 @@ export function usePoolProfileForm({
           website: value.website,
           phone: value.phone,
           ...(clearContactFields.length > 0 ? { clearContactFields } : {}),
-          terms: value.terms,
+          terms: termsForUpdate("pool", edit.terms, value.terms),
           // Preserved on omission by clc-core, so sent only when it changed; ""
           // is how the stored logo is removed.
           ...(value.imageUrl === (pool.imageUrl ?? "") ? {} : { imageUrl: value.imageUrl }),

@@ -49,6 +49,24 @@ const pool = {
 } satisfies UserPool;
 
 describe("PoolInfoDesk", () => {
+  it("distinguishes linked and written additions while keeping the pool minimum visible", () => {
+    const url = "https://kilifi.test/rules";
+    const minimum = "https://docs.cosmolocal.credit/governance/pool-terms/v1/";
+    const view = render(<PoolInfoDesk pool={{ ...pool, terms: url }} />);
+    expect(
+      screen.getByRole("link", { name: "Minimum Pool Terms and Conditions" }).getAttribute("href"),
+    ).toBe(minimum);
+    expect(screen.getByRole("link", { name: url }).getAttribute("href")).toBe(url);
+    view.rerender(<PoolInfoDesk pool={{ ...pool, terms: "**Friday** collections" }} />);
+    expect(screen.getByText("Friday").tagName).toBe("STRONG");
+    expect(screen.queryByRole("link", { name: url })).toBeNull();
+    view.rerender(<PoolInfoDesk pool={{ ...pool, terms: minimum }} />);
+    expect(screen.queryByText("Additional terms")).toBeNull();
+    expect(
+      screen.getByRole("link", { name: "Minimum Pool Terms and Conditions" }).getAttribute("href"),
+    ).toBe(minimum);
+  });
+
   it("places the owner contact inside the Details rows", () => {
     render(<PoolInfoDesk pool={pool} />);
 

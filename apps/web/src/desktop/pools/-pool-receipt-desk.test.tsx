@@ -8,6 +8,26 @@ vi.mock("#/features/pools/hooks/use-pool-deployment-receipt", () => ({
   usePoolDeploymentReceipt: useReceipt,
 }));
 
+it("keeps additional terms and contacts off the compact publishing receipt", () => {
+  useReceipt.mockReturnValue({
+    draft: {
+      name: "Kilifi market",
+      symbol: "KIL",
+      unitOfAccount: "KES",
+      pricing: "relative",
+      feePolicyDefault: "0",
+      feeAddress: "",
+      email: "market@example.org",
+      terms: "https://kilifi.test/hours",
+    },
+  });
+  render(<PoolReceiptDesk />);
+  expect(screen.getByText("Kilifi market")).toBeTruthy();
+  expect(screen.queryByText("market@example.org")).toBeNull();
+  expect(screen.queryByText("https://kilifi.test/hours")).toBeNull();
+  expect(screen.queryByText("Additional terms")).toBeNull();
+});
+
 it.each([
   ["pending", "Pending listing approval"],
   ["approved", "Deployment confirmed"],

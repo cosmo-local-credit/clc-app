@@ -1,3 +1,4 @@
+import { additionalTerms } from "@clc/core/lib/terms";
 import { BackendApiError, formatBackendApiError } from "@clc/api/client/errors";
 import type { LocationInput } from "@clc/core/features/location/logic";
 import type { MarkerColor, MarkerIcon } from "@clc/core/features/markers/logic";
@@ -12,6 +13,7 @@ import {
   voucherDescriptionSchema,
   voucherNameSchema,
 } from "@clc/core/features/vouchers/logic";
+import { voucherTermsMode, type VoucherTermsMode } from "@clc/core/features/vouchers/terms";
 import { isHttpUrl } from "@clc/core/lib/contact";
 import { useForm, useStore } from "@clc/core/lib/forms";
 import { useLingui } from "@lingui/react/macro";
@@ -59,8 +61,8 @@ type VoucherFormValues = {
   website: string;
   phone: string;
   terms: string;
-  /** Form-only: whether `terms` is a link or the terms themselves. */
-  termsMode: "url" | "text";
+  /** Form-only choice. The API receives the selected link or written terms. */
+  termsMode: VoucherTermsMode;
   iconUrl: string;
   /** Form-only: the icon import a prefill link started, until it lands or is replaced. */
   iconImport: PendingImageImport | null;
@@ -116,7 +118,9 @@ function voucherFormFromPrefill(prefill: VoucherPrefill): VoucherFormValues {
   return {
     ...VOUCHER_FORM_DEFAULTS,
     ...fields,
-    ...(terms ? { terms, termsMode: "url" as const } : {}),
+    ...(terms
+      ? { terms: additionalTerms("voucher", terms), termsMode: voucherTermsMode(terms) }
+      : {}),
     iconImport:
       iconSource && isStorageConfigured
         ? { source: iconSource, uploadId: imageImportUploadId(iconSource) }
@@ -203,7 +207,8 @@ export function useCreateVoucherForm({
             decimals: "6",
             iconUrl: draft.iconUrl ?? "",
             iconImport: null,
-            termsMode: draft.terms && !isHttpUrl(draft.terms) ? "text" : "url",
+            terms: additionalTerms("voucher", draft.terms),
+            termsMode: voucherTermsMode(draft.terms),
             acceptedTerms: false,
           }
         : VOUCHER_FORM_DEFAULTS,
@@ -216,7 +221,15 @@ export function useCreateVoucherForm({
   const form = useForm({
     // A draft carried over a view swap is newer than a retry snapshot: it holds
     // what was typed since, so it goes on top.
-    defaultValues: restored ? { ...pristine, ...restored, acceptedTerms: false } : pristine,
+    defaultValues: restored
+      ? ({
+          ...pristine,
+          ...restored,
+          terms: additionalTerms("voucher", restored.terms),
+          termsMode: restored.termsMode === "text" ? "text" : "url",
+          acceptedTerms: false,
+        } satisfies VoucherFormValues)
+      : pristine,
     validators: {
       // A function rather than the schema itself: the form carries `termsMode`,
       // which the schema neither knows nor needs, so the two types differ.
